@@ -188,13 +188,13 @@
 
 /* ================= إعدادات اللعبة (عدّل الأرقام من هنا) ================= */
 var CFG = {
-  hearts: 3,
-  levelBase: 160,        // أمتار المستوى الأول
-  levelStep: 38,         // زيادة الأمتار كل مستوى
+  hearts: 4,
+  levelBase: 150,        // أمتار المستوى الأول
+  levelStep: 35,         // زيادة الأمتار كل مستوى
   levelCap: 800,
   speedBase: 13, speedStep: 2.2, speedMax: 30,
-  travelBase: 2.8, travelStep: 0.12, travelMin: 1.55,
-  spawnBase: 1.25, spawnStep: 0.06, spawnMin: 0.5,
+  travelBase: 3.0, travelStep: 0.12, travelMin: 1.6,
+  spawnBase: 1.35, spawnStep: 0.07, spawnMin: 0.55,
   coinEvery: 1.05,
   invincible: 1.8,
   pauseOnLevel: 1.35
@@ -333,7 +333,7 @@ function resize(){
   M.HORIZON = Math.round(M.H * 0.27);
   M.PY = Math.round(M.H * 0.80);
   M.ROADT = M.W * 0.10;
-  M.ROADB = M.W * 0.66;
+  M.ROADB = M.W * 0.60;
 }
 
 function proj(p){
@@ -601,7 +601,7 @@ function render(){
     var px = laneX(S.laneF, py);
     var tilt = clamp((laneX(S.lane, py) - px) / 90, -0.22, 0.22);
     var blink = S.inv > 0 && (Math.floor(S.inv*12) % 2 === 0);
-    drawTuk(px, py, clamp(M.H/700, 0.62, 1.05), tilt, blink);
+    drawTuk(px, py, clamp(M.H/660, 0.66, 1.15), tilt, blink);
   }
   drawParts();
   ctx.restore();
@@ -712,7 +712,7 @@ function levelUp(){
 function gameOver(){
   S.state = 'over';
   S.shake = 0;
-  var score = Math.floor(S.dist) + S.stars*10;
+  var score = Math.floor(S.dist);
   if(score > S.best){ S.best = score; try{ localStorage.setItem('tuktuk_best', String(score)); }catch(e){} }
   $('#sLevel').textContent = S.level;
   $('#sStars').textContent = S.stars;
@@ -859,7 +859,7 @@ function update(dt){
         if(S.state !== 'play') return;
       }
     }
-    if(o.p > 1.06) o.done = true;
+    if(o.p > 0.98) o.done = true;
   }
 
   if(S.distInLevel >= S.target) levelUp();
