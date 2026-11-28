@@ -136,6 +136,29 @@
   var items = [], basketX = 0.5, lastSpawn = 0, lastTime = 0, flash = 0;
   var rafId = 0, rafActive = false;
 
+  // ====== رسوميات اللعبة: شخصيات SVG مرسومة + مؤثرات ======
+  var SPRITES = {
+    ball: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/><polygon points="24,15 31.5,20.5 28.6,29.5 19.4,29.5 16.5,20.5" fill="#0f172a"/><g stroke="#0f172a" stroke-width="2"><line x1="24" y1="15" x2="24" y2="5"/><line x1="31.5" y1="20.5" x2="40" y2="15"/><line x1="28.6" y1="29.5" x2="35" y2="38"/><line x1="19.4" y1="29.5" x2="13" y2="38"/><line x1="16.5" y1="20.5" x2="8" y2="15"/></g></svg>',
+    bonus: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M15 2 L22 20" stroke="#dc2626" stroke-width="6"/><path d="M33 2 L26 20" stroke="#2563eb" stroke-width="6"/><circle cx="24" cy="31" r="13" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/><polygon points="24,24 26,29 31,29 27,32.5 28.5,38 24,35 19.5,38 21,32.5 17,29 22,29" fill="#92400e"/></svg>',
+    redcard: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="12" y="5" width="24" height="36" rx="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="3" transform="rotate(-8 24 23)"/></svg>',
+    glove: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-75 -95 150 170"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><path d="M-60 60 L-60 -10 Q-60 -34 -44 -34 L-44 -58 Q-44 -72 -32 -72 Q-20 -72 -20 -58 L-20 -64 Q-20 -78 -8 -78 Q4 -78 4 -64 L4 -58 Q4 -72 16 -72 Q28 -72 28 -58 L28 -34 Q44 -34 44 -10 L60 -10 Q60 -34 44 -44 L44 60 Z" fill="url(#gg)" stroke="#172554" stroke-width="4"/></svg>'
+  };
+  var IMGS = {};
+  Object.keys(SPRITES).forEach(function (k) {
+    var im = new Image();
+    im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(SPRITES[k]);
+    IMGS[k] = im;
+  });
+  var stars = [];
+  for (var si = 0; si < 26; si++) stars.push({ x: Math.random(), y: Math.random() * 0.82, r: 0.6 + Math.random() * 1.5, p: Math.random() * 6.28 });
+  var parts = [];
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.283, sp = 70 + Math.random() * 150;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, life: 0.5 + Math.random() * 0.3, t: 0, color: color });
+    }
+  }
+
   var KINDS = [
     { kind: 'ball', emoji: '⚽', weight: 70 },
     { kind: 'bonus', emoji: '🏅', weight: 18 },
@@ -193,19 +216,53 @@
       ctx.fillStyle = 'rgba(239,68,68,' + (0.25 * flash) + ')';
       ctx.fillRect(0, 0, W, H);
     }
+    var now = performance.now();
+    for (var s2 = 0; s2 < stars.length; s2++) {
+      var st = stars[s2];
+      ctx.globalAlpha = 0.16 + 0.22 * (0.5 + 0.5 * Math.sin(now * 0.002 + st.p));
+      ctx.fillStyle = '#bbf7d0';
+      ctx.beginPath();
+      ctx.arc(st.x * W, st.y * H, st.r, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     for (var j = 0; j < items.length; j++) {
       var it = items[j];
-      ctx.font = it.size + 'px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(it.emoji, it.x, it.y);
+      var img = IMGS[it.kind];
+      var ds = it.size + 10;
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(Math.sin((it.y + it.seed) * 0.03) * 0.22);
+      if (img && img.complete && img.naturalWidth) {
+        ctx.drawImage(img, -ds / 2, -ds / 2, ds, ds);
+      } else {
+        ctx.font = it.size + 'px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.emoji, 0, 0);
+      }
+      ctx.restore();
     }
+    for (var p2 = parts.length - 1; p2 >= 0; p2--) {
+      var pt = parts[p2];
+      ctx.globalAlpha = Math.max(0, 1 - pt.t / pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3.2, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     var bw = 84;
     var bx = Math.min(Math.max(basketX, bw / 2 / W), 1 - bw / 2 / W) * W;
-    ctx.font = '52px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🧤', bx, H - 44);
+    var bimg = IMGS.glove;
+    if (bimg && bimg.complete && bimg.naturalWidth) {
+      ctx.drawImage(bimg, bx - 36, H - 92, 72, 82);
+    } else {
+      ctx.font = '52px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🧤', bx, H - 44);
+    }
     if (levelFlash > 0) {
       ctx.globalAlpha = Math.min(1, levelFlash);
       ctx.fillStyle = '#4ade80';
@@ -285,6 +342,12 @@
     lastTime = t;
     if (flash > 0) flash = Math.max(0, flash - dt * 2);
     if (levelFlash > 0) levelFlash = Math.max(0, levelFlash - dt * 0.8);
+    for (var pi = parts.length - 1; pi >= 0; pi--) {
+      var pp = parts[pi];
+      pp.t += dt;
+      pp.x += pp.vx * dt; pp.y += pp.vy * dt; pp.vy += 320 * dt;
+      if (pp.t >= pp.life) parts.splice(pi, 1);
+    }
     var level = levelOf(score);
     var speedFactor = 1 + (level - 1) * 0.35;
     var spawnEvery = Math.max(0.32, 0.95 - (level - 1) * 0.13);
@@ -297,6 +360,7 @@
         speed: (120 + Math.random() * 60) * speedFactor,
         kind: k.kind,
         emoji: k.emoji,
+        seed: Math.random() * 1000,
         size: k.kind === 'redcard' ? 36 : 44
       });
     }
@@ -310,9 +374,11 @@
         if (it.kind === 'redcard') {
           lives--;
           flash = 1;
+          burst(it.x, by - 20, '#ef4444', 18);
           livesEl.textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
           if (lives <= 0) { endGame(); return false; }
         } else {
+          burst(it.x, by - 20, it.kind === 'bonus' ? '#fbbf24' : '#4ade80', 12);
           var before = levelOf(score);
           score += it.kind === 'bonus' ? 20 : 10;
           scoreEl.textContent = score;
