@@ -858,21 +858,31 @@ function kgDevice(){
   return d;
 }
 async function gateClaim(code){
-  try{
-    var r = await fetch(LOCK_SERVER + '/claim', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({code: String(code).trim(), device: kgDevice()})
+  function once(){
+    return new Promise(function(resolve){
+      var ctrl = null;
+      try{ ctrl = new AbortController(); }catch(e){}
+      var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} resolve(null); }, 7000);
+      fetch(LOCK_SERVER + '/claim', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({code: String(code).trim(), device: kgDevice()}),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function(r){ return r.json(); }).then(function(j){
+        clearTimeout(timer); resolve(j);
+      }).catch(function(e){ clearTimeout(timer); resolve(null); });
     });
-    var j = await r.json();
-    if(j.ok) return true;
-    $('#gateMsg').innerHTML = (j.err === 'revoked')
-      ? 'الكود ده اتلغى.<br>كلم البائع.'
-      : 'الكود ده متسجل على جهاز تاني.<br>كل كود بيفتح جهاز واحد بس.';
-    $('#gateCode').classList.add('hide');
-    $('#gateGo').classList.add('hide');
-    try{ localStorage.removeItem('gate_' + location.pathname); }catch(e){}
-    return false;
-  }catch(e){ return true; }
+  }
+  var j = await once();
+  if(!j){ await new Promise(function(r){ setTimeout(r, 1500); }); j = await once(); }
+  if(!j) return true;
+  if(j.ok) return true;
+  $('#gateMsg').innerHTML = (j.err === 'revoked')
+    ? 'الكود ده اتلغى.<br>كلم البائع.'
+    : 'الكود ده متسجل على جهاز تاني.<br>كل كود بيفتح جهاز واحد بس.';
+  $('#gateCode').classList.add('hide');
+  $('#gateGo').classList.add('hide');
+  try{ localStorage.removeItem('gate_' + location.pathname); }catch(e){}
+  return false;
 }
 function gateShow(){
   ['cover','subjects','map','play'].forEach(function(x){ $('#'+x).classList.add('hide'); });
@@ -880,6 +890,11 @@ function gateShow(){
   $('#gatelock').classList.remove('hide');
 }
 async function gateTry(code, silent){
+  var goBtn = $('#gateGo');
+  var goTxt = goBtn.textContent;
+  goBtn.disabled = true;
+  goBtn.textContent = 'لحظة...';
+  function restoreGo(){ goBtn.disabled = false; goBtn.textContent = goTxt; }
   try{
     var cfg = await gateDecrypt(GATE.blob, code);
     if(cfg.exp && Date.now() > cfg.exp){
@@ -896,6 +911,7 @@ async function gateTry(code, silent){
     $('#hud').classList.remove('hide');
     bootWithCfg();
   }catch(e){
+    restoreGo();
     if(silent) return;
     var inp = $('#gateCode');
     inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad');
