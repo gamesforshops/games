@@ -136,23 +136,9 @@ a.btn{display:inline-block;text-decoration:none;margin:6px 4px 0}
 
   // ====== التسجيل وجوايز الواتساب (قابل للتعديل) ======
   var WHATSAPP_NUMBER = '201150802088'; // رقم واتساب المكان بالكود الدولي من غير + (فاضي = إخفاء زر الواتساب)
-  var FORM_URL = '';              // لينك Google Form formResponse - يتملى بعد إنشاء الفورم
-  var FORM_FIELDS = { name: '', phone: '', score: '', level: '', gift: '' }; // أرقام الحقول entry.xxxx
   var playerName = '', playerPhone = '';
   var CONTACT_NAME = 'ياسر بجير'; // اسم مسؤول التواصل في المحل
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function postForm(stage) {
-    if (!FORM_URL) return;
-    try {
-      var fd = new FormData();
-      fd.append(FORM_FIELDS.name, playerName);
-      fd.append(FORM_FIELDS.phone, playerPhone);
-      fd.append(FORM_FIELDS.score, String(score));
-      fd.append(FORM_FIELDS.level, String(levelOf(score)));
-      fd.append(FORM_FIELDS.gift, stage);
-      fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: fd });
-    } catch (e) {}
-  }
   function waText() {
     return 'لعبة 5G Store: اسمي ' + playerName + '، موبايلي ' + playerPhone + '، جبت ' + score + ' نقطة (وصلت للمستوى ' + levelOf(score) + ')' + (giftWon ? ' وكسبت الجايزة 🎁' : '') + '.';
   }
@@ -339,7 +325,6 @@ a.btn{display:inline-block;text-decoration:none;margin:6px 4px 0}
     phase = 'over';
     var isRecord = score > 0 && score >= best;
     saveBest();
-    postForm(giftWon ? 'نهاية اللعبة - كسب الجايزة' : 'نهاية اللعبة');
     var wa = WHATSAPP_NUMBER ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waText()) + '">ابعت النتيجة واتساب 🟢</a>' : '';
     showOverlay(
       '<p class="big">خلصت اللعبة!</p>' +
@@ -452,19 +437,17 @@ a.btn{display:inline-block;text-decoration:none;margin:6px 4px 0}
     try { saved = JSON.parse(localStorage.getItem('fiveg-player') || '{}'); } catch (e) {}
     showOverlay(
       '<p class="big">📱 اصطاد الموبايلات</p>' +
-      '<p class="small">سجّل بياناتك الأول عشان كل لعبة تتسجل باسمك وتدخلك على جوايز المحل. حرّك السلة بصباعك ولمّ الموبايلات والسماعات، وخليك بعيد عن المكسور 💥!</p>' +
+      '<p class="small">اكتب اسمك ورقم موبايلك عشان يظهروا في شاشة النتيجة اللي هتصوّرها وتبعتها للمحل على واتساب. حرّك السلة بصباعك ولمّ الموبايلات والسماعات، وخليك بعيد عن المكسور 💥!</p>' +
       '<input id="pname" class="fld" type="text" placeholder="الاسم" value="' + esc(saved.n || '') + '">' +
       '<input id="pphone" class="fld" type="tel" inputmode="tel" placeholder="رقم الموبايل" value="' + esc(saved.p || '') + '">' +
-      '<p class="small" style="opacity:.75">بياناتك بتتسجل عند إدارة المحل للتواصل بخصوص الجوايز.</p>' +
       '<p id="perr" class="small" style="color:#f87171;display:none">اكتب الاسم ورقم موبايل صحيح (٨ أرقام على الأقل)</p>' +
-      '<button type="button" class="btn">سجّل وابدأ اللعب ▶</button>',
+      '<button type="button" class="btn">ابدأ اللعب ▶</button>',
       function () {
         var n = document.getElementById('pname').value.trim();
         var p = document.getElementById('pphone').value.replace(/[^0-9+]/g, '');
         if (!n || p.replace(/\D/g, '').length < 8) { document.getElementById('perr').style.display = 'block'; return; }
         playerName = n; playerPhone = p;
         try { localStorage.setItem('fiveg-player', JSON.stringify({ n: n, p: p })); } catch (e) {}
-        postForm('تسجيل');
         start();
       }
     );
