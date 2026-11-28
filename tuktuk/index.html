@@ -249,10 +249,21 @@ function cheer(kind){ return pick(CHEERS[kind]).replace(/\{name\}/g, nameOr()); 
 var Sound = (function(){
   var ac=null, muted=false, master=null;
   function ensure(){
-    if(ac) { if(ac.state==='suspended'){ ac.resume(); } return ac; }
+    if(ac){
+      if(ac.state === 'suspended'){ try{ ac.resume(); }catch(e){} }
+      return ac;
+    }
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
-    try{ ac = new AC(); master = ac.createGain(); master.gain.value=0.5; master.connect(ac.destination); }catch(e){ ac=null; }
+    try{
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination);
+      if(ac.state === 'suspended'){ try{ ac.resume(); }catch(e){} }
+      try{
+        var sb = ac.createBuffer(1, 1, ac.sampleRate);
+        var ss = ac.createBufferSource(); ss.buffer = sb; ss.connect(ac.destination); ss.start(0);
+      }catch(e){}
+    }catch(e){ ac = null; }
     return ac;
   }
   function blip(freq, dur, type, vol, toFreq, delay){
@@ -283,6 +294,16 @@ var Sound = (function(){
     level: function(){ blip(523,0.12,'triangle',0.2,0,0); blip(659,0.12,'triangle',0.2,0,0.1); blip(784,0.18,'triangle',0.22,0,0.2); blip(1046,0.22,'triangle',0.2,0,0.32); },
     over: function(){ blip(392,0.2,'sine',0.2,0); blip(330,0.22,'sine',0.2,0,0.18); blip(262,0.35,'sine',0.22,0,0.38); },
     tap: function(){ blip(520,0.05,'sine',0.12,660); },
+    clip: function(buffer, vol){
+      if(muted || !buffer) return;
+      var a = ensure(); if(!a) return;
+      try{
+        var s = a.createBufferSource(), g = a.createGain();
+        s.buffer = buffer; g.gain.value = (vol||1);
+        s.connect(g); g.connect(master); s.start(0);
+      }catch(e){}
+    },
+    context: function(){ return ensure(); },
     setMuted: function(m){ muted=m; if(!m) ensure(); return muted; },
     isMuted: function(){ return muted; }
   };
@@ -768,6 +789,15 @@ function move(dir){
   var nl = clamp(S.lane + dir, 0, 2);
   if(nl !== S.lane){ S.lane = nl; S.laneCD = 0.1; Sound.tap(); }
 }
+
+var audioPrimed = false;
+function primeAudio(){
+  Sound.unlock();
+  if(!audioPrimed && window.ClipVoice){ audioPrimed = true; window.ClipVoice.load(); }
+}
+['pointerdown','touchstart','click','keydown'].forEach(function(ev){
+  window.addEventListener(ev, primeAudio, {passive:true});
+});
 
 var ptr = { active:false, x:0, y:0, moved:false, t:0 };
 cv.addEventListener('pointerdown', function(e){
