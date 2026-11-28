@@ -55,6 +55,11 @@
   }
   .btn:active { transform: scale(.97); }
   footer { text-align: center; color: #7fa8cc; font-size: 13px; margin-top: 16px; line-height: 1.8; }
+
+.fld{width:100%;max-width:280px;padding:10px 12px;margin:6px auto;display:block;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;text-align:center}
+.fld::placeholder{color:rgba(255,255,255,.55)}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:12px 16px;margin:10px auto;max-width:300px}
+a.btn{display:inline-block;text-decoration:none;margin:6px 4px 0}
 </style>
 </head>
 <body>
@@ -128,6 +133,29 @@
   var bestEl = document.getElementById('best');
 
   var H = 460, W = 320;
+
+  // ====== التسجيل وجوايز الواتساب (قابل للتعديل) ======
+  var WHATSAPP_NUMBER = '201150802088'; // رقم واتساب المكان بالكود الدولي من غير + (فاضي = إخفاء زر الواتساب)
+  var FORM_URL = '';              // لينك Google Form formResponse - يتملى بعد إنشاء الفورم
+  var FORM_FIELDS = { name: '', phone: '', score: '', level: '', gift: '' }; // أرقام الحقول entry.xxxx
+  var playerName = '', playerPhone = '';
+  var CONTACT_NAME = 'ياسر بجير'; // اسم مسؤول التواصل في المحل
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function postForm(stage) {
+    if (!FORM_URL) return;
+    try {
+      var fd = new FormData();
+      fd.append(FORM_FIELDS.name, playerName);
+      fd.append(FORM_FIELDS.phone, playerPhone);
+      fd.append(FORM_FIELDS.score, String(score));
+      fd.append(FORM_FIELDS.level, String(levelOf(score)));
+      fd.append(FORM_FIELDS.gift, stage);
+      fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: fd });
+    } catch (e) {}
+  }
+  function waText() {
+    return 'لعبة 5G Store: اسمي ' + playerName + '، موبايلي ' + playerPhone + '، جبت ' + score + ' نقطة (وصلت للمستوى ' + levelOf(score) + ')' + (giftWon ? ' وكسبت الجايزة 🎁' : '') + '.';
+  }
   var phase = 'ready'; // ready | playing | paused | over
   var score = 0, lives = 3;
   var giftWon = false;
@@ -281,7 +309,7 @@
   function showOverlay(html, btnAction) {
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
-    overlay.querySelector('.btn').addEventListener('click', btnAction);
+    overlay.querySelector('button.btn').addEventListener('click', btnAction);
   }
 
   function runLoop(t) {
@@ -311,12 +339,20 @@
     phase = 'over';
     var isRecord = score > 0 && score >= best;
     saveBest();
+    postForm(giftWon ? 'نهاية اللعبة - كسب الجايزة' : 'نهاية اللعبة');
+    var wa = WHATSAPP_NUMBER ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waText()) + '">ابعت النتيجة واتساب 🟢</a>' : '';
     showOverlay(
       '<p class="big">خلصت اللعبة!</p>' +
-      '<p class="score">' + score + ' نقطة</p>' +
-      '<p class="small">وصلت للمستوى ' + levelOf(score) + '.</p>' +
-      (giftWon ? '<p class="record">🎁 ' + GIFT_TEXT + '</p>' : '<p class="small">عدّي المستوى ' + GIFT_LEVEL + ' ولك جائزة من المحل!</p>') +
+      '<div class="card">' +
+      '<p class="small" style="margin:3px 0">👤 الاسم: <b>' + esc(playerName) + '</b></p>' +
+      '<p class="small" style="margin:3px 0">📞 الموبايل: <b>' + esc(playerPhone) + '</b></p>' +
+      '<p class="small" style="margin:3px 0">🎯 النتيجة: <b>' + score + ' نقطة</b> - المستوى ' + levelOf(score) + '</p>' +
+      (giftWon ? '<p class="record" style="margin:5px 0">🎁 ' + GIFT_TEXT + '</p>' : '<p class="small" style="margin:5px 0">عدّي المستوى ' + GIFT_LEVEL + ' ولك جائزة من المحل!</p>') +
+      '</div>' +
       (isRecord ? '<p class="record">🏆 رقم قياسي جديد!</p>' : '') +
+      '<p class="small">📸 صوّر الشاشة دي وابعتها للمحل على واتساب عشان تثبت نتيجتك وتستلم جايزتك.</p>' +
+      (WHATSAPP_NUMBER ? '<p class="small">تواصل مع <b>' + CONTACT_NAME + '</b> على واتساب:</p>' : '') +
+      wa +
       '<button type="button" class="btn">العب تاني 🔁</button>',
       start
     );
@@ -410,12 +446,30 @@
 
   window.addEventListener('resize', resize);
   resize();
-  showOverlay(
-    '<p class="big">📱 اصطاد الموبايلات</p>' +
-    '<p class="small">حرّك السلة يمين وشمال بصباعك (أو بالأسهم من الكيبورد) ولمّ الموبايلات والسماعات. الموبايل المكسور 💥 ياخد منك قلب! اللعبة بتصعّب كل مستوى. عدّي المستوى ' + GIFT_LEVEL + ' ولك جائزة من المحل!</p>' +
-    '<button type="button" class="btn">يلا نلعب ▶</button>',
-    start
-  );
+
+  function showEntry() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem('fiveg-player') || '{}'); } catch (e) {}
+    showOverlay(
+      '<p class="big">📱 اصطاد الموبايلات</p>' +
+      '<p class="small">سجّل بياناتك الأول عشان كل لعبة تتسجل باسمك وتدخلك على جوايز المحل. حرّك السلة بصباعك ولمّ الموبايلات والسماعات، وخليك بعيد عن المكسور 💥!</p>' +
+      '<input id="pname" class="fld" type="text" placeholder="الاسم" value="' + esc(saved.n || '') + '">' +
+      '<input id="pphone" class="fld" type="tel" inputmode="tel" placeholder="رقم الموبايل" value="' + esc(saved.p || '') + '">' +
+      '<p class="small" style="opacity:.75">بياناتك بتتسجل عند إدارة المحل للتواصل بخصوص الجوايز.</p>' +
+      '<p id="perr" class="small" style="color:#f87171;display:none">اكتب الاسم ورقم موبايل صحيح (٨ أرقام على الأقل)</p>' +
+      '<button type="button" class="btn">سجّل وابدأ اللعب ▶</button>',
+      function () {
+        var n = document.getElementById('pname').value.trim();
+        var p = document.getElementById('pphone').value.replace(/[^0-9+]/g, '');
+        if (!n || p.replace(/\D/g, '').length < 8) { document.getElementById('perr').style.display = 'block'; return; }
+        playerName = n; playerPhone = p;
+        try { localStorage.setItem('fiveg-player', JSON.stringify({ n: n, p: p })); } catch (e) {}
+        postForm('تسجيل');
+        start();
+      }
+    );
+  }
+  showEntry();
 })();
 </script>
 </body>
