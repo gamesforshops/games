@@ -7,7 +7,6 @@
 <meta name="description" content="لعبة سريعة من Bebo Sports Academy: صدّ الكور قبل ما تقع، وخليك بعيد عن الكارت الأحمر.">
 <meta property="og:title" content="لعبة Bebo Sports Academy: اصطاد الكور">
 <meta property="og:description" content="لعبة سريعة من Bebo Sports Academy: صدّ الكور قبل ما تقع، وخليك بعيد عن الكارت الأحمر.">
-<meta property="og:image" content="cover-bebo.png">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -64,7 +63,34 @@
     <div class="logo">BEBO <span>SPORTS ACADEMY</span></div>
     <p>لعبة اصطاد الكور: صدّ الكور قبل ما تقع، وخليك بعيد عن الكارت الأحمر. كل مستوى أصعب من اللي قبله، وكل مستوى ليه جايزة!</p>
   </header>
-  <img class="cover" src="cover-bebo.png" alt="غلاف لعبة Bebo Sports Academy">
+  <svg style="width:100%;height:auto;display:block;border-radius:16px;margin:12px 0;border:1px solid rgba(255,255,255,.15);" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="غلاف لعبة Bebo Sports Academy">
+  <defs>
+    <linearGradient id="bgb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d4f2b"/><stop offset="1" stop-color="#14843f"/>
+    </linearGradient>
+    <linearGradient id="gloveb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bgb)"/>
+  <g stroke="#ffffff" fill="none" opacity="0.25" stroke-width="5">
+    <line x1="0" y1="210" x2="800" y2="210"/><circle cx="400" cy="210" r="70"/>
+    <rect x="230" y="330" width="340" height="90"/><rect x="60" y="40" width="120" height="100"/><rect x="620" y="40" width="120" height="100"/>
+  </g>
+  <g>
+    <g transform="translate(400,150)"><circle r="46" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/><polygon points="0,-18 17,-6 10,15 -10,15 -17,-6" fill="#0f172a"/><g fill="#0f172a"><polygon points="-30,-26 -18,-32 -12,-18 -24,-12"/><polygon points="30,-26 18,-32 12,-18 24,-12"/><polygon points="-30,26 -18,32 -12,18 -24,12"/><polygon points="30,26 18,32 12,18 24,12"/></g></g>
+    <g transform="translate(160,110) rotate(-15)"><circle r="34" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/><polygon points="0,-14 13,-4 8,12 -8,12 -13,-4" fill="#0f172a"/></g>
+    <g transform="translate(640,120) rotate(18)"><circle r="34" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/><polygon points="0,-14 13,-4 8,12 -8,12 -13,-4" fill="#0f172a"/></g>
+    <g transform="translate(90,260) rotate(-8)"><circle r="26" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/><polygon points="0,-10 10,-3 6,9 -6,9 -10,-3" fill="#0f172a"/></g>
+    <g transform="translate(712,268) rotate(10)"><circle r="26" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/><polygon points="0,-10 10,-3 6,9 -6,9 -10,-3" fill="#0f172a"/></g>
+    <rect x="300" y="60" width="42" height="60" rx="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="3" transform="rotate(-12 321 90)"/>
+  </g>
+  <g transform="translate(400,330)">
+    <path d="M-60 60 L-60 -10 Q-60 -34 -44 -34 L-44 -58 Q-44 -72 -32 -72 Q-20 -72 -20 -58 L-20 -64 Q-20 -78 -8 -78 Q4 -78 4 -64 L4 -58 Q4 -72 16 -72 Q28 -72 28 -58 L28 -34 Q44 -34 44 -10 L60 -10 Q60 -34 44 -44 L44 60 Z" fill="url(#gloveb)" stroke="#172554" stroke-width="4" transform="scale(1.1)"/>
+  </g>
+  <text x="292" y="52" text-anchor="middle" font-family="Arial, sans-serif" font-size="40" font-weight="900" fill="#ffffff">BEBO</text><text x="508" y="52" text-anchor="middle" font-family="Arial, sans-serif" font-size="40" font-weight="900" fill="#4ade80">SPORTS ACADEMY</text>
+  <text x="400" y="404" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#86efac">اصطاد الكور</text>
+</svg>
   <div class="hud">
     <span class="pill">النقاط: <b id="score">0</b></span>
     <span class="pill">المستوى: <b id="level">1</b></span>
