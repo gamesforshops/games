@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f9b8e">
+<title>اعمل لينك باسم طفلك</title>
+<style>
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100dvh; display:flex; align-items:center; justify-content:center;
+    font-family:"Cairo","Tajawal","Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(120% 80% at 50% 0%, #2fc7b8 0%, #0f9b8e 45%, #0a6f66 100%);
+    color:#fff; padding:20px; -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{width:100%; max-width:420px; display:flex; flex-direction:column; gap:14px; text-align:center;}
+  h1{margin:0; font-size:26px; font-weight:900; text-shadow:0 3px 0 #0a6f66;}
+  p.sub{margin:0; color:#d6fbf6; font-size:14px; line-height:1.7;}
+  label{font-size:14px; font-weight:800; color:#eafffb; text-align:right; display:block; margin-bottom:6px;}
+  input{
+    width:100%; border:0; border-radius:14px; padding:14px 16px; font-size:18px; font-weight:800;
+    font-family:inherit; text-align:right; color:#0a4f48; background:#fff;
+  }
+  input[readonly]{background:#eafffb; font-weight:700; font-size:15px; direction:ltr; text-align:left;}
+  .btn{
+    border:0; border-radius:16px; padding:15px 20px; min-height:56px; font-family:inherit;
+    font-size:18px; font-weight:900; color:#4a2500; background:linear-gradient(180deg,#ffd35c,#ffa41b);
+    box-shadow:0 5px 0 #c97a00; cursor:pointer; width:100%;
+  }
+  .btn.alt{background:#fff; color:#0a6f66; box-shadow:0 5px 0 #b9ded8;}
+  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 #c97a00;}
+  .row{display:flex; gap:10px;}
+  .row .btn{flex:1;}
+  .box{background:rgba(255,255,255,.12); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:10px;}
+  .note{font-size:12.5px; color:#c9f3ee; line-height:1.7; margin:0;}
+  .ok{color:#fff2b0; font-weight:800; font-size:14px; min-height:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>اعمل لينك باسم طفلك</h1>
+  <p class="sub">اكتب اسم الطفل، وخد اللينك، وابعته لأي حد. اللعبة هتفتح باسمه.</p>
+  <div class="box">
+    <div>
+      <label for="nm">اسم الطفل</label>
+      <input id="nm" maxlength="16" placeholder="مثال: يوسف" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="btn" id="gen">اعمل اللينك</button>
+  </div>
+  <div class="box" id="out" style="display:none">
+    <div>
+      <label for="lnk">اللينك</label>
+      <input id="lnk" readonly>
+    </div>
+    <div class="row">
+      <button class="btn" id="copy">انسخ</button>
+      <button class="btn alt" id="open">جرّبه</button>
+    </div>
+    <div class="ok" id="ok"></div>
+  </div>
+  <p class="note">اللينك شغال على أي موبايل من غير تحميل. الاسم بيظهر في اللعبة وفي شاشة النتيجة.</p>
+</div>
+<script>
+(function(){
+  var nm = document.getElementById('nm'), lnk = document.getElementById('lnk');
+  var out = document.getElementById('out'), ok = document.getElementById('ok');
+  function gameURL(name){
+    var base = location.href.replace(/[^/]*$/, '') + 'index.html';
+    return base + '?name=' + encodeURIComponent(name);
+  }
+  document.getElementById('gen').addEventListener('click', function(){
+    var name = (nm.value || '').replace(/\s+/g,' ').trim().slice(0,16);
+    if(!name){ nm.focus(); return; }
+    lnk.value = gameURL(name);
+    out.style.display = 'flex';
+    ok.textContent = '';
+  });
+  document.getElementById('copy').addEventListener('click', function(){
+    var done = function(){ ok.textContent = 'اتنسخ، ابعته براحتك'; };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lnk.value).then(done, function(){ lnk.select(); document.execCommand('copy'); done(); });
+    } else {
+      lnk.select(); try{ document.execCommand('copy'); }catch(e){} done();
+    }
+  });
+  document.getElementById('open').addEventListener('click', function(){
+    if(lnk.value) window.open(lnk.value, '_blank');
+  });
+  nm.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ document.getElementById('gen').click(); } });
+})();
+</script>
+</body>
+</html>
