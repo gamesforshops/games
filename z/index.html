@@ -59,9 +59,16 @@ function b64(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='
 function $(i){ return document.getElementById(i); }
 function device(){ var d=null; try{ d=localStorage.getItem('kg_device'); }catch(e){} if(!d){ try{ d=crypto.randomUUID(); }catch(e){ d='d'+Date.now()+Math.random().toString(36).slice(2); } try{ localStorage.setItem('kg_device',d); }catch(e){} } return d; }
 async function claim(code){
+  function once(){ return new Promise(function(resolve){
+    var ctrl=null; try{ ctrl=new AbortController(); }catch(e){}
+    var timer=setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} resolve(null); },7000);
+    fetch(LOCK_SERVER+'/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:String(code).trim(),device:device()}),signal:ctrl?ctrl.signal:undefined}).then(function(r){return r.json();}).then(function(j){ clearTimeout(timer); resolve(j); }).catch(function(e){ clearTimeout(timer); resolve(null); });
+  }); }
   try{
-    var r=await fetch(LOCK_SERVER+'/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:String(code).trim(),device:device()})});
-    var j=await r.json(); if(j.ok) return true;
+    var j=await once();
+    if(!j){ await new Promise(function(r){ setTimeout(r,1500); }); j=await once(); }
+    if(!j) return true;
+    if(j.ok) return true;
     $('msg').innerHTML=(j.err==='revoked')?'الكود ده اتلغى.<br>كلم البائع.':'الكود ده متسجل على جهاز تاني.<br>كل كود بيفتح جهاز واحد بس.';
     $('code').style.display='none'; $('go').style.display='none'; return false;
   }catch(e){ return true; }
