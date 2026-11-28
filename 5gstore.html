@@ -97,7 +97,6 @@
     </g>
   </g>
   <text x="302" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="64" font-weight="900" fill="#ffffff">5G</text><text x="474" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="64" font-weight="900" fill="#38bdf8">STORE</text>
-  <text x="400" y="396" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#7dd3fc">اصطاد الموبايلات</text>
 </svg>
   <div class="hud">
     <span class="pill">النقاط: <b id="score">0</b></span>
@@ -139,6 +138,29 @@
 
   var items = [], basketX = 0.5, lastSpawn = 0, lastTime = 0, flash = 0;
   var rafId = 0, rafActive = false;
+
+  // ====== رسوميات اللعبة: شخصيات SVG مرسومة + مؤثرات ======
+  var SPRITES = {
+    phone: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs><rect x="10" y="3" width="28" height="42" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/><rect x="14" y="9" width="20" height="27" rx="3" fill="url(#pg)"/><circle cx="24" cy="40" r="2.2" fill="#38bdf8"/></svg>',
+    bonus: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M9 29v-6a15 15 0 0 1 30 0v6" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/><rect x="5" y="27" width="10" height="15" rx="4.5" fill="#f59e0b" stroke="#78350f" stroke-width="2"/><rect x="33" y="27" width="10" height="15" rx="4.5" fill="#f59e0b" stroke="#78350f" stroke-width="2"/></svg>',
+    broken: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="10" y="3" width="28" height="42" rx="7" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/><rect x="14" y="9" width="20" height="27" rx="3" fill="#334155"/><polyline points="17,12 22,19 18,25 25,33" fill="none" stroke="#94a3b8" stroke-width="1.8"/><line x1="13" y1="7" x2="35" y2="41" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><line x1="35" y1="7" x2="13" y2="41" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/></svg>',
+    basket: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 62"><path d="M20 14a24 14 0 0 1 48 0" fill="none" stroke="#075985" stroke-width="4"/><rect x="4" y="12" width="80" height="11" rx="5.5" fill="#7dd3fc" stroke="#075985" stroke-width="3"/><path d="M10 23 L19 54 a5 5 0 0 0 5 4 h40 a5 5 0 0 0 5-4 L78 23 Z" fill="#38bdf8" stroke="#075985" stroke-width="3"/><line x1="30" y1="25" x2="33" y2="56" stroke="#075985" stroke-width="2.4"/><line x1="44" y1="25" x2="44" y2="58" stroke="#075985" stroke-width="2.4"/><line x1="58" y1="25" x2="55" y2="56" stroke="#075985" stroke-width="2.4"/></svg>'
+  };
+  var IMGS = {};
+  Object.keys(SPRITES).forEach(function (k) {
+    var im = new Image();
+    im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(SPRITES[k]);
+    IMGS[k] = im;
+  });
+  var stars = [];
+  for (var si = 0; si < 26; si++) stars.push({ x: Math.random(), y: Math.random() * 0.82, r: 0.6 + Math.random() * 1.5, p: Math.random() * 6.28 });
+  var parts = [];
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.283, sp = 70 + Math.random() * 150;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, life: 0.5 + Math.random() * 0.3, t: 0, color: color });
+    }
+  }
 
   var KINDS = [
     { kind: 'phone', emoji: '📱', weight: 70 },
@@ -190,19 +212,53 @@
       ctx.fillStyle = 'rgba(239,68,68,' + (0.25 * flash) + ')';
       ctx.fillRect(0, 0, W, H);
     }
+    var now = performance.now();
+    for (var s2 = 0; s2 < stars.length; s2++) {
+      var st = stars[s2];
+      ctx.globalAlpha = 0.16 + 0.22 * (0.5 + 0.5 * Math.sin(now * 0.002 + st.p));
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath();
+      ctx.arc(st.x * W, st.y * H, st.r, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     for (var j = 0; j < items.length; j++) {
       var it = items[j];
-      ctx.font = it.size + 'px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(it.emoji, it.x, it.y);
+      var img = IMGS[it.kind];
+      var ds = it.size + 10;
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(Math.sin((it.y + it.seed) * 0.03) * 0.22);
+      if (img && img.complete && img.naturalWidth) {
+        ctx.drawImage(img, -ds / 2, -ds / 2, ds, ds);
+      } else {
+        ctx.font = it.size + 'px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.emoji, 0, 0);
+      }
+      ctx.restore();
     }
+    for (var p2 = parts.length - 1; p2 >= 0; p2--) {
+      var pt = parts[p2];
+      ctx.globalAlpha = Math.max(0, 1 - pt.t / pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3.2, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     var bw = 84;
     var bx = Math.min(Math.max(basketX, bw / 2 / W), 1 - bw / 2 / W) * W;
-    ctx.font = '52px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🧺', bx, H - 44);
+    var bimg = IMGS.basket;
+    if (bimg && bimg.complete && bimg.naturalWidth) {
+      ctx.drawImage(bimg, bx - 44, H - 80, 88, 62);
+    } else {
+      ctx.font = '52px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🧺', bx, H - 44);
+    }
     if (levelFlash > 0) {
       ctx.globalAlpha = Math.min(1, levelFlash);
       ctx.fillStyle = '#38bdf8';
@@ -274,6 +330,12 @@
     lastTime = t;
     if (flash > 0) flash = Math.max(0, flash - dt * 2);
     if (levelFlash > 0) levelFlash = Math.max(0, levelFlash - dt * 0.8);
+    for (var pi = parts.length - 1; pi >= 0; pi--) {
+      var pp = parts[pi];
+      pp.t += dt;
+      pp.x += pp.vx * dt; pp.y += pp.vy * dt; pp.vy += 320 * dt;
+      if (pp.t >= pp.life) parts.splice(pi, 1);
+    }
     var level = levelOf(score);
     var speedFactor = 1 + (level - 1) * 0.35;
     var spawnEvery = Math.max(0.32, 0.95 - (level - 1) * 0.13);
@@ -286,6 +348,7 @@
         speed: (120 + Math.random() * 60) * speedFactor,
         kind: k.kind,
         emoji: k.emoji,
+        seed: Math.random() * 1000,
         size: k.kind === 'broken' ? 40 : 44
       });
     }
@@ -299,9 +362,11 @@
         if (it.kind === 'broken') {
           lives--;
           flash = 1;
+          burst(it.x, by - 20, '#ef4444', 18);
           livesEl.textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
           if (lives <= 0) { endGame(); return false; }
         } else {
+          burst(it.x, by - 20, it.kind === 'bonus' ? '#fbbf24' : '#38bdf8', 12);
           var before = levelOf(score);
           score += it.kind === 'bonus' ? 20 : 10;
           scoreEl.textContent = score;
