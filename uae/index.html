@@ -251,13 +251,13 @@ function makeSkyline(maxH,minW){
   var arr=[], x=-40;
   while(x<W+50){
     var t=Math.random(), type,w,h;
-    if(t<0.40){ type='block'; w=R(minW*1.1,minW*2.4); h=R(H*0.045,H*0.13); }
+    if(t<0.40){ type='block'; w=R(minW*1.2,minW*2.8); h=R(H*0.045,H*0.13); }
     else if(t<0.66){ type='tower'; w=R(minW*0.9,minW*1.8); h=R(H*0.10,H*0.22); }
     else if(t<0.80){ type='dome'; w=R(minW*2.0,minW*3.4); h=R(H*0.055,H*0.095); }
-    else if(t<0.90){ type='minaret'; w=R(8,11); h=R(H*0.15,H*0.24); }
-    else { type='spire'; w=R(14,22); h=R(H*0.20,H*0.29); }
+    else if(t<0.90){ type='minaret'; w=R(8,11); h=R(H*0.12,H*0.19); }
+    else { type='spire'; w=R(14,22); h=R(H*0.15,H*0.22); }
     arr.push({x:x,w:w,h:Math.min(h,maxH),type:type,seed:R(0,999)});
-    x+=w+R(3,14);
+    x+=w+R(1,7);
   }
   return arr;
 }
@@ -632,7 +632,7 @@ function resolveShell(s){
   Snd.chime(Math.min(7,G.combo-1));
   if(navigator.vibrate) try{ navigator.vibrate(perfect?24:12); }catch(e){}
 
-  G.floats.push({x:clamp(hit.x,52,W-52),y:hit.y-8,text:(perfect?'مثالي ':'')+'+'+gain,life:1.1,max:1.1,
+  G.floats.push({x:clamp(hit.x,74,W-74),y:hit.y-8,text:(perfect?'مثالي ':'')+'+'+gain,life:1.1,max:1.1,
     color:perfect?'#ffe9b0':hit.color,size:perfect?20:17});
 
   if(!G.set[hit.key]){
