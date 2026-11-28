@@ -161,9 +161,10 @@
     <div id="greet" class="hide"></div>
     <div id="nameBox">
       <label for="nameInput">اسم الطفل</label>
-      <input id="nameInput" maxlength="16" placeholder="اكتب اسم الطفل هنا" autocomplete="off" spellcheck="false">
+      <input id="nameInput" maxlength="16" placeholder="اكتب اسم طفلك مرة واحدة" autocomplete="off" spellcheck="false">
     </div>
     <button id="startBtn" class="big">يلا نبدأ</button>
+    <p class="hint">الاسم بيتخزن على الموبايل ده بس، من غير نت ولا تسجيل.</p>
     <p class="hint">حرّك التوك توك يمين وشمال بصباعك، وابعد عن العربيات واجمع النجوم</p>
   </div>
 
@@ -765,6 +766,7 @@ function startGame(){
   }
   S.name = n;
   S.urlName = n;
+  try{ localStorage.setItem('tuktuk_name', n); }catch(e){}
   try{
     var u = new URL(location.href);
     u.searchParams.set('name', n);
@@ -915,6 +917,9 @@ window.__TT = S;
     var q = new URLSearchParams(location.search);
     urlName = cleanName(q.get('name') || q.get('n') || '');
   }catch(e){ urlName = ''; }
+  var savedName = '';
+  try{ savedName = cleanName(localStorage.getItem('tuktuk_name') || ''); }catch(e){ savedName = ''; }
+  if(!urlName) urlName = savedName;
   S.urlName = urlName;
   if(urlName){
     elInput.value = urlName;
