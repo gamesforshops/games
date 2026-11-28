@@ -202,12 +202,48 @@
   @keyframes goodjump{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-3deg)}100%{transform:scale(1)}}
   .starsbig{animation:starpulse 1.2s ease-in-out infinite;}
   @keyframes starpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  /* ---------- polish pass ---------- */
+  .screen{
+    background:
+      radial-gradient(90% 55% at 50% -8%, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(120% 85% at 50% 0%, #35d0c0 0%, #0f9b8e 48%, #075f58 100%);
+  }
+  .pill, .iconbtn{border:1px solid rgba(255,255,255,.65); backdrop-filter:blur(4px);}
+  .iconbtn{transition:transform .12s ease, box-shadow .12s ease; box-shadow:0 4px 12px rgba(0,0,0,.22);}
+  #map h2::after, #subjects h2::after{
+    content:''; display:block; width:64px; height:4px; margin:8px auto 0; border-radius:99px;
+    background:linear-gradient(90deg,#ffd35c,#ff8a1f); box-shadow:0 2px 8px rgba(0,0,0,.25);
+  }
+  .big{letter-spacing:.5px; box-shadow:inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 #c97a00, 0 14px 28px rgba(0,0,0,.28); transition:transform .12s ease, box-shadow .12s ease;}
+  .big.alt{box-shadow:inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 #0a6f66, 0 14px 28px rgba(0,0,0,.28);}
+  .hearbtn{
+    border:0; background:rgba(255,255,255,.18); color:#eafffc; border:1.5px solid rgba(255,255,255,.5);
+    border-radius:999px; padding:8px 18px; font-family:inherit; font-weight:800; font-size:15px; cursor:pointer;
+  }
+  .hearbtn:active{transform:scale(.95);}
+  #teach{border-top:5px solid #ffd35c; box-shadow:0 16px 40px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.8);}
+  #bigLetter{
+    background:linear-gradient(180deg,#12b3a4,#0a6f66); -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; text-shadow:none;
+  }
+  #artBox{width:96px; height:96px;}
+  .opt{box-shadow:inset 0 2px 0 rgba(255,255,255,.75), 0 7px 0 #0a6f66, 0 14px 26px rgba(0,0,0,.25); transition:transform .12s ease, box-shadow .12s ease;}
+  .opt.good{box-shadow:inset 0 2px 0 rgba(255,255,255,.75), 0 7px 0 #1e7a34, 0 14px 26px rgba(0,0,0,.25);}
+  .subj{transition:transform .12s ease, box-shadow .12s ease; border:1px solid rgba(255,255,255,.6);}
+  .subj .sic{border-radius:18px; box-shadow:inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 rgba(0,0,0,.18);}
+  .stop{transition:transform .12s ease, box-shadow .12s ease; border-right:5px solid #0f9b8e;}
+  .stop.lock{border-right-color:#90a4ae;}
+  #qTxt{background:rgba(6,60,55,.35); border-radius:999px; padding:6px 20px;}
+  .dot{width:11px; height:11px;}
+  .card{border:1px solid rgba(10,111,102,.12);}
+  .lockcard .big{min-width:220px;}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="hud" class="hide">
     <button id="backBtn" class="iconbtn hide" aria-label="رجوع">‹</button>
+    <button id="homeBtn" class="iconbtn hide" aria-label="كل المواد">🏠</button>
     <div class="pill coins" id="coins">⭐ 0</div>
     <div class="pill name"><span id="nameLevel">حروفي</span></div>
     <button id="mute" class="iconbtn" aria-label="كتم الصوت">🔊</button>
@@ -280,6 +316,8 @@
       <div id="artBox"></div>
       <div id="wordTxt"></div>
     </div>
+    <button id="teachHear" class="hearbtn hide">🔊 اسمع تاني</button>
+    <button id="teachGo" class="big hide">يلا نلعب ▶</button>
     <p id="qTxt">وين حرف الألف؟</p>
     <div id="opts"></div>
     <p id="cheerTxt"></p>
@@ -935,6 +973,7 @@ function cheer(kind){
 function show(id){
   ['cover','subjects','map','play'].forEach(function(x){ $('#'+x).classList.toggle('hide', x !== id); });
   $('#backBtn').classList.toggle('hide', !(id === 'map' || id === 'play'));
+  $('#homeBtn').classList.toggle('hide', !(id === 'map' || id === 'play'));
 }
 function totalCoins(){ $('#coins').textContent = '⭐ ' + (totalStars() + S.levelStars); }
 
@@ -1037,7 +1076,12 @@ function showLetter(){
   $('#cheerTxt').textContent = '';
   renderProg(curLevelItems().length, S.letter);
   if(en) Voice.sayEn(L.say + '. ' + L.word); else Voice.say('حرف ' + L.say + '. ' + L.word);
-  if(isWordLevel()){ showRoundC(); } else { showRoundA(); }
+  S.phase = 'T';
+  $('#qTxt').classList.add('hide');
+  $('#opts').classList.add('hide');
+  $('#opts').innerHTML = '';
+  $('#teachGo').classList.remove('hide');
+  $('#teachHear').classList.remove('hide');
 }
 function poolOthers(){
   var pool = [];
@@ -1112,6 +1156,10 @@ function showRoundB(){
   });
 }
 function showMathQ(){
+  $('#teachGo').classList.add('hide');
+  $('#teachHear').classList.add('hide');
+  $('#qTxt').classList.remove('hide');
+  $('#opts').classList.remove('hide');
   var q = S.qs[S.round];
   S.locked = false;
   $('#bigLetter').textContent = q.teach.big;
@@ -1333,6 +1381,20 @@ function wireCommon(){
     $('#nameInput').focus();
   });
   $('#mapBack').addEventListener('click', function(){ Sound.tap(); showSubjects(); });
+  $('#homeBtn').addEventListener('click', function(){ Sound.tap(); showSubjects(); });
+  $('#teachGo').addEventListener('click', function(){
+    Sound.tap();
+    $('#teachGo').classList.add('hide');
+    $('#teachHear').classList.add('hide');
+    $('#qTxt').classList.remove('hide');
+    $('#opts').classList.remove('hide');
+    if(isWordLevel()){ showRoundC(); } else { showRoundA(); }
+  });
+  $('#teachHear').addEventListener('click', function(){
+    Sound.tap();
+    var L = curLetter();
+    if(S.subject === 'en') Voice.sayEn(L.say + '. ' + L.word); else Voice.say('حرف ' + L.say + '. ' + L.word);
+  });
   $('#backBtn').addEventListener('click', function(){
     Sound.tap();
     if(!$('#play').classList.contains('hide')){ renderMap(); }
