@@ -7,7 +7,6 @@
 <meta name="description" content="لعبة سريعة من محل 5G Store: لمّ الموبايلات قبل ما تقع، وخليك بعيد عن المكسور.">
 <meta property="og:title" content="لعبة 5G Store: اصطاد الموبايلات">
 <meta property="og:description" content="لعبة سريعة من محل 5G Store: لمّ الموبايلات قبل ما تقع، وخليك بعيد عن المكسور.">
-<meta property="og:image" content="cover-5gstore.png">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -64,7 +63,42 @@
     <div class="logo">5G <span>STORE</span></div>
     <p>لعبة اصطاد الموبايلات: لمّ الموبايلات قبل ما تقع، وخليك بعيد عن المكسور. عدّي المستوى 3 ولك جائزة من المحل!</p>
   </header>
-  <img class="cover" src="cover-5gstore.png" alt="غلاف لعبة 5G Store">
+  <svg style="width:100%;height:auto;display:block;border-radius:16px;margin:12px 0;border:1px solid rgba(255,255,255,.15);" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="غلاف لعبة 5G Store">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1e3a"/><stop offset="1" stop-color="#123a6b"/>
+    </linearGradient>
+    <linearGradient id="scr5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="basket5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d6fa8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg5)"/>
+  <g stroke="#38bdf8" fill="none" opacity="0.25" stroke-width="8">
+    <circle cx="400" cy="560" r="180"/><circle cx="400" cy="560" r="280"/><circle cx="400" cy="560" r="380"/>
+  </g>
+  <g>
+    <rect x="330" y="120" width="110" height="190" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4" transform="rotate(8 385 215)"/>
+    <rect x="342" y="134" width="86" height="162" rx="10" fill="url(#scr5)" transform="rotate(8 385 215)"/>
+    <rect x="120" y="150" width="90" height="160" rx="16" fill="#0f172a" stroke="#64748b" stroke-width="4" transform="rotate(-14 165 230)"/>
+    <rect x="131" y="163" width="68" height="134" rx="9" fill="url(#scr5)" opacity="0.85" transform="rotate(-14 165 230)"/>
+    <rect x="600" y="140" width="90" height="160" rx="16" fill="#0f172a" stroke="#64748b" stroke-width="4" transform="rotate(16 645 220)"/>
+    <rect x="611" y="153" width="68" height="134" rx="9" fill="url(#scr5)" opacity="0.85" transform="rotate(16 645 220)"/>
+    <g transform="rotate(-20 90 120)"><rect x="45" y="60" width="90" height="130" rx="14" fill="#1e293b" stroke="#475569" stroke-width="4"/><line x1="55" y1="80" x2="125" y2="170" stroke="#ef4444" stroke-width="5"/><line x1="125" y1="80" x2="55" y2="170" stroke="#ef4444" stroke-width="5"/></g>
+    <g transform="rotate(22 710 110)"><rect x="665" y="50" width="90" height="130" rx="14" fill="#1e293b" stroke="#475569" stroke-width="4"/><line x1="675" y1="70" x2="745" y2="160" stroke="#ef4444" stroke-width="5"/><line x1="745" y1="70" x2="675" y2="160" stroke="#ef4444" stroke-width="5"/></g>
+  </g>
+  <g>
+    <path d="M270 340 L300 260 L500 260 L530 340 Z" fill="url(#basket5)"/>
+    <rect x="262" y="248" width="276" height="24" rx="12" fill="#7dd3fc"/>
+    <g stroke="#0b3b5e" stroke-width="6" opacity="0.5">
+      <line x1="320" y1="272" x2="312" y2="336"/><line x1="360" y1="272" x2="356" y2="336"/><line x1="400" y1="272" x2="400" y2="336"/><line x1="440" y1="272" x2="444" y2="336"/><line x1="480" y1="272" x2="488" y2="336"/>
+    </g>
+  </g>
+  <text x="320" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="64" font-weight="900" fill="#ffffff">5G</text><text x="460" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="64" font-weight="900" fill="#38bdf8">STORE</text>
+  <text x="400" y="396" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#7dd3fc">اصطاد الموبايلات</text>
+</svg>
   <div class="hud">
     <span class="pill">النقاط: <b id="score">0</b></span>
     <span class="pill">المستوى: <b id="level">1</b></span>
