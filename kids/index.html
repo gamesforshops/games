@@ -480,6 +480,9 @@ LETTERS = LETTERS.concat([
 ]);
 var LEVELS = [];
 for(var li=0; li<7; li++) LEVELS.push(LETTERS.slice(li*4, li*4+4));
+
+/* مستويات الكلمات: نفس المجموعات لكن جولات كمّل الكلمة + وين الكلمة */
+var WORD_LEVELS_AR = LEVELS.map(function(items){ return { items: items }; });
 /* ================= English letters (26) ================= */
 var ARW = {};
 LETTERS.forEach(function(l){ ARW[l.word] = l.svg; });
@@ -533,6 +536,8 @@ var ENL = [
 ];
 var LEVELS_EN = [];
 for(var ei=0; ei<ENL.length; ei+=4) LEVELS_EN.push(ENL.slice(ei, ei+4));
+
+var WORD_LEVELS_EN = LEVELS_EN.map(function(items){ return { items: items }; });
 /* ================= الحساب ================= */
 var AR_DIG = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩','١٠'];
 function arNum(n){ return AR_DIG[n]; }
@@ -573,6 +578,118 @@ function mathOpts(ans, lo, hi){
   while(opts.length < 3){ var d2 = lo + Math.floor(Math.random()*(hi-lo+1)); if(opts.indexOf(d2)<0) opts.push(d2); }
   return shuffle(opts);
 }
+function emojiSvg(emoji, n, fade){
+  var s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
+  var rows = Math.ceil(n/4);
+  var fs = rows > 1 ? 20 : 28;
+  for(var i=0;i<n;i++){
+    var r = Math.floor(i/4), c = i%4;
+    var inRow = (r === rows-1) ? (n - 4*(rows-1)) : 4;
+    var cx = 50 + (c - (inRow-1)/2) * 22;
+    var cy = rows>1 ? (28 + r*34) : 52;
+    var op = (fade && i >= n - fade) ? 0.2 : 1;
+    s += '<text x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central" font-size="'+fs+'" opacity="'+op+'">'+emoji+'</text>';
+  }
+  return s + '</svg>';
+}
+function emojiAddSvg(e, a, b){
+  var s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
+  var i, r, c;
+  for(i=0;i<a;i++){ r=Math.floor(i/3); c=i%3;
+    s += '<text x="'+(16+c*12)+'" y="'+(36+r*18)+'" text-anchor="middle" font-size="13">'+e+'</text>'; }
+  s += '<text x="50" y="56" text-anchor="middle" font-family="Cairo,Tahoma" font-size="22" font-weight="900" fill="#26424a">+</text>';
+  for(i=0;i<b;i++){ r=Math.floor(i/3); c=i%3;
+    s += '<text x="'+(66+c*12)+'" y="'+(36+r*18)+'" text-anchor="middle" font-size="13">'+e+'</text>'; }
+  return s + '</svg>';
+}
+var COUNT_EMOJI = [
+  {e:'🍎', one:'تفاحة', few:'تفاحات', say:'تفاح'},
+  {e:'🦆', one:'بطة', few:'بطّ', say:'بط'},
+  {e:'🍌', one:'موزة', few:'موز', say:'موز'},
+  {e:'🐤', one:'كتكوت', few:'كتاكيت', say:'كتكوت'},
+  {e:'🍓', one:'فراولة', few:'فراولة', say:'فراولة'},
+  {e:'🐟', one:'سمكة', few:'سمك', say:'سمك'},
+  {e:'🎈', one:'بالونة', few:'بالون', say:'بالون'},
+  {e:'🍇', one:'عنبة', few:'عنب', say:'عنب'}
+];
+function countName(item, n){ return n <= 2 ? item.one : item.few; }
+function countLevel(name, lo, hi){
+  return { name:name, gen:function(){
+    var qs = [], prev = -1, pi = -1;
+    for(var i=0;i<8;i++){
+      var n, idx;
+      do{ n = lo+Math.floor(Math.random()*(hi-lo+1)); }while(n===prev);
+      do{ idx = Math.floor(Math.random()*COUNT_EMOJI.length); }while(idx===pi);
+      prev = n; pi = idx;
+      var it = COUNT_EMOJI[idx];
+      qs.push({ teach:{big:'؟', svg:emojiSvg(it.e, n), word:'<small>عدّ الـ'+it.few+' واحد واحد</small>'},
+        q:'كام '+it.one+'؟', opts:mathOpts(n,Math.max(1,lo-1),hi+1).map(arNum), ans:arNum(n), say:'عدّ ال'+it.few });
+    }
+    return qs;
+  }};
+}
+var MATH_EXTRA = [
+  countLevel('عدّ الفاكهة والحيوانات', 1, 5),
+  countLevel('عدّ أكتر', 6, 10),
+  { name:'جمع بالصور', gen: function(){
+      var qs = [];
+      for(var i=0;i<8;i++){
+        var a,b,idx; do{ a=1+Math.floor(Math.random()*5); b=1+Math.floor(Math.random()*5); }while(a+b>9);
+        idx = Math.floor(Math.random()*COUNT_EMOJI.length);
+        var it = COUNT_EMOJI[idx];
+        qs.push({ teach:{big:'؟', svg:emojiAddSvg(it.e,a,b), word:'<b>'+arNum(a)+' + '+arNum(b)+'</b><small>عدّهم كلهم مع بعض</small>'},
+          q:arNum(a)+' + '+arNum(b)+' = كام؟', opts:mathOpts(a+b,2,10).map(arNum), ans:arNum(a+b), say:arNum(a)+' زائد '+arNum(b) });
+      }
+      return qs;
+  }},
+  { name:'طرح بالصور', gen: function(){
+      var qs = [];
+      for(var i=0;i<8;i++){
+        var a,b,idx; do{ a=3+Math.floor(Math.random()*7); b=1+Math.floor(Math.random()*(a-1)); }while(a-b<1);
+        idx = Math.floor(Math.random()*COUNT_EMOJI.length);
+        var it = COUNT_EMOJI[idx];
+        qs.push({ teach:{big:'؟', svg:emojiSvg(it.e,a,b), word:'<b>'+arNum(a)+' - '+arNum(b)+'</b><small>الباهت طار، عدّ اللي فضل</small>'},
+          q:arNum(a)+' - '+arNum(b)+' = كام؟', opts:mathOpts(a-b,1,10).map(arNum), ans:arNum(a-b), say:arNum(a)+' ناقص '+arNum(b) });
+      }
+      return qs;
+  }},
+  { name:'الرقم الناقص', gen: function(){
+      var qs = [];
+      for(var i=0;i<8;i++){
+        var step = 1+Math.floor(Math.random()*2);
+        var st = 1+Math.floor(Math.random()*4);
+        var seq = [st, st+step, st+2*step, st+3*step];
+        var miss = Math.floor(Math.random()*4);
+        var ans = seq[miss];
+        var shown = seq.map(function(x,j){ return j===miss ? '؟' : arNum(x); }).join('  ');
+        qs.push({ teach:{big:'؟', word:'<b>'+shown+'</b><small>كمّل السلم</small>'},
+          q:'أني رقم ناقص؟', opts:mathOpts(ans,1,12).map(arNum), ans:arNum(ans), say:'كمّل السلم' });
+      }
+      return qs;
+  }},
+  { name:'أكبر وأصغر', gen: function(){
+      var qs = [];
+      for(var i=0;i<8;i++){
+        var big = i%2===0;
+        var ans = 1+Math.floor(Math.random()*9);
+        var opts = mathOpts(ans,1,9).slice();
+        if(big){ ans = Math.max.apply(null,opts); } else { ans = Math.min.apply(null,opts); }
+        qs.push({ teach:{big:big?'🔝':'🐜', word:'<b>'+(big?'أكبر رقم':'أصغر رقم')+'</b><small>بصّ كويس على الأرقام</small>'},
+          q:big?'أني أكبر رقم؟':'أني أصغر رقم؟', opts:opts.map(arNum), ans:arNum(ans), say:big?'أكبر رقم':'أصغر رقم' });
+      }
+      return qs;
+  }},
+  { name:'مراجعة البطل', gen: function(){
+      var gens = [MATH_LEVELS[2],MATH_LEVELS[3],MATH_LEVELS[4],MATH_LEVELS[5],MATH_LEVELS[6],MATH_EXTRA[0],MATH_EXTRA[1],MATH_EXTRA[2],MATH_EXTRA[3],MATH_EXTRA[4],MATH_EXTRA[5]];
+      var qs = [];
+      for(var i=0;i<8;i++){
+        var g = gens[Math.floor(Math.random()*gens.length)];
+        var one = g.gen()[Math.floor(Math.random()*8)];
+        qs.push(one);
+      }
+      return qs;
+  }}
+];
 var MATH_LEVELS = [
   { name:'الأرقام ١-٥', gen: function(){
       var qs = [], used = [];
@@ -640,6 +757,38 @@ var MATH_LEVELS = [
       return qs;
   }}
 ];
+var MATH_LEVELS_ALL = MATH_LEVELS.concat(MATH_EXTRA);
+/* كلمات عربية للأطفال: كل حرف كلمتين مع إيموجي — محتوى أصلي */
+var WORDS_AR = [
+  {l:'أ', w:'أَسَد', e:'🦁'}, {l:'أ', w:'أَنَانَاس', e:'🍍'},
+  {l:'ب', w:'بَطَّة', e:'🦆'}, {l:'ب', w:'بَقَرَة', e:'🐄'},
+  {l:'ت', w:'تُفَّاحَة', e:'🍎'}, {l:'ت', w:'تِمْسَاح', e:'🐊'},
+  {l:'ث', w:'ثَعْلَب', e:'🦊'}, {l:'ث', w:'ثَلْج', e:'❄️'},
+  {l:'ج', w:'جَمَل', e:'🐪'}, {l:'ج', w:'جَزَرَة', e:'🥕'},
+  {l:'ح', w:'حِصَان', e:'🐎'}, {l:'ح', w:'حُوت', e:'🐋'},
+  {l:'خ', w:'خَرُوف', e:'🐑'}, {l:'خ', w:'خِيَار', e:'🥒'},
+  {l:'د', w:'دُبّ', e:'🐻'}, {l:'د', w:'دَجَاجَة', e:'🐔'},
+  {l:'ذ', w:'ذُرَة', e:'🌽'}, {l:'ذ', w:'ذِئْب', e:'🐺'},
+  {l:'ر', w:'رِيشَة', e:'🪶'}, {l:'ر', w:'رَادِيُو', e:'📻'},
+  {l:'ز', w:'زَرَافَة', e:'🦒'}, {l:'ز', w:'زَهْرَة', e:'🌸'},
+  {l:'س', w:'سَمَكَة', e:'🐟'}, {l:'س', w:'سَاعَة', e:'⌚'},
+  {l:'ش', w:'شَمْس', e:'☀️'}, {l:'ش', w:'شَجَرَة', e:'🌳'},
+  {l:'ص', w:'صَارُوخ', e:'🚀'}, {l:'ص', w:'صَدَفَة', e:'🐚'},
+  {l:'ض', w:'ضِفْدَع', e:'🐸'}, {l:'ض', w:'ضَوْء', e:'💡'},
+  {l:'ط', w:'طَائِر', e:'🐦'}, {l:'ط', w:'طَمَاطِم', e:'🍅'},
+  {l:'ظ', w:'ظَبْي', e:'🦌'}, {l:'ظ', w:'ظَرْف', e:'✉️'},
+  {l:'ع', w:'عُصْفُور', e:'🐥'}, {l:'ع', w:'عِنَب', e:'🍇'},
+  {l:'غ', w:'غَيْمَة', e:'☁️'}, {l:'غ', w:'غُورِيلَّا', e:'🦍'},
+  {l:'ف', w:'فَرَاشَة', e:'🦋'}, {l:'ف', w:'فِيل', e:'🐘'},
+  {l:'ق', w:'قَمَر', e:'🌙'}, {l:'ق', w:'قِرْد', e:'🐒'},
+  {l:'ك', w:'كَلْب', e:'🐕'}, {l:'ك', w:'كِتَاب', e:'📖'},
+  {l:'ل', w:'لَيْمُون', e:'🍋'}, {l:'ل', w:'لَبَن', e:'🥛'},
+  {l:'م', w:'مَوْز', e:'🍌'}, {l:'م', w:'مِفْتَاح', e:'🔑'},
+  {l:'ن', w:'نَحْلَة', e:'🐝'}, {l:'ن', w:'نَجْمَة', e:'⭐'},
+  {l:'هـ', w:'هِرَّة', e:'🐱'}, {l:'هـ', w:'هَدِيَّة', e:'🎁'},
+  {l:'و', w:'وَرْدَة', e:'🌹'}, {l:'و', w:'وَلَد', e:'👦'},
+  {l:'ي', w:'يَد', e:'✋'}, {l:'ي', w:'يَمَامَة', e:'🕊️'}
+];
 
 
 /* ================= قفل الكود (لينك المشتري) ================= */
@@ -657,6 +806,33 @@ async function gateDecrypt(blob, code){
   var plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:iv}, key, ct);
   return JSON.parse(new TextDecoder().decode(plain));
 }
+var LOCK_SERVER = '__LOCK_SERVER__';
+function kgDevice(){
+  var d = null;
+  try{ d = localStorage.getItem('kg_device'); }catch(e){}
+  if(!d){
+    try{ d = crypto.randomUUID(); }catch(e){ d = 'd' + Date.now() + Math.random().toString(36).slice(2); }
+    try{ localStorage.setItem('kg_device', d); }catch(e){}
+  }
+  return d;
+}
+async function gateClaim(code){
+  try{
+    var r = await fetch(LOCK_SERVER + '/claim', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({code: String(code).trim(), device: kgDevice()})
+    });
+    var j = await r.json();
+    if(j.ok) return true;
+    $('#gateMsg').innerHTML = (j.err === 'revoked')
+      ? 'الكود ده اتلغى.<br>كلم البائع.'
+      : 'الكود ده متسجل على جهاز تاني.<br>كل كود بيفتح جهاز واحد بس.';
+    $('#gateCode').classList.add('hide');
+    $('#gateGo').classList.add('hide');
+    try{ localStorage.removeItem('gate_' + location.pathname); }catch(e){}
+    return false;
+  }catch(e){ return true; }
+}
 function gateShow(){
   ['cover','subjects','map','play'].forEach(function(x){ $('#'+x).classList.add('hide'); });
   $('#hud').classList.add('hide');
@@ -671,6 +847,8 @@ async function gateTry(code, silent){
       $('#gateGo').classList.add('hide');
       return;
     }
+    var ok = await gateClaim(code);
+    if(!ok) return;
     GATE.cfg = cfg;
     try{ localStorage.setItem('gate_' + location.pathname, String(code).trim()); }catch(e){}
     $('#gatelock').classList.add('hide');
@@ -710,16 +888,16 @@ function subjAllowed(k){
 
 /* ================= المواد ================= */
 var SUBJ = {
-  ar:   { title:'الحروف العربية', icon:'أ', cls:'ar',   kind:'letters', levels:LEVELS,
-          certTitle:'شهادة الحروف العربية', doneText:'خلّص الحروف الـ ٢٨ كلها', saveKey:'letters2_prog_' },
-  en:   { title:'English', icon:'A', cls:'en', kind:'letters', levels:LEVELS_EN,
-          certTitle:'شهادة English', doneText:'خلّص الحروف الـ ٢٦ كلها', saveKey:'kg_en_' },
-  math: { title:'الحساب', icon:'٣', cls:'math', kind:'math', levels:MATH_LEVELS,
-          certTitle:'شهادة الحساب', doneText:'خلّص مستويات الحساب السبعة', saveKey:'kg_math_' }
+  ar:   { title:'الحروف العربية', icon:'أ', cls:'ar',   kind:'letters', levels:LEVELS.concat(WORD_LEVELS_AR),
+          certTitle:'شهادة الحروف العربية', doneText:'خلّص الحروف والكلمات كلها', saveKey:'letters2_prog_' },
+  en:   { title:'English', icon:'A', cls:'en', kind:'letters', levels:LEVELS_EN.concat(WORD_LEVELS_EN),
+          certTitle:'شهادة English', doneText:'خلّص الحروف والكلمات كلها', saveKey:'kg_en_' },
+  math: { title:'الحساب', icon:'٣', cls:'math', kind:'math', levels:MATH_LEVELS_ALL,
+          certTitle:'شهادة الحساب', doneText:'خلّص مستويات الحساب الـ ١٤ كلها', saveKey:'kg_math_' }
 };
 function subjMaxStars(k){
   var t = 0;
-  SUBJ[k].levels.forEach(function(l){ t += (SUBJ[k].kind === 'math' ? 8 : l.length * 2); });
+  SUBJ[k].levels.forEach(function(l){ t += (SUBJ[k].kind === 'math' ? 8 : lvItems(l).length * 2); });
   return t;
 }
 
@@ -803,8 +981,9 @@ function renderMap(){
   var road = $('#mapRoad'); road.innerHTML = '';
   sj.levels.forEach(function(lv, i){
     var locked = i > P.unlocked;
-    var maxS = sj.kind === 'math' ? 8 : lv.length * 2;
-    var label = sj.kind === 'math' ? lv.name : lv.map(function(l){ return l.ch; }).join(' ');
+    var maxS = sj.kind === 'math' ? 8 : lvItems(lv).length * 2;
+    var label = sj.kind === 'math' ? lv.name
+      : (lv.items ? '💬 ' : '') + lvItems(lv).map(function(l){ return l.ch; }).join(' ');
     var b = document.createElement('button');
     b.className = 'stop' + (locked ? ' lock' : '') + (i === P.unlocked && !P.done ? ' cur' : '');
     b.innerHTML = '<span class="n">' + (locked ? '🔒' : (i+1)) + '</span>' +
@@ -844,7 +1023,10 @@ function renderProg(total, idx){
     row.appendChild(d);
   }
 }
-function curLevelItems(){ return SUBJ[S.subject].levels[S.level]; }
+function lvItems(lv){ return lv.items || lv; }
+function curLevelItems(){ return lvItems(SUBJ[S.subject].levels[S.level]); }
+function isWordLevel(){ return !!SUBJ[S.subject].levels[S.level].items; }
+function stripDia(w){ return w.replace(/[\u064B-\u0652\u0670\u0640]/g, ''); }
 function curLetter(){ return curLevelItems()[S.letter]; }
 function showLetter(){
   var L = curLetter();
@@ -855,12 +1037,12 @@ function showLetter(){
   $('#cheerTxt').textContent = '';
   renderProg(curLevelItems().length, S.letter);
   if(en) Voice.sayEn(L.say + '. ' + L.word); else Voice.say('حرف ' + L.say + '. ' + L.word);
-  showRoundA();
+  if(isWordLevel()){ showRoundC(); } else { showRoundA(); }
 }
 function poolOthers(){
   var pool = [];
   for(var i=0;i<=S.level;i++){
-    SUBJ[S.subject].levels[i].forEach(function(l){ if(l !== curLetter()) pool.push(l); });
+    lvItems(SUBJ[S.subject].levels[i]).forEach(function(l){ if(l !== curLetter()) pool.push(l); });
   }
   return pool;
 }
@@ -874,6 +1056,42 @@ function showRoundA(){
   opts.forEach(function(o){
     var b = document.createElement('button');
     b.className = 'opt'; b.textContent = o.ch;
+    b.addEventListener('click', function(){ onPick(b, o === L); });
+    box.appendChild(b);
+  });
+}
+function showRoundC(){
+  S.phase = 'C'; S.locked = false;
+  var L = curLetter();
+  var en = S.subject === 'en';
+  $('#qTxt').textContent = en ? 'Complete the word:' : 'كمّل الكلمة:';
+  var w = stripDia(L.word);
+  var blanked = (en ? '_' : 'ـ') + w.slice(1);
+  $('#wordTxt').innerHTML = '<b>' + blanked + '</b><small>' + (en ? L.wsmall : L.word) + '</small>';
+  var others = shuffle(poolOthers()).slice(0,2);
+  var opts = shuffle([L].concat(others));
+  var box = $('#opts'); box.innerHTML = '';
+  opts.forEach(function(o){
+    var b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o.ch;
+    b.addEventListener('click', function(){ onPick(b, o === L); });
+    box.appendChild(b);
+  });
+}
+function showRoundD(){
+  S.phase = 'D'; S.locked = false;
+  var L = curLetter();
+  var en = S.subject === 'en';
+  $('#qTxt').textContent = en ? ('Where is ' + L.word + '?') : ('وين كلمة ' + L.word + '؟');
+  $('#wordTxt').innerHTML = '<b>' + L.word + '</b><small>' + L.wsmall + '</small>';
+  if(en) Voice.sayEn('Where is ' + L.word); else Voice.say('وين كلمة ' + L.word);
+  var others = shuffle(poolOthers()).slice(0,2);
+  var opts = shuffle([L].concat(others));
+  var box = $('#opts'); box.innerHTML = '';
+  opts.forEach(function(o){
+    var b = document.createElement('button');
+    b.className = 'opt word';
+    b.innerHTML = o.svg + '<span>' + o.word + '</span>';
     b.addEventListener('click', function(){ onPick(b, o === L); });
     box.appendChild(b);
   });
@@ -957,6 +1175,7 @@ function onPick(btn, good){
       return;
     }
     if(S.phase === 'A'){ showRoundB(); }
+    else if(S.phase === 'C'){ showRoundD(); }
     else{
       S.letter++;
       if(S.letter < curLevelItems().length){ showLetter(); }
@@ -1157,6 +1376,7 @@ init();
 
 window.__LT = {
   state: function(){ return S; },
+  mathLevels: MATH_LEVELS_ALL,
   prog: function(){ return P; },
   norm: normName,
   startLevel: startLevel,
