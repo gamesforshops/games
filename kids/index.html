@@ -170,6 +170,38 @@
   .subj.en .sic{background:#3d7bd6;}
   .subj .st{flex:1; font-weight:900; font-size:20px; color:#26424a;}
   .subj .ss{font-size:13px; font-weight:800; color:#8a5a00;}
+  /* ---------- قفل الكود ---------- */
+  .lockcard{gap:14px;}
+  .lockico{font-size:52px; line-height:1;}
+  .locksub{margin:0; color:#5b6b73; font-weight:700; font-size:14px; line-height:1.7;}
+  #gateCode{
+    width:100%; border:2px solid #cfe3e0; border-radius:14px; padding:12px 16px;
+    font-size:24px; font-weight:900; text-align:center; letter-spacing:5px;
+    font-family:inherit; color:#0a4f48;
+  }
+  #gateCode:focus{outline:none; border-color:#0f9b8e;}
+  #gateCode.bad{border-color:#e2453b; animation:wig .4s;}
+  #gateErr{min-height:18px; color:#e2453b; font-weight:800; font-size:14px; margin:0;}
+  /* ---------- التوك توك الماسكوت ---------- */
+  #mascot{
+    position:absolute; bottom:calc(var(--safe-b) + 10px); left:10px; width:84px; z-index:6;
+    pointer-events:none; animation:bob 2.6s ease-in-out infinite;
+  }
+  #mascot.jump{animation:jump .55s cubic-bezier(.3,1.6,.5,1);}
+  #mascot.shake{animation:wig .4s;}
+  @keyframes jump{0%{transform:translateY(0)}40%{transform:translateY(-26px) rotate(-6deg)}100%{transform:translateY(0)}}
+  /* ---------- سلسلة الإجابات ---------- */
+  #streakTxt{
+    position:absolute; top:32%; right:0; left:0; text-align:center; z-index:7; pointer-events:none;
+    font-size:clamp(30px,9vw,44px); font-weight:900; color:#ffd34d;
+    text-shadow:0 3px 0 #c97a00, 0 8px 22px rgba(0,0,0,.4);
+    animation:streakpop .9s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes streakpop{0%{transform:scale(.3); opacity:0}30%{transform:scale(1.15); opacity:1}80%{transform:scale(1); opacity:1}100%{transform:scale(1); opacity:0}}
+  .opt.good{animation:goodjump .5s cubic-bezier(.3,1.6,.5,1);}
+  @keyframes goodjump{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-3deg)}100%{transform:scale(1)}}
+  .starsbig{animation:starpulse 1.2s ease-in-out infinite;}
+  @keyframes starpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 </style>
 </head>
 <body>
@@ -179,6 +211,17 @@
     <div class="pill coins" id="coins">⭐ 0</div>
     <div class="pill name"><span id="nameLevel">حروفي</span></div>
     <button id="mute" class="iconbtn" aria-label="كتم الصوت">🔊</button>
+  </div>
+
+  <div id="gatelock" class="screen hide">
+    <div class="card lockcard">
+      <div class="lockico">🔒</div>
+      <h2>لعبة خاصة</h2>
+      <p class="locksub" id="gateMsg">اللعبة دي مخصصة لطفل واحد.<br>اكتب الكود اللي وصلك مع اللينك.</p>
+      <input id="gateCode" autocomplete="off" placeholder="••••••••" maxlength="24" dir="ltr">
+      <p id="gateErr"></p>
+      <button id="gateGo" class="big">افتح اللعبة</button>
+    </div>
   </div>
 
   <div id="cover" class="screen">
@@ -240,6 +283,8 @@
     <p id="qTxt">وين حرف الألف؟</p>
     <div id="opts"></div>
     <p id="cheerTxt"></p>
+    <div id="streakTxt" class="hide"></div>
+    <div id="mascot"></div>
   </div>
 
   <div id="levelDone" class="screen overlay hide">
@@ -320,6 +365,11 @@ var Sound = (function(){
     coin: function(){ blip(880,0.09,'triangle',0.22,1320); blip(1320,0.1,'triangle',0.16,1760,0.06); },
     hit: function(){ blip(300,0.16,'square',0.14,180); },
     win: function(){ blip(523,0.14,'triangle',0.22,0,0); blip(659,0.14,'triangle',0.22,0,0.12); blip(784,0.14,'triangle',0.22,0,0.24); blip(1046,0.2,'triangle',0.24,0,0.36); blip(1318,0.3,'triangle',0.22,0,0.5); },
+    sparkle: function(){ blip(1568,0.08,'sine',0.16,2093); blip(2093,0.1,'sine',0.12,2637,0.07); },
+    boing: function(){ blip(240,0.14,'triangle',0.13,120); blip(180,0.12,'triangle',0.08,90,0.08); },
+    fanfare: function(){ blip(659,0.1,'square',0.1,0,0); blip(880,0.1,'square',0.1,0,0.08); blip(1046,0.1,'square',0.12,0,0.16); blip(1318,0.22,'triangle',0.2,0,0.24); blip(1568,0.3,'triangle',0.16,0,0.36); },
+    pop: function(){ blip(660,0.05,'sine',0.18,990); },
+    levelup: function(){ blip(523,0.12,'triangle',0.2,0,0); blip(659,0.12,'triangle',0.2,0,0.1); blip(784,0.12,'triangle',0.2,0,0.2); blip(1046,0.14,'triangle',0.22,0,0.3); blip(1318,0.16,'triangle',0.22,0,0.42); blip(1568,0.3,'triangle',0.2,0,0.54); blip(2093,0.4,'sine',0.14,0,0.72); },
     tap: function(){ blip(520,0.05,'sine',0.12,660); },
     clip: function(buffer, vol){
       if(muted || !buffer) return 0;
@@ -591,6 +641,73 @@ var MATH_LEVELS = [
   }}
 ];
 
+
+/* ================= قفل الكود (لينك المشتري) ================= */
+var GATE = { blob:null, cfg:null };
+function gateB64(s){
+  s = s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); });
+}
+async function gateDecrypt(blob, code){
+  var raw = gateB64(blob);
+  var salt = raw.slice(0,16), iv = raw.slice(16,28), ct = raw.slice(28);
+  var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(code).trim()), 'PBKDF2', false, ['deriveKey']);
+  var key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:salt, iterations:100000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  var plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:iv}, key, ct);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function gateShow(){
+  ['cover','subjects','map','play'].forEach(function(x){ $('#'+x).classList.add('hide'); });
+  $('#hud').classList.add('hide');
+  $('#gatelock').classList.remove('hide');
+}
+async function gateTry(code, silent){
+  try{
+    var cfg = await gateDecrypt(GATE.blob, code);
+    if(cfg.exp && Date.now() > cfg.exp){
+      $('#gateMsg').innerHTML = 'اللعبة دي خلصت صلاحيتها.<br>كلم البائع يجددها.';
+      $('#gateCode').classList.add('hide');
+      $('#gateGo').classList.add('hide');
+      return;
+    }
+    GATE.cfg = cfg;
+    try{ localStorage.setItem('gate_' + location.pathname, String(code).trim()); }catch(e){}
+    $('#gatelock').classList.add('hide');
+    $('#hud').classList.remove('hide');
+    bootWithCfg();
+  }catch(e){
+    if(silent) return;
+    var inp = $('#gateCode');
+    inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad');
+    $('#gateErr').textContent = 'الكود غلط، حاول تاني';
+    inp.value = ''; inp.focus();
+  }
+}
+function gateInit(){
+  var h = {};
+  try{
+    (location.hash||'').replace(/^#/,'').split('&').forEach(function(kv){
+      var p = kv.split('='); if(p[0]) h[p[0]] = decodeURIComponent(p[1]||'');
+    });
+  }catch(e){}
+  if(!h.x) return false;
+  GATE.blob = h.x;
+  gateShow();
+  $('#gateGo').addEventListener('click', function(){ Sound.unlock(); gateTry($('#gateCode').value); });
+  $('#gateCode').addEventListener('keydown', function(e){ if(e.key==='Enter'){ Sound.unlock(); gateTry(this.value); } });
+  if(h.c){ Sound.unlock(); gateTry(h.c, true); return true; }
+  try{
+    var saved = localStorage.getItem('gate_' + location.pathname);
+    if(saved) gateTry(saved, true);
+  }catch(e){}
+  return true;
+}
+function subjAllowed(k){
+  if(!GATE.cfg || !GATE.cfg.s) return true;
+  return GATE.cfg.s.indexOf(k) >= 0;
+}
+
 /* ================= المواد ================= */
 var SUBJ = {
   ar:   { title:'الحروف العربية', icon:'أ', cls:'ar',   kind:'letters', levels:LEVELS,
@@ -621,7 +738,7 @@ var Save = {
 };
 
 /* ================= حالة اللعبة ================= */
-var S = { name:'', subject:'ar', level:0, letter:0, round:0, phase:'A', levelStars:0, locked:false, qs:null };
+var S = { name:'', subject:'ar', level:0, letter:0, round:0, phase:'A', levelStars:0, locked:false, qs:null, streak:0 };
 var P = { unlocked:0, stars:[0,0,0,0,0,0,0], done:false };
 function totalStars(){ return P.stars.reduce(function(a,b){ return a+b; },0); }
 
@@ -644,18 +761,28 @@ function show(id){
 function totalCoins(){ $('#coins').textContent = '⭐ ' + (totalStars() + S.levelStars); }
 
 /* ================= اختيار المادة ================= */
+function medalOf(p, max){
+  if(p.done) return '🏆';
+  var t = totalStarsOf(p);
+  if(t >= max * 2 / 3) return '🥇';
+  if(t >= max / 3) return '🥈';
+  if(t > 0) return '🥉';
+  return '⭐';
+}
 function showSubjects(){
   var box = $('#subjCards'); box.innerHTML = '';
   Object.keys(SUBJ).forEach(function(k){
+    if(!subjAllowed(k)) return;
     var sj = SUBJ[k];
     var savedSubj = S.subject; S.subject = k;
     var p = Save.read();
     S.subject = savedSubj;
+    var max = subjMaxStars(k);
     var b = document.createElement('button');
     b.className = 'subj ' + sj.cls;
     b.innerHTML = '<span class="sic">' + sj.icon + '</span>' +
       '<span class="st">' + sj.title + '</span>' +
-      '<span class="ss">' + (p.done ? '🏆 ' : '⭐ ') + totalStarsOf(p) + '/' + subjMaxStars(k) + '</span>';
+      '<span class="ss">' + medalOf(p, max) + ' ' + totalStarsOf(p) + '/' + max + '</span>';
     b.addEventListener('click', function(){ Sound.tap(); enterSubject(k); });
     box.appendChild(b);
   });
@@ -784,18 +911,40 @@ function showMathQ(){
     box.appendChild(b);
   });
 }
+function mascotReact(cls){
+  var m = $('#mascot');
+  if(!m) return;
+  m.classList.remove('jump','shake'); void m.offsetWidth; m.classList.add(cls);
+  setTimeout(function(){ m.classList.remove(cls); }, 700);
+}
+function streakShow(){
+  var el = $('#streakTxt');
+  if(!el) return;
+  el.textContent = S.streak + ' ورا بعض! 🔥';
+  el.classList.remove('hide');
+  void el.offsetWidth;
+  el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  el.classList.remove('hide');
+  setTimeout(function(){ el.classList.add('hide'); }, 950);
+}
 function onPick(btn, good){
   if(S.locked) return;
   if(!good){
-    Sound.hit();
+    Sound.boing();
+    mascotReact('shake');
     btn.classList.add('bad'); btn.disabled = true;
+    S.streak = 0;
     cheer('bad');
     return;
   }
   S.locked = true;
   btn.classList.add('good');
   Array.prototype.forEach.call($('#opts').children, function(b){ b.disabled = true; });
-  Sound.coin();
+  Sound.pop();
+  Sound.sparkle();
+  mascotReact('jump');
+  S.streak = (S.streak || 0) + 1;
+  if(S.streak >= 3 && S.streak % 3 === 0){ streakShow(); Sound.fanfare(); confetti(22); }
   S.levelStars++;
   starfly(btn);
   cheer('good');
@@ -854,7 +1003,7 @@ function finishLevel(){
   if(S.level + 1 > P.unlocked && !last){ P.unlocked = S.level + 1; }
   Save.write();
   confetti(last ? 120 : 60);
-  Sound.win();
+  Sound.levelup();
   cheer('level');
   if(last){ P.done = true; Save.write(); setTimeout(showCert, 900); return; }
   $('#ldTitle').textContent = 'مستوى ' + (S.level+1) + ' خلص!';
@@ -924,7 +1073,22 @@ function startGame(){
   cheer('start');
   showSubjects();
 }
+var MASCOT_SVG = '<svg viewBox="0 0 200 200"><ellipse cx="100" cy="182" rx="62" ry="12" fill="rgba(0,0,0,.22)"/><rect x="46" y="140" width="26" height="36" rx="8" fill="#26333a"/><rect x="128" y="140" width="26" height="36" rx="8" fill="#26333a"/><rect x="40" y="72" width="120" height="86" rx="20" fill="#0f9b8e"/><rect x="40" y="104" width="120" height="16" fill="#ff8a1f"/><rect x="40" y="124" width="120" height="7" fill="#ffc93c"/><rect x="56" y="80" width="88" height="22" rx="8" fill="#cdefff"/><circle cx="52" cy="150" r="7" fill="#ff3b30"/><circle cx="148" cy="150" r="7" fill="#ff3b30"/><rect x="34" y="52" width="132" height="26" rx="13" fill="#ffb020"/><g fill="#ff5c8a"><circle cx="46" cy="80" r="4"/><circle cx="60" cy="80" r="4"/><circle cx="74" cy="80" r="4"/><circle cx="88" cy="80" r="4"/><circle cx="102" cy="80" r="4"/><circle cx="116" cy="80" r="4"/><circle cx="130" cy="80" r="4"/><circle cx="144" cy="80" r="4"/><circle cx="156" cy="80" r="4"/></g></svg>';
+function bootWithCfg(){
+  var nm = cleanName(GATE.cfg.n || '');
+  applyName(nm);
+  $('#artName').textContent = nm || 'حروفي';
+  $('#nameInput').value = nm;
+  $('#nameBox').classList.add('hide');
+  $('#changeBtn').classList.add('hide');
+  $('#greet').innerHTML = 'أهلاً يا <b>' + nm + '</b>!';
+  $('#greet').classList.remove('hide');
+  show('cover');
+}
 function init(){
+  $('#mascot').innerHTML = MASCOT_SVG;
+  wireCommon();
+  if(gateInit()) return;
   var nm = '';
   try{
     var q = new URLSearchParams(location.search);
@@ -939,6 +1103,9 @@ function init(){
     $('#greet').classList.remove('hide');
     $('#changeBtn').classList.remove('hide');
   }
+  $('#hud').classList.remove('hide');
+}
+function wireCommon(){
   $('#startBtn').addEventListener('click', startGame);
   $('#changeBtn').addEventListener('click', function(){
     $('#nameBox').classList.remove('hide');
@@ -985,7 +1152,6 @@ function init(){
     Sound.unlock();
     document.removeEventListener('pointerdown', once);
   });
-  $('#hud').classList.remove('hide');
 }
 init();
 
