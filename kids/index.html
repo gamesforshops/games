@@ -175,6 +175,7 @@
 <body>
 <div id="app">
   <div id="hud" class="hide">
+    <button id="backBtn" class="iconbtn hide" aria-label="رجوع">‹</button>
     <div class="pill coins" id="coins">⭐ 0</div>
     <div class="pill name"><span id="nameLevel">حروفي</span></div>
     <button id="mute" class="iconbtn" aria-label="كتم الصوت">🔊</button>
@@ -638,6 +639,7 @@ function cheer(kind){
 /* ================= شاشات ================= */
 function show(id){
   ['cover','subjects','map','play'].forEach(function(x){ $('#'+x).classList.toggle('hide', x !== id); });
+  $('#backBtn').classList.toggle('hide', !(id === 'map' || id === 'play'));
 }
 function totalCoins(){ $('#coins').textContent = '⭐ ' + (totalStars() + S.levelStars); }
 
@@ -945,6 +947,11 @@ function init(){
     $('#nameInput').focus();
   });
   $('#mapBack').addEventListener('click', function(){ Sound.tap(); showSubjects(); });
+  $('#backBtn').addEventListener('click', function(){
+    Sound.tap();
+    if(!$('#play').classList.contains('hide')){ renderMap(); }
+    else{ showSubjects(); }
+  });
   $('#ldNext').addEventListener('click', function(){
     $('#levelDone').classList.add('hide');
     Sound.tap();
