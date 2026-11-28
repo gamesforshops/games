@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f7a4f">
+<title>زايد.. باني الاتحاد</title>
+<style>
+:root{
+  --sand:#f7e3bd; --cream:#fffaf0; --ink:#2a2118; --muted:#7a6a55;
+  --green:#0f7a4f; --green-d:#0a5c3b; --red:#c8102e; --gold:#f2b53a;
+  --shadow:0 12px 30px rgba(120,60,10,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Tajawal","Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 400px at 80% -10%, #ffe9bf 0%, rgba(255,233,191,0) 60%),
+    linear-gradient(180deg,#ffd79a 0%,#f6b469 42%,#e9924a 100%);
+  background-attachment:fixed;
+  min-height:100dvh;
+}
+body::after{
+  content:"";position:fixed;inset:auto 0 0 0;height:34vh;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(120% 100% at 10% 100%, rgba(214,150,80,.55) 0%, rgba(214,150,80,0) 60%),
+    radial-gradient(120% 100% at 90% 100%, rgba(198,132,66,.45) 0%, rgba(198,132,66,0) 55%);
+}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:12px 14px 34px;min-height:100dvh;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;align-items:center;gap:8px;padding-top:6px}
+.pill{background:rgba(255,250,240,.85);border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;box-shadow:0 4px 12px rgba(120,60,10,.12);display:inline-flex;align-items:center;gap:6px}
+.pill.btnish{cursor:pointer}
+.spacer{flex:1}
+.card{background:var(--cream);border-radius:22px;padding:18px 16px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.75)}
+.card.tight{padding:14px}
+h1{font-size:30px;line-height:1.25;margin:6px 0 4px}
+h2{font-size:21px;margin:0 0 8px;line-height:1.3}
+h3{font-size:17px;margin:0 0 6px}
+p{font-size:17px;line-height:1.75;margin:8px 0}
+.muted{color:var(--muted);font-size:14px;line-height:1.6}
+.center{text-align:center}
+.btn{display:block;width:100%;min-height:56px;border:none;border-radius:16px;background:linear-gradient(180deg,#13945c,#0b6b41);color:#fff;font-size:19px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 6px 0 #084b2e;transition:transform .06s ease, box-shadow .06s ease;margin-top:12px}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #084b2e}
+.btn.ghost{background:#fff;color:var(--green-d);border:2px solid var(--green);box-shadow:0 5px 0 #cfe3d8}
+.btn.ghost:active{box-shadow:0 2px 0 #cfe3d8}
+.btn.gold{background:linear-gradient(180deg,#f7c455,#e0a02a);color:#3a2a06;box-shadow:0 6px 0 #b47c12}
+.btn.small{min-height:46px;font-size:16px;margin-top:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 0}
+.hero{font-size:64px;line-height:1;text-align:center;margin:6px 0 2px;filter:drop-shadow(0 6px 10px rgba(120,60,10,.25))}
+.station{display:flex;align-items:center;gap:12px;width:100%;background:var(--cream);border-radius:18px;padding:12px 14px;box-shadow:0 8px 20px rgba(120,60,10,.14);cursor:pointer;border:2px solid transparent;transition:transform .12s ease;font-family:inherit;text-align:right;color:var(--ink)}
+.station:active{transform:scale(.985)}
+.station.locked{opacity:.55;filter:grayscale(.5);cursor:not-allowed}
+.station.done{border-color:var(--green)}
+.station .ic{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:linear-gradient(180deg,#fff2d6,#ffe0ac)}
+.station .tx{flex:1;min-width:0}
+.station .tx b{display:block;font-size:17px}
+.station .tx span{font-size:13px;color:var(--muted)}
+.station .st{font-size:15px;letter-spacing:1px;white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.mcard{aspect-ratio:3/4;border-radius:14px;border:none;background:linear-gradient(160deg,#0f7a4f,#0a5c3b);color:#fff;font-size:30px;cursor:pointer;display:grid;place-items:center;font-family:inherit;box-shadow:0 5px 0 #07402a;transition:transform .15s ease}
+.mcard .back{font-size:22px;opacity:.55}
+.mcard.up{background:linear-gradient(160deg,#fff6e2,#ffe6b8);color:#2a2118;box-shadow:0 5px 0 #d8bd8a}
+.mcard.done{background:linear-gradient(160deg,#d8f3e3,#a9e3c6);box-shadow:0 5px 0 #7cc4a1;cursor:default}
+.plot{aspect-ratio:1;border-radius:14px;border:2px dashed #cbb089;background:linear-gradient(180deg,#f3dcb4,#e7c795);display:grid;place-items:center;font-size:26px;cursor:pointer;position:relative;overflow:hidden;transition:background .2s}
+.plot.hit{background:linear-gradient(180deg,#bfe8cf,#8fd6ac);border-color:#5fb886}
+.drop{position:absolute;font-size:22px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.bar{height:14px;border-radius:999px;background:#e8d5b3;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#31b37a,#0f7a4f);transition:width .25s ease}
+.build{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff6e2;border:2px solid #ecd6ad;border-radius:16px;padding:12px 6px;cursor:pointer;font-family:inherit;transition:transform .1s}
+.build:active{transform:scale(.97)}
+.build .e{font-size:30px}
+.build b{font-size:14px}
+.build .p{font-size:12px;color:var(--muted)}
+.build.full{border-color:var(--green);background:#e6f7ee}
+.coins{display:flex;gap:4px;flex-wrap:wrap;font-size:20px;min-height:26px}
+.choice{display:block;width:100%;text-align:right;background:#fff6e2;border:2px solid #ecd6ad;border-radius:16px;padding:14px;font-size:17px;font-family:inherit;line-height:1.6;margin:8px 0;cursor:pointer;color:var(--ink)}
+.choice:active{transform:scale(.99)}
+.choice.good{border-color:var(--green);background:#e6f7ee}
+.choice.bad{border-color:#e0a0a0;background:#fdeeee}
+.emirate{padding:12px 10px;border-radius:14px;border:2px solid #ecd6ad;background:#fff6e2;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
+.emirate.got{border-color:var(--green);background:#e6f7ee}
+.emirate.late{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.35)}50%{box-shadow:0 0 0 10px rgba(200,16,46,0)}}
+.flagwrap{display:flex;gap:6px;justify-content:center;margin:14px 0;direction:ltr}
+.flagbar{width:44px;height:132px;border-radius:6px;background:#fff;border:2px dashed #cbb089;display:grid;place-items:center;font-size:12px;color:#b7a184}
+.flagrows{display:flex;flex-direction:column;gap:6px}
+.flagrow{width:180px;height:40px;border-radius:6px;background:#fff;border:2px dashed #cbb089;display:grid;place-items:center;font-size:12px;color:#b7a184}
+.swatch{width:100%;height:46px;border-radius:12px;border:3px solid rgba(0,0,0,.12);cursor:pointer}
+.arena{position:relative;height:280px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#ffe9c2 0%,#f6cf95 55%,#e6b87c 100%);border:2px solid #e8cfa4;margin:10px 0}
+.oryx{position:absolute;font-size:30px;cursor:pointer;user-select:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.15))}
+.island{position:absolute;left:8px;bottom:8px;background:#0f7a4f;color:#fff;border-radius:14px;padding:6px 10px;font-size:14px;font-weight:700}
+.story{min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.story p{font-size:19px;line-height:1.85}
+.fact{background:linear-gradient(180deg,#eaf7ef,#d8efe1);border:2px solid #b6dfc6;border-radius:18px;padding:14px;margin-top:10px}
+.fact b{color:var(--green-d)}
+.src{font-size:12px;color:#5c7a68;margin-top:6px}
+.src a{color:#3f6b53}
+.badge{font-size:70px;text-align:center;margin:4px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:50}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2a2118;color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;font-weight:700;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .2s, transform .2s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+.srcline{display:block;padding:10px 0;border-bottom:1px solid #eadfc9;font-size:14px;line-height:1.6}
+.srcline a{color:#0a5c3b;word-break:break-word}
+.foot{margin-top:auto;text-align:center;font-size:12px;color:rgba(60,40,10,.55);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="conf" class="conf"></canvas>
+<div id="toast" class="toast"></div>
+<script>
+/* ============ بيانات المحطات ============ */
+const SRC = {
+  mofa:{n:"وزارة الخارجية الإماراتية - صفحة المؤسس", u:"https://www.mofa.gov.ae/en/the-uae/the-founder"},
+  uae:{n:"منصة حكومة الإمارات - مؤسسو الاتحاد", u:"https://u.ae/about-the-uae/founders-of-the-union"},
+  nla:{n:"الأرشيف والمكتبة الوطنية - قيام الاتحاد", u:"https://www.nla.ae/our-history/historical-periods/the-formation-of-the-federation/"},
+  wam:{n:"وكالة أنباء الإمارات - توحيد القوات المسلحة", u:"https://www.wam.ae/en/article/hszr5dy6-uae-armed-forces-unification-day-report"},
+  uaeu:{n:"جامعة الإمارات - تاريخ الجامعة", u:"https://www.uaeu.ac.ae/en/about/uaeuhistory.shtml"},
+  oil:{n:"ذا ناشونال - أول شحنة بترول من أبوظبي 1962", u:"https://www.thenationalnews.com/uae/the-day-abu-dhabi-set-sail-as-an-oil-nation-1.398353"},
+  oryx:{n:"ذا ناشونال - حماية المها في صير بني ياس", u:"https://www.thenationalnews.com/uae/environment/founder-s-conservation-vision-flourishes-on-sir-bani-yas-island-1.428412"},
+  bbc:{n:"بي بي سي - رحيل الشيخ زايد 2004", u:"http://news.bbc.co.uk/1/hi/world/middle_east/3975737.stm"}
+};
+
+const CH = [
+  {
+    id:"c1", icon:"🌴", year:"1918", title:"الطفل اللي في العين",
+    sub:"المحطة الأولى: الطفولة",
+    story:[
+      {t:"سنة 1918، في مدينة العين، اتولد الشيخ زايد بن سلطان آل نهيان. كان أصغر أولاد الشيخ سلطان بن زايد، حاكم أبوظبي.", s:"mofa"},
+      {t:"كبر في الصحراء. قعد مع البدو، واتعلم الصبر، وحب الأرض، وإن الكلمة الطيبة بتجمع الناس.", s:null},
+      {t:"سنة 1946، بقى ممثل الحاكم في المنطقة الشرقية (العين)، وقرب من الناس وسمع كلامهم.", s:"mofa"}
+    ],
+    fact:{t:"الشيخ زايد اتولد في العين، وكان أصغر أولاد الشيخ سلطان بن زايد. وفي 1946 بقى ممثل الحاكم في المنطقة الشرقية.", s:"mofa"},
+    game:"memory"
+  },
+  {
+    id:"c2", icon:"💧", year:"1946 - 1966", title:"أمين على الأرض",
+    sub:"المحطة الثانية: العين وأبوظبي",
+    story:[
+      {t:"زايد نجح إنه يطوّر مدينة العين في الخمسينات: زرع ومية وخدمات للناس.", s:"mofa"},
+      {t:"وفي 6 أغسطس 1966، بقى حاكم إمارة أبوظبي، بعد أخوه الشيخ شخبوط.", s:"mofa"},
+      {t:"كان رأيه إن خير البلد لازم يرجع لأهل البلد.", s:"mofa"}
+    ],
+    fact:{t:"6 أغسطس 1966: الشيخ زايد بقى حاكم أبوظبي. وقبلها كان بيطوّر العين من الخمسينات.", s:"mofa"},
+    game:"water"
+  },
+  {
+    id:"c3", icon:"🏫", year:"1962 - 1968", title:"فلوس النفط",
+    sub:"المحطة الثالثة: البناء",
+    story:[
+      {t:"سنة 1962، طلعت أول شحنة بترول من أبوظبي، من حقل أم الشيف.", s:"oil"},
+      {t:"فلوس البترول، زايد صرفها على الناس: مدارس، بيوت، مستشفيات، وطرق.", s:"mofa"},
+      {t:"وزوّد مساهمة أبوظبي في صندوق تطوير الإمارات المتصالحة، عشان الخير يوصل للكل.", s:"mofa"}
+    ],
+    fact:{t:"أول شحنة بترول من أبوظبي طلعت سنة 1962، وفلوسها اتصرفت على مدارس وبيوت ومستشفيات وطرق.", s:"mofa"},
+    game:"city"
+  },
+  {
+    id:"c4", icon:"☕", year:"1968", title:"لقاء السميح",
+    sub:"المحطة الرابعة: فكرة الاتحاد",
+    story:[
+      {t:"في 16 يناير 1968، بريطانيا أعلنت إنها هتسحب قواتها من الخليج.", s:"mofa"},
+      {t:"زايد ما استناش. راح فورًا لدبي، وقعد مع الشيخ راشد بن سعيد آل مكتوم.", s:"mofa"},
+      {t:"وفي 18 فبراير 1968، اتفقوا في السميح على اتفاقية الاتحاد بين أبوظبي ودبي، ودعوا باقي الإمارات للاجتماع.", s:"nla"}
+    ],
+    fact:{t:"18 فبراير 1968: اتفاقية الاتحاد بين أبوظبي ودبي في السميح، وكانت أول خطوة ناحية دولة واحدة.", s:"nla"},
+    game:"majlis"
+  },
+  {
+    id:"c5", icon:"🇦🇪", year:"1971 - 1972", title:"يوم الاتحاد",
+    sub:"المحطة الخامسة: الدولة",
+    story:[
+      {t:"في 2 ديسمبر 1971، ست إمارات أعلنوا قيام دولة الإمارات العربية المتحدة.", s:"mofa"},
+      {t:"الحكام اختاروا الشيخ زايد رئيسًا للدولة بالإجماع.", s:"mofa"},
+      {t:"وفي 10 فبراير 1972، انضمت رأس الخيمة، وبقت الإمارات سبعة.", s:"mofa"}
+    ],
+    fact:{t:"2 ديسمبر 1971: قيام الاتحاد بست إمارات، وانضمام رأس الخيمة في 10 فبراير 1972.", s:"mofa"},
+    game:"flag"
+  },
+  {
+    id:"c6", icon:"🦌", year:"1971 - 1976", title:"دولة قوية ورحيمة",
+    sub:"المحطة السادسة: البناء الكبير",
+    story:[
+      {t:"في 6 مايو 1976، اتوحدت القوات المسلحة البرية والبحرية والجوية تحت علم واحد وقيادة واحدة.", s:"wam"},
+      {t:"وفي نفس السنة، اتأسست جامعة الإمارات عشان الشباب يتعلم.", s:"uaeu"},
+      {t:"وسنة 1971، أمر بجمع آخر غزلان المها العربي وحمايتها في جزيرة صير بني ياس، وزرعوا آلاف الأشجار.", s:"oryx"}
+    ],
+    fact:{t:"6 مايو 1976: توحيد القوات المسلحة. وفي 1976 اتأسست جامعة الإمارات. ومن 1971 بدأت حماية المها العربي في صير بني ياس.", s:"wam"},
+    game:"oryx"
+  }
+];
+
+/* ============ الحالة ============ */
+const KEY = "zayed_game_v2";
+let S = {done:{}, stars:{}, muted:false, name:""};
+try{ const raw = localStorage.getItem(KEY); if(raw) S = Object.assign(S, JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function totalStars(){ return Object.values(S.stars).reduce((a,b)=>a+(b||0),0); }
+function unlocked(i){ return i===0 || !!S.done[CH[i-1].id]; }
+
+/* ============ أدوات ============ */
+const app = document.getElementById("app");
+function h(html){ const d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstElementChild; }
+function el(sel,root){ return (root||app).querySelector(sel); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._x); t._x=setTimeout(()=>t.classList.remove("show"),1600); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ============ الصوت (مؤثرات فقط، مفيش أي صوت مسجل) ============ */
+let AC=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended") AC.resume(); return AC; }
+function tone(freq,dur,type,vol,delay){
+  if(S.muted) return; const c=ac(); if(!c) return;
+  const t0=c.currentTime+(delay||0);
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t0);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.18,t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+0.05);
+}
+const SFX = {
+  tap(){ tone(520,.08,"triangle",.12); },
+  pop(){ tone(760,.1,"sine",.16); },
+  good(){ tone(660,.12,"sine",.16); tone(880,.14,"sine",.14,.09); },
+  bad(){ tone(220,.18,"sawtooth",.1); },
+  coin(){ tone(980,.07,"square",.1); tone(1320,.09,"square",.09,.06); },
+  win(){ [523,659,784,1046].forEach((f,i)=>tone(f,.22,"sine",.16,i*.11)); },
+  whoosh(){ tone(300,.25,"sine",.08); }
+};
+
+/* ============ كونفيتي ============ */
+const conf = document.getElementById("conf");
+function confetti(n){
+  const ctx = conf.getContext("2d");
+  const W = conf.width = innerWidth, H = conf.height = innerHeight;
+  const cols = ["#0f7a4f","#f2b53a","#c8102e","#ffffff","#111111","#31b37a"];
+  const parts = Array.from({length:n||90},()=>({
+    x: W/2 + (Math.random()-.5)*W*.6, y: H*.35 + (Math.random()-.5)*80,
+    vx:(Math.random()-.5)*9, vy:-Math.random()*11-3, g:.28+Math.random()*.15,
+    s:5+Math.random()*7, c:cols[Math.floor(Math.random()*cols.length)], r:Math.random()*6
+  }));
+  let frames=0;
+  (function loop(){
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.r+=.15;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c;
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*1.6); ctx.restore(); });
+    frames++;
+    if(frames<150) requestAnimationFrame(loop); else ctx.clearRect(0,0,W,H);
+  })();
+}
+
+/* ============ الهيدر ============ */
+function hud(){
+  return `<div class="hud">
+    <div class="pill">⭐ <span id="starCount">${totalStars()}</span></div>
+    <div class="pill btnish" id="muteBtn">${S.muted?"🔇":"🔊"}</div>
+    <div class="spacer"></div>
+    <div class="pill btnish" id="homeBtn">🏠 الرئيسية</div>
+  </div>`;
+}
+function wireHud(){
+  const m=el("#muteBtn"); if(m) m.onclick=()=>{ S.muted=!S.muted; save(); m.textContent=S.muted?"🔇":"🔊"; if(!S.muted) SFX.tap(); };
+  const hb=el("#homeBtn"); if(hb) hb.onclick=()=>{ SFX.tap(); screenHome(); };
+}
+
+/* ============ الشاشات ============ */
+function screenHome(){
+  app.innerHTML = `
+    ${hud()}
+    <div class="card center" style="margin-top:6px">
+      <div class="hero">🦅</div>
+      <h1>زايد.. باني الاتحاد</h1>
+      <p class="muted" style="margin-top:0">رحلة مع شاهين الصقر عبر ست محطات: من طفل في العين، لحد دولة الإمارات.</p>
+      <p style="font-size:16px;line-height:1.7">كل محطة فيها حكاية، ولعبة صغيرة، ومعلومة موثقة بمصدرها.</p>
+      <button class="btn" id="startBtn">يلا نبدأ الرحلة</button>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost small" id="srcBtn">المصادر</button>
+        <button class="btn ghost small" id="resetBtn">العب من الأول</button>
+      </div>
+    </div>
+    <div class="foot">صُنعت بحب للأطفال · المصادر مذكورة في كل محطة</div>`;
+  wireHud();
+  el("#startBtn").onclick=()=>{ SFX.whoosh(); screenMap(); };
+  el("#srcBtn").onclick=()=>{ SFX.tap(); screenSources(); };
+  el("#resetBtn").onclick=()=>{ if(confirm("تأكد إنك عايز تبدأ من الأول؟")){ S={done:{},stars:{},muted:S.muted,name:""}; save(); screenHome(); } };
+}
+
+function screenMap(){
+  const stations = CH.map((c,i)=>{
+    const done = !!S.done[c.id], open = unlocked(i);
+    return `<button type="button" class="station ${done?"done":""} ${open?"":"locked"}" data-i="${i}" aria-label="${c.title} - ${c.year}">
+      <div class="ic">${open?c.icon:"🔒"}</div>
+      <div class="tx"><b>${c.title}</b><span>${c.year} · ${c.sub}</span></div>
+      <div class="st">${done?("⭐".repeat(S.stars[c.id]||1)):""}</div>
+    </button>`;
+  }).join("");
+  const allDone = CH.every(c=>S.done[c.id]);
+  app.innerHTML = `
+    ${hud()}
+    <div class="card tight" style="display:flex;align-items:center;gap:10px">
+      <div style="font-size:34px">🦅</div>
+      <div><b style="font-size:16px">خريطة الرحلة</b><div class="muted">اختار المحطة اللي عليها الدور</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">${stations}</div>
+    ${allDone?`<button class="btn gold" id="finalBtn">استلم شهادة باني الاتحاد 🏅</button>`:``}`;
+  wireHud();
+  app.querySelectorAll(".station").forEach(s=>{
+    s.onclick=()=>{
+      const i=+s.dataset.i;
+      if(!unlocked(i)){ toast("خلّص المحطة اللي قبلها الأول"); SFX.bad(); return; }
+      SFX.tap(); screenStory(i,0);
+    };
+  });
+  const fb=el("#finalBtn"); if(fb) fb.onclick=()=>{ SFX.win(); screenFinale(); };
+}
+
+function screenStory(i, step){
+  const c = CH[i];
+  if(step >= c.story.length){ startGame(i); return; }
+  const card = c.story[step];
+  app.innerHTML = `
+    ${hud()}
+    <div class="card tight">
+      <div class="muted">${c.sub} · ${c.year}</div>
+      <h2>${c.icon} ${c.title}</h2>
+      <div class="story"><p>${esc(card.t)}</p></div>
+      <div class="muted" style="display:flex;justify-content:space-between">
+        <span>${step+1} / ${c.story.length}</span>
+        ${card.s?`<span>مصدر: ${SRC[card.s].n.split(" - ")[0]}</span>`:``}
+      </div>
+      <button class="btn" id="nextBtn">${step===c.story.length-1?"ندخل اللعبة":"كمّل"}</button>
+    </div>`;
+  wireHud();
+  el("#nextBtn").onclick=()=>{ SFX.tap(); screenStory(i, step+1); };
+}
+
+function screenFact(i, stars){
+  const c = CH[i];
+  S.stars[c.id] = Math.max(S.stars[c.id]||0, stars);
+  S.done[c.id] = true; save();
+  const nextOpen = i+1 < CH.length;
+  app.innerHTML = `
+    ${hud()}
+    <div class="card center">
+      <div style="font-size:44px">${stars>=3?"🏆":stars===2?"🥇":"🥈"}</div>
+      <h2>تمام يا بطل!</h2>
+      <div class="fact" style="text-align:right">
+        <b>معلومة موثقة:</b>
+        <p style="margin:6px 0;font-size:16px">${esc(c.fact.t)}</p>
+        <div class="src">المصدر: <a href="${SRC[c.fact.s].u}" target="_blank" rel="noopener">${SRC[c.fact.s].n}</a></div>
+      </div>
+      <div style="font-size:22px;margin-top:10px">${"⭐".repeat(stars)}</div>
+      <button class="btn" id="mapBtn">${nextOpen?"المحطة اللي بعدها ➜":"شوف الخريطة"}</button>
+      ${nextOpen?`<button class="btn ghost small" id="mapBtn2">رجوع للخريطة</button>`:``}
+    </div>`;
+  wireHud();
+  el("#mapBtn").onclick=()=>{ SFX.tap(); if(nextOpen) screenStory(i+1,0); else screenMap(); };
+  const m2=el("#mapBtn2"); if(m2) m2.onclick=()=>{ SFX.tap(); screenMap(); };
+}
+
+function screenFinale(){
+  app.innerHTML = `
+    ${hud()}
+    <div class="card center">
+      <div class="badge">🏅</div>
+      <h1 style="font-size:26px">باني الاتحاد</h1>
+      <p>خلصت الرحلة كلها، وجمعت <b>${totalStars()}</b> نجمة من ${CH.length*3}.</p>
+      <div class="fact" style="text-align:right">
+        <b>آخر محطة:</b>
+        <p style="margin:6px 0;font-size:16px">في 2 نوفمبر 2004، رحل الشيخ زايد وعمره 86 سنة. ساب دولة متحدة، ومدارس وجامعات، وأرض خضراء، وحب في قلوب الناس.</p>
+        <div class="src">المصدر: <a href="${SRC.bbc.u}" target="_blank" rel="noopener">${SRC.bbc.n}</a></div>
+      </div>
+      <p style="font-size:16px">زي ما وحّد الإمارات، إحنا كمان نقدر نجمع الناس حوالينا بالكلمة الطيبة.</p>
+      <button class="btn gold" id="againBtn">العب تاني</button>
+      <button class="btn ghost small" id="srcBtn2">المصادر كاملة</button>
+    </div>`;
+  wireHud();
+  el("#againBtn").onclick=()=>{ SFX.tap(); screenMap(); };
+  el("#srcBtn2").onclick=()=>{ SFX.tap(); screenSources(); };
+  confetti(140); SFX.win();
+}
+
+function screenSources(){
+  const rows = Object.values(SRC).map(s=>`<span class="srcline"><b>${s.n}</b><br><a href="${s.u}" target="_blank" rel="noopener">${s.u}</a></span>`).join("");
+  app.innerHTML = `
+    ${hud()}
+    <div class="card">
+      <h2>📚 المصادر</h2>
+      <p class="muted">كل معلومة في اللعبة مأخوذة من المصادر دي. اضغط على أي رابط تقرأ الأصل.</p>
+      ${rows}
+      <button class="btn ghost" id="backBtn" style="margin-top:14px">رجوع</button>
+    </div>`;
+  wireHud();
+  el("#backBtn").onclick=()=>{ SFX.tap(); screenHome(); };
+}
+
+/* ============ الألعاب ============ */
+let timers=[];
+function stopTimers(){ timers.forEach(t=>{ clearTimeout(t); clearInterval(t); }); timers=[]; }
+function later(fn,ms){ const id=setTimeout(fn,ms); timers.push(id); return id; }
+function every(fn,ms){ const id=setInterval(fn,ms); timers.push(id); return id; }
+
+function startGame(i){
+  stopTimers();
+  const kind = CH[i].game;
+  if(kind==="memory") return gameMemory(i);
+  if(kind==="water")  return gameWater(i);
+  if(kind==="city")   return gameCity(i);
+  if(kind==="majlis") return gameMajlis(i);
+  if(kind==="flag")   return gameFlag(i);
+  if(kind==="oryx")   return gameOryx(i);
+}
+
+/* ---- 1) لعبة الذاكرة ---- */
+function gameMemory(i){
+  const items=["🦅","🌴","⛺","🦌","☕","🌧️"];
+  const deck=shuffle(items.concat(items));
+  let first=null, lock=false, moves=0, found=0;
+  app.innerHTML = `${hud()}
+    <div class="card">
+      <h2>لعبة الذاكرة 🧠</h2>
+      <p class="muted">اقلب الكروت ولاقي كل صورة وشريكتها. دي حاجات من حياة الصحراء اللي زايد اتعلم منها.</p>
+      <div class="grid3" id="mg"></div>
+      <div class="muted center" id="mv">الحركات: 0</div>
+    </div>`;
+  wireHud();
+  const grid=el("#mg"), mv=el("#mv");
+  deck.forEach(it=>{
+    const b=document.createElement("button");
+    b.className="mcard"; b.dataset.v=it; b.innerHTML='<span class="back">✦</span>';
+    b.onclick=()=>{
+      if(lock || b.classList.contains("up") || b.classList.contains("done")) return;
+      b.classList.add("up"); b.textContent=it; SFX.pop();
+      if(!first){ first=b; return; }
+      moves++; mv.textContent="الحركات: "+moves;
+      if(first.dataset.v===b.dataset.v){
+        first.classList.add("done"); b.classList.add("done");
+        first.textContent=it; b.textContent=it;
+        first=null; found++; SFX.good();
+        if(found===items.length){
+          const stars = moves<=9?3:moves<=13?2:1;
+          later(()=>{ confetti(80); SFX.win(); screenFact(i,stars); },600);
+        }
+      } else {
+        lock=true; const a=first; first=null; SFX.bad();
+        later(()=>{ a.classList.remove("up"); a.innerHTML='<span class="back">✦</span>'; b.classList.remove("up"); b.innerHTML='<span class="back">✦</span>'; lock=false; },750);
+      }
+    };
+    grid.appendChild(b);
+  });
+}
+
+/* ---- 2) اسقِ الواحة ---- */
+function gameWater(i){
+  const NEED=12, TIME=32;
+  let count=0, left=TIME;
+  app.innerHTML = `${hud()}
+    <div class="card">
+      <h2>اسقِ الواحة 💧</h2>
+      <p class="muted">اضغط على قطرة المية بسرعة قبل ما تختفي. اجمع ${NEED} قطرة عشان الواحة تخضر.</p>
+      <div class="grid3" id="plots"></div>
+      <div class="bar"><i id="wbar"></i></div>
+      <div class="muted center" id="wcount">0 / ${NEED} · الوقت: ${TIME}</div>
+    </div>`;
+  wireHud();
+  const plotsEl=el("#plots"), bar=el("#wbar"), cnt=el("#wcount");
+  const plots=[];
+  for(let k=0;k<9;k++){
+    const p=document.createElement("div");
+    p.className="plot"; p.textContent="🌱";
+    p.onclick=()=>{
+      if(!p._drop) return;
+      p._drop.remove(); p._drop=null; count++; SFX.pop();
+      p.classList.add("hit");
+      bar.style.width=Math.min(100,count/NEED*100)+"%";
+      cnt.textContent=count+" / "+NEED+" · الوقت: "+left;
+      if(count>=NEED){ stopTimers(); confetti(70); SFX.win(); screenFact(i,3); }
+    };
+    plotsEl.appendChild(p); plots.push(p);
+  }
+  every(()=>{
+    left--; if(!document.getElementById("wcount")) return;
+    cnt.textContent=count+" / "+NEED+" · الوقت: "+left;
+    if(left<=0){ stopTimers(); confetti(30); SFX.win(); screenFact(i, count>=NEED-3?2:1); }
+  },1000);
+  every(()=>{
+    if(!document.getElementById("plots")) return;
+    const free=plots.filter(p=>!p._drop);
+    if(!free.length) return;
+    const p=free[Math.floor(Math.random()*free.length)];
+    const d=document.createElement("span"); d.className="drop"; d.textContent="💧";
+    p.appendChild(d); p._drop=d;
+    later(()=>{ if(p._drop===d){ d.remove(); p._drop=null; } },1000);
+  },620);
+}
+
+/* ---- 3) ابني المدينة ---- */
+function gameCity(i){
+  const buildings=[
+    {e:"🏫",n:"مدرسة",d:"عشان الأطفال يتعلموا"},
+    {e:"🏥",n:"مستشفى",d:"عشان الناس تتعالج"},
+    {e:"🏠",n:"بيوت",d:"عشان الناس تسكن"},
+    {e:"🛣️",n:"طرق",d:"عشان البلد تتوصل"}
+  ];
+  let coins=8;
+  app.innerHTML = `${hud()}
+    <div class="card">
+      <h2>فلوس النفط 🪙</h2>
+      <p class="muted">معاك ٨ عملات. كل مشروع بياخد عملتين. اضغط على المشروع عشان تبنيه.</p>
+      <div class="coins" id="coins"></div>
+      <div class="grid2" id="bs"></div>
+      <div class="muted center" id="cmsg">اختار مشروع تبدأ بيه</div>
+    </div>`;
+  wireHud();
+  const coinsEl=el("#coins"), bs=el("#bs"), msg=el("#cmsg");
+  function drawCoins(){ coinsEl.innerHTML = "🪙".repeat(coins) || "—"; }
+  const cards = buildings.map(b=>{
+    const d=document.createElement("button");
+    d.className="build"; d.innerHTML=`<span class="e">${b.e}</span><b>${b.n}</b><span class="p">0 / 2</span>`;
+    d.onclick=()=>{
+      if(d.classList.contains("full")) return;
+      if(coins<2){ toast("مفيش عملات كفاية"); SFX.bad(); return; }
+      coins-=2; d._p=(d._p||0)+1;
+      d.querySelector(".p").textContent=d._p+" / 2";
+      SFX.coin(); drawCoins();
+      if(d._p>=2){ d.classList.add("full"); d.querySelector(".p").textContent="تم ✔"; SFX.good(); }
+      msg.textContent = d._p>=2 ? ("تم بناء "+b.n+" — "+b.d) : ("بدأت "+b.n+" — "+b.d);
+      if(buildings.every((_,k)=>cards[k].classList.contains("full"))){
+        stopTimers(); confetti(90); SFX.win();
+        later(()=>screenFact(i, coins>=2?3:coins>=1?2:1),700);
+      }
+    };
+    bs.appendChild(d); return d;
+  });
+  drawCoins();
+}
+
+/* ---- 4) مجلس السميح ---- */
+function gameMajlis(i){
+  const steps=[
+    {
+      q:"سنة 1968: بريطانيا أعلنت إنها هتسحب قواتها من الخليج. تعمل إيه؟",
+      opts:[
+        {t:"نستنى ونشوف اللي هيحصل", ok:false, r:"الانتظار كان ممكن يضيّع الفرصة."},
+        {t:"نروح فورًا لدبي ونتكلم مع الشيخ راشد", ok:true, r:"وده اللي حصل فعلًا: في 16 يناير 1968 راح زايد لدبي واتكلم مع الشيخ راشد."},
+        {t:"كل إمارة تكمل لوحدها", ok:false, r:"التفرق مش هيحمي حد."}
+      ]
+    },
+    {
+      q:"في السميح: بين أبوظبي ودبي خلاف قديم على الحدود. تعمل إيه؟",
+      opts:[
+        {t:"نتفق على الحدود، ونتفق كمان على الاتحاد", ok:true, r:"18 فبراير 1968: اتفاقية الاتحاد في السميح بين أبوظبي ودبي."},
+        {t:"نأجل الحدود ونعمل اتحاد على الورق بس", ok:false, r:"الثقة محتاجة اتفاق واضح."},
+        {t:"نسيب الموضوع لطرف تالت", ok:false, r:"القرار كان لازم ييجي من الحكام نفسهم."}
+      ]
+    },
+    {
+      q:"سنة 1971: البحرين وقطر انسحبوا من فكرة الاتحاد. تعمل إيه؟",
+      opts:[
+        {t:"نلغي الفكرة خالص", ok:false, r:"كان ممكن تضيع كل سنين الشغل."},
+        {t:"نستنى عشر سنين كمان", ok:false, r:"الفراغ كان خطر."},
+        {t:"نكمّل بالإمارات الست ونعلن الاتحاد في 2 ديسمبر 1971", ok:true, r:"وده اللي حصل: ست إمارات أعلنوا الاتحاد، وانضمت رأس الخيمة في 10 فبراير 1972."}
+      ]
+    }
+  ];
+  let idx=0, score=0;
+  function draw(){
+    if(idx>=steps.length){ confetti(90); SFX.win(); screenFact(i, score===3?3:score===2?2:1); return; }
+    const st=steps[idx];
+    app.innerHTML = `${hud()}
+      <div class="card">
+        <div class="muted">مجلس السميح · قرار ${idx+1} من ${steps.length}</div>
+        <h2>☕ قرارك إيه؟</h2>
+        <p>${esc(st.q)}</p>
+        <div id="opts"></div>
+        <div class="muted" id="fb"></div>
+      </div>`;
+    wireHud();
+    const box=el("#opts"), fb=el("#fb");
+    st.opts.forEach(o=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.textContent=o.t;
+      b.onclick=()=>{
+        if(box.dataset.locked) return;
+        box.dataset.locked="1";
+        b.classList.add(o.ok?"good":"bad");
+        fb.innerHTML = (o.ok?"✅ ":"💡 ")+esc(o.r);
+        if(o.ok){ score++; SFX.good(); } else { SFX.bad(); }
+        later(()=>{ idx++; draw(); }, 1900);
+      };
+      box.appendChild(b);
+    });
+  }
+  draw();
+}
+
+/* ---- 5) الاتحاد والعلم ---- */
+function gameFlag(i){
+  const emirates=["أبوظبي","دبي","الشارقة","عجمان","أم القيوين","الفجيرة","رأس الخيمة"];
+  let got=0;
+  function step1(){
+    app.innerHTML = `${hud()}
+      <div class="card">
+        <h2>اجمع الإمارات 🤝</h2>
+        <p class="muted">اضغط على كل إمارة عشان تدخل الاتحاد. خد بالك: واحدة منهم جت متأخرة!</p>
+        <div class="grid2" id="ems"></div>
+        <div class="muted center" id="emc">0 / 7</div>
+      </div>`;
+    wireHud();
+    const box=el("#ems"), c=el("#emc");
+    emirates.forEach(name=>{
+      const b=document.createElement("button");
+      b.className="emirate"; b.textContent=name;
+      b.onclick=()=>{
+        if(b.classList.contains("got")) return;
+        b.classList.add("got"); got++; c.textContent=got+" / 7"; SFX.pop();
+        if(name==="رأس الخيمة"){
+          toast("رأس الخيمة انضمت في 10 فبراير 1972");
+          b.textContent="رأس الخيمة ✓ 1972";
+        }
+        if(got>=7){ stopTimers(); later(step2, 500); }
+        else if(got===6){ const rk=[...box.children].find(x=>x.textContent.indexOf("رأس الخيمة")===0); if(rk) rk.classList.add("late"); }
+      };
+      box.appendChild(b);
+    });
+  }
+  function step2(){
+    const order=["red","green","white","black"];
+    const labels={red:"أحمر",green:"أخضر",white:"أبيض",black:"أسود"};
+    let at=0;
+    app.innerHTML = `${hud()}
+      <div class="card">
+        <h2>ارفع علم الاتحاد 🇦🇪</h2>
+        <p class="muted">ركّب العلم: العمود الأحمر على الجنب الأول، وبعده الشرائط من فوق لتحت.</p>
+        <div class="flagwrap">
+          <div class="flagbar" id="s0">؟</div>
+          <div class="flagrows">
+            <div class="flagrow" id="s1">؟</div>
+            <div class="flagrow" id="s2">؟</div>
+            <div class="flagrow" id="s3">؟</div>
+          </div>
+        </div>
+        <div class="grid2" id="pal"></div>
+        <div class="muted center" id="fmsg">اختار اللون الأول</div>
+      </div>`;
+    wireHud();
+    const pal=el("#pal"), msg=el("#fmsg");
+    shuffle(order.slice()).forEach(k=>{
+      const b=document.createElement("button");
+      b.className="swatch"; b.style.background=({red:"#c8102e",green:"#0f7a4f",white:"#ffffff",black:"#111111"})[k];
+      b.setAttribute("aria-label",labels[k]);
+      b.onclick=()=>{
+        if(at>=4) return;
+        if(k===order[at]){
+          const slot=el("#s"+at); slot.style.background=b.style.background; slot.style.borderStyle="solid";
+          slot.textContent=""; at++; SFX.pop();
+          msg.textContent = at<4 ? "كويس! اختار اللي بعده" : "العلم كامل!";
+          if(at>=4){ confetti(90); SFX.win(); later(()=>screenFact(i,3),900); }
+        } else { SFX.bad(); msg.textContent="مش ده الترتيب. جرّب تاني 🙂"; }
+      };
+      pal.appendChild(b);
+    });
+  }
+  step1();
+}
+
+/* ---- 6) أنقذ المها ---- */
+function gameOryx(i){
+  const TIME=26, NEED=6;
+  let saved=0, left=TIME;
+  app.innerHTML = `${hud()}
+    <div class="card">
+      <h2>أنقذ المها 🦌</h2>
+      <p class="muted">اضغط على غزال المها بسرعة وانقله لجزيرة صير بني ياس. محتاجين ${NEED}.</p>
+      <div class="arena" id="arena"><div class="island">🏝️ صير بني ياس <b id="oc">0</b></div></div>
+      <div class="bar"><i id="obar"></i></div>
+      <div class="muted center" id="ot">الوقت: ${TIME}</div>
+    </div>`;
+  wireHud();
+  const arena=el("#arena"), oc=el("#oc"), obar=el("#obar"), ot=el("#ot");
+  function spawn(){
+    if(!document.getElementById("arena")) return;
+    const d=document.createElement("div");
+    d.className="oryx"; d.textContent="🦌";
+    d.style.top=(14+Math.random()*180)+"px";
+    d.style.left="-46px";
+    arena.appendChild(d);
+    requestAnimationFrame(()=>{
+      d.style.transition="left 3.6s linear";
+      d.style.left="112%";
+    });
+    d.onclick=(ev)=>{
+      ev.stopPropagation();
+      if(d.dataset.done) return;
+      d.dataset.done="1"; d.remove(); saved++; SFX.good();
+      oc.textContent=saved; obar.style.width=Math.min(100,saved/NEED*100)+"%";
+      if(saved>=NEED){ stopTimers(); confetti(90); SFX.win(); later(()=>screenFact(i,3),700); }
+    };
+    later(()=>{ if(d.parentNode) d.remove(); },3700);
+  }
+  every(spawn, 700);
+  every(()=>{
+    left--; if(!document.getElementById("ot")) return;
+    ot.textContent="الوقت: "+left;
+    if(left<=0){ stopTimers(); SFX.win(); screenFact(i, saved>=NEED?3:saved>=NEED-2?2:1); }
+  },1000);
+  spawn();
+}
+
+/* ============ تشغيل ============ */
+[["screenHome"],["screenMap"],["screenStory"],["screenFact"],["screenFinale"],["screenSources"]].forEach(([n])=>{
+  const orig=window[n];
+  window[n]=function(){ stopTimers(); return orig.apply(null, arguments); };
+});
+screenHome();
+</script>
+</body>
+</html>
