@@ -1067,7 +1067,7 @@ function showRoundC(){
   $('#qTxt').textContent = en ? 'Complete the word:' : 'كمّل الكلمة:';
   var w = stripDia(L.word);
   var blanked = (en ? '_' : 'ـ') + w.slice(1);
-  $('#wordTxt').innerHTML = '<b>' + blanked + '</b><small>' + (en ? L.wsmall : L.word) + '</small>';
+  $('#wordTxt').innerHTML = '<b>' + blanked + '</b><small>' + (en ? L.wsmall : 'بصّ على الصورة واسمع') + '</small>';
   var others = shuffle(poolOthers()).slice(0,2);
   var opts = shuffle([L].concat(others));
   var box = $('#opts'); box.innerHTML = '';
