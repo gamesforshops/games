@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>لعبة 5G Store: اصطاد الموبايلات</title>
+<meta name="description" content="لعبة سريعة من محل 5G Store: لمّ الموبايلات قبل ما تقع، وخليك بعيد عن المكسور.">
+<meta property="og:title" content="لعبة 5G Store: اصطاد الموبايلات">
+<meta property="og:description" content="لعبة سريعة من محل 5G Store: لمّ الموبايلات قبل ما تقع، وخليك بعيد عن المكسور.">
+<meta property="og:image" content="cover-5gstore.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #0b1e3a;
+    font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .wrap { width: 100%; max-width: 480px; padding: 16px 14px 32px; }
+  header { text-align: center; margin-bottom: 12px; }
+  .logo {
+    font-size: 30px; font-weight: 900; letter-spacing: 1px;
+    color: #38bdf8; margin: 6px 0 2px;
+  }
+  .logo span { color: #fff; }
+  header p { margin: 4px 0 0; color: #b8d4ee; font-size: 14px; line-height: 1.7; }
+  .cover { width: 100%; border-radius: 16px; display: block; margin: 12px 0; border: 1px solid rgba(56,189,248,.3); }
+  .hud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-bottom: 10px; }
+  .pill {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(56,189,248,.35);
+    border-radius: 999px; padding: 6px 12px;
+    font-size: 14px; font-weight: 700; white-space: nowrap;
+  }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,.35); }
+  canvas { display: block; touch-action: none; width: 100%; }
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; text-align: center; padding: 24px;
+    background: rgba(7,18,38,.85);
+  }
+  .overlay.hidden { display: none; }
+  .big { margin: 0; font-size: 26px; font-weight: 800; }
+  .small { margin: 0; font-size: 15px; line-height: 1.8; color: #d7e6f5; max-width: 320px; }
+  .score { margin: 0; font-size: 40px; font-weight: 800; color: #38bdf8; }
+  .record { margin: 0; font-size: 16px; font-weight: 700; color: #fbbf24; }
+  .btn {
+    margin-top: 6px; font: inherit; font-size: 18px; font-weight: 700;
+    color: #062033; background: #38bdf8; border: none; border-radius: 999px;
+    padding: 12px 34px; min-height: 48px; cursor: pointer;
+  }
+  .btn:active { transform: scale(.97); }
+  footer { text-align: center; color: #7fa8cc; font-size: 13px; margin-top: 16px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">5G <span>STORE</span></div>
+    <p>لعبة اصطاد الموبايلات: لمّ الموبايلات قبل ما تقع، وخليك بعيد عن المكسور. عدّي المستوى 3 ولك جائزة من المحل!</p>
+  </header>
+  <img class="cover" src="cover-5gstore.png" alt="غلاف لعبة 5G Store">
+  <div class="hud">
+    <span class="pill">النقاط: <b id="score">0</b></span>
+    <span class="pill">المستوى: <b id="level">1</b></span>
+    <span class="pill" id="lives">❤️❤️❤️</span>
+    <span class="pill">أحسن نتيجة: <b id="best">0</b></span>
+  </div>
+  <div class="stage">
+    <canvas id="game" aria-label="لعبة اصطاد الموبايلات"></canvas>
+    <div class="overlay" id="overlay"></div>
+  </div>
+  <footer>لعبة مقدمة من محل 5G Store 📱<br>شارك اللينك مع صحابك وشوف مين يجيب أعلى نتيجة.</footer>
+</div>
+<script>
+(function () {
+  // ====== إعدادات قابلة للتعديل ======
+  // الجائزة: لسه محتاجة تأكيد المحل. غيّر النص هنا لما المحل يحدد الجائزة.
+  var GIFT_LEVEL = 3;          // المستوى اللي يكسب عنده اللاعب الجائزة
+  var GIFT_TEXT = 'جائزة من 5G Store — تفاصيل الجائزة هتتأكد من إدارة المحل قريب';
+  var POINTS_PER_LEVEL = 100;  // كل كام نقطة يطلع مستوى
+  // ===================================
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+  var overlay = document.getElementById('overlay');
+  var scoreEl = document.getElementById('score');
+  var levelEl = document.getElementById('level');
+  var livesEl = document.getElementById('lives');
+  var bestEl = document.getElementById('best');
+
+  var H = 460, W = 320;
+  var phase = 'ready'; // ready | playing | paused | over
+  var score = 0, lives = 3;
+  var giftWon = false;
+  var levelFlash = 0;
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('fiveg-best') || '0', 10) || 0; } catch (e) {}
+  bestEl.textContent = best;
+
+  var items = [], basketX = 0.5, lastSpawn = 0, lastTime = 0, flash = 0;
+  var rafId = 0, rafActive = false;
+
+  var KINDS = [
+    { kind: 'phone', emoji: '📱', weight: 70 },
+    { kind: 'bonus', emoji: '🎧', weight: 18 },
+    { kind: 'broken', emoji: '💥', weight: 12 }
+  ];
+  function hazardWeight(level) { return Math.min(32, 12 + (level - 1) * 4); }
+  function pickKind(level) {
+    var hz = hazardWeight(level);
+    var total = KINDS[0].weight + KINDS[1].weight + hz;
+    var r = Math.random() * total;
+    if ((r -= KINDS[0].weight) <= 0) return KINDS[0];
+    if ((r -= KINDS[1].weight) <= 0) return KINDS[1];
+    return KINDS[2];
+  }
+  function levelOf(s) { return 1 + Math.floor(s / POINTS_PER_LEVEL); }
+
+  function resize() {
+    W = Math.max(280, canvas.parentElement.clientWidth);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#0b1e3a');
+    grad.addColorStop(1, '#123a6b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(56,189,248,0.18)';
+    ctx.lineWidth = 3;
+    for (var i = 1; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.arc(W / 2, H + 60, 120 + i * 70, Math.PI, 2 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(56,189,248,0.9)';
+    ctx.font = 'bold 20px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.globalAlpha = 0.35;
+    ctx.fillText('5G', W / 2, 60);
+    ctx.globalAlpha = 1;
+    if (flash > 0) {
+      ctx.fillStyle = 'rgba(239,68,68,' + (0.25 * flash) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      ctx.font = it.size + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(it.emoji, it.x, it.y);
+    }
+    var bw = 84;
+    var bx = Math.min(Math.max(basketX, bw / 2 / W), 1 - bw / 2 / W) * W;
+    ctx.font = '52px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🧺', bx, H - 44);
+    if (levelFlash > 0) {
+      ctx.globalAlpha = Math.min(1, levelFlash);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 34px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('المستوى ' + levelOf(score) + '!', W / 2, H / 2 - 30);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function saveBest() {
+    if (score > best) {
+      best = score;
+      bestEl.textContent = best;
+      try { localStorage.setItem('fiveg-best', String(best)); } catch (e) {}
+    }
+  }
+
+  function showOverlay(html, btnAction) {
+    overlay.innerHTML = html;
+    overlay.classList.remove('hidden');
+    overlay.querySelector('.btn').addEventListener('click', btnAction);
+  }
+
+  function runLoop(t) {
+    rafActive = false;
+    loop(t);
+  }
+  function resume() {
+    overlay.classList.add('hidden');
+    phase = 'playing';
+    lastTime = performance.now();
+    if (!rafActive) { rafActive = true; rafId = requestAnimationFrame(runLoop); }
+  }
+
+  function giftPause() {
+    phase = 'paused';
+    giftWon = true;
+    saveBest();
+    showOverlay(
+      '<p class="big">مبروك! عديت المستوى ' + GIFT_LEVEL + ' 🎉</p>' +
+      '<p class="record">🎁 ' + GIFT_TEXT + '</p>' +
+      '<button type="button" class="btn">كمّل اللعب ▶</button>',
+      resume
+    );
+  }
+
+  function endGame() {
+    phase = 'over';
+    var isRecord = score > 0 && score >= best;
+    saveBest();
+    showOverlay(
+      '<p class="big">خلصت اللعبة!</p>' +
+      '<p class="score">' + score + ' نقطة</p>' +
+      '<p class="small">وصلت للمستوى ' + levelOf(score) + '.</p>' +
+      (giftWon ? '<p class="record">🎁 ' + GIFT_TEXT + '</p>' : '<p class="small">عدّي المستوى ' + GIFT_LEVEL + ' ولك جائزة من المحل!</p>') +
+      (isRecord ? '<p class="record">🏆 رقم قياسي جديد!</p>' : '') +
+      '<button type="button" class="btn">العب تاني 🔁</button>',
+      start
+    );
+  }
+
+  function loop(t) {
+    if (phase !== 'playing') { draw(); return; }
+    rafActive = true;
+    rafId = requestAnimationFrame(runLoop);
+    var dt = Math.min(0.05, (t - lastTime) / 1000 || 0);
+    lastTime = t;
+    if (flash > 0) flash = Math.max(0, flash - dt * 2);
+    if (levelFlash > 0) levelFlash = Math.max(0, levelFlash - dt * 0.8);
+    var level = levelOf(score);
+    var speedFactor = 1 + (level - 1) * 0.35;
+    var spawnEvery = Math.max(0.32, 0.95 - (level - 1) * 0.13);
+    if (t - lastSpawn > spawnEvery * 1000) {
+      lastSpawn = t;
+      var k = pickKind(level);
+      items.push({
+        x: 30 + Math.random() * (W - 60),
+        y: -30,
+        speed: (120 + Math.random() * 60) * speedFactor,
+        kind: k.kind,
+        emoji: k.emoji,
+        size: k.kind === 'broken' ? 40 : 44
+      });
+    }
+    var bw = 84;
+    var bx = Math.min(Math.max(basketX, bw / 2 / W), 1 - bw / 2 / W) * W;
+    var by = H - 44;
+    items = items.filter(function (it) {
+      it.y += it.speed * dt;
+      var caught = it.y > by - 34 && it.y < by + 26 && Math.abs(it.x - bx) < bw / 2 + 14;
+      if (caught) {
+        if (it.kind === 'broken') {
+          lives--;
+          flash = 1;
+          livesEl.textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
+          if (lives <= 0) { endGame(); return false; }
+        } else {
+          var before = levelOf(score);
+          score += it.kind === 'bonus' ? 20 : 10;
+          scoreEl.textContent = score;
+          var after = levelOf(score);
+          if (after !== before) {
+            levelEl.textContent = after;
+            levelFlash = 1.6;
+          }
+          if (score > best) bestEl.textContent = score;
+          if (!giftWon && after >= GIFT_LEVEL) { giftPause(); return false; }
+        }
+        return false;
+      }
+      return it.y <= H + 40;
+    });
+    draw();
+  }
+
+  function start() {
+    score = 0; lives = 3; giftWon = false;
+    items = []; lastSpawn = 0; flash = 0; levelFlash = 0;
+    scoreEl.textContent = '0';
+    levelEl.textContent = '1';
+    livesEl.textContent = '❤️❤️❤️';
+    bestEl.textContent = best;
+    resume();
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    var rect = canvas.getBoundingClientRect();
+    basketX = (e.clientX - rect.left) / rect.width;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    var rect = canvas.getBoundingClientRect();
+    basketX = (e.clientX - rect.left) / rect.width;
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') basketX = Math.max(0, basketX - 0.06);
+    if (e.key === 'ArrowRight') basketX = Math.min(1, basketX + 0.06);
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  showOverlay(
+    '<p class="big">📱 اصطاد الموبايلات</p>' +
+    '<p class="small">حرّك السلة يمين وشمال بصباعك (أو بالأسهم من الكيبورد) ولمّ الموبايلات والسماعات. الموبايل المكسور 💥 ياخد منك قلب! اللعبة بتصعّب كل مستوى. عدّي المستوى ' + GIFT_LEVEL + ' ولك جائزة من المحل!</p>' +
+    '<button type="button" class="btn">يلا نلعب ▶</button>',
+    start
+  );
+})();
+</script>
+</body>
+</html>
