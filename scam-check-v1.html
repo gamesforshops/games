@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فاحص البايع | قبل ما تحوّل</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f5f4;color:#1c2b27;line-height:1.7}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px 40px}
+header{background:#0f6b5a;color:#fff;padding:18px 14px 20px;margin:0 -14px 14px;border-radius:0 0 18px 18px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:14px;opacity:.92}
+.demo{background:#fff3cd;border:1px solid #f0d77a;color:#6b5200;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.card h2{margin:0 0 8px;font-size:17px;color:#0f6b5a}
+label.f{display:block;font-size:14px;margin:8px 0 4px;font-weight:600}
+input[type=text],input[type=tel],select{width:100%;font:inherit;padding:10px;border:1px solid #cfd8d5;border-radius:10px;background:#fff}
+.q{padding:10px 0;border-top:1px solid #eef1f0}.q:first-of-type{border-top:0}
+.q p{margin:0 0 6px;font-size:15px}
+.opts{display:flex;gap:6px}
+.opts button{flex:1;font:inherit;font-size:14px;padding:9px 4px;border-radius:10px;border:1.5px solid #cfd8d5;background:#fff;color:#1c2b27}
+.opts button.on{background:#0f6b5a;color:#fff;border-color:#0f6b5a}
+.opts button.on.no{background:#6b7a76;border-color:#6b7a76}
+.opts button.on.unk{background:#b7791f;border-color:#b7791f}
+.go{width:100%;font:inherit;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:12px;background:#0f6b5a;color:#fff}
+.go:disabled{opacity:.5}
+.res{border-radius:14px;padding:16px;margin-bottom:12px;color:#fff}
+.res.low{background:#2f855a}.res.mid{background:#b7791f}.res.high{background:#c53030}
+.res .big{font-size:24px;font-weight:800}.res .sc{font-size:14px;opacity:.95}
+.bar{height:10px;background:rgba(255,255,255,.3);border-radius:6px;margin:10px 0 0;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+ul.r{margin:6px 0 0;padding:0 18px}ul.r li{margin-bottom:6px;font-size:14.5px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:8px;background:#e6efec;color:#0f6b5a;margin-inline-start:6px}
+.note{font-size:13px;color:#52625e}
+details{margin-top:6px}summary{font-weight:700;cursor:pointer;padding:6px 0}
+.sec{background:#e8f1ef;border-radius:10px;padding:10px;font-size:13.5px;margin-top:8px}
+.link-note{font-size:13px;color:#8a4b00;margin-top:6px}
+button.sec2{font:inherit;padding:10px;border-radius:10px;border:1.5px solid #0f6b5a;background:#fff;color:#0f6b5a;width:100%;margin-top:8px}
+a{color:#0f6b5a}
+.hide{display:none}
+</style></head><body><div class="wrap">
+<header><h1>🛡️ فاحص البايع</h1><p>جاوب على أسئلة سريعة عن الصفحة اللي هتشتري منها، وشوف مستوى الخطر قبل ما تحوّل أي فلوس.</p></header>
+<div class="demo"><b>نموذج تجريبي.</b> التقييم بيعتمد على إجاباتك بس، ومش بيدخل على الصفحة ولا بيعرف لو اتبلغ عنها. مش حكم نهائي ومش دليل إن البايع نصاب أو سليم.</div>
+
+<div id="form">
+<div class="card"><h2>1) بيانات اختيارية</h2>
+<label class="f">لينك الصفحة أو الإعلان</label>
+<input type="text" id="url" placeholder="https://facebook.com/..." dir="ltr" inputmode="url">
+<div class="note">اللينك بيتفحص شكله بس في موبايلك (الموقع واللينك المختصر). التطبيق مابيفتحش الصفحة.</div>
+<label class="f">رقم الدفع (محفظة أو حساب)</label>
+<input type="tel" id="phone" placeholder="01xxxxxxxxx" dir="ltr" inputmode="numeric">
+<div class="note">بنراجع بس شكل الرقم. مابنعرفش لو حد بلّغ عنه.</div>
+<label class="f">عمر الصفحة (من «شفافية الصفحة» أو أقدم منشور)</label>
+<select id="age"><option value="">معرفش</option><option value="0">أقل من شهر</option><option value="1">من شهر لـ 6 شهور</option><option value="2">من 6 شهور لسنة</option><option value="3">أكتر من سنة</option></select>
+</div>
+
+<div class="card"><h2>2) أسئلة عن الصفحة والعرض</h2><div id="qs"></div></div>
+<button class="go" id="go">اعرف النتيجة</button>
+<p class="note" style="text-align:center">مفيش حاجة بتتحفظ أو بتتبعت. كله بيشتغل على جهازك.</p>
+</div>
+
+<div id="out" class="hide"></div>
+
+<div class="card"><h2>نصائح عامة عن طرق الدفع</h2>
+<details><summary>فودافون كاش / محافظ الموبايل</summary><div class="note">التحويل لرقم محفظة غالباً صعب تتراجع عنه بعد ما يتم. لو البايع مصمم على التحويل قبل أي حاجة، ده سبب كفاية إنك تقف وتفكر. راجع شروط شركة المحفظة نفسها قبل ما تعتمد على أي استرجاع.</div></details>
+<details><summary>إنستاباي</summary><div class="note">اتأكد من اسم المستلم اللي بيظهر لك قبل التأكيد وقارنه باسم البايع أو المتجر. لو الاسم مختلف تماماً، اسأل ليه. راجع سياسة البنك أو التطبيق بخصوص التحويلات الغلط.</div></details>
+<details><summary>الدفع عند الاستلام</summary><div class="note">أقل خطر من الدفع المقدم عموماً، لأن فلوسك مابتتحركش قبل ما تشوف الطلب. اسأل قبل الطلب: هل ينفع أفتح الشحنة وأعاينها قبل الدفع؟ وإيه سياسة الإرجاع المكتوبة؟ لو البايع رفض يوضح، ده مؤشر خطر.</div></details>
+<div class="sec">دي نصائح احتياط عامة، مش قواعد رسمية من أي شركة دفع أو جهة. الشروط الفعلية تختلف وتتغير، فاقرأها من المصدر الرسمي.</div>
+</div>
+
+<div class="card"><h2>إيه اللي في النموذج ده وإيه اللي محتاجه إطلاق حقيقي</h2>
+<p class="note"><b>تجريبي هنا:</b> قواعد تقييم بسيطة بأوزان تقديرية مني، من علامات شائعة في مقالات عن النصب الإلكتروني. مفيش اختبار على حالات حقيقية.</p>
+<p class="note"><b>الإطلاق الحقيقي محتاج:</b> (1) بيانات بلاغات حقيقية للأرقام والصفحات ومراجعة كل بلاغ عشان ماحدش يتظلم. (2) إشراف بشري وسياسة رد على أصحاب الصفحات. (3) سياسة خصوصية واضحة لأن الأرقام والأسماء بيانات شخصية. (4) رأي قانوني قبل ما نكتب إن حد «نصاب»، لأن ده اتهام. (5) ضبط الأوزان على حالات فعلية. (6) ترجمة لهجات وخليجي لو هيتوسع.</p>
+<p class="note">مقالات عن علامات صفحات البيع الوهمية: <a href="https://yetfarrag.com/blog/instagram-facebook-shops-safety" target="_blank" rel="noopener">يتفرج</a> · <a href="https://www.youm7.com/story/2026/11/14/%D8%A5%D8%B2%D8%A7%D9%8A-%D8%AA%D9%83%D8%B4%D9%81-%D8%B5%D9%81%D8%AD%D8%A7%D8%AA-%D8%A7%D9%84%D8%A8%D9%8A%D8%B9-%D8%A7%D9%84%D9%88%D9%87%D9%85%D9%8A%D8%A9-%D9%82%D8%A8%D9%84-%D9%85%D8%A7-%D8%AA%D8%AD%D9%88%D9%84-%D9%81%D9%84%D9%88%D8%B3%D9%83-7/7616702" target="_blank" rel="noopener">اليوم السابع</a></p>
+</div>
+</div>
+<script>
+var Q=[
+{id:"adv",t:"البايع بيطلب دفع مقدم كامل قبل أي استلام أو معاينة؟",w:22,r:"طلب دفع كامل مقدم من غير ما تشوف المنتج بيحط كل الخطر عليك."},
+{id:"price",t:"السعر أقل بكتير جداً من سعر نفس المنتج في أماكن تانية؟",w:18,r:"سعر أقل بكتير من السوق علامة شائعة في صفحات البيع الوهمية."},
+{id:"press",t:"بيضغط عليك تحوّل بسرعة («آخر قطعة»، «العرض ينتهي النهارده»)؟",w:15,r:"الاستعجال بيمنعك تتأكد، وده أسلوب معروف في النصب."},
+{id:"addr",t:"مفيش عنوان فعلي أو فرع أو اسم محل واضح تقدر تتأكد منه؟",w:12,r:"مفيش عنوان أو هوية واضحة يصعّب الوصول للبايع لو حصلت مشكلة."},
+{id:"rep",t:"التعليقات أو التقييمات شكلها مكررة أو متشابهة أو من حسابات جديدة؟",w:14,r:"تعليقات مكررة أو من حسابات شكلها جديد ممكن تكون مفبركة."},
+{id:"nocom",t:"التعليقات مقفولة أو البايع بيمسح الأسئلة والتعليقات السلبية؟",w:12,r:"قفل التعليقات أو مسحها بيخفي تجارب الناس."},
+{id:"pics",t:"الصور شكلها منقولة من مواقع تانية أو نفس الصور على صفحات تانية؟",w:12,r:"صور منقولة معناها إن الصفحة ممكن ماتكونش بتبيع المنتج فعلاً."},
+{id:"cod",t:"البايع رافض الدفع عند الاستلام ومعاينة المنتج؟",w:14,r:"رفض الدفع عند الاستلام أو المعاينة بيقلل فرص حماية فلوسك."},
+{id:"ext",t:"طلب تكمل المحادثة على واتساب أو تلجرام أو تدفع بره المنصة؟",w:8,r:"نقل الكلام لتطبيق تاني بيقلل أي أثر للتواصل على الصفحة."},
+{id:"code",t:"طلب منك كود وصلك على موبايلك أو بيانات الكارت أو الباسورد؟",w:30,r:"ماحدش سليم محتاج كود التحقق بتاعك أو بيانات الكارت. ده خطر عالي."},
+{id:"ref",t:"حد تعرفه اشترى منه وتسلم وطلبه كان سليم؟",w:-14,r:"",good:"تجربة شخص تعرفه معاه إيجابية، وده يقلل الخطر."},
+{id:"ret",t:"فيه سياسة استرجاع أو استبدال مكتوبة وواضحة؟",w:-8,r:"",good:"في سياسة استرجاع مكتوبة، وده يقلل الخطر شوية."}
+];
+var A={};
+var qs=document.getElementById('qs');
+Q.forEach(function(q){var d=document.createElement('div');d.className='q';
+d.innerHTML='<p>'+q.t+'</p><div class="opts"><button data-v="y">أيوه</button><button data-v="n" class="no">لأ</button><button data-v="u" class="unk">معرفش</button></div>';
+d.querySelectorAll('button').forEach(function(b){b.onclick=function(){A[q.id]=b.dataset.v;d.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
+qs.appendChild(d)});
+function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function run(){
+ var score=0,reasons=[],goods=[],cant=[],unk=0,ans=0;
+ Q.forEach(function(q){var a=A[q.id];if(!a)return;ans++;
+  if(a==='y'){score+=q.w;if(q.w>0)reasons.push({w:q.w,t:q.r});else goods.push(q.good)}
+  else if(a==='u'&&q.w>0){score+=Math.round(q.w*0.3);unk++}});
+ var age=document.getElementById('age').value;
+ if(age==='0'){score+=14;reasons.push({w:14,t:'الصفحة جديدة جداً (أقل من شهر). صفحات النصب بتتعمل وتتقفل بسرعة.'})}
+ else if(age==='1'){score+=7;reasons.push({w:7,t:'الصفحة عمرها قصير (أقل من 6 شهور).'})}
+ else if(age==='3'){score-=6;goods.push('الصفحة قديمة (أكتر من سنة)، لكن ده لوحده مش ضمان.')}
+ var u=document.getElementById('url').value.trim();
+ if(u){var low=u.toLowerCase();
+  if(/^(https?:\/\/)?(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|shorturl\.at|is\.gd)\//.test(low)){score+=10;reasons.push({w:10,t:'اللينك مختصر وبيخبي وجهته الحقيقية.'})}
+  else if(!/(facebook\.com|fb\.com|fb\.me|instagram\.com|m\.me|wa\.me|tiktok\.com)/.test(low)){cant.push('اللينك مش من فيسبوك أو إنستجرام أو تيك توك. افحص الموقع نفسه كويس لأن شكل الدومين ممكن يخدع.')}
+ }
+ var p=document.getElementById('phone').value.replace(/[\s\-]/g,'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
+ if(p){ if(!/^(\+?20|0)?1[0125]\d{8}$/.test(p)){cant.push('الرقم اللي كتبته مش شكل رقم موبايل مصري عادي. اتأكد منه.')}
+  else cant.push('شكل الرقم سليم، لكن النموذج مابيعرفش لو الرقم اتبلغ عنه.')}
+ score=Math.max(0,Math.min(100,score));
+ var lvl=score>=50?'high':score>=25?'mid':'low';
+ var title={high:'خطر عالي',mid:'خطر متوسط',low:'خطر واضح قليل'}[lvl];
+ var adv={high:'ماتحوّلش فلوس دلوقتي. لو لازم تكمل، اطلب دفع عند الاستلام مع معاينة، أو دوّر على بايع تاني.',mid:'فيه علامات تستاهل الحذر. اسأل البايع أسئلة محددة، وفضّل الدفع عند الاستلام، وماتدفعش مقدم كبير.',low:'مفيش علامات قوية من اللي جاوبت عليه، بس ده مش ضمان. خليك حذر وماتدفعش أكتر مما تقدر تخسره.'}[lvl];
+ reasons.sort(function(a,b){return b.w-a.w});
+ var h='<div class="res '+lvl+'"><div class="big">'+title+'</div><div class="sc">النتيجة التقديرية: '+score+' من 100</div><div class="bar"><i style="width:'+score+'%"></i></div><p style="margin:10px 0 0">'+adv+'</p></div>';
+ if(ans<5)h+='<div class="demo">جاوبت على أسئلة قليلة، فالنتيجة ضعيفة الدقة. كمّل الأسئلة لو تقدر.</div>';
+ h+='<div class="card"><h2>ليه طلعت النتيجة دي؟</h2>';
+ h+=reasons.length?'<ul class="r">'+reasons.map(function(r){return '<li>'+esc(r.t)+'<span class="tag">+'+r.w+'</span></li>'}).join('')+'</ul>':'<p class="note">مفيش علامات خطر اتحددت من إجاباتك.</p>';
+ if(unk)h+='<p class="note">إجابات «معرفش» زودت النتيجة شوية، لأن عدم المعرفة نفسه خطر. حاول تعرف قبل ما تدفع.</p>';
+ if(goods.length)h+='<h2 style="margin-top:12px">اللي بيقلل الخطر</h2><ul class="r">'+goods.map(function(g){return '<li>'+esc(g)+'</li>'}).join('')+'</ul>';
+ h+='</div>';
+ if(cant.length)h+='<div class="card"><h2>مش قادرين نتأكد منه</h2><ul class="r">'+cant.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul></div>';
+ h+='<div class="card"><h2>قبل ما تدفع</h2><ul class="r"><li>اطلب مكالمة فيديو أو صورة حية للمنتج مع ورقة بتاريخ النهارده.</li><li>دوّر على اسم الصفحة أو رقم الدفع على الإنترنت وفي جروبات المشترين.</li><li>فضّل الدفع عند الاستلام مع معاينة لو البايع بيوافق.</li><li>ماتشاركش كود تحقق أو بيانات كارت مع حد.</li></ul>';
+ h+='<button class="sec2" id="cp">انسخ ملخص النتيجة</button><button class="sec2" id="again">ابدأ من جديد</button></div>';
+ var o=document.getElementById('out');o.innerHTML=h;o.classList.remove('hide');document.getElementById('form').classList.add('hide');window.scrollTo(0,0);
+ var sum='فاحص البايع (نموذج تجريبي): '+title+' ('+score+'/100)\n'+reasons.slice(0,4).map(function(r){return '- '+r.t}).join('\n');
+ document.getElementById('cp').onclick=function(){try{navigator.clipboard.writeText(sum);this.textContent='اتنسخ ✓'}catch(e){this.textContent='النسخ مش متاح'}};
+ document.getElementById('again').onclick=function(){o.classList.add('hide');document.getElementById('form').classList.remove('hide');window.scrollTo(0,0)};
+}
+document.getElementById('go').onclick=run;
+</script></body></html>
