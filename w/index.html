@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عجلة الحظ - محل محمد أبو حامد</title>
+<style>
+html,body{margin:0;min-height:100%}
+body{background:#fff8ec;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;color:#2b2118}
+.p{max-width:440px;margin:0 auto;padding:24px 16px 32px;text-align:center}
+h1{margin:0;font-size:34px}
+.shop{margin:4px 0 18px;font-size:18px;color:#b5651d;font-weight:700}
+.stage{position:relative;width:min(320px,86vw);margin:12px auto 18px}
+svg{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 6px 20px rgba(0,0,0,.25);border:6px solid #2b2118;box-sizing:border-box}
+.ptr{position:absolute;top:-12px;left:50%;margin-left:-14px;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid #2b2118;z-index:2}
+#spin{background:#e4572e;color:#fff;border:0;border-radius:999px;padding:14px 40px;font-size:20px;font-weight:700;min-height:48px;cursor:pointer;font-family:inherit}
+#spin:disabled{opacity:.6}
+#res{min-height:56px;margin:16px 0 4px;font-size:20px;display:flex;align-items:center;justify-content:center}
+.lnk{background:none;border:0;color:#b5651d;text-decoration:underline;font-size:15px;min-height:44px;cursor:pointer;font-family:inherit}
+#edit{display:none;text-align:right;font-size:14px}
+#edit textarea{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:8px;border:1px solid #ccc;font-family:inherit}
+.note{font-size:12px;color:#7a6a58;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="p">
+<h1>عجلة الحظ</h1>
+<div class="shop">محل محمد أبو حامد</div>
+<div class="stage"><div class="ptr"></div><svg id="w" viewBox="0 0 320 320"></svg></div>
+<button type="button" id="spin">لفّ العجلة</button>
+<div id="res" role="status" aria-live="polite">اضغط وجرّب حظك</div>
+<button type="button" class="lnk" id="tg">تعديل الجوائز</button>
+<div id="edit"><p>اكتب جايزة في كل سطر (من 2 إلى 12). دي جوائز تجريبية، غيّرها لما يناسب المحل. التعديل بيفضل لحد ما تقفل الصفحة.</p><textarea id="ta" rows="9"></textarea></div>
+<p class="note">الجوائز تجريبية وفرصة كل جايزة متساوية. ملحوظة: لو هتستخدمها مع الزباين فعلا، حدد أنت الجوائز الحقيقية.</p>
+</div>
+<script>
+var COLORS=['#e4572e','#f3a712','#2a9d8f','#264653','#8e44ad','#c0392b','#1b998b','#e9b44c'];
+var DEF=['خصم 5%','حظ أوفر','خصم 10%','هدية صغيرة','خصم 15%','جرّب تاني','خصم 20%','هدية كبيرة'];
+var C=160,R=150,NS='http://www.w3.org/2000/svg';
+var svg=document.getElementById('w'),ta=document.getElementById('ta'),res=document.getElementById('res'),btn=document.getElementById('spin');
+var rot=0,spinning=false,list=DEF.slice();
+ta.value=DEF.join('\n');
+function pt(a,r){var t=(a-90)*Math.PI/180;return[C+r*Math.cos(t),C+r*Math.sin(t)];}
+function el(n,at){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);return e;}
+function draw(){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var n=list.length,seg=360/n;
+  var g=el('g',{id:'wg'});
+  list.forEach(function(p,i){
+    var a0=i*seg,a1=(i+1)*seg,s=pt(a0,R),e=pt(a1,R),m=pt(a0+seg/2,R*0.6);
+    g.appendChild(el('path',{d:'M'+C+','+C+' L'+s[0]+','+s[1]+' A'+R+','+R+' 0 '+(seg>180?1:0)+' 1 '+e[0]+','+e[1]+' Z',fill:COLORS[i%COLORS.length],stroke:'#fff','stroke-width':2}));
+    var mid=a0+seg/2,rr=mid-90+(mid>180?180:0);
+    var t=el('text',{x:m[0],y:m[1],fill:'#fff','font-size':n>8?11:13,'font-weight':700,'text-anchor':'middle','dominant-baseline':'middle',transform:'rotate('+rr+' '+m[0]+' '+m[1]+')',direction:'rtl'});
+    t.style.unicodeBidi='plaintext';t.textContent=p;g.appendChild(t);
+  });
+  g.appendChild(el('circle',{cx:C,cy:C,r:16,fill:'#fff',stroke:'#ddd'}));
+  svg.appendChild(g);
+  g.style.transformOrigin='160px 160px';g.style.transformBox='view-box';
+  g.style.transition='none';g.style.transform='rotate('+rot+'deg)';
+}
+function spin(){
+  if(spinning)return;
+  var n=list.length,seg=360/n,win=Math.floor(Math.random()*n),j=(Math.random()-.5)*seg*.7;
+  var target=360-(win*seg+seg/2+j);
+  rot=Math.ceil(rot/360)*360+360*6+target;
+  res.textContent='';spinning=true;btn.disabled=true;btn.textContent='...بتلف';
+  var g=document.getElementById('wg');
+  g.style.transition='transform 5s cubic-bezier(.12,.6,.1,1)';g.style.transform='rotate('+rot+'deg)';
+  setTimeout(function(){spinning=false;btn.disabled=false;btn.textContent='لفّ العجلة';res.innerHTML='مبروك! طلعلك: <b></b>';res.querySelector('b').textContent=list[win];},5200);
+}
+btn.addEventListener('click',spin);
+document.getElementById('tg').addEventListener('click',function(){
+  var e=document.getElementById('edit'),o=e.style.display==='block';
+  e.style.display=o?'none':'block';this.textContent=o?'تعديل الجوائز':'إخفاء الجوائز';
+});
+ta.addEventListener('input',function(){
+  var l=ta.value.split('\n').map(function(s){return s.trim();}).filter(Boolean).slice(0,12);
+  if(l.length>=2&&!spinning){list=l;rot=0;draw();}
+});
+draw();
+</script>
+</body>
+</html>
