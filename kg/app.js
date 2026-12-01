@@ -1140,6 +1140,10 @@ function renderParent(){
     var audioOk = !!(window.AudioContext || window.webkitAudioContext);
     var storeOk = true; try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); }catch(e){ storeOk = false; }
     $('pDiag').textContent = 'فحص الجهاز: إصدار ' + arNum(APP_VERSION) + ' · خدمة الخلفية: ' + swCtl + ' · الصوت: ' + (audioOk ? 'مدعوم' : 'غير مدعوم') + ' · الحفظ: ' + (storeOk ? 'شغّال' : 'مقفول');
+    try{
+      var off = window.kgOff; if(off){ $('pDiag').textContent += ' · بدون نت: ' + (off.state === 'done' ? 'جاهز' : (arNum(off.done) + ' من ' + arNum(off.total))); }
+      var lf = localStorage.getItem('kg_lastfail'); if(lf){ $('pDiag').textContent += ' · آخر تعثّر: ' + lf; }
+    }catch(e){}
   }
   if($('pStreak')) $('pStreak').textContent = arNum(state.album && state.album.streak || 0);
 }
@@ -1147,14 +1151,15 @@ function renderParent(){
 /* ---------- init ---------- */
 function init(){
   try{ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
-    window.addEventListener('load', function(){ setTimeout(function(){
+    var regSw = function(){ setTimeout(function(){
       try{
         navigator.serviceWorker.register('app-sw.js', {updateViaCache:'none'}).then(function(reg){
           window.__swReg = reg;
           try{ reg.update(); }catch(e){}
         }).catch(function(){});
       }catch(e){}
-    }, 1500); });
+    }, 1500); };
+    if(document.readyState === 'complete') regSw(); else window.addEventListener('load', regSw);
     navigator.serviceWorker.addEventListener('message', function(ev){
       var d = ev.data || {};
       if(d.type === 'kg-ping'){
@@ -1204,6 +1209,7 @@ function init(){
   if(window.__pendingStart){
     window.__pendingStart = false;
     var pb = $('btnStart'); pb.textContent = 'يَلَّا نبدأ'; pb.style.opacity = '';
+    try{ var bb = document.querySelector('#bootDiag'); if(bb && bb.parentNode) bb.parentNode.style.display = 'none'; }catch(e){}
     setTimeout(function(){ try{ pb.click(); }catch(e){} }, 30);
   }
   $('nameInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('btnStart').click(); });
@@ -1240,7 +1246,7 @@ function init(){
   // the name is never remembered across opens: always ask, then load that name's progress
   show('name', false);
 }
-document.addEventListener('DOMContentLoaded', init);
+if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', init); } else { setTimeout(init, 0); } // after the whole script has run
 
 
 /* ---------- compare: which group has more ---------- */
@@ -2207,7 +2213,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 40;
+var APP_VERSION = 41;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2679,4 +2685,102 @@ function initParentExtras(){
     };
   }
 }
-document.addEventListener('DOMContentLoaded', function(){ try{ initParentExtras(); }catch(e){} });
+if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', function(){ try{ initParentExtras(); }catch(e){} }); } else { setTimeout(function(){ try{ initParentExtras(); }catch(e){} }, 0); }
+
+/* ===== offline download: everything is saved on the device once, in the background ===== */
+var kgOff = {state:'idle', done:0, total:0, fails:0, running:false, bar:null};
+window.kgOff = kgOff;
+var KG_SHELL = ['./', 'index.html', 'data.js', 'data2.js', '50_drawings.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon.svg'];
+function kgOffUrls(){
+  var base = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
+  return (window.LAZY_PACKS || []).map(function(f){ return {f:f, url: base + f + '?p=' + (window.PACK_HASH || '')}; });
+}
+function kgOffUI(){
+  if(kgOff.bar) return kgOff.bar;
+  var home = document.getElementById('s-home'); if(!home) return null;
+  var card = document.createElement('div');
+  card.id = 'offCard';
+  card.style.cssText = 'margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#e7f5ff;display:none';
+  card.innerHTML = '<div id="offTxt" style="font-weight:800;font-size:14px"></div>' +
+    '<div style="height:10px;border-radius:6px;background:#fff;margin-top:6px;overflow:hidden"><div id="offBar" style="height:100%;width:0;background:#1c7ed6;transition:width .4s"></div></div>';
+  var mc = document.getElementById('missionCard');
+  if(mc && mc.parentNode) mc.parentNode.insertBefore(card, mc); else home.appendChild(card);
+  kgOff.bar = card;
+  return card;
+}
+function kgOffPaint(){
+  var c = kgOffUI(); if(!c) return;
+  var t = document.getElementById('offTxt'), b = document.getElementById('offBar');
+  if(kgOff.state === 'done'){
+    t.textContent = '✅ جاهز! اللعبة بتشتغل من غير نت دلوقتي';
+    b.style.width = '100%';
+    c.style.display = '';
+    setTimeout(function(){ c.style.display = 'none'; }, 6000);
+  } else if(kgOff.state === 'running' || kgOff.state === 'paused'){
+    t.textContent = (kgOff.state === 'paused' ? '⏸ هنكمّل لما النت يرجع · ' : '📥 بنجهّز اللعبة تشتغل من غير نت · ') + arNum(kgOff.done) + ' من ' + arNum(kgOff.total);
+    b.style.width = Math.round(100 * kgOff.done / Math.max(1, kgOff.total)) + '%';
+    c.style.display = '';
+  }
+}
+async function kgOffRun(){
+  if(kgOff.running) return;
+  if(!window.caches || !window.fetch){ return; }
+  kgOff.running = true;
+  try{
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+    var media = await caches.open('kg-media');
+    var shell = await caches.open('kg-' + APP_VERSION);
+    var list = kgOffUrls();
+    kgOff.total = list.length + KG_SHELL.length;
+    // what is already saved counts (this is what makes it resumable)
+    var need = [];
+    kgOff.done = 0;
+    for(var i = 0; i < list.length; i++){
+      var h = await media.match(list[i].url);
+      if(h) kgOff.done++; else need.push({kind:'pack', url:list[i].url});
+    }
+    for(var j = 0; j < KG_SHELL.length; j++){
+      var hs = await shell.match(KG_SHELL[j], {ignoreSearch:true});
+      if(hs) kgOff.done++; else need.push({kind:'shell', url:KG_SHELL[j]});
+    }
+    if(!need.length){ kgOff.state = 'done'; kgOff.running = false; try{ localStorage.setItem('kg_off_' + APP_VERSION, '1'); }catch(e){} kgOffPaint(); return; }
+    kgOff.state = 'running'; kgOffPaint();
+    var idx = 0, active = 0, fails = 0;
+    await new Promise(function(resolve){
+      function pump(){
+        if(!navigator.onLine){ kgOff.state = 'paused'; kgOffPaint(); resolve(); return; }
+        while(active < 2 && idx < need.length){
+          (function(it){
+            active++;
+            fetch(it.url, it.kind === 'shell' ? {cache:'reload'} : undefined).then(function(res){
+              if(!res || !res.ok) throw new Error('bad');
+              return (it.kind === 'pack' ? media : shell).put(it.url, res.clone()).then(function(){ return res.arrayBuffer(); });
+            }).then(function(){ kgOff.done++; kgOffPaint(); }, function(){ fails++; })
+              .then(function(){ active--; setTimeout(pump, 80); });
+          })(need[idx++]);
+        }
+        if(active === 0 && idx >= need.length) resolve();
+      }
+      pump();
+    });
+    kgOff.fails = fails;
+    if(kgOff.state === 'paused'){ kgOff.running = false; return; }
+    if(fails === 0){ kgOff.state = 'done'; try{ localStorage.setItem('kg_off_' + APP_VERSION, '1'); }catch(e){} }
+    else { kgOff.state = 'paused'; setTimeout(function(){ kgOff.running = false; kgOffRun(); }, 20000); kgOffPaint(); return; }
+    kgOffPaint();
+  }catch(e){ kgOff.state = 'paused'; }
+  kgOff.running = false;
+}
+function kgOffStart(){
+  // never during startup: wait until home is showing, then a calm 4s, then low concurrency
+  var go = function(){ setTimeout(function(){ try{ kgOffRun(); }catch(e){} }, 4000); };
+  var h = document.getElementById('s-home');
+  if(h && h.classList.contains('active')){ go(); return; }
+  var mo = new MutationObserver(function(){
+    var h2 = document.getElementById('s-home');
+    if(h2 && h2.classList.contains('active')){ mo.disconnect(); go(); }
+  });
+  mo.observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
+}
+window.addEventListener('online', function(){ if(!kgOff.running && kgOff.state !== 'done' && kgOff.state !== 'idle'){ kgOffRun(); } });
+if(window.caches) kgOffStart();
