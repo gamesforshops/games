@@ -905,7 +905,9 @@ function newTarget(){
   var pick = ls[Math.floor(Math.random()*ls.length)];
   game.target = pick;
   $('gTarget').textContent = pick;
-  say('ui_letterask', 'دوس على حرف ' + pick, 'ar-EG');
+  say('ui_letterask', 'دوس على الحرف اللي تسمعه', 'ar-EG');
+  var pit = SUBJECTS.ar.items.filter(function(x){ return x.glyph === pick; })[0];
+  if(pit) sayNext('n_' + pit.id, pit.name, 'ar-EG');
 }
 function spawnBubble(){
   var area = game.area;
@@ -1423,8 +1425,8 @@ function renderSortRound(){
     grid.appendChild(b);
   });
   $('sortProg').textContent = arNum(sortRun.idx+1) + ' من ' + arNum(sortRun.rounds);
-  if(byShape) say('ui_sort', 'دوس على كل شكل ' + targetShape.name, 'ar-EG');
-  else say('ui_sort', 'دوس على كل حاجة لونها ' + targetColor.name, 'ar-EG');
+  if(byShape){ say('ui_sortsh', 'دوس على كل شكل', 'ar-EG'); sayNext('sh_' + targetShape.id, targetShape.name, 'ar-EG'); }
+  else { say('ui_sort', 'دوس على كل حاجة لونها', 'ar-EG'); sayNext('c_' + targetColor.id, targetColor.name, 'ar-EG'); }
 }
 
 /* --- 4) real-world objects and their colours --- */
@@ -1474,7 +1476,7 @@ function renderWorldRound(){
     };
     grid.appendChild(b);
   });
-  say('ui_world', 'فين الحاجة اللي لونها ' + cname + '؟', 'ar-EG');
+  say('ui_world', 'فين الحاجة اللي لونها', 'ar-EG'); sayNext('c_' + target.c, cname, 'ar-EG');
 }
 
 /* ---------- games hub ---------- */
