@@ -754,7 +754,7 @@ function renderSent(){
   var hear = el('button','btn blue sm','🔊 اسمع الجملة');
   hear.onclick = function(){
     var bs = words.querySelectorAll('.sent-w');
-    if(window.CLIP_PACK && CLIP_PACK['sentf_' + s.id] != null){
+    if((window.CLIP_PACK && CLIP_PACK['sentf_' + s.id] != null) || clipSrc('sentf_' + s.id)){
       // one recorded clip for the whole sentence; highlight the words evenly while it plays
       say('sentf_' + s.id, s.words.join(' '), 'ar-EG');
       s.words.forEach(function(w, i){ setTimeout(function(){ for(var k=0;k<bs.length;k++) bs[k].classList.remove('on'); if(bs[i]) bs[i].classList.add('on'); }, i*750); });
@@ -2224,7 +2224,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 43;
+var APP_VERSION = 44;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
