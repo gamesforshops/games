@@ -103,7 +103,7 @@ function toast(msg){
 
 /* ---------- router ---------- */
 var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'مين أكتر؟', addsub:'جمع وطرح',
-  colors:'الألوان والأشكال', colorin:'لوّن صورة', pad:'ارسم بحرية', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
+  colors:'الألوان والأشكال', colorin:'لوّن صورة', pad:'ارسم بحرية', mix:'خلط الألوان', pattern:'الأنماط', sort:'صنّف ولاقي', world:'ألوان في الحياة', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
 var GRIDHEAD = {
   ar:{t:'الحروف', d:'دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.'},
   math:{t:'الأرقام', d:'دوس على أي رقم: تسمع اسمه، تشوف العدد، تكتبه بصباعك، وبعدين اختبار صغير.'},
@@ -181,8 +181,12 @@ var MENUS = {
     {t:'Letters', d:'A B C D: sound, word, tracing, quiz', go:'letters', icon:'A B', cls:'t-colors'},
     {t:'Listen & pick', d:'Hear the word, tap the picture', go:'words', icon:'🎧', cls:'t-words'}
   ]},
-  art:{title:'الرسم والتلوين', sub:'ألوان وأشكال، تلوين '+ (window.DRAWINGS ? DRAWINGS.length : 50) +' رسمة، ورسم حر.', items:[
+  art:{title:'الرسم والتلوين', sub:'ألوان وأشكال، خلط، أنماط، تلوين '+ (window.DRAWINGS ? DRAWINGS.length : 50) +' رسمة، ورسم حر.', items:[
     {t:'الألوان والأشكال', d:'تسمع اسم اللون والشكل', go:'colors', icon:'🎨', cls:'t-color-in'},
+    {t:'خلط الألوان', d:'أحمر + أصفر = إيه؟', go:'mix', icon:'🧪', cls:'t-color-in'},
+    {t:'الأنماط', d:'إيه اللي يجي بعد كده؟', go:'pattern', icon:'🔁', cls:'t-color-in'},
+    {t:'صنّف ولاقي', d:'دوس على كل حاجة لونها واحد', go:'sort', icon:'🖐️', cls:'t-color-in'},
+    {t:'ألوان في الحياة', d:'فين الحاجة اللي لونها كذا؟', go:'world', icon:'🍎', cls:'t-color-in'},
     {t:'لوّن صورة', d:'اختار من رسومات كتير ولوّنها', go:'colorin', icon:'🖍️', cls:'t-color-in'},
     {t:'ارسم بحرية', d:'لوحة فاضية ترسم عليها بريشتك', go:'pad', icon:'✏️', cls:'t-color-in'}
   ]}
@@ -212,6 +216,10 @@ function openMenuTarget(target){
   else if(target === 'sit'){ startSit(); }
   else if(target === 'sent'){ startSent(); }
   else if(target === 'colors'){ renderColors(); show('colors'); }
+  else if(target === 'mix'){ startMix(); }
+  else if(target === 'pattern'){ startPattern(); }
+  else if(target === 'sort'){ startSort(); }
+  else if(target === 'world'){ startWorld(); }
   else if(target === 'colorin'){ renderColorin(); show('colorin'); }
   else if(target === 'pad'){ renderPad(); show('pad'); }
 }
@@ -644,6 +652,7 @@ function renderColors(){
   COLORS.forEach(function(c){
     var b = el('button','swatch', c.name);
     b.style.background = c.hex;
+    if(c.ink) b.style.color = c.ink;
     b.onclick = function(){ say('c_'+c.id, c.name, 'ar-EG'); b.style.transform='scale(.94)'; setTimeout(function(){ b.style.transform=''; }, 180); };
     g.appendChild(b);
   });
@@ -1137,4 +1146,245 @@ function renderAddSubRound(){
   });
   if(add) say('ui_addq', 'كام المجموع؟', 'ar-EG');
   else say('ui_subq', 'كام فاضل؟', 'ar-EG');
+}
+
+/* ---------- colours & shapes expansion: mixing, patterns, sorting, real world ---------- */
+function colorById(id){ for(var i=0;i<COLORS.length;i++){ if(COLORS[i].id===id) return COLORS[i]; } return null; }
+function colorName(id){ var c=colorById(id); return c ? c.name : ''; }
+function colorTile(c, size, label){
+  var d = el('div','');
+  d.style.cssText = 'width:'+size+'px;height:'+size+'px;border-radius:'+(size>50?22:14)+'px;box-shadow:var(--shadow);display:grid;place-items:center;font-weight:800;font-size:'+(label?14:0)+'px;color:#fff;text-align:center;padding:2px;background:'+c.hex;
+  if(c.ink) d.style.color = c.ink;
+  if(label) d.textContent = c.name;
+  return d;
+}
+function shapeTile(s, size){
+  var d = el('div','');
+  d.style.cssText = 'display:grid;place-items:center';
+  d.innerHTML = '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48">'+s.svg+'</svg>';
+  return d;
+}
+
+/* --- 1) mixing two colours --- */
+var mixRun = {idx:0, rounds:6};
+function startMix(){ mixRun.idx = 0; show('mix'); renderMixRound(); }
+function renderMixRound(){
+  var m = MIXES[mixRun.idx % MIXES.length];
+  var ca = colorById(m.a), cb = colorById(m.b), cr = colorById(m.r);
+  $('mixProg').textContent = arNum(mixRun.idx+1) + ' من ' + arNum(mixRun.rounds);
+  $('mixFb').textContent = '';
+  var tray = $('mixTray'); tray.innerHTML = '';
+  tray.appendChild(colorTile(ca, 78, true));
+  var plus = el('span','','+'); plus.style.cssText = 'font-size:28px;font-weight:800'; tray.appendChild(plus);
+  tray.appendChild(colorTile(cb, 78, true));
+  var eq = el('span','','='); eq.style.cssText = 'font-size:28px;font-weight:800'; tray.appendChild(eq);
+  var res = el('div','');
+  res.id = 'mixResult';
+  res.style.cssText = 'width:78px;height:78px;border-radius:22px;border:4px dashed #adb5bd;display:grid;place-items:center;font-size:28px;font-weight:800;color:#868e96';
+  res.textContent = '؟';
+  tray.appendChild(res);
+  var opts = [m.r];
+  var pool = COLORS.map(function(c){ return c.id; }).filter(function(id){ return id !== m.r; });
+  var sh = shuffle(pool);
+  opts.push(sh[0]); opts.push(sh[1]);
+  var grid = $('mixOpts'); grid.innerHTML = '';
+  var answered = false;
+  function next(){
+    mixRun.idx++;
+    if(mixRun.idx >= mixRun.rounds){ sfxWin(); toast('برافو! خلّصت خلط الألوان 🎉'); show('menu', false); renderMenu(); }
+    else renderMixRound();
   }
+  shuffle(opts).forEach(function(id){
+    var c = colorById(id);
+    var b = el('button','opt','');
+    b.style.cssText = 'height:72px;border-radius:20px;font-weight:800;font-size:16px;border:0;box-shadow:var(--shadow);background:'+c.hex+';color:'+(c.ink||'#fff');
+    b.textContent = c.name;
+    b.onclick = function(){
+      if(answered) return;
+      if(id === m.r){
+        answered = true; sfxGood(); b.classList.add('good');
+        var r = $('mixResult');
+        if(r){ r.style.background = c.hex; r.style.borderStyle = 'solid'; r.style.borderColor = '#fff'; r.style.color = (c.ink||'#fff'); r.textContent = c.name; }
+        $('mixFb').textContent = 'صح! ' + ca.name + ' + ' + cb.name + ' = ' + cr.name;
+        say('c_' + c.id, c.name, 'ar-EG');
+        setTimeout(next, 1700);
+      } else {
+        sfxBad(); b.classList.add('bad'); say('ui_try','جرّب تاني','ar-EG');
+        setTimeout(function(){ b.classList.remove('bad'); }, 600);
+      }
+    };
+    grid.appendChild(b);
+  });
+  say('ui_mix', 'إيه اللون اللي هيطلع؟', 'ar-EG');
+}
+
+/* --- 2) patterns: what comes next? --- */
+var patRun = {idx:0, rounds:8};
+function startPattern(){ patRun.idx = 0; show('pattern'); renderPatternRound(); }
+function renderPatternRound(){
+  var useShapes = (patRun.idx % 3 === 2);
+  var unitLen = (patRun.idx % 2 === 0) ? 2 : 3;
+  var len = 5 + (patRun.idx % 2);
+  var unit, pool;
+  if(useShapes){ pool = SHAPES.map(function(s){ return {kind:'shape', s:s, key:s.id}; }); }
+  else { pool = COLORS.map(function(c){ return {kind:'color', c:c, key:c.id}; }); }
+  unit = shuffle(pool.slice()).slice(0, unitLen);
+  var seq = [], i;
+  for(i=0;i<len-1;i++) seq.push(unit[i % unitLen]);
+  var ans = unit[(len-1) % unitLen];
+  $('patProg').textContent = arNum(patRun.idx+1) + ' من ' + arNum(patRun.rounds);
+  $('patFb').textContent = '';
+  var row = $('patRow'); row.innerHTML = '';
+  seq.forEach(function(it){
+    var cell = el('div','');
+    cell.style.cssText = 'width:56px;height:56px;display:grid;place-items:center';
+    cell.appendChild(it.kind === 'shape' ? shapeTile(it.s, 52) : colorTile(it.c, 52, false));
+    row.appendChild(cell);
+  });
+  var q = el('div','');
+  q.style.cssText = 'width:56px;height:56px;border-radius:16px;border:3px dashed #adb5bd;display:grid;place-items:center;font-size:26px;font-weight:800;color:#868e96';
+  q.textContent = '؟';
+  row.appendChild(q);
+  var others = shuffle(pool.filter(function(p){ return p.key !== ans.key; })).slice(0, 2);
+  var choices = shuffle([ans].concat(others));
+  var grid = $('patOpts'); grid.innerHTML = '';
+  var answered = false;
+  function next(){
+    patRun.idx++;
+    if(patRun.idx >= patRun.rounds){ sfxWin(); toast('برافو! خلّصت الأنماط 🎉'); show('menu', false); renderMenu(); }
+    else renderPatternRound();
+  }
+  choices.forEach(function(ch){
+    var b = el('button','opt','');
+    b.style.cssText = 'height:80px;display:grid;place-items:center';
+    b.appendChild(ch.kind === 'shape' ? shapeTile(ch.s, 54) : colorTile(ch.c, 54, false));
+    b.onclick = function(){
+      if(answered) return;
+      if(ch.key === ans.key){
+        answered = true; sfxGood(); b.classList.add('good');
+        q.style.borderStyle = 'solid'; q.style.borderColor = '#37b24d';
+        q.innerHTML = '';
+        q.appendChild(ch.kind === 'shape' ? shapeTile(ch.s, 52) : colorTile(ch.c, 52, false));
+        $('patFb').textContent = 'صح! كملت النمط';
+        if(ch.kind === 'shape') say('sh_' + ch.s.id, ch.s.name, 'ar-EG');
+        else say('c_' + ch.c.id, ch.c.name, 'ar-EG');
+        setTimeout(next, 1500);
+      } else {
+        sfxBad(); b.classList.add('bad'); say('ui_try','جرّب تاني','ar-EG');
+        setTimeout(function(){ b.classList.remove('bad'); }, 600);
+      }
+    };
+    grid.appendChild(b);
+  });
+  say('ui_pattern', 'إيه اللي يجي بعد كده؟', 'ar-EG');
+}
+
+/* --- 3) sorting: tap everything of one colour / one shape --- */
+var sortRun = {idx:0, rounds:5, left:0};
+function startSort(){ sortRun.idx = 0; show('sort'); renderSortRound(); }
+function renderSortRound(){
+  var byShape = (sortRun.idx % 2 === 1);
+  var grid = $('sortGrid'); grid.innerHTML = '';
+  $('sortFb').textContent = '';
+  var answered = false, need = 4, got = 0;
+  var targetColor = null, targetShape = null, items = [], i;
+  if(byShape){
+    targetShape = SHAPES[Math.floor(Math.random()*SHAPES.length)];
+    $('sortQ').textContent = 'دوس على كل شكل ' + targetShape.name;
+    for(i=0;i<need;i++) items.push({shape:targetShape, ok:true});
+    while(items.length < 9){
+      var s2 = SHAPES[Math.floor(Math.random()*SHAPES.length)];
+      if(s2.id !== targetShape.id) items.push({shape:s2, ok:false});
+    }
+  } else {
+    var cc = COLORS[Math.floor(Math.random()*COLORS.length)];
+    targetColor = cc;
+    $('sortQ').textContent = 'دوس على كل حاجة لونها ' + cc.name;
+    for(i=0;i<need;i++) items.push({color:cc, ok:true});
+    while(items.length < 9){
+      var c2 = COLORS[Math.floor(Math.random()*COLORS.length)];
+      if(c2.id !== cc.id) items.push({color:c2, ok:false});
+    }
+  }
+  function next(){
+    sortRun.idx++;
+    if(sortRun.idx >= sortRun.rounds){ sfxWin(); toast('برافو! خلّصت التصنيف 🎉'); show('menu', false); renderMenu(); }
+    else renderSortRound();
+  }
+  shuffle(items).forEach(function(it){
+    var b = el('button','opt','');
+    b.style.cssText = 'height:74px;display:grid;place-items:center;border-radius:20px';
+    if(it.color) b.appendChild(colorTile(it.color, 50, false));
+    else b.appendChild(shapeTile(it.shape, 54));
+    b.onclick = function(){
+      if(answered || b.dataset.done) return;
+      if(it.ok){
+        b.dataset.done = '1'; b.classList.add('good'); sfxGood();
+        b.style.opacity = '.55';
+        got++;
+        if(got >= need){
+          answered = true;
+          $('sortFb').textContent = 'صح! لقيتهم كلهم 👏';
+          setTimeout(next, 1200);
+        }
+      } else {
+        sfxBad(); b.classList.add('bad'); say('ui_try','جرّب تاني','ar-EG');
+        setTimeout(function(){ b.classList.remove('bad'); }, 600);
+      }
+    };
+    grid.appendChild(b);
+  });
+  $('sortProg').textContent = arNum(sortRun.idx+1) + ' من ' + arNum(sortRun.rounds);
+  if(byShape) say('ui_sort', 'دوس على كل شكل ' + targetShape.name, 'ar-EG');
+  else say('ui_sort', 'دوس على كل حاجة لونها ' + targetColor.name, 'ar-EG');
+}
+
+/* --- 4) real-world objects and their colours --- */
+var worldRun = {idx:0, rounds:8, order:[]};
+function startWorld(){
+  worldRun.idx = 0;
+  worldRun.order = shuffle(WORLD.slice());
+  show('world'); renderWorldRound();
+}
+function renderWorldRound(){
+  var target = worldRun.order[worldRun.idx % worldRun.order.length];
+  var opts = [target];
+  var guard = 0;
+  while(opts.length < 3 && guard < 200){
+    guard++;
+    var w = WORLD[Math.floor(Math.random()*WORLD.length)];
+    var dup = false;
+    for(var j=0;j<opts.length;j++){ if(opts[j].id === w.id || opts[j].c === w.c) dup = true; }
+    if(!dup) opts.push(w);
+  }
+  var cname = colorName(target.c);
+  $('worldProg').textContent = arNum(worldRun.idx+1) + ' من ' + arNum(worldRun.rounds);
+  $('worldQ').textContent = 'فين اللي لونه ' + cname + '؟';
+  $('worldFb').textContent = '';
+  var grid = $('worldOpts'); grid.innerHTML = '';
+  var answered = false;
+  function next(){
+    worldRun.idx++;
+    if(worldRun.idx >= worldRun.rounds){ sfxWin(); toast('برافو! عرفت الألوان في الحياة 🎉'); show('menu', false); renderMenu(); }
+    else renderWorldRound();
+  }
+  shuffle(opts).forEach(function(w){
+    var b = el('button','opt','');
+    b.style.cssText = 'height:96px;display:grid;place-items:center;gap:2px;font-size:38px';
+    b.innerHTML = '<span>' + w.e + '</span><span style="font-size:13px;font-weight:800">' + w.t + '</span>';
+    b.onclick = function(){
+      if(answered) return;
+      if(w.id === target.id){
+        answered = true; sfxGood(); b.classList.add('good');
+        $('worldFb').textContent = 'صح! ' + w.t + ' لونه ' + cname;
+        say('o_' + w.id, w.t, 'ar-EG');
+        setTimeout(next, 1600);
+      } else {
+        sfxBad(); b.classList.add('bad'); say('ui_try','جرّب تاني','ar-EG');
+        setTimeout(function(){ b.classList.remove('bad'); }, 600);
+      }
+    };
+    grid.appendChild(b);
+  });
+  say('ui_world', 'فين الحاجة اللي لونها ' + cname + '؟', 'ar-EG');
+    }
