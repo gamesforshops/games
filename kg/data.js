@@ -68,7 +68,17 @@ var MATH = {
     {id:'n7', glyph:'٧', name:'سَبْعَة', count:7, emoji:'🎈'},
     {id:'n8', glyph:'٨', name:'تَمَانِيَة', count:8, emoji:'🐥'},
     {id:'n9', glyph:'٩', name:'تِسْعَة', count:9, emoji:'🍊'},
-    {id:'n10', glyph:'١٠', name:'عَشَرَة', count:10, emoji:'🚗'}
+    {id:'n10', glyph:'١٠', name:'عَشَرَة', count:10, emoji:'🚗'},
+    {id:'n11', glyph:'١١', name:'أَحَدَ عَشَرَ', count:11, emoji:'🍎'},
+    {id:'n12', glyph:'١٢', name:'اِثْنَا عَشَرَ', count:12, emoji:'🍌'},
+    {id:'n13', glyph:'١٣', name:'ثَلَاثَةَ عَشَرَ', count:13, emoji:'⭐'},
+    {id:'n14', glyph:'١٤', name:'أَرْبَعَةَ عَشَرَ', count:14, emoji:'🐟'},
+    {id:'n15', glyph:'١٥', name:'خَمْسَةَ عَشَرَ', count:15, emoji:'🌹'},
+    {id:'n16', glyph:'١٦', name:'سِتَّةَ عَشَرَ', count:16, emoji:'🍇'},
+    {id:'n17', glyph:'١٧', name:'سَبْعَةَ عَشَرَ', count:17, emoji:'🎈'},
+    {id:'n18', glyph:'١٨', name:'ثَمَانِيَةَ عَشَرَ', count:18, emoji:'🐥'},
+    {id:'n19', glyph:'١٩', name:'تِسْعَةَ عَشَرَ', count:19, emoji:'🍊'},
+    {id:'n20', glyph:'٢٠', name:'عِشْرُون', count:20, emoji:'🚗'}
   ]
 };
 
