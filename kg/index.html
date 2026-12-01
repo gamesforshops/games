@@ -719,7 +719,7 @@ function renderLetters(){
   var hd = GRIDHEAD[curSub] || GRIDHEAD.ar;
   $('hdrTitle').textContent = hd.t;
   if($('lettersTitle')) $('lettersTitle').textContent = hd.t;
-  if($('lettersSub')) $('lettersSub').textContent = hd.d;
+  if($('lettersSub')){ $('lettersSub').textContent = hd.d; $('lettersSub').setAttribute('dir', curSub === 'en' ? 'ltr' : 'rtl'); }
   sub.items.forEach(function(it, i){
     var done = stepsDone(curSub, it.id) >= stepCount(curSub);
     var c = el('button','lcard'+(done?' done':''));
