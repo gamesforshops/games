@@ -274,6 +274,11 @@ h2{font-size:22px;font-weight:800}
         <div class="stars-line">نجومك: <span id="homeStars">٠</span> ⭐</div>
       </div>
     </div>
+    <div class="note" id="missionCard" style="margin-bottom:12px">
+      <b>مهمة النهاردة 🌟</b> <span class="sub" id="missionStreak"></span>
+      <div id="missionList"></div>
+      <button class="btn ghost sm" data-go="album" style="margin-top:8px">🎁 ألبوم الملصقات (<span id="albumCount">٠</span>)</button>
+    </div>
     <div class="tiles">
       <button class="tile t-letters" data-go="menu" data-sub="ar"><span class="ico">أ ب</span><span class="tl">العربية</span><span class="ts" id="tAr">٠ من ٦ حروف</span></button>
       <button class="tile t-words" data-go="menu" data-sub="math"><span class="ico">١ ٢ ٣</span><span class="tl">الحساب</span><span class="ts" id="tMath">٠ من ٥ أرقام</span></button>
@@ -287,6 +292,13 @@ h2{font-size:22px;font-weight:800}
     <button class="btn ghost sm" data-go="parent" style="margin-top:12px">👨‍👩‍👧 لولي الأمر</button>
     <p class="foot">روضتي · منظومة تعليمية للأطفال</p>
     <div class="foot" id="creditHome" style="margin-top:8px;line-height:1.9"></div>
+  </section>
+
+  <section id="s-album" class="screen">
+    <h2>ألبوم الملصقات 🎁</h2>
+    <p class="sub" id="albumSub"></p>
+    <div id="albumGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+    <p class="foot" style="margin-top:14px">كل يوم تخلّص مهمة النهاردة بتاخد ملصق جديد ✨</p>
   </section>
 
   <section id="s-special" class="screen">
@@ -483,10 +495,12 @@ h2{font-size:22px;font-weight:800}
     <div class="stat"><span>أحسن نتيجة في اللعبة</span><b id="pGame">٠</b></div>
     <div class="stat"><span>النجوم</span><b id="pStars">٠</b></div>
     <div class="stat"><span>أيام اللعب</span><b id="pDays">١</b></div>
+    <div class="stat"><span>ملصقات الألبوم</span><b id="pAlbum">٠</b></div>
+    <div class="stat"><span>أيام ورا بعض 🔥</span><b id="pStreak">٠</b></div>
     <div class="note">
       <b>اللي جاهز دلوقتي:</b> ٢٨ حرف عربي بالصوت والكتابة والاختبار، أكثر من ٢٠٠ كلمة بالصور،
       حروف إنجليزي A–Z كاملة بالصوت والكلمات والاختبار، ٥ أغاني أصلية بالصوت والصور، أرقام من ١ لـ ٢٠ مع العدّ والمقارنة والجمع والطرح، الألوان والأشكال،
-      خلط الألوان والأنماط والتصنيف، ١٠٠ موقف اجتماعي، جُمل بسيطة، ١١ لعبة، تلوين ورسم، وشهادة.
+      خلط الألوان والأنماط والتصنيف، ١٠٠ موقف اجتماعي، جُمل بسيطة، ١١ لعبة، تلوين ورسم، وشهادة، وألبوم ملصقات يومي بمهمة صغيرة كل يوم.
       <br><br>
       <b>اللي لسه:</b> مستويات أصعب للحساب.
       <br><br>
@@ -540,13 +554,13 @@ h2{font-size:22px;font-weight:800}
 
   </main>
   <div class="toast" id="toast"></div>
-  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 34</div>
+  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 35</div>
 </div>
 
-<script src="data.js?v=34"></script>
-<script src="data2.js?v=34"></script>
-<script src="50_drawings.js?v=34"></script>
-<script src="app.js?v=34"></script>
-<script>var LAZY_PACKS=["audio1.js", "audio2.js", "audio3.js", "audio4.js", "audio5.js", "audio6.js", "audio7.js", "audio8.js", "audio9.js", "audio10.js", "audio11.js", "audio12.js", "audio13.js", "audio14.js", "audio15.js", "audio16.js", "audio17.js", "audio18.js", "audio19.js", "audio20.js", "audio21.js", "audio22.js", "audio23.js", "audio24.js", "audio25.js", "audio26.js", "audio27.js", "audio28.js", "audio29.js", "audio30.js", "audio31.js", "audio32.js", "audio33.js", "audio34.js", "audio35.js", "audio36.js", "audio37.js", "audio38.js", "audio39.js", "audio40.js", "audio41.js", "audio42.js", "audio43.js", "audio44.js", "audio45.js", "audio46.js", "audio47.js", "audio48.js", "audio49.js", "audio50.js", "audio51.js", "audio52.js", "audio53.js", "audio54.js", "audio55.js", "audio56.js", "audio57.js", "audio58.js", "audio59.js", "audio60.js", "audio61.js", "audio62.js", "audio63.js", "audio64.js", "audio65.js", "audio66.js", "audio67.js", "audio68.js", "audio69.js", "audio70.js", "audio71.js", "audio72.js", "songart1.js", "songart2.js", "songart3.js", "songart4.js", "songart5.js", "songart6.js", "songart7.js", "songart8.js", "songart9.js", "songart10.js", "songart11.js", "songart12.js"];window.addEventListener("load",function(){var i=0,act=0,N=4;function nx(){while(act<N&&i<LAZY_PACKS.length){act++;var sc=document.createElement("script");sc.src=LAZY_PACKS[i++]+"?v=34";sc.async=false;sc.onload=sc.onerror=function(){act--;nx();};document.body.appendChild(sc);}}setTimeout(nx,400);});</script>
+<script src="data.js?v=35"></script>
+<script src="data2.js?v=35"></script>
+<script src="50_drawings.js?v=35"></script>
+<script src="app.js?v=35"></script>
+<script>var LAZY_PACKS=["audio1.js", "audio2.js", "audio3.js", "audio4.js", "audio5.js", "audio6.js", "audio7.js", "audio8.js", "audio9.js", "audio10.js", "audio11.js", "audio12.js", "audio13.js", "audio14.js", "audio15.js", "audio16.js", "audio17.js", "audio18.js", "audio19.js", "audio20.js", "audio21.js", "audio22.js", "audio23.js", "audio24.js", "audio25.js", "audio26.js", "audio27.js", "audio28.js", "audio29.js", "audio30.js", "audio31.js", "audio32.js", "audio33.js", "audio34.js", "audio35.js", "audio36.js", "audio37.js", "audio38.js", "audio39.js", "audio40.js", "audio41.js", "audio42.js", "audio43.js", "audio44.js", "audio45.js", "audio46.js", "audio47.js", "audio48.js", "audio49.js", "audio50.js", "audio51.js", "audio52.js", "audio53.js", "audio54.js", "audio55.js", "audio56.js", "audio57.js", "audio58.js", "audio59.js", "audio60.js", "audio61.js", "audio62.js", "audio63.js", "audio64.js", "audio65.js", "audio66.js", "audio67.js", "audio68.js", "audio69.js", "audio70.js", "audio71.js", "audio72.js", "songart1.js", "songart2.js", "songart3.js", "songart4.js", "songart5.js", "songart6.js", "songart7.js", "songart8.js", "songart9.js", "songart10.js", "songart11.js", "songart12.js"];window.addEventListener("load",function(){var i=0,act=0,N=4;function nx(){while(act<N&&i<LAZY_PACKS.length){act++;var sc=document.createElement("script");sc.src=LAZY_PACKS[i++]+"?v=35";sc.async=false;sc.onload=sc.onerror=function(){act--;nx();};document.body.appendChild(sc);}}setTimeout(nx,400);});</script>
 </body>
         </html>
