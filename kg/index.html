@@ -170,6 +170,14 @@ h2{font-size:22px;font-weight:800}
 .pal{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:var(--shadow);cursor:pointer;padding:0}
 .pal.on{outline:3px solid var(--ink);outline-offset:2px}
 #colorPick{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}
+.chcats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+.chcats button{flex:0 0 auto;border:0;border-radius:20px;padding:9px 15px;font-family:inherit;font-weight:800;font-size:15px;background:#fff;color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+.chcats button.on{background:#ff8a3d;color:#fff}
+.chgrid{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.chgrid .pickbtn img{width:82px;height:62px;object-fit:contain;display:block}
+#chCv{width:100%;border-radius:18px;background:#fff;box-shadow:var(--shadow);display:block;touch-action:none;margin-bottom:12px}
+#chMsg{text-align:center;font-weight:700;min-height:20px}
+.tool.on{outline:3px solid var(--ink)}
 .pickbtn{flex:0 0 auto;width:94px;background:#fff;border:3px solid transparent;border-radius:16px;padding:6px 4px 4px;box-shadow:var(--shadow);font-family:inherit;cursor:pointer}
 .pickbtn.on{border-color:#ff8a3d}
 .pickbtn svg{width:82px;height:62px;display:block}
@@ -291,7 +299,7 @@ h2{font-size:22px;font-weight:800}
         try{ o.push('net: ' + ((navigator.connection && navigator.connection.effectiveType) || '?')); }catch(e){}
         try{ o.push('sw: ' + (navigator.serviceWorker ? (navigator.serviceWorker.controller ? 'controlling' : 'not controlling') : 'none')); }catch(e){}
         if(window.__errs.length) o.push('err: ' + window.__errs.slice(0,2).join(' | '));
-        o.push('v47');
+        o.push('v48');
         return o.join(' · ');
       }
       function retry(){
@@ -305,7 +313,7 @@ h2{font-size:22px;font-weight:800}
           if(window.caches){
             p.push(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== 'kg-media'; }).map(function(k){ return caches.delete(k); })); }));
           }
-          ['data.js','data2.js','50_drawings.js','app.js'].forEach(function(f){ p.push(fetch(f + '?v=47', {cache:'reload'}).then(function(r){ return r.text(); }).catch(function(){})); });
+          ['data.js','data2.js','50_drawings.js','app.js'].forEach(function(f){ p.push(fetch(f + '?v=48', {cache:'reload'}).then(function(r){ return r.text(); }).catch(function(){})); });
           Promise.all(p).then(done, done);
           setTimeout(done, 8000);
         }catch(e){ done(); }
@@ -352,10 +360,11 @@ h2{font-size:22px;font-weight:800}
       <button class="btn ghost sm" data-go="album" style="margin-top:8px">🎁 ألبوم الملصقات (<span id="albumCount">٠</span>)</button>
     </div>
     <div class="tiles">
-      <button class="tile t-letters" data-go="menu" data-sub="ar"><span class="ico">أ ب</span><span class="tl">العربية</span><span class="ts" id="tAr">٠ من ٦ حروف</span></button>
+      <button class="tile t-letters" data-go="menu" data-sub="ar"><span class="ico">أ ب</span><span class="tl">العربية</span><span class="ts" id="tAr">٠ من ٢٨ حرف</span></button>
       <button class="tile t-words" data-go="menu" data-sub="math"><span class="ico">١ ٢ ٣</span><span class="tl">الحساب</span><span class="ts" id="tMath">٠ من ٥ أرقام</span></button>
       <button class="tile t-colors" data-go="menu" data-sub="en"><span class="ico">A B C</span><span class="tl">English</span><span class="ts" id="tEn">٠ من ٢٦ حرف</span></button>
       <button class="tile t-color-in" data-go="menu" data-sub="art"><span class="ico">🎨</span><span class="tl">الرسم والتلوين</span><span class="ts">ألوان وأشكال + تلوين ورسم</span></button>
+      <button class="tile t-colors" data-go="chars"><span class="ico">🧸</span><span class="tl">شخصيات للتلوين</span><span class="ts">٣٣ شخصية: أطفال، حيوانات، مركبات…</span></button>
       <button class="tile t-game" data-go="games"><span class="ico">🎮</span><span class="tl">الألعاب</span><span class="ts" id="tGame">١١ لعبة</span></button>
       <button class="tile t-cert" data-go="special"><span class="ico">⭐</span><span class="tl">ليه مختلف؟</span><span class="ts">٧ حاجات مميزاتنا</span></button>
       <button class="tile t-colors" data-go="songs"><span class="ico">🎵</span><span class="tl">الأغاني</span><span class="ts">٥ أغاني من تأليفنا</span></button>
@@ -493,6 +502,18 @@ h2{font-size:22px;font-weight:800}
     <div class="feedback" id="worldFb"></div>
   </section>
 
+  <section id="s-chars" class="screen">
+    <h2>شخصيات للتلوين</h2>
+    <p class="sub">اختار شخصية، اختار لون، ودوس على أي جزء يتلون.</p>
+    <div class="chcats" id="chCats"></div>
+    <div class="chgrid" id="chGrid"></div>
+    <div id="chMsg"></div>
+    <canvas id="chCv"></canvas>
+    <div class="palette" id="chPal"></div>
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm tool on" id="chTFill" style="flex:1">🪣 املا منطقة</button><button class="btn ghost sm tool" id="chTBrush" style="flex:1">🖌️ فرشاة</button></div>
+    <div class="row"><button class="btn ghost sm" id="chUndo" style="flex:1">↩️ رجوع</button><button class="btn ghost sm" id="chReset" style="flex:1">♻️ من الأول</button><button class="btn teal sm" id="chSave" style="flex:1">💾 احفظ</button></div>
+  </section>
+
   <section id="s-colorin" class="screen">
     <h2>لوّن صورة</h2>
     <p class="sub">اختار رسمة، اختار لون، ودوس على أي جزء يتلون.</p>
@@ -561,9 +582,9 @@ h2{font-size:22px;font-weight:800}
     <h2>لولي الأمر</h2>
     <p class="sub">متابعة بسيطة لتقدّم الطفل على الجهاز ده.</p>
     <div class="stat"><span>الاسم</span><b id="pName">—</b></div>
-    <div class="stat"><span>حروف خلّصها</span><b id="pLetters">٠ من ٦</b></div>
-    <div class="stat"><span>كلمات صح</span><b id="pWords">٠ من ٦</b></div>
-    <div class="stat"><span>مواقف اتجاوبت</span><b id="pSit">٠ من ٤</b></div>
+    <div class="stat"><span>حروف خلّصها</span><b id="pLetters">٠ من ٢٨</b></div>
+    <div class="stat"><span>كلمات صح (أحسن جولة)</span><b id="pWords">٠</b></div>
+    <div class="stat"><span>مواقف اتجاوبت</span><b id="pSit">٠ من ١٠٠</b></div>
     <div class="stat"><span>أحسن نتيجة في اللعبة</span><b id="pGame">٠</b></div>
     <div class="stat"><span>النجوم</span><b id="pStars">٠</b></div>
     <div class="stat"><span>أيام اللعب</span><b id="pDays">١</b></div>
@@ -627,7 +648,7 @@ h2{font-size:22px;font-weight:800}
 
   </main>
   <div class="toast" id="toast"></div>
-  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 47</div>
+  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 48</div>
 </div>
 
 <script>/* data.js */
@@ -2086,7 +2107,7 @@ function toast(msg){
 
 /* ---------- router ---------- */
 var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', games:'الألعاب', songs:'الأغاني', song:'هتفة', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'مين أكتر؟', addsub:'جمع وطرح',
-  colors:'الألوان والأشكال', colorin:'لوّن صورة', pad:'ارسم بحرية', mix:'خلط الألوان', pattern:'الأنماط', sort:'صنّف ولاقي', world:'ألوان في الحياة', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
+  colors:'الألوان والأشكال', colorin:'لوّن صورة', chars:'شخصيات للتلوين', pad:'ارسم بحرية', mix:'خلط الألوان', pattern:'الأنماط', sort:'صنّف ولاقي', world:'ألوان في الحياة', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
 var GRIDHEAD = {
   ar:{t:'الحروف', d:'دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.'},
   math:{t:'الأرقام', d:'دوس على أي رقم: تسمع اسمه، تشوف العدد، تكتبه بصباعك، وبعدين اختبار صغير.'},
@@ -2112,6 +2133,7 @@ function show(id, push){
   if(id === 'home') renderHome();
   if(id === 'games') renderGames();
   if(id === 'songs') renderSongs();
+  if(id === 'chars' && window.renderChars) renderChars();
   if(id !== 'song') stopSong();
 }
 function back(){
@@ -2153,7 +2175,7 @@ function renderHome(){
 /* ---------- menu ---------- */
 var MENUS = {
   ar:{title:'العربية', sub:'حروف، كلمات، مواقف، وجُمل بسيطة.', items:[
-    {t:'الحروف', d:'٦ حروف: صوت، صورة، كتابة، اختبار', go:'letters', icon:'أ ب', cls:'t-letters'},
+    {t:'الحروف', d:arNum(SUBJECTS.ar.items.length)+' حرف: صوت، صورة، كتابة، اختبار', go:'letters', icon:'أ ب', cls:'t-letters'},
     {t:'الكلمات', d:'تسمع الكلمة وتختار الصورة', go:'words', icon:'🎧', cls:'t-words'},
     {t:'المواقف', d:'١٠٠ موقف يومي وتصرفات حلوة', go:'sit', icon:'🤝', cls:'t-sit'},
     {t:'جُمل بسيطة', d:'كلمات وجُمل وفهم بسيط', go:'sent', icon:'💬', cls:'t-sent'}
@@ -2164,8 +2186,8 @@ var MENUS = {
     {t:'مين أكتر؟', d:'قارن بين مجموعتين واختار الأكتر', go:'cmp', icon:'⚖️', cls:'t-sent'},
     {t:'جمع وطرح', d:'اجمع واطرح بالصور والإيموجي', go:'addsub', icon:'➕', cls:'t-sent'}
   ]},
-  en:{title:'English', sub:'Letters A to D with words and sounds.', items:[
-    {t:'Letters', d:'A B C D: sound, word, tracing, quiz', go:'letters', icon:'A B', cls:'t-colors'},
+  en:{title:'English', sub:'Letters A to Z with words and sounds.', items:[
+    {t:'Letters', d:'A to Z: sound, word, tracing, quiz', go:'letters', icon:'A B', cls:'t-colors'},
     {t:'Listen & pick', d:'Hear the word, tap the picture', go:'words', icon:'🎧', cls:'t-words'}
   ]},
   art:{title:'الرسم والتلوين', sub:'ألوان وأشكال، خلط، أنماط، تلوين '+ (window.DRAWINGS ? DRAWINGS.length : 50) +' رسمة، ورسم حر.', items:[
@@ -3049,9 +3071,9 @@ function saveCert(){
 /* ---------- parent ---------- */
 function renderParent(){
   $('pName').textContent = state.name || '—';
-  $('pLetters').textContent = arNum(itemsDone('ar')) + ' من ' + arNum(6);
-  $('pWords').textContent = arNum(state.words) + ' من ' + arNum(6);
-  $('pSit').textContent = arNum(state.sit) + ' من ' + arNum(4);
+  $('pLetters').textContent = arNum(itemsDone('ar')) + ' من ' + arNum(SUBJECTS.ar.items.length);
+  $('pWords').textContent = arNum(state.words);
+  $('pSit').textContent = arNum(state.sit) + ' من ' + arNum(window.SITUATIONS ? SITUATIONS.length : 100);
   $('pGame').textContent = arNum(state.gameBest);
   $('pStars').textContent = arNum(totalStars());
   $('pDays').textContent = arNum(Math.max(1, state.days.length));
@@ -4135,7 +4157,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 47;
+var APP_VERSION = 48;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -4309,7 +4331,7 @@ function wrapForResume(name){
 function restoreResume(){
   var r = state.resume;
   resumeOn = true;
-  if(!r || !r.id || r.id === 'home' || r.id === 'name' || r.id === 'song' || r.id === 'songs' || r.id === 'game') return;
+  if(!r || !r.id || r.id === 'home' || r.id === 'name' || r.id === 'song' || r.id === 'songs' || r.id === 'game' || r.id === 'chars') return;
   try{
     if(r.sub) curSub = r.sub;
     stack = ['home'];
@@ -4777,6 +4799,126 @@ window.kgSoundTest = kgSoundTest;
     d.parentNode.insertBefore(b, d.nextSibling); d.parentNode.insertBefore(pre, b.nextSibling);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
+})();
+
+
+/* ---------- coloring characters (3D-style pictures, lazy per category) ---------- */
+(function(){
+  var CH = {meta:false, loading:false, cat:null, key:null, orig:null, undo:[], color:'#e03131', tool:'fill', drawing:false, last:null, bundles:{}, built:false};
+  var cv, px;
+  function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
+  function loadScript(src, ok, bad){
+    var s = document.createElement('script'); s.src = src + '?v=48'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+  }
+  function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
+  function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
+  function catOf(k){ for(var i=0;i<KGMETA.length;i++) for(var j=0;j<KGMETA[i].items.length;j++) if(KGMETA[i].items[j].k === k) return KGMETA[i].id; return KGMETA[0].id; }
+  function build(){
+    CH.built = true;
+    cv = $('chCv'); px = cv.getContext('2d', {willReadFrequently:true});
+    var cats = $('chCats'); cats.innerHTML = '';
+    KGMETA.forEach(function(c){
+      var b = el('button', ''); b.textContent = c.name; b.setAttribute('data-c', c.id);
+      b.onclick = function(){ showCat(c.id, false); };
+      cats.appendChild(b);
+    });
+    var p = $('chPal'); p.innerHTML = '';
+    PALETTE.forEach(function(h){
+      var b = el('button', 'pal' + (h === CH.color ? ' on' : '')); b.style.background = h;
+      b.onclick = function(){ CH.color = h; var all = p.querySelectorAll('.pal'); for(var i=0;i<all.length;i++) all[i].classList.remove('on'); b.classList.add('on'); tone(700,.08,'sine',.08,0); };
+      p.appendChild(b);
+    });
+    function setTool(t){ CH.tool = t; $('chTFill').classList.toggle('on', t === 'fill'); $('chTBrush').classList.toggle('on', t === 'brush'); }
+    $('chTFill').onclick = function(){ setTool('fill'); };
+    $('chTBrush').onclick = function(){ setTool('brush'); };
+    $('chUndo').onclick = function(){ var s = CH.undo.pop(); if(s) px.putImageData(s, 0, 0); };
+    $('chReset').onclick = function(){ if(CH.key) loadChar(CH.key, CH.cat); };
+    $('chSave').onclick = function(){
+      try{
+        cv.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rawdaty-character.png'; document.body.appendChild(a); a.click(); a.remove(); toast('الصورة اتحفظت 🎨'); }, 'image/png');
+      }catch(e){ toast('لو التحميل مشتغلش، دوس مطوّل على الصورة واحفظها'); }
+    };
+    function pos(e){ var r = cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height}; }
+    function snap(){ CH.undo.push(px.getImageData(0,0,cv.width,cv.height)); if(CH.undo.length > 8) CH.undo.shift(); }
+    cv.addEventListener('pointerdown', function(e){
+      if(!CH.orig) return; e.preventDefault(); var p = pos(e); snap();
+      if(CH.tool === 'fill'){ flood(Math.round(p.x), Math.round(p.y), CH.color); tone(520+Math.random()*180,.09,'sine',.07,0); return; }
+      CH.drawing = true; CH.last = p; try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+      px.fillStyle = CH.color; px.beginPath(); px.arc(p.x, p.y, 8, 0, 7); px.fill();
+    });
+    cv.addEventListener('pointermove', function(e){
+      if(!CH.drawing) return; e.preventDefault(); var p = pos(e);
+      px.strokeStyle = CH.color; px.lineWidth = 16; px.lineCap = 'round'; px.beginPath(); px.moveTo(CH.last.x, CH.last.y); px.lineTo(p.x, p.y); px.stroke(); CH.last = p;
+    });
+    ['pointerup','pointercancel'].forEach(function(n){ cv.addEventListener(n, function(){ CH.drawing = false; }); });
+  }
+  function flood(sx, sy, col){
+    var w = cv.width, h = cv.height; if(sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+    var src = CH.orig.data, id = px.getImageData(0,0,w,h), d = id.data, f = hex(col), i0 = (sy*w+sx)*4;
+    var tr = src[i0], tg = src[i0+1], tb = src[i0+2], T = 26*26;
+    var sl = tr*.3 + tg*.59 + tb*.11, seen = new Uint8Array(w*h), st = [sx, sy];
+    var tY = sl, tU = tb - tY, tV = tr - tY;
+    function ok(p){ var y = src[p]*.3 + src[p+1]*.59 + src[p+2]*.11, a = y - tY, u = src[p+2] - y - tU, v = src[p] - y - tV; return .12*a*a + u*u + v*v <= T; }
+    function put(p){ var k = (src[p]*.3 + src[p+1]*.59 + src[p+2]*.11 - sl)*.8; for(var j=0;j<3;j++){ var v = f[j] + k; d[p+j] = v < 0 ? 0 : v > 255 ? 255 : v; } d[p+3] = 255; }
+    while(st.length){
+      var y = st.pop(), x = st.pop();
+      while(x > 0 && !seen[y*w+x-1] && ok((y*w+x-1)*4)) x--;
+      var up = false, dn = false;
+      while(x < w && !seen[y*w+x] && ok((y*w+x)*4)){
+        seen[y*w+x] = 1; put((y*w+x)*4);
+        if(y > 0){ var ou = ok(((y-1)*w+x)*4) && !seen[(y-1)*w+x]; if(ou && !up){ st.push(x, y-1); up = true; } else if(!ou) up = false; }
+        if(y < h-1){ var od = ok(((y+1)*w+x)*4) && !seen[(y+1)*w+x]; if(od && !dn){ st.push(x, y+1); dn = true; } else if(!od) dn = false; }
+        x++;
+      }
+    }
+    px.putImageData(id, 0, 0);
+  }
+  function showCat(cid, first){
+    CH.cat = cid;
+    var bs = $('chCats').children; for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-c') === cid);
+    var g = $('chGrid'); g.innerHTML = '';
+    var c = catById(cid);
+    c.items.forEach(function(it){
+      var b = el('button', 'pickbtn'); b.id = 'chp_' + it.k;
+      b.innerHTML = '<img alt="" src="' + KGTHUMBS[it.k] + '"><span>' + it.n + '</span>';
+      b.onclick = function(){ loadChar(it.k, cid); tone(700,.08,'sine',.08,0); };
+      g.appendChild(b);
+    });
+    if(first) loadChar(c.items[0].k, cid);
+  }
+  function loadChar(k, cid){
+    cid = cid || catOf(k);
+    if(CH.cat !== cid) showCat(cid, false);
+    CH.key = k; CH.undo = [];
+    var g = $('chGrid').children; for(var i=0;i<g.length;i++) g[i].classList.toggle('on', g[i].id === 'chp_' + k);
+    function draw(){
+      var im = new Image();
+      im.onload = function(){
+        cv.width = im.width; cv.height = im.height;
+        var t = document.createElement('canvas'); t.width = im.width; t.height = im.height;
+        var tx = t.getContext('2d'); try{ tx.filter = 'blur(1.6px)'; }catch(e){} tx.drawImage(im, 0, 0);
+        CH.orig = tx.getImageData(0, 0, t.width, t.height);
+        px.drawImage(im, 0, 0);
+        var id = px.getImageData(0, 0, cv.width, cv.height), d = id.data;
+        for(var i = 0; i < d.length; i += 4){ var l = d[i]*.3 + d[i+1]*.59 + d[i+2]*.11; var v = Math.min(255, 235 - (255-l)*.55); d[i] = d[i+1] = d[i+2] = v; }
+        px.putImageData(id, 0, 0);
+      };
+      im.src = KGCHARS[k];
+    }
+    if(CH.bundles[cid]) return draw();
+    msg('بنحمّل الشخصيات…');
+    loadScript('chars/cat_' + cid + '.js', function(){ CH.bundles[cid] = true; msg(''); draw(); }, function(){ msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
+  }
+  window.renderChars = function(){
+    if(!CH.meta){
+      if(CH.loading) return;
+      CH.loading = true; msg('بنحمّل الشخصيات…');
+      loadScript('chars/meta.js', function(){ CH.meta = true; CH.loading = false; msg(''); build(); showCat('kids', true); },
+        function(){ CH.loading = false; msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
+      return;
+    }
+    if(!CH.key) showCat('kids', true);
+  };
 })();
 
 </script>
