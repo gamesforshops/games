@@ -1,6 +1,10 @@
 /* ---------- core ---------- */
 var KEY = 'rawdati_v1';
-var state = {name:'', sound:true, steps:{}, words:0, sit:0, sent:0, gameBest:0, days:[], seen:{}, album:{days:{}, streak:0}, mission:{date:'', parts:{}}};
+function defaultState(){
+  return {name:'', sound:true, steps:{}, words:0, sit:0, sent:0, gameBest:0, days:[], seen:{}, album:{days:{}, streak:0}, mission:{date:'', parts:{}}};
+}
+var state = defaultState();
+function keyFor(n){ return 'rawdati_v1_' + n; }
 
 function load(){
   try{
@@ -1089,7 +1093,6 @@ function renderParent(){
 
 /* ---------- init ---------- */
 function init(){
-  load();
   try{ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
     window.addEventListener('load', function(){ setTimeout(function(){
       try{
@@ -1106,10 +1109,10 @@ function init(){
         if(d.v > APP_VERSION) swReloadOnce(d.v);
       }
     });
-    navigator.serviceWorker.addEventListener('controllerchange', function(){ swReloadOnce(0); });
+    // no reload on controllerchange alone: a first-time claim must NOT reload the page.
+    // Old pages are healed by the worker itself (navigate); newer-worker reload happens on kg-ping.
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') swCheckUpdate(); });
   } }catch(e){}
-  markDay();
   refreshVoices();
   try{ renderCredit(); wireMusicBtn(); }catch(e){}
   $('hdrSound').textContent = state.sound ? '🔊' : '🔇';
@@ -1123,11 +1126,24 @@ function init(){
   $('nameInput').value = state.name || '';
   $('btnStart').onclick = function(){
     var v = ($('nameInput').value || '').trim();
-    if(v.length > 0) state.name = v;
-    save(); ac();
+    var nm = v || 'صاحبي';
+    KEY = keyFor(nm);
+    var had = null;
+    try{ had = localStorage.getItem(KEY); }catch(e){}
+    state = defaultState();
+    if(had){ load(); }
+    else {
+      // one-time migration: the old single profile becomes the first named profile
+      try{
+        var legacy = localStorage.getItem('rawdati_v1');
+        if(legacy){ localStorage.setItem(KEY, legacy); localStorage.removeItem('rawdati_v1'); load(); }
+      }catch(e){}
+    }
+    state.name = nm;
+    save(); markDay();
     if(stack[stack.length-1] !== 'home') stack.push('home');
     show('home');
-    say('ui_welcome');
+    setTimeout(function(){ try{ ac(); say('ui_welcome'); }catch(e){} }, 400);
   };
   $('nameInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('btnStart').click(); });
 
@@ -1151,7 +1167,7 @@ function init(){
   $('pReset').onclick = function(){
     if(confirm('متأكد إنك عايز تمسح كل التقدّم؟')){
       try{ localStorage.removeItem(KEY); }catch(e){}
-      state = {name:state.name, sound:state.sound, steps:{}, words:0, sit:0, sent:0, gameBest:0, days:[], seen:{}, album:{days:{}, streak:0}, mission:{date:'', parts:{}}};
+      var __nm = state.name, __snd = state.sound; state = defaultState(); state.name = __nm; state.sound = __snd;
       save(); renderHome(); toast('اتمسح التقدّم');
     }
   };
@@ -1160,8 +1176,8 @@ function init(){
     stack = ['name']; show('name', false);
   };
   if(!SHOW_SONGS){ var st = document.querySelector('[data-go="songs"]'); if(st && st.parentNode) st.parentNode.removeChild(st); }
-  if(state.name){ stack = ['home']; show('home', false); restoreResume(); }
-  else { show('name', false); }
+  // the name is never remembered across opens: always ask, then load that name's progress
+  show('name', false);
 }
 document.addEventListener('DOMContentLoaded', init);
 
@@ -2102,7 +2118,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 37;
+var APP_VERSION = 38;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
