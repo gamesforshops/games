@@ -1429,19 +1429,28 @@ function renderGames(){
   body.appendChild(grid);
 }
 
-/* ---------- songs corner: original chants ---------- */
+/* ---------- songs corner: original songs ---------- */
 var SONGS = [
-  {id:'gm', t:'صباح الخير', d:'نسلّم على أصحابنا الحيوانات', icon:'🌞', lines:[
-    {w:'صَبَاحُ الخَيْرِ يَا أَسَدْ', img:'lion'},{w:'صَبَاحُ الخَيْرِ يَا بَطَّة', img:'duck'},
-    {w:'صَبَاحُ الخَيْرِ يَا قِطَّة', img:'cat'},{w:'صَبَاحُ الخَيْرِ يَا كَلْبْ', img:'dog'},
-    {w:'صَبَاحُ الخَيْرِ يَا حِصَانْ', img:'horse'},{w:'صَبَاحُ الخَيْرِ يَا جَمَلْ', img:'camel'},
-    {w:'صَبَاحُ الخَيْرِ يَا صَاحْبِي', img:'mascot'}]}
+  {id:'s1', keyf:'song1_l', t:'يَلَّا نِغَنِّي', d:'أغنية عن يوم ولد في مصر: الصبح، العيلة، النيل والأهرامات', icon:'🎵', lines:[
+    {w:"صَحِيت الصُّبْح بُدْرِي وِ قُلْت يَا مَامَا", img:'s1_l0', dur:3.98},
+    {w:"عَايِز أَلْبِس وِ أَنْزِل أَلْعَب مَعَ بَابَا", img:'s1_l1', dur:4.03},
+    {w:"الشَّمْس طَلْعَة وِ السَّمَا صَافِيَة", img:'s1_l2', dur:3.62},
+    {w:"وِ النِّيل بِيجْرِي وِ المَيَّة دَافِيَة", img:'s1_l3', dur:3.59},
+    {w:"يَلَّا نِغَنِّي وِ نِلْعَب سَوَا", img:'s1_l4', dur:3.45},
+    {w:"فِي شَارِع مِصْر تَحْت الهَوَا", img:'s1_l5', dur:3.50},
+    {w:"شُوف الأَهْرَامَات فَوْق فِي السَّمَا", img:'s1_l6', dur:3.59},
+    {w:"وِ النِّيل بِيْحْكِي لِلنَّاس حِكَايَة", img:'s1_l7', dur:3.67},
+    {w:"بَابَا بِيِحْكِي لِي حِكَايَة", img:'s1_l8', dur:3.40},
+    {w:"وِ مَامَا بِنَادِي عَلَى العَشَايَا", img:'s1_l9', dur:3.69},
+    {w:"وِ أَنَا بَقُول لِكُل النَّاس", img:'s1_l10', dur:3.81},
+    {w:"نَنَام بُدْرِي وِ نِصْحَى بِأَحْلَى إِحْسَاس", img:'s1_l11', dur:4.10}
+  ]}
 ];
-var songRun = {timer:null, beat:null, on:false, cur:null};
+var songRun = {timer:null, audio:null, on:false, cur:null};
 function stopSong(){
   songRun.on = false;
   if(songRun.timer){ clearTimeout(songRun.timer); songRun.timer = null; }
-  if(songRun.beat){ clearInterval(songRun.beat); songRun.beat = null; }
+  if(songRun.audio){ try{ songRun.audio.pause(); songRun.audio.src=''; }catch(e){} songRun.audio = null; }
   var b = $('songPlay'); if(b) b.textContent = '▶ شغّل';
 }
 function renderSongs(){
@@ -1457,40 +1466,50 @@ function renderSongs(){
   body.appendChild(grid);
 }
 function openSong(sg){
-  songRun.cur = sg; show('song'); $('hdrTitle').textContent = sg.t;
+  stopSong(); songRun.cur = sg; show('song'); $('hdrTitle').textContent = sg.t;
   var d = $('songDots'); d.innerHTML = '';
-  sg.lines.forEach(function(){ var i = el('i',''); i.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#e9ecef;display:inline-block'; d.appendChild(i); });
+  sg.lines.forEach(function(){ var i = el('i',''); i.style.cssText = 'width:11px;height:11px;border-radius:50%;background:#e9ecef;display:inline-block'; d.appendChild(i); });
   setSongLine(sg, 0, false);
   $('songPlay').onclick = function(){ if(songRun.on){ stopSong(); } else { playSong(sg); } };
 }
 function setSongLine(sg, i, speak){
   var ln = sg.lines[i];
   var w = $('songImgWrap'); w.innerHTML = '';
-  var im = el('img',''); im.src = IMG[ln.img]; im.style.cssText = 'max-height:220px;max-width:70%;border-radius:24px;animation:songbounce .65s ease-in-out infinite alternate';
+  var im = el('img',''); im.src = ln.src || IMG[ln.img];
+  im.style.cssText = 'max-height:306px;max-width:96%;border-radius:22px;box-shadow:0 10px 22px rgba(150,100,40,.18);animation:songbounce 1.3s ease-in-out infinite alternate';
   w.appendChild(im);
   $('songLine').textContent = ln.w;
   var dots = $('songDots').children;
   for(var k=0;k<dots.length;k++) dots[k].style.background = (k===i) ? '#ff8a3d' : (k<i ? '#ffc93c' : '#e9ecef');
-  if(speak) say('song_'+sg.id+'_'+i, ln.w, 'ar-EG');
 }
 function playSong(sg){
   stopSong(); songRun.on = true; ac();
-  if(!document.getElementById('songCss')){ var st = document.createElement('style'); st.id='songCss'; st.textContent='@keyframes songbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-14px) scale(1.06)}}'; document.head.appendChild(st); }
+  if(!document.getElementById('songCss')){ var st = document.createElement('style'); st.id='songCss'; st.textContent='@keyframes songbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.03)}}'; document.head.appendChild(st); }
   $('songPlay').textContent = '⏹ وقّف';
-  var n = 0;
-  songRun.beat = setInterval(function(){
-    if(!songRun.on) return;
-    n++;
-    if(n % 2 === 1) tone(110, .16, 'sine', .22, 0); else tone(1800, .04, 'square', .035, 0);
-  }, 325);
   var i = 0;
   (function step(){
     if(!songRun.on) return;
-    setSongLine(sg, i, true);
-    i++;
     if(i >= sg.lines.length){
-      songRun.timer = setTimeout(function(){ stopSong(); sfxWin(); toast('برافو! خلّصنا الهتفة 🎉'); }, 2600);
-    } else songRun.timer = setTimeout(step, 2600);
+      stopSong(); sfxWin(); toast('برافو! خلّصنا الأغنية 🎉');
+      return;
+    }
+    var ln = sg.lines[i];
+    setSongLine(sg, i, true);
+    var src = (window.AUDIO && AUDIO[(sg.keyf || ('song_'+sg.id+'_l')) + i]) || null;
+    i++;
+    var advanced = false;
+    function next(){ if(advanced) return; advanced = true; if(!songRun.on) return; if(songRun.timer){clearTimeout(songRun.timer); songRun.timer=null;} songRun.timer = setTimeout(step, 350); }
+    if(src && state.sound){
+      try{
+        var a = new Audio(src);
+        songRun.audio = a;
+        a.onended = next;
+        var p = a.play(); if(p && p.catch) p.catch(function(){ songRun.audio=null; songRun.timer = setTimeout(next, (ln.dur||3)*1000); });
+        songRun.timer = setTimeout(next, ((ln.dur||4)+1.5)*1000);
+      }catch(e){ songRun.timer = setTimeout(next, 100); }
+    }else{
+      songRun.timer = setTimeout(next, ((ln.dur||3)+0.4)*1000);
+    }
   })();
 }
 
