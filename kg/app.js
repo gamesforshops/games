@@ -68,8 +68,16 @@ function startClip(k){
     if(clipKey !== k){ clipEl.src = src; clipKey = k; }
     try{ clipEl.currentTime = 0; }catch(e){}
     speakingNow = true;
-    clipEl.onended = clipEl.onerror = function(){ speakingNow = false; pumpSpeech(); };
-    var p = clipEl.play(); if(p && p.catch) p.catch(function(){ speakingNow = false; pumpSpeech(); });
+    clipEl.onended = function(){ speakingNow = false; pumpSpeech(); };
+    clipEl.onerror = function(){ try{ window.__aud.last = 'media error code ' + (clipEl.error && clipEl.error.code); window.__aud.errs++; }catch(x){} speakingNow = false; pumpSpeech(); };
+    var p = clipEl.play();
+    window.__aud = window.__aud || {plays:0, errs:0, last:''};
+    window.__aud.plays++;
+    if(p && p.catch) p.catch(function(e){
+      window.__aud.errs++; window.__aud.last = (e && (e.name + ': ' + e.message)) || 'play rejected';
+      var now = Date.now(); if(now - (window.__audToastAt||0) > 8000){ window.__audToastAt = now; try{ toast('الصوت مش متاح دلوقتي — دوس على الشاشة وجرّب تاني 🔇'); }catch(x){} }
+      speakingNow = false; pumpSpeech();
+    });
     return true;
   }catch(e){ speakingNow = false; return false; }
 }
@@ -95,8 +103,10 @@ function say(k, text, lang){
     // pack not loaded yet: hold the queue, fetch it, then play the clip;
     // fall back to device TTS only if the pack cannot be fetched
     speakingNow = true;
+    try{ toast('الصوت بيتحمّل ⏳'); }catch(x){}
     ensureClip(k, function(src){
       if(tok !== sayTok) return; // a newer say() took over
+      if(!src){ try{ toast('الصوت مش متاح 🔇'); }catch(x){} }
       speakingNow = false;
       if(src && startClip(k)) return;
       if(text){ speakText(text, lang); return; }
@@ -668,6 +678,22 @@ function renderCountRound(){
   });
   say('ui_countwith', 'عدّ معايا', 'ar-EG');
 }
+
+/* ---------- audio unlock: the first touch plays a silent clip on the shared element, so later clips may play ---------- */
+(function(){
+  var SIL = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+  var done = false;
+  function unlock(){
+    if(done) return; done = true;
+    try{
+      if(!clipEl){ clipEl = new Audio(); clipEl.preload = 'auto'; }
+      var keep = clipEl.src; clipEl.src = SIL; clipKey = null;
+      var p = clipEl.play(); if(p && p.catch) p.catch(function(e){ window.__aud = window.__aud || {plays:0,errs:0,last:''}; window.__aud.unlockErr = e && e.name; done = false; });
+    }catch(e){}
+    try{ var c = ac(); if(c && c.state === 'suspended') c.resume(); }catch(e){}
+  }
+  ['touchstart','pointerdown','click','keydown'].forEach(function(ev){ document.addEventListener(ev, unlock, {capture:true, passive:true}); });
+})();
 
 /* ---------- situations ---------- */
 var sitRun = {idx:0};
@@ -2224,7 +2250,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 44;
+var APP_VERSION = 45;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2796,3 +2822,74 @@ function kgOffStart(){
 }
 window.addEventListener('online', function(){ if(!kgOff.running && kgOff.state !== 'done' && kgOff.state !== 'idle'){ kgOffRun(); } });
 if(window.caches) kgOffStart();
+
+/* ---------- sound test on the parent page ---------- */
+var KG_TEST_MP3 = 'data:audio/mpeg;base64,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';
+function kgBeepWav(){
+  var sr = 8000, n = 2400, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  function s(o, t){ for(var i=0;i<t.length;i++) v.setUint8(o+i, t.charCodeAt(i)); }
+  s(0,'RIFF'); v.setUint32(4, 36 + n*2, true); s(8,'WAVE'); s(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); s(36,'data'); v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){ v.setInt16(44+i*2, Math.round(Math.sin(i*2*Math.PI*660/sr) * 9000), true); }
+  var bin = ''; var u = new Uint8Array(buf); for(var j=0;j<u.length;j++) bin += String.fromCharCode(u[j]);
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+function kgPlayTest(src, label, out){
+  return new Promise(function(res){
+    var a = new Audio(), done = false, t0 = Date.now();
+    function fin(m){ if(done) return; done = true; out.push(label + ': ' + m); res(); }
+    a.onended = function(){ fin('تمام، اشتغل (' + (Date.now()-t0) + 'ms, مدة ' + (a.duration||0).toFixed(2) + 's)'); };
+    a.onerror = function(){ fin('خطأ تشغيل كود ' + (a.error && a.error.code) + ' ' + ((a.error && a.error.message)||'')); };
+    a.src = src;
+    var p; try{ p = a.play(); }catch(e){ fin('استثناء ' + e.name + ': ' + e.message); return; }
+    if(p && p.then) p.then(function(){ setTimeout(function(){ fin('بدأ التشغيل (play ok) ولسه ماخلصش: paused=' + a.paused + ' t=' + a.currentTime.toFixed(2)); }, 1500); }, function(e){ fin('play() اترفض: ' + e.name + ' - ' + e.message); });
+    setTimeout(function(){ fin('انتهت المهلة بدون نتيجة'); }, 4000);
+  });
+}
+async function kgSoundTest(){
+  var out = [], box = document.getElementById('pSoundOut');
+  function show(){ if(box) box.textContent = out.join('\n'); }
+  out.push('--- فحص الصوت ---'); show();
+  var t = new Audio(); var fm = {};
+  ['audio/mpeg','audio/wav','audio/ogg; codecs=opus','audio/mp4; codecs="mp4a.40.2"','audio/aac'].forEach(function(m){ fm[m] = t.canPlayType(m) || 'لأ'; });
+  out.push('الصيغ: ' + Object.keys(fm).map(function(k){ return k + '=' + fm[k]; }).join(' | '));
+  try{ var C = window.AudioContext || window.webkitAudioContext; if(C){ var c = new C(); out.push('AudioContext قبل: ' + c.state); try{ await c.resume(); }catch(e){} out.push('AudioContext بعد: ' + c.state); try{ c.close(); }catch(e){} } else out.push('AudioContext: مش موجود'); }catch(e){ out.push('AudioContext خطأ: ' + e.message); }
+  show();
+  await kgPlayTest(kgBeepWav(), 'نغمة WAV داخلية', out); show();
+  await kgPlayTest(KG_TEST_MP3, 'كلمة MP3 داخلية', out); show();
+  try{
+    var base = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
+    var u = base + 'audio1.js?p=' + (window.PACK_HASH || '');
+    var t1 = Date.now(), r = await fetch(u), tx = await r.text();
+    out.push('تحميل حزمة الصوت: حالة ' + r.status + ' حجم ' + tx.length + ' بايت في ' + (Date.now()-t1) + 'ms');
+  }catch(e){ out.push('تحميل حزمة الصوت فشل: ' + e.message); }
+  show();
+  try{
+    var n = Object.keys(window.AUDIO || {}).length; out.push('كلمات صوتية محمّلة في الذاكرة: ' + n);
+    var k0 = Object.keys(window.AUDIO || {})[0];
+    if(k0){
+      await kgPlayTest(window.AUDIO[k0], 'أول كلمة من الحزم (' + k0 + ')', out); show();
+      try{
+        var Cx = window.AudioContext || window.webkitAudioContext; var cx = new Cx();
+        var ab = await (await fetch(window.AUDIO[k0])).arrayBuffer();
+        var dec = await new Promise(function(ok, no){ var pr = cx.decodeAudioData(ab, ok, no); if(pr && pr.catch) pr.catch(no); });
+        out.push('فك الترميز (decode): تمام، ' + dec.duration.toFixed(2) + 's'); try{ cx.close(); }catch(e){}
+      }catch(e){ out.push('فك الترميز (decode) فشل: ' + (e && (e.message || e.name) || e)); }
+    }
+  }catch(e){ out.push('خطأ: ' + e.message); }
+  try{ out.push('أصوات الجهاز (TTS): ' + (window.speechSynthesis ? speechSynthesis.getVoices().length : 'مش مدعوم') + ' | عربي: ' + (window.speechSynthesis ? speechSynthesis.getVoices().filter(function(v){return /^ar/i.test(v.lang)}).length : 0)); }catch(e){}
+  var au = window.__aud || {}; out.push('تشغيلات التطبيق: ' + (au.plays||0) + ' | رفض/خطأ: ' + (au.errs||0) + ' | آخر خطأ: ' + (au.last || 'مفيش') + (au.unlockErr ? ' | فتح الصوت: ' + au.unlockErr : ''));
+  out.push('الصوت شغّال في التطبيق: ' + (state.sound ? 'أيوه' : 'لأ (مقفول)'));
+  show();
+}
+window.kgSoundTest = kgSoundTest;
+(function(){
+  function addBtn(){
+    var d = document.getElementById('pDiag'); if(!d || document.getElementById('btnSoundTest')) return;
+    var b = document.createElement('button'); b.className = 'btn blue sm'; b.id = 'btnSoundTest'; b.textContent = '🔊 جرّب الصوت'; b.style.marginTop = '8px';
+    b.onclick = function(){ kgSoundTest(); };
+    var pre = document.createElement('pre'); pre.id = 'pSoundOut'; pre.style.cssText = 'white-space:pre-wrap;direction:rtl;text-align:right;font-size:12px;color:#555;background:#fff;border-radius:10px;padding:8px;margin-top:8px';
+    d.parentNode.insertBefore(b, d.nextSibling); d.parentNode.insertBefore(pre, b.nextSibling);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
+})();
