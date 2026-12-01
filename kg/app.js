@@ -1771,10 +1771,22 @@ function setSongLine(sg, i, speak){
 }
 function playSong(sg){
   stopSong(); songRun.on = true; ac();
-  var totSec = 0; sg.lines.forEach(function(l){ totSec += (l.dur || 3) + 0.35; });
-  startMusic(parseInt(String(sg.id).slice(1), 10) || 0, totSec);
   if(!document.getElementById('songCss')){ var st = document.createElement('style'); st.id='songCss'; st.textContent='@keyframes songbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.03)}}'; document.head.appendChild(st); }
   $('songPlay').textContent = '⏹ وقّف';
+  var seed = parseInt(String(sg.id).slice(1), 10) || 0;
+  var cfg = SONG_MUSIC[((seed - 1) % SONG_MUSIC.length + SONG_MUSIC.length) % SONG_MUSIC.length];
+  var durs = sg.lines.map(function(l){ return l.dur || 3; });
+  var fit = fitTempo(cfg, durs);
+  var tr = startMusic(seed, cfg, fit.bpm, fit.slots);
+  var starts, bar;
+  if(tr){ starts = tr.starts; bar = tr.bar; }
+  else {
+    // music muted: still keep the grid timing
+    var acc = 2; starts = []; bar = fit.bar;
+    fit.slots.forEach(function(b){ starts.push(acc); acc += b; });
+  }
+  var totalMs = (starts[starts.length - 1] + fit.slots[fit.slots.length - 1]) * bar * 1000;
+  var t0 = Date.now();
   var i = 0;
   (function step(){
     if(!songRun.on) return;
@@ -1782,37 +1794,38 @@ function playSong(sg){
       stopSong(); sfxWin(); toast('برافو! خلّصنا الأغنية 🎉');
       return;
     }
-    var ln = sg.lines[i];
-    setSongLine(sg, i, true);
-    var src = (window.AUDIO && AUDIO[(sg.keyf || ('song_'+sg.id+'_l')) + i]) || null;
-    i++;
-    var advanced = false;
-    function next(){ if(advanced) return; advanced = true; if(!songRun.on) return; if(songRun.timer){clearTimeout(songRun.timer); songRun.timer=null;} songRun.timer = setTimeout(step, 350); }
-    if(src && state.sound){
-      try{
-        var a = new Audio(src);
-        songRun.audio = a;
-        a.onended = next;
-        var p = a.play(); if(p && p.catch) p.catch(function(){ songRun.audio=null; songRun.timer = setTimeout(next, (ln.dur||3)*1000); });
-        songRun.timer = setTimeout(next, ((ln.dur||4)+1.5)*1000);
-        if(i === sg.lines.length){
-          songRun.echo = [];
-          [280, 520].forEach(function(ms, ei){
-            songRun.echoTimer = setTimeout(function(){
-              if(!songRun.on) return;
-              try{
-                var ea = new Audio(src);
-                ea.volume = ei === 0 ? 0.45 : 0.25;
-                songRun.echo.push(ea);
-                var ep = ea.play(); if(ep && ep.catch) ep.catch(function(){});
-              }catch(e){}
-            }, ms);
-          });
-        }
-      }catch(e){ songRun.timer = setTimeout(next, 100); }
-    }else{
-      songRun.timer = setTimeout(next, ((ln.dur||3)+0.4)*1000);
-    }
+    var li = i; i++;
+    var ln = sg.lines[li];
+    var src = (window.AUDIO && AUDIO[(sg.keyf || ('song_'+sg.id+'_l')) + li]) || null;
+    var lineAt = t0 + starts[li] * bar * 1000;
+    var delay = Math.max(0, lineAt - Date.now());
+    setTimeout(function(){
+      if(!songRun.on) return;
+      setSongLine(sg, li, true);
+      if(src && state.sound){
+        try{
+          var a = new Audio(src);
+          songRun.audio = a;
+          var p = a.play(); if(p && p.catch) p.catch(function(){});
+          if(li === sg.lines.length - 1){
+            songRun.echo = [];
+            [280, 520].forEach(function(ms, ei){
+              setTimeout(function(){
+                if(!songRun.on) return;
+                try{
+                  var ea = new Audio(src);
+                  ea.volume = ei === 0 ? 0.45 : 0.25;
+                  songRun.echo.push(ea);
+                  var ep = ea.play(); if(ep && ep.catch) ep.catch(function(){});
+                }catch(e){}
+              }, ms);
+            });
+          }
+        }catch(e){}
+      }
+    }, delay);
+    var nextAt = (i < sg.lines.length) ? t0 + starts[i] * bar * 1000 : t0 + totalMs + 400;
+    songRun.timer = setTimeout(step, Math.max(50, nextAt - Date.now()));
   })();
 }
 
@@ -1835,11 +1848,27 @@ function mulberry32(a){
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-function buildTrack(seed, cfg, totalSec){
+function fitTempo(cfg, durs){
+  var best = null;
+  for(var d = -6; d <= 6; d++){
+    var bpm = cfg.bpm + d, bar = 240 / bpm, pad = 0, slots = [];
+    for(var i = 0; i < durs.length; i++){
+      var b = Math.ceil((durs[i] + 0.06) / bar);
+      slots.push(b); pad += b * bar - durs[i];
+    }
+    if(!best || pad < best.pad) best = {bpm:bpm, bar:bar, slots:slots, pad:pad};
+  }
+  return best;
+}
+function buildTrack(seed, cfg, bpm, slots){
   var rnd = mulberry32(seed * 1013 + 7);
-  var spb = 60 / cfg.bpm, bar = spb * 4, eighth = spb / 2;
-  var totalBars = Math.max(10, Math.ceil(totalSec / bar) + 2);
-  var chorusFrom = Math.max(6, Math.floor(totalSec / bar) - 3);
+  var spb = 60 / bpm, bar = spb * 4, eighth = spb / 2;
+  var introBars = 2;
+  var starts = [], acc = introBars;
+  slots.forEach(function(b){ starts.push(acc); acc += b; });
+  var totalBars = acc;
+  var chorusFrom = starts[starts.length - 1];
+  var accent = {}; starts.forEach(function(b){ accent[b] = 1; });
   var evs = [];
   function degF(deg, oct){
     var n = PENT.length, o = Math.floor(deg / n), s = PENT[((deg % n) + n) % n];
@@ -1862,8 +1891,11 @@ function buildTrack(seed, cfg, totalSec){
     });
   }
   var mA = motif(), mB = motif();
+  var lineIdx = 0;
   for(var b = 0; b < totalBars; b++){
-    var section = b < 2 ? 'intro' : (b >= chorusFrom ? 'chorus' : (Math.floor((b - 2) / 4) % 2 ? 'B' : 'A'));
+    while(lineIdx < slots.length - 1 && b >= starts[lineIdx] + slots[lineIdx]) lineIdx++;
+    var inLine = b >= introBars ? lineIdx : -1;
+    var section = b < introBars ? 'intro' : (b >= chorusFrom ? 'chorus' : 'verse');
     var chord = PROG[Math.floor(b / 2) % 4];
     var t0 = b * bar;
     var padV = section === 'chorus' ? 1.15 : 1.0;
@@ -1877,17 +1909,20 @@ function buildTrack(seed, cfg, totalSec){
     }
     for(var kb = 0; kb < 4; kb++){
       if(cfg.kick[kb] && section !== 'intro')
-        evs.push({t:t0 + kb * spb, f:0, d:0.12, k:'kick', v:section === 'chorus' ? 1 : 0.8});
+        evs.push({t:t0 + kb * spb, f:0, d:0.12, k:'kick', v:(accent[b] && kb === 0 ? 1.25 : 1) * (section === 'chorus' ? 1 : 0.8)});
     }
     for(var sh = 0; sh < 8; sh++){
       evs.push({t:t0 + sh * eighth + (sh % 2 ? cfg.swing * eighth * 0.5 : 0), f:0, d:0.05,
         k:'shk', v:(sh % 2 ? 0.6 : 1.0) * cfg.shk * (section === 'chorus' ? 1.2 : 1)});
     }
-    if(section !== 'intro'){
-      var m = section === 'A' ? (Math.floor((b - 2) / 4) % 2 === 0 && b % 8 < 6 ? mA : vary(mA, 0.3)) : (section === 'B' ? mB : vary(mB, 0.25));
+    if(section !== 'intro' && inLine >= 0){
+      var base = inLine % 2 ? mB : mA;
+      var j = b - starts[inLine];
+      var chunk = Math.floor(j / 2);
+      var m = chunk === 0 ? base : vary(base, 0.25 + 0.1 * chunk);
       var oct = section === 'chorus' ? 1 : 0;
       for(var s2 = 0; s2 < 8; s2++){
-        var d2 = m[(b % 2) * 8 + s2];
+        var d2 = m[(j % 2) * 8 + s2];
         if(d2 < 0) continue;
         evs.push({t:t0 + s2 * eighth + (s2 % 2 ? cfg.swing * eighth * 0.5 : 0), f:degF(d2, oct),
           d:eighth * 0.92, k:'mel', v:section === 'chorus' ? 1.1 : 1});
@@ -1895,7 +1930,7 @@ function buildTrack(seed, cfg, totalSec){
     }
   }
   evs.sort(function(a, b){ return a.t - b.t; });
-  return evs;
+  return {evs:evs, totalBars:totalBars, starts:starts, bar:bar, chorusFrom:chorusFrom};
 }
 function makeNoiseBuf(c){
   if(musicRun.noise) return musicRun.noise;
@@ -1904,15 +1939,14 @@ function makeNoiseBuf(c){
   for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   musicRun.noise = buf; return buf;
 }
-function startMusic(seed, totalSec){
-  if(!state.sound || state.music === false) return;
-  var c = ac(); if(!c) return;
+function startMusic(seed, cfg, bpm, slots){
+  if(!state.sound || state.music === false) return null;
+  var c = ac(); if(!c) return null;
   stopMusic();
-  var cfg = SONG_MUSIC[((seed - 1) % SONG_MUSIC.length + SONG_MUSIC.length) % SONG_MUSIC.length];
+  var tr = buildTrack(seed, cfg, bpm, slots);
   var g = c.createGain(); g.gain.value = 0.9; g.connect(c.destination);
-  var evs = buildTrack(seed, cfg, totalSec || 30);
   var noiseBuf = makeNoiseBuf(c);
-  musicRun.on = true; musicRun.gain = g; musicRun.evs = evs; musicRun.idx = 0;
+  musicRun.on = true; musicRun.gain = g; musicRun.evs = tr.evs; musicRun.idx = 0;
   musicRun.t0 = c.currentTime + 0.08;
   function playEv(e, t){
     try{
@@ -1949,12 +1983,13 @@ function startMusic(seed, totalSec){
   (function sched(){
     if(!musicRun.on) return;
     var ahead = c.currentTime + 0.25 - musicRun.t0;
-    while(musicRun.idx < evs.length && evs[musicRun.idx].t < ahead){
-      playEv(evs[musicRun.idx], musicRun.t0 + evs[musicRun.idx].t);
+    while(musicRun.idx < tr.evs.length && tr.evs[musicRun.idx].t < ahead){
+      playEv(tr.evs[musicRun.idx], musicRun.t0 + tr.evs[musicRun.idx].t);
       musicRun.idx++;
     }
-    if(musicRun.idx < evs.length) musicRun.timer = setTimeout(sched, 60);
+    if(musicRun.idx < tr.evs.length) musicRun.timer = setTimeout(sched, 60);
   })();
+  return tr;
 }
 function stopMusic(){
   musicRun.on = false;
@@ -1968,11 +2003,9 @@ function wireMusicBtn(){
   mb.onclick = function(){
     state.music = (state.music === false); save();
     mb.textContent = musicLabel();
-    if(state.music){ if(songRun.on && songRun.cur){
-      var ts = 0; songRun.cur.lines.forEach(function(l){ ts += (l.dur || 3) + 0.35; });
-      startMusic(parseInt(String(songRun.cur.id).slice(1), 10) || 0, ts);
-    } }
-    else stopMusic();
+    // turning music back on mid-song would start the backing off-grid;
+    // it resumes from the next song play instead.
+    if(state.music === false) stopMusic();
   };
 }
 
