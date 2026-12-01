@@ -1,5 +1,5 @@
-const V = 'kg-27';
-const ALL = ["./", "index.html", "data.js", "app.js", "50_drawings.js", "manifest.webmanifest", "icon.svg", "logo.webp", "icon-192.png", "icon-512.png"];
+const V = 'kg-28';
+const ALL = ["./", "index.html", "data.js", "app.js", "50_drawings.js", "manifest.webmanifest", "icon.svg"];
 self.addEventListener('install', function(e){
   e.waitUntil((async function(){
     const c = await caches.open(V);
