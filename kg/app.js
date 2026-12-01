@@ -2269,7 +2269,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 48;
+var APP_VERSION = 49;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2920,7 +2920,7 @@ window.kgSoundTest = kgSoundTest;
   var cv, px;
   function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
   function loadScript(src, ok, bad){
-    var s = document.createElement('script'); s.src = src + '?v=48'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = src + '?v=49'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
   }
   function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
   function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
@@ -2966,22 +2966,65 @@ window.kgSoundTest = kgSoundTest;
   }
   function flood(sx, sy, col){
     var w = cv.width, h = cv.height; if(sx < 0 || sy < 0 || sx >= w || sy >= h) return;
-    var src = CH.orig.data, id = px.getImageData(0,0,w,h), d = id.data, f = hex(col), i0 = (sy*w+sx)*4;
-    var tr = src[i0], tg = src[i0+1], tb = src[i0+2], T = 26*26;
-    var sl = tr*.3 + tg*.59 + tb*.11, seen = new Uint8Array(w*h), st = [sx, sy];
-    var tY = sl, tU = tb - tY, tV = tr - tY;
-    function ok(p){ var y = src[p]*.3 + src[p+1]*.59 + src[p+2]*.11, a = y - tY, u = src[p+2] - y - tU, v = src[p] - y - tV; return .12*a*a + u*u + v*v <= T; }
-    function put(p){ var k = (src[p]*.3 + src[p+1]*.59 + src[p+2]*.11 - sl)*.8; for(var j=0;j<3;j++){ var v = f[j] + k; d[p+j] = v < 0 ? 0 : v > 255 ? 255 : v; } d[p+3] = 255; }
-    while(st.length){
-      var y = st.pop(), x = st.pop();
-      while(x > 0 && !seen[y*w+x-1] && ok((y*w+x-1)*4)) x--;
-      var up = false, dn = false;
-      while(x < w && !seen[y*w+x] && ok((y*w+x)*4)){
-        seen[y*w+x] = 1; put((y*w+x)*4);
-        if(y > 0){ var ou = ok(((y-1)*w+x)*4) && !seen[(y-1)*w+x]; if(ou && !up){ st.push(x, y-1); up = true; } else if(!ou) up = false; }
-        if(y < h-1){ var od = ok(((y+1)*w+x)*4) && !seen[(y+1)*w+x]; if(od && !dn){ st.push(x, y+1); dn = true; } else if(!od) dn = false; }
-        x++;
+    var src = CH.orig.data, id = px.getImageData(0,0,w,h), d = id.data, f = hex(col);
+    var n = w*h, i0 = (sy*w+sx)*4;
+    function Y(p){ return src[p]*.3 + src[p+1]*.59 + src[p+2]*.11; }
+    var sY = Y(i0), sU = src[i0+2]-sY, sV = src[i0]-sY;
+    // distance to the seed (chroma matters most, shading is allowed to vary a lot)
+    var LL = sY > 238 ? 16 : 85;
+    function dSeed(p){ var y = Y(p), a = y - sY, u = src[p+2]-y-sU, v = src[p]-y-sV; if(a > LL || a < -LL) return 1e9; return .06*a*a + u*u + v*v; }
+    // step between two neighbours (follows smooth shading, stops at real edges)
+    function dStep(p, q){ var a = Y(p)-Y(q), u = (src[p+2]-Y(p))-(src[q+2]-Y(q)), v = (src[p]-Y(p))-(src[q]-Y(q)); return .5*a*a + 2*(u*u + v*v); }
+    var TS = 46*46, TN = 11*11;
+    var mark = new Uint8Array(n), q = new Int32Array(n), qh = 0, qt = 0;
+    mark[sy*w+sx] = 1; q[qt++] = sy*w+sx;
+    while(qh < qt){
+      var i = q[qh++], x = i % w, y = (i - x) / w, p = i*4;
+      for(var k = 0; k < 4; k++){
+        var nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0), ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
+        if(nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        var j = ny*w + nx; if(mark[j]) continue;
+        var pj = j*4;
+        if(dSeed(pj) <= TS && dStep(p, pj) <= TN){ mark[j] = 1; q[qt++] = j; }
       }
+    }
+    // close tiny holes: an unmarked pixel with 3+ marked neighbours belongs to the region
+    for(var hp = 0; hp < 2; hp++){
+      var add = [];
+      for(var yy = 1; yy < h-1; yy++) for(var xx = 1; xx < w-1; xx++){
+        var ii = yy*w + xx; if(mark[ii]) continue;
+        var c4 = (mark[ii+1]?1:0) + (mark[ii-1]?1:0) + (mark[ii+w]?1:0) + (mark[ii-w]?1:0);
+        if(c4 >= 3) add.push(ii);
+      }
+      for(var ai = 0; ai < add.length; ai++){ mark[add[ai]] = 1; q[qt++] = add[ai]; }
+    }
+    // reach into the soft edge pixels around the region so no light specks are left behind
+    var cnt = qt;
+    for(var pass = 0; pass < 2; pass++){
+      var e = qt, start = (pass === 0 ? 0 : cnt);
+      for(var a2 = start; a2 < e; a2++){
+        var i2 = q[a2], x2 = i2 % w, y2 = (i2 - x2) / w;
+        for(var k2 = 0; k2 < 4; k2++){
+          var mx = x2 + (k2 === 0 ? 1 : k2 === 1 ? -1 : 0), my = y2 + (k2 === 2 ? 1 : k2 === 3 ? -1 : 0);
+          if(mx < 0 || my < 0 || mx >= w || my >= h) continue;
+          var j2 = my*w + mx; if(mark[j2]) continue;
+          if(dSeed(j2*4) <= TS*3.2){ mark[j2] = 2; q[qt++] = j2; }
+        }
+      }
+      cnt = qt;
+    }
+    // mean brightness of the region = the "true color" level
+    var sum = 0, m = 0;
+    for(var t = 0; t < qt; t++){ if(mark[q[t]] === 1){ sum += Y(q[t]*4); m++; } }
+    var mean = m ? sum/m : sY; if(mean < 40) mean = 40;
+    for(var t2 = 0; t2 < qt; t2++){
+      var pp = q[t2]*4, r = Y(pp)/mean; if(r < .55) r = .55; if(r > 1.7) r = 1.7;
+      for(var c = 0; c < 3; c++){
+        var base = f[c], v = r <= 1 ? base*(0.35 + 0.65*r) : base + (255-base)*(r-1)*.55;
+        if(mark[q[t2]] === 2){ v = v*.8 + d[pp+c]*.2; }
+        d[pp+c] = v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+      d[pp+3] = 255;
     }
     px.putImageData(id, 0, 0);
   }
