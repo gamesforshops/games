@@ -1,11 +1,8 @@
-const V = 'kg-39';
-const ALL = ["./", "index.html", "data.js", "data2.js", "app.js", "50_drawings.js", "manifest.webmanifest", "icon.svg"];
+const V = 'kg-40';
 self.addEventListener('install', function(e){
-  e.waitUntil((async function(){
-    const c = await caches.open(V);
-    await Promise.allSettled(ALL.map(function(u){ return c.add(new Request(u, {cache:'reload'})); }));
-    self.skipWaiting();
-  })());
+  // no install-time precache: it double-downloads the whole app shell while the page is
+  // still loading on slow networks. The fetch handler caches everything at runtime anyway.
+  self.skipWaiting();
 });
 const acked = {};
 self.addEventListener('message', function(e){
@@ -18,16 +15,12 @@ self.addEventListener('activate', function(e){
     const keys = await caches.keys();
     await Promise.all(keys.filter(function(k){ return k !== V; }).map(function(k){ return caches.delete(k); }));
     await self.clients.claim();
-    // self-heal: pages still running an OLD app version have no ack listener,
-    // so hard-reload them once under this worker (they then get the fresh app)
+    // tell open pages our version. Pages running an OLDER app reload themselves on kg-ping
+    // (version compare). Never force-navigate from here: a page that has not acked yet is
+    // usually still loading its scripts, and navigating it would restart a slow load.
     try{
       const cls = await self.clients.matchAll({type:'window', includeUncontrolled:true});
-      cls.forEach(function(c){ try{ c.postMessage({type:'kg-ping', v:39}); }catch(err){} });
-      await new Promise(function(r){ setTimeout(r, 4000); });
-      const cls2 = await self.clients.matchAll({type:'window', includeUncontrolled:true});
-      for(const c of cls2){
-        if(!acked[c.id]){ try{ await c.navigate(c.url); }catch(err){} }
-      }
+      cls.forEach(function(c){ try{ c.postMessage({type:'kg-ping', v:40}); }catch(err){} });
     }catch(err){}
   })());
 });
