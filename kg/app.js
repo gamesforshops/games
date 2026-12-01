@@ -303,20 +303,32 @@ function stepLearn(box, it, sub){
   setTimeout(function(){ say('n_'+it.id, it.name, sub.lang); }, 350);
 }
 
+function wordKey(it, i){ return i === 0 ? 'w_'+it.id : 'w_'+it.id+'_'+(i+1); }
 function stepWord(box, it, sub){
-  var img = el('img','wordpic'); img.src = IMG[it.img]; img.alt = it.word;
-  img.onclick = function(){ say('w_'+it.id, it.word, sub.lang); };
-  box.appendChild(img);
+  var list = (it.words && it.words.length) ? it.words : [{w:it.word, e:it.e || '❓', img:it.img}];
+  var first = list[0];
+  var hero = el('div','wordhero');
+  hero.innerHTML = (first.img && IMG[first.img])
+    ? '<img class="wordpic" src="'+IMG[first.img]+'" alt="">'
+    : '<div class="wordpic emoji">'+first.e+'</div>';
+  hero.onclick = function(){ say(wordKey(it,0), first.w, sub.lang); };
+  box.appendChild(hero);
   var w = el('div','wordwrap');
-  w.innerHTML = '<span class="lchip">'+it.glyph+'</span><span class="wordtext">'+it.word+'</span>';
+  w.innerHTML = '<span class="lchip">'+it.glyph+'</span><span class="wordtext">'+first.w+'</span>';
   box.appendChild(w);
-  var hint = el('p','tap-hint','دوس على الكلمة تسمعها');
+  var hint = el('p','tap-hint','دوس على أي كلمة تسمعها');
   box.appendChild(hint);
-  var b = el('button','btn','اسمع الكلمة'); b.onclick = function(){ say('w_'+it.id, it.word, sub.lang); };
-  box.appendChild(b);
-  var n = el('button','btn teal','التالي'); n.style.marginTop='10px'; n.onclick = nextStep;
+  var row = el('div','wordrow');
+  list.forEach(function(wd, i){
+    var b = el('button','wcard');
+    b.innerHTML = '<span class="we">'+wd.e+'</span><span class="wt">'+wd.w+'</span>';
+    b.onclick = function(){ say(wordKey(it,i), wd.w, sub.lang); };
+    row.appendChild(b);
+  });
+  box.appendChild(row);
+  var n = el('button','btn teal','التالي'); n.style.marginTop='14px'; n.onclick = nextStep;
   box.appendChild(n);
-  setTimeout(function(){ say('w_'+it.id, it.word, sub.lang); }, 350);
+  setTimeout(function(){ say(wordKey(it,0), first.w, sub.lang); }, 350);
 }
 
 function stepTrace(box, it, sub){
@@ -447,7 +459,7 @@ function renderWordRound(){
   var answered = false;
   opts.forEach(function(o){
     var b = el('button','pic-row');
-    b.innerHTML = '<img src="'+IMG[o.img]+'" alt="">';
+    b.innerHTML = (o.img && IMG[o.img]) ? '<img src="'+IMG[o.img]+'" alt="">' : '<span class="emoji-pic">'+(o.e||'❓')+'</span>';
     b.onclick = function(){
       if(answered) return;
       if(o.id === it.id){
