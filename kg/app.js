@@ -653,6 +653,7 @@ function renderColors(){
     var b = el('button','swatch', c.name);
     b.style.background = c.hex;
     if(c.ink) b.style.color = c.ink;
+    if(c.id === 'white') b.style.boxShadow = 'inset 0 0 0 3px #ced4da, var(--shadow)';
     b.onclick = function(){ say('c_'+c.id, c.name, 'ar-EG'); b.style.transform='scale(.94)'; setTimeout(function(){ b.style.transform=''; }, 180); };
     g.appendChild(b);
   });
@@ -1155,6 +1156,7 @@ function colorTile(c, size, label){
   var d = el('div','');
   d.style.cssText = 'width:'+size+'px;height:'+size+'px;border-radius:'+(size>50?22:14)+'px;box-shadow:var(--shadow);display:grid;place-items:center;font-weight:800;font-size:'+(label?14:0)+'px;color:#fff;text-align:center;padding:2px;background:'+c.hex;
   if(c.ink) d.style.color = c.ink;
+  if(c.id === 'white') d.style.boxShadow = 'inset 0 0 0 3px #ced4da, var(--shadow)';
   if(label) d.textContent = c.name;
   return d;
 }
