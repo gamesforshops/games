@@ -1,4 +1,4 @@
-const V = 'kg-36';
+const V = 'kg-37';
 const ALL = ["./", "index.html", "data.js", "data2.js", "app.js", "50_drawings.js", "manifest.webmanifest", "icon.svg"];
 self.addEventListener('install', function(e){
   e.waitUntil((async function(){
@@ -22,7 +22,7 @@ self.addEventListener('activate', function(e){
     // so hard-reload them once under this worker (they then get the fresh app)
     try{
       const cls = await self.clients.matchAll({type:'window', includeUncontrolled:true});
-      cls.forEach(function(c){ try{ c.postMessage({type:'kg-ping', v:36}); }catch(err){} });
+      cls.forEach(function(c){ try{ c.postMessage({type:'kg-ping', v:37}); }catch(err){} });
       await new Promise(function(r){ setTimeout(r, 4000); });
       const cls2 = await self.clients.matchAll({type:'window', includeUncontrolled:true});
       for(const c of cls2){
