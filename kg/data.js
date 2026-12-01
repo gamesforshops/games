@@ -1070,14 +1070,50 @@ var COLORS = [
   {id:'green',  name:'أَخْضَر',   hex:'#2f9e44'},
   {id:'yellow', name:'أَصْفَر',   hex:'#f0a800'},
   {id:'orange', name:'بُرْتُقَالي', hex:'#f76707'},
-  {id:'purple', name:'بَنَفْسَجي', hex:'#7048e8'}
+  {id:'purple', name:'بَنَفْسَجي', hex:'#7048e8'},
+  {id:'white',  name:'أَبْيَض',   hex:'#f8f9fa', ink:'#333'},
+  {id:'black',  name:'أَسْوَد',   hex:'#212529'},
+  {id:'brown',  name:'بُنّي',     hex:'#8d5524'},
+  {id:'pink',   name:'وَرْدي',    hex:'#f06595'},
+  {id:'gray',   name:'رَمادي',    hex:'#868e96'}
 ];
 
 var SHAPES = [
   {id:'circle',   name:'دَائِرَة', svg:'<circle cx="24" cy="24" r="18" fill="#4c6ef5"/>'},
   {id:'square',   name:'مُرَبَّع', svg:'<rect x="8" y="8" width="32" height="32" rx="4" fill="#12b886"/>'},
   {id:'triangle', name:'مُثَلَّث', svg:'<polygon points="24,7 43,40 5,40" fill="#f76707"/>'},
-  {id:'star',     name:'نَجْمَة', svg:'<polygon points="24,5 30,18 44,20 34,30 37,44 24,37 11,44 14,30 4,20 18,18" fill="#f0a800"/>'}
+  {id:'star',     name:'نَجْمَة', svg:'<polygon points="24,5 30,18 44,20 34,30 37,44 24,37 11,44 14,30 4,20 18,18" fill="#f0a800"/>'},
+  {id:'rect',     name:'مُسْتَطيل', svg:'<rect x="5" y="12" width="38" height="24" rx="4" fill="#7950f2"/>'},
+  {id:'oval',     name:'بَيْضاوي',  svg:'<ellipse cx="24" cy="24" rx="20" ry="13" fill="#0ca678"/>'},
+  {id:'diamond',  name:'مُعَيَّن',   svg:'<polygon points="24,5 43,24 24,43 5,24" fill="#e8590c"/>'}
+];
+
+/* colour mixing: what do two colours make? */
+var MIXES = [
+  {a:'red',   b:'yellow', r:'orange'},
+  {a:'blue',  b:'yellow', r:'green'},
+  {a:'red',   b:'blue',   r:'purple'},
+  {a:'white', b:'red',    r:'pink'},
+  {a:'black', b:'white',  r:'gray'},
+  {a:'red',   b:'green',  r:'brown'}
+];
+
+/* real-world things and their colour */
+var WORLD = [
+  {id:'apple',    e:'🍎', t:'تُفَّاحة',   c:'red'},
+  {id:'rose',     e:'🌹', t:'وَرْدة',     c:'red'},
+  {id:'banana',   e:'🍌', t:'مَوْزة',     c:'yellow'},
+  {id:'sun',      e:'☀️', t:'شَمْس',      c:'yellow'},
+  {id:'cucumber', e:'🥒', t:'خِيارة',     c:'green'},
+  {id:'frog',     e:'🐸', t:'ضُفْدَع',     c:'green'},
+  {id:'orange',   e:'🍊', t:'بُرْتُقانة',  c:'orange'},
+  {id:'grapes',   e:'🍇', t:'عِنَب',      c:'purple'},
+  {id:'eggplant', e:'🍆', t:'باذِنْجان',   c:'purple'},
+  {id:'milk',     e:'🥛', t:'لَبَن',       c:'white'},
+  {id:'heart',    e:'🖤', t:'قَلْب',       c:'black'},
+  {id:'choc',     e:'🍫', t:'شوكولاتة',   c:'brown'},
+  {id:'elephant', e:'🐘', t:'فيل',         c:'gray'},
+  {id:'flower',   e:'🌸', t:'زَهْرة',      c:'pink'}
 ];
 
 var PALETTE = ['#e03131','#f76707','#f0a800','#2f9e44','#1971c2','#7048e8','#e64980','#ffffff','#3b2b1f','#a9e34b','#66d9e8','#ffd8a8'];
