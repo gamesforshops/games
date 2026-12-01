@@ -40,6 +40,27 @@ function pickVoice(lang){
 var clipEl = null, clipKey = null, speakingNow = false;
 var speechQ = [];
 function clipSrc(k){ return (window.AUDIO && AUDIO[k]) || null; }
+function clipPackOf(k){
+  if(!k || !window.CLIP_PACK) return null;
+  var n = CLIP_PACK[k];
+  return (n == null) ? null : ('audio' + n + '.js');
+}
+/* clip lives in a lazy pack: fetch that pack with priority, then cb(src|null) */
+function ensureClip(k, cb){
+  var src = clipSrc(k);
+  if(src){ cb(src); return; }
+  var pk = clipPackOf(k);
+  if(!pk || !window.packWant){ cb(null); return; }
+  var done = false;
+  var to = setTimeout(function(){ fin(false); }, 9000);
+  try{ window.packWant(pk, function(ok){ fin(ok); }); }catch(e){ fin(false); }
+  function fin(ok){
+    if(done) return; done = true; clearTimeout(to);
+    cb(ok ? clipSrc(k) : null);
+  }
+}
+function warmKey(k){ if(!clipSrc(k) && window.packWant){ var pk = clipPackOf(k); if(pk){ try{ window.packWant(pk, function(){}); }catch(e){} } } }
+var sayTok = 0;
 function startClip(k){
   var src = clipSrc(k); if(!src) return false;
   try{
@@ -54,22 +75,40 @@ function startClip(k){
 }
 function playKey(k){
   if(!state.sound) return false;
+  sayTok++;
   speechQ = [];
   if(clipEl){ try{ clipEl.pause(); }catch(e){} }
   speakingNow = false;
-  return startClip(k);
+  if(startClip(k)) return true;
+  ensureClip(k, function(src){ if(src) startClip(k); });
+  return false;
 }
 function say(k, text, lang){
   if(!state.sound) return;
+  var tok = ++sayTok;
   speechQ = [];
   if(clipEl){ try{ clipEl.pause(); }catch(e){} }
+  if(window.speechSynthesis){ try{ speechSynthesis.cancel(); }catch(e){} }
   speakingNow = false;
   if(startClip(k)) return;
-  speakText(text, lang);
+  if(clipPackOf(k) && window.packWant){
+    // pack not loaded yet: hold the queue, fetch it, then play the clip;
+    // fall back to device TTS only if the pack cannot be fetched
+    speakingNow = true;
+    ensureClip(k, function(src){
+      if(tok !== sayTok) return; // a newer say() took over
+      speakingNow = false;
+      if(src && startClip(k)) return;
+      if(text){ speakText(text, lang); return; }
+      pumpSpeech();
+    });
+    return;
+  }
+  if(text) speakText(text, lang);
 }
 function sayNext(k, text, lang){
   if(!state.sound) return;
-  speechQ.push({k:k, text:text, lang:lang});
+  speechQ.push({k:k, text:text, lang:lang, tok:sayTok});
   pumpSpeech();
 }
 function afterSpeech(fn, fallbackMs){
@@ -83,6 +122,19 @@ function pumpSpeech(){
   if(!it) return;
   if(it.fn){ try{ it.fn(); }catch(e){} pumpSpeech(); return; }
   if(startClip(it.k)) return;
+  if(clipPackOf(it.k) && window.packWant){
+    speakingNow = true;
+    ensureClip(it.k, function(src){
+      speakingNow = false;
+      if(it.tok != null && it.tok !== sayTok) return; // stale queue item
+      if(src && startClip(it.k)) return;
+      ttsItem(it);
+    });
+    return;
+  }
+  ttsItem(it);
+}
+function ttsItem(it){
   if(it.text && ('speechSynthesis' in window)){
     speakingNow = true;
     try{
@@ -541,6 +593,7 @@ function startWords(setKey){
 }
 function renderWordRound(){
   var sub = SUBJECTS[wordsRun.set], it = wordsRun.order[wordsRun.idx];
+  warmKey(vkey('w',it,0)); warmKey('ui_praise');
   $('hdrTitle').textContent = wordsRun.set === 'en' ? 'Listen & pick' : 'الكلمات';
   $('wordProg').textContent = arNum(wordsRun.idx+1) + ' من ' + arNum(wordsRun.order.length);
   $('wordFb').textContent = '';
@@ -1808,6 +1861,7 @@ function renderSongs(){
 }
 function openSong(sg){
   stopSong(); songRun.cur = sg; show('song'); $('hdrTitle').textContent = sg.t;
+  for(var wi = 0; wi < sg.lines.length; wi++){ warmKey((sg.keyf || ('song_'+sg.id+'_l')) + wi); }
   var d = $('songDots'); d.innerHTML = '';
   sg.lines.forEach(function(){ var i = el('i',''); i.style.cssText = 'width:11px;height:11px;border-radius:50%;background:#e9ecef;display:inline-block'; d.appendChild(i); });
   setSongLine(sg, 0, false);
@@ -1825,6 +1879,29 @@ function setSongLine(sg, i, speak){
 }
 function playSong(sg){
   stopSong(); songRun.on = true;
+  // priority-load this song's voice packs first; start when they arrive (capped wait)
+  var need = {};
+  for(var wli = 0; wli < sg.lines.length; wli++){
+    var wk = (sg.keyf || ('song_'+sg.id+'_l')) + wli;
+    if(!clipSrc(wk)){ var wpk = clipPackOf(wk); if(wpk) need[wpk] = 1; }
+  }
+  var packs = Object.keys(need);
+  if(packs.length && window.packWant){
+    var pb = $('songPlay'); if(pb) pb.textContent = '⏳ بيحمّل الصوت…';
+    var begun = false, pending = packs.length;
+    var begin = function(){
+      if(begun) return; begun = true;
+      clearTimeout(beginTo);
+      if(songRun.on) playSongBody(sg);
+    };
+    var beginTo = setTimeout(begin, 8000);
+    packs.forEach(function(pk){ try{ window.packWant(pk, function(){ begin(); }); }catch(e){ begin(); } });
+    return;
+  }
+  playSongBody(sg);
+}
+function playSongBody(sg){
+  if(!songRun.on) songRun.on = true;
   var c0 = ac(); if(c0 && c0.state === 'suspended'){ try{ c0.resume(); }catch(e){} }
   setTimeout(function(){
     var c2 = (typeof actx !== 'undefined') ? actx : null;
@@ -1857,12 +1934,13 @@ function playSong(sg){
     }
     var li = i; i++;
     var ln = sg.lines[li];
-    var src = (window.AUDIO && AUDIO[(sg.keyf || ('song_'+sg.id+'_l')) + li]) || null;
     var lineAt = t0 + starts[li] * bar * 1000;
     var delay = Math.max(0, lineAt - Date.now());
     setTimeout(function(){
       if(!songRun.on) return;
       setSongLine(sg, li, true);
+      // read the clip at line time: a pack that finished loading mid-song still plays
+      var src = (window.AUDIO && AUDIO[(sg.keyf || ('song_'+sg.id+'_l')) + li]) || null;
       if(src && state.sound){
         try{
           var a = new Audio(src);
@@ -1883,6 +1961,9 @@ function playSong(sg){
             });
           }
         }catch(e){}
+      } else if(state.sound && window.speechSynthesis){
+        // pack could not be fetched: stay on the grid with device TTS, never silent
+        try{ speakText(ln.w, 'ar-EG'); }catch(e){}
       }
     }, delay);
     var nextAt = (i < sg.lines.length) ? t0 + starts[i] * bar * 1000 : t0 + totalMs + 400;
@@ -2118,7 +2199,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 38;
+var APP_VERSION = 39;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
