@@ -1074,11 +1074,13 @@ function init(){
   } }catch(e){}
   markDay();
   refreshVoices();
+  try{ renderCredit(); wireMusicBtn(); }catch(e){}
   $('hdrSound').textContent = state.sound ? '🔊' : '🔇';
   $('hdrSound').onclick = function(){
     state.sound = !state.sound; save();
     $('hdrSound').textContent = state.sound ? '🔊' : '🔇';
     if(!state.sound && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    if(!state.sound) stopMusic();
   };
   $('hdrBack').onclick = back;
   $('nameInput').value = state.name || '';
@@ -1731,6 +1733,7 @@ SONGS.push.apply(SONGS, SONGS_MORE);
 var songRun = {timer:null, audio:null, on:false, cur:null};
 function stopSong(){
   songRun.on = false;
+  stopMusic();
   if(songRun.timer){ clearTimeout(songRun.timer); songRun.timer = null; }
   if(songRun.audio){ try{ songRun.audio.pause(); songRun.audio.src=''; }catch(e){} songRun.audio = null; }
   var b = $('songPlay'); if(b) b.textContent = '▶ شغّل';
@@ -1766,6 +1769,7 @@ function setSongLine(sg, i, speak){
 }
 function playSong(sg){
   stopSong(); songRun.on = true; ac();
+  startMusic(parseInt(String(sg.id).slice(1), 10) || 0);
   if(!document.getElementById('songCss')){ var st = document.createElement('style'); st.id='songCss'; st.textContent='@keyframes songbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.03)}}'; document.head.appendChild(st); }
   $('songPlay').textContent = '⏹ وقّف';
   var i = 0;
@@ -1793,6 +1797,84 @@ function playSong(sg){
       songRun.timer = setTimeout(next, ((ln.dur||3)+0.4)*1000);
     }
   })();
+}
+
+/* ---------- background music: tiny original procedural loop under the vocals ---------- */
+var musicRun = {on:false, timer:null, step:0, nextT:0, gain:null, bass:null};
+var MELODIES = [
+  {root:261.63, notes:[0,4,7,4,9,7,4,0]},
+  {root:293.66, notes:[0,2,4,7,4,2,4,7]},
+  {root:349.23, notes:[7,4,0,4,7,9,7,4]},
+  {root:392.00, notes:[0,4,7,9,7,4,7,4]},
+  {root:329.63, notes:[4,0,4,7,9,7,4,0]}
+];
+function musicFreq(root, semi){ return root * Math.pow(2, semi / 12); }
+function startMusic(seed){
+  if(!state.sound || state.music === false) return;
+  var c = ac(); if(!c) return;
+  stopMusic();
+  var mel = MELODIES[(seed || 0) % MELODIES.length];
+  var g = c.createGain(); g.gain.value = 0.055; g.connect(c.destination);
+  var bg = c.createGain(); bg.gain.value = 0.04; bg.connect(c.destination);
+  musicRun.on = true; musicRun.gain = g; musicRun.bass = bg; musicRun.step = 0;
+  musicRun.nextT = c.currentTime + 0.06;
+  var eighth = 60 / 112 / 2;
+  (function sched(){
+    if(!musicRun.on) return;
+    while(musicRun.nextT < c.currentTime + 0.18){
+      var st = musicRun.step, t = musicRun.nextT;
+      var n = mel.notes[st % mel.notes.length];
+      try{
+        var o = c.createOscillator(); o.type = 'triangle';
+        o.frequency.value = musicFreq(mel.root, n);
+        var oe = c.createGain();
+        oe.gain.setValueAtTime(0.0001, t);
+        oe.gain.exponentialRampToValueAtTime(0.9, t + 0.02);
+        oe.gain.exponentialRampToValueAtTime(0.0001, t + eighth * 0.95);
+        o.connect(oe); oe.connect(g);
+        o.start(t); o.stop(t + eighth);
+        if(st % 4 === 0){
+          var b = c.createOscillator(); b.type = 'sine';
+          b.frequency.value = musicFreq(mel.root, n) / 2;
+          var be = c.createGain();
+          be.gain.setValueAtTime(0.0001, t);
+          be.gain.exponentialRampToValueAtTime(1, t + 0.03);
+          be.gain.exponentialRampToValueAtTime(0.0001, t + eighth * 3.8);
+          b.connect(be); be.connect(bg);
+          b.start(t); b.stop(t + eighth * 4);
+        }
+      }catch(e){}
+      musicRun.step++; musicRun.nextT += eighth;
+    }
+    musicRun.timer = setTimeout(sched, 40);
+  })();
+}
+function stopMusic(){
+  musicRun.on = false;
+  if(musicRun.timer){ clearTimeout(musicRun.timer); musicRun.timer = null; }
+  if(musicRun.gain){ try{ musicRun.gain.disconnect(); }catch(e){} musicRun.gain = null; }
+  if(musicRun.bass){ try{ musicRun.bass.disconnect(); }catch(e){} musicRun.bass = null; }
+}
+function musicLabel(){ return state.music === false ? '🎵 المزيكا: مكتومة' : '🎵 المزيكا: شغّالة'; }
+function wireMusicBtn(){
+  var mb = $('songMusic'); if(!mb) return;
+  mb.textContent = musicLabel();
+  mb.onclick = function(){
+    state.music = (state.music === false); save();
+    mb.textContent = musicLabel();
+    if(state.music){ if(songRun.on && songRun.cur) startMusic(parseInt(String(songRun.cur.id).slice(1), 10) || 0); }
+    else stopMusic();
+  };
+}
+
+/* ---------- credits ---------- */
+function renderCredit(){
+  if(typeof CONTACT === 'undefined') return;
+  var inner = 'للشكاوى والمقترحات وخدمة العملاء:<br>' +
+    '<a href="mailto:' + CONTACT.email + '" style="font-weight:800;color:#1971c2;direction:ltr;display:inline-block">' + CONTACT.email + '</a>' +
+    '<br><span style="direction:ltr;display:inline-block">' + CONTACT.name + '</span>';
+  var h = $('creditHome'); if(h) h.innerHTML = inner;
+  var p = $('creditParent'); if(p) p.innerHTML = '<b>تواصل معنا</b><br>' + inner;
 }
 
 /* ---------- resume: reopen at the same screen and step ---------- */
