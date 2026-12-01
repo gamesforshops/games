@@ -103,7 +103,7 @@ function toast(msg){
 
 /* ---------- router ---------- */
 var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ',
-  colors:'الألوان والأشكال', colorin:'لوّن التوك توك', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
+  colors:'الألوان والأشكال', colorin:'لوّن صورة', pad:'ارسم بحرية', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
 var GRIDHEAD = {
   ar:{t:'الحروف', d:'دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.'},
   math:{t:'الأرقام', d:'دوس على أي رقم: تسمع اسمه، تشوف العدد، تكتبه بصباعك، وبعدين اختبار صغير.'},
@@ -179,9 +179,10 @@ var MENUS = {
     {t:'Letters', d:'A B C D: sound, word, tracing, quiz', go:'letters', icon:'A B', cls:'t-colors'},
     {t:'Listen & pick', d:'Hear the word, tap the picture', go:'words', icon:'🎧', cls:'t-words'}
   ]},
-  art:{title:'الرسم والتلوين', sub:'ألوان وأشكال، ولوحة تلوين للتوك توك.', items:[
+  art:{title:'الرسم والتلوين', sub:'ألوان وأشكال، تلوين '+ (window.DRAWINGS ? DRAWINGS.length : 50) +' رسمة، ورسم حر.', items:[
     {t:'الألوان والأشكال', d:'تسمع اسم اللون والشكل', go:'colors', icon:'🎨', cls:'t-color-in'},
-    {t:'لوّن التوك توك', d:'اختار لون ودوس على الجزء', go:'colorin', icon:'🖍️', cls:'t-color-in'}
+    {t:'لوّن صورة', d:'اختار من رسومات كتير ولوّنها', go:'colorin', icon:'🖍️', cls:'t-color-in'},
+    {t:'ارسم بحرية', d:'لوحة فاضية ترسم عليها بريشتك', go:'pad', icon:'✏️', cls:'t-color-in'}
   ]}
 };
 var curSub = 'ar';
@@ -208,6 +209,7 @@ function openMenuTarget(target){
   else if(target === 'sent'){ startSent(); }
   else if(target === 'colors'){ renderColors(); show('colors'); }
   else if(target === 'colorin'){ renderColorin(); show('colorin'); }
+  else if(target === 'pad'){ renderPad(); show('pad'); }
 }
 
 /* ---------- letters grid ---------- */
@@ -523,10 +525,11 @@ function renderCountRound(){
 
 /* ---------- situations ---------- */
 var sitRun = {idx:0};
-function startSit(){ sitRun.idx = 0; show('sit'); renderSit(); }
+function startSit(){ sitRun.idx = state.sitIdx || 0; show('sit'); renderSit(); }
 function renderSit(){
   var box = $('sitBody'); box.innerHTML = '';
   if(sitRun.idx >= SITUATIONS.length){
+    state.sitIdx = 0; save();
     sfxWin();
     var c = el('div','sit-card');
     c.innerHTML = '<div style="text-align:center;font-size:52px">🎉</div><h2 style="text-align:center">خلّصت المواقف!</h2><p class="sub" style="text-align:center">تصرفاتك حلوة يا '+(state.name||'صاحبي')+'.</p>';
@@ -542,7 +545,7 @@ function renderSit(){
   card.appendChild(q);
   var fb = el('div','feedback','');
   var answered = false;
-  s.opts.forEach(function(o){
+  s.opts.forEach(function(o, oi){
     var b = el('button','sit-opt');
     b.innerHTML = '<span class="e">'+o.e+'</span><span>'+o.t+'</span>';
     b.onclick = function(){
@@ -551,11 +554,13 @@ function renderSit(){
         answered = true; b.classList.add('good'); sfxGood();
         fb.textContent = o.fb;
         state.seen['sit:'+s.id] = 1; state.sit = Object.keys(state.seen).filter(function(k){return k.indexOf('sit:')===0;}).length;
-        save();
-        speak(o.t, 'ar-EG');
+        state.sitIdx = sitRun.idx + 1; save();
+        say('sito_' + s.id + '_' + oi, o.t, 'ar-EG');
+        setTimeout(function(){ say('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG'); }, 1200);
         setTimeout(function(){ sitRun.idx++; renderSit(); }, 1500);
       } else {
         b.classList.add('bad'); sfxBad(); fb.textContent = o.fb;
+        say('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG');
         setTimeout(function(){ b.classList.remove('bad'); }, 900);
       }
     };
@@ -563,20 +568,22 @@ function renderSit(){
   });
   card.appendChild(fb);
   box.appendChild(card);
-  speak(s.q, 'ar-EG');
+  say('sitq_' + s.id, s.q, 'ar-EG');
 }
 
 /* ---------- sentences ---------- */
 var sentRun = {idx:0};
-function startSent(){ sentRun.idx = 0; show('sent'); renderSent(); }
+function startSent(){ sentRun.idx = state.sentIdx || 0; show('sent'); renderSent(); }
 function renderSent(){
   var box = $('sentBody'); box.innerHTML = '';
   if(sentRun.idx >= SENTENCES.length){
+    state.sentIdx = 0; save();
     sfxWin();
     var c = el('div','sit-card');
     c.innerHTML = '<div style="text-align:center;font-size:52px">👏</div><h2 style="text-align:center">برافو! خلّصت الجُمل</h2>';
     var b = el('button','btn teal','رجوع'); b.onclick = function(){ show('menu', false); renderMenu(); };
     c.appendChild(b); box.appendChild(c);
+    say('ui_hero');
     return;
   }
   var s = SENTENCES[sentRun.idx];
@@ -585,9 +592,9 @@ function renderSent(){
   head.style.textAlign = 'center';
   card.appendChild(head);
   var words = el('div','sent-words');
-  s.words.forEach(function(w){
+  s.words.forEach(function(w, wi){
     var b = el('button','sent-w', w);
-    b.onclick = function(){ b.classList.add('on'); speak(w, 'ar-EG'); setTimeout(function(){ b.classList.remove('on'); }, 800); };
+    b.onclick = function(){ b.classList.add('on'); say('sentw_' + s.id + '_' + wi, w, 'ar-EG'); setTimeout(function(){ b.classList.remove('on'); }, 800); };
     words.appendChild(b);
   });
   card.appendChild(words);
@@ -598,7 +605,7 @@ function renderSent(){
       setTimeout(function(){
         for(var k=0;k<bs.length;k++) bs[k].classList.remove('on');
         if(bs[i]) bs[i].classList.add('on');
-        speak(w, 'ar-EG');
+        say('sentw_' + s.id + '_' + i, w, 'ar-EG');
       }, i*900);
     });
   };
@@ -608,13 +615,16 @@ function renderSent(){
   var opts = el('div','pic-opts');
   opts.style.gridTemplateColumns = 'repeat(3,1fr)';
   var answered = false;
-  shuffle(s.opts).forEach(function(o){
+  say('sentq_' + s.id, s.q, 'ar-EG');
+  shuffle(s.opts).forEach(function(o, oi){
     var b = el('button','pic-opt');
     b.innerHTML = '<div style="font-size:40px;padding:10px 0;text-align:center">'+o.e+'</div><div style="text-align:center;font-weight:700;font-size:14px;padding-bottom:6px">'+o.t+'</div>';
     b.onclick = function(){
       if(answered) return;
       if(o.ok){ answered = true; b.classList.add('good'); sfxGood();
-        state.seen['sent:'+s.id] = 1; state.sent = Object.keys(state.seen).filter(function(k){return k.indexOf('sent:')===0;}).length; save();
+        say('sento_' + s.id + '_' + oi, o.t, 'ar-EG');
+        state.seen['sent:'+s.id] = 1; state.sent = Object.keys(state.seen).filter(function(k){return k.indexOf('sent:')===0;}).length;
+        state.sentIdx = sentRun.idx + 1; save();
         setTimeout(function(){ sentRun.idx++; renderSent(); }, 900);
       } else { b.classList.add('bad'); sfxBad(); setTimeout(function(){ b.classList.remove('bad'); }, 700); }
     };
@@ -642,22 +652,39 @@ function renderColors(){
   });
 }
 
-/* ---------- coloring ---------- */
-var colorState = {color:'#e03131'};
-function renderColorin(){
+/* ---------- coloring: pick one of many drawings, tap regions to fill ---------- */
+var colorState = {color:'#e03131', d:0};
+function bindColorSvg(){
+  var svg = $('colorSvg');
+  if(!svg) return;
+  svg.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(t && t.classList && t.classList.contains('fillable')){
+      t.setAttribute('fill', colorState.color);
+      tone(520 + Math.random()*180, .09, 'sine', .07, 0);
+    }
+  });
+}
+function buildColorTarget(){
   var wrap = $('colorSvgWrap');
-  if(!wrap.dataset.built){
-    wrap.innerHTML = COLOR_SVG;
-    wrap.dataset.built = '1';
-    var svg = $('colorSvg');
-    svg.addEventListener('click', function(ev){
-      var t = ev.target;
-      if(t && t.classList && t.classList.contains('fillable')){
-        t.setAttribute('fill', colorState.color);
-        tone(520 + Math.random()*180, .09, 'sine', .07, 0);
-      }
+  var d = DRAWINGS[colorState.d];
+  wrap.innerHTML = d.svg.replace('<svg ', '<svg id="colorSvg" ');
+  bindColorSvg();
+  var btns = $('colorPick').querySelectorAll('.pickbtn');
+  for(var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', i === colorState.d);
+}
+function renderColorin(){
+  var pick = $('colorPick');
+  if(!pick.dataset.built){
+    DRAWINGS.forEach(function(d, i){
+      var b = el('button', 'pickbtn');
+      b.innerHTML = d.svg + '<span>' + d.name + '</span>';
+      b.onclick = function(){ colorState.d = i; buildColorTarget(); tone(700,.08,'sine',.08,0); };
+      pick.appendChild(b);
     });
+    pick.dataset.built = '1';
   }
+  buildColorTarget();
   var p = $('palette'); p.innerHTML = '';
   PALETTE.forEach(function(hex){
     var b = el('button','pal' + (hex === colorState.color ? ' on' : ''));
@@ -694,7 +721,7 @@ function saveColoring(){
       c.toBlob(function(blob){
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
-        a.href = url; a.download = 'لوحة-التوك-توك.png';
+        a.href = url; a.download = 'لوحة-' + DRAWINGS[colorState.d].name + '.png';
         document.body.appendChild(a); a.click(); a.remove();
         toast('اللوحة اتحفظت 🖍️');
       }, 'image/png');
@@ -702,6 +729,64 @@ function saveColoring(){
     img.onerror = function(){ toast('مش قادر أحفظ اللوحة على المتصفح ده'); };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data);
   }catch(e){ toast('مش قادر أحفظ اللوحة على المتصفح ده'); }
+}
+
+/* ---------- free drawing pad ---------- */
+var padState = {color:'#e03131', size:10, built:false};
+function renderPad(){
+  var cv = $('padCanvas');
+  var ctx = cv.getContext('2d');
+  if(!padState.built){
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    var drawing = false, lx = 0, ly = 0;
+    function pos(ev){
+      var r = cv.getBoundingClientRect();
+      return {x:(ev.clientX - r.left) * cv.width / r.width, y:(ev.clientY - r.top) * cv.height / r.height};
+    }
+    cv.addEventListener('pointerdown', function(ev){
+      ev.preventDefault(); drawing = true;
+      var p = pos(ev); lx = p.x; ly = p.y;
+      ctx.fillStyle = padState.color;
+      ctx.beginPath(); ctx.arc(lx, ly, padState.size / 2, 0, 7); ctx.fill();
+      cv.setPointerCapture(ev.pointerId);
+    });
+    cv.addEventListener('pointermove', function(ev){
+      if(!drawing) return;
+      var p = pos(ev);
+      ctx.strokeStyle = padState.color; ctx.lineWidth = padState.size;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y); ctx.stroke();
+      lx = p.x; ly = p.y;
+    });
+    cv.addEventListener('pointerup', function(){ drawing = false; });
+    cv.addEventListener('pointercancel', function(){ drawing = false; });
+    $('padBrushS').onclick = function(){ padState.size = 8; $('padBrushS').classList.add('on'); $('padBrushL').classList.remove('on'); };
+    $('padBrushL').onclick = function(){ padState.size = 24; $('padBrushL').classList.add('on'); $('padBrushS').classList.remove('on'); };
+    $('padClear').onclick = function(){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height); };
+    $('padSave').onclick = function(){
+      cv.toBlob(function(blob){
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'رسمتي.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('الرسمة اتحفظت 🎨');
+      }, 'image/png');
+    };
+    padState.built = true;
+  }
+  var p = $('padPalette'); p.innerHTML = '';
+  PALETTE.forEach(function(hex){
+    var b = el('button','pal' + (hex === padState.color ? ' on' : ''));
+    b.style.background = hex;
+    b.onclick = function(){
+      padState.color = hex;
+      var all = p.querySelectorAll('.pal');
+      for(var i=0;i<all.length;i++) all[i].classList.remove('on');
+      b.classList.add('on');
+      tone(700,.08,'sine',.08,0);
+    };
+    p.appendChild(b);
+  });
 }
 
 /* ---------- game ---------- */
