@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff8a3d"><meta name="robots" content="noindex">
+<title>روضتي · صورتي كرتون (تجربة)</title>
+<style>
+:root{--ink:#3b2b1f;--orange:#ff8a3d;--teal:#12b886;--blue:#4c6ef5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:#fff7ea;color:var(--ink);padding:12px 12px 40px}
+h1{font-size:22px;margin:4px 0 2px;text-align:center}.sub{text-align:center;color:#7a6a5c;font-size:13px;margin:0 0 10px}
+.card{background:#fff;border-radius:18px;padding:12px;margin:10px auto;max-width:560px;box-shadow:0 4px 14px rgba(120,80,30,.12)}
+.btn{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;padding:12px 14px;color:#fff;background:var(--blue);cursor:pointer}
+.btn.o{background:var(--orange)}.btn.t{background:var(--teal)}.btn.g{background:#adb5bd}.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.row .btn{flex:1 1 40%}
+.pair{display:flex;gap:8px}.pair>div{flex:1;text-align:center;font-size:13px;font-weight:700}
+.pair canvas,.pair img{width:100%;border-radius:12px;background:#eee;display:block}
+#paint{width:100%;border-radius:12px;touch-action:none;background:#fff;display:block}
+.pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d9c9b6;cursor:pointer}.sw.on{box-shadow:0 0 0 4px var(--ink)}
+.tool{font-size:15px;padding:9px 12px;flex:1 1 20%}.tool.on{outline:3px solid var(--ink)}
+#st{text-align:center;font-weight:700;min-height:22px;margin:6px 0}
+#bar{height:10px;border-radius:6px;background:#eee;overflow:hidden;display:none}#bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.note{font-size:12px;color:#7a6a5c;text-align:center}
+</style></head><body>
+<h1>🎨 صورتي كرتون</h1>
+<p class="sub">تجربة · الصورة بتفضل على جهازك ومبتترفعش لأي مكان</p>
+
+<div class="card" id="s1">
+  <div class="row">
+    <button class="btn o" id="bCam">📷 صوّر</button>
+    <button class="btn" id="bPick">🖼️ اختار صورة</button>
+  </div>
+  <input type="file" id="fCam" accept="image/*" capture="user" hidden>
+  <input type="file" id="fPick" accept="image/*" hidden>
+  <div id="st"></div><div id="bar"><i></i></div>
+</div>
+
+<div class="card" id="s2" style="display:none">
+  <div class="pair"><div>قبل<canvas id="cBefore"></canvas></div><div>بعد<canvas id="cAfter"></canvas></div></div>
+  <div class="row">
+    <button class="btn t" id="bGo">✨ حوّلها كرتون</button>
+    <button class="btn g" id="bFast">⚡ كرتون سريع (من غير موديل)</button>
+  </div>
+  <div class="note" id="info"></div>
+</div>
+
+<div class="card" id="s3" style="display:none">
+  <div class="row" style="margin-top:0">
+    <button class="btn t" id="bPaintMode">🖍️ لوّن على الكرتون</button>
+    <button class="btn g" id="bPastel">🌸 نسخة فاتحة للتلوين</button>
+  </div>
+  <canvas id="paint"></canvas>
+  <div class="row">
+    <button class="btn tool o on" id="tBrush">🖌️ فرشاة</button>
+    <button class="btn tool o" id="tFill">🪣 املا منطقة</button>
+    <button class="btn tool g" id="tUndo">↩️ رجوع</button>
+    <button class="btn tool g" id="tReset">♻️ من الأول</button>
+  </div>
+  <div class="row"><span style="font-weight:700">حجم الفرشاة</span>
+    <input type="range" id="size" min="4" max="60" value="22" style="flex:1 1 55%"></div>
+  <div class="pal" id="pal"></div>
+  <div class="row"><button class="btn t" id="bSave">💾 احفظ الصورة</button></div>
+</div>
+<p class="note">تجربة قبل ما تدخل التطبيق · بتشتغل على جهازك بس</p>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var NP=4, SIZES=[1294424,47254,1467344];
+var cfg={size:+((location.search.match(/[?&]s=(\d+)/)||[])[1]||256)};
+var engine=null, srcCanvas=null, cartoon=null, base=null;
+function status(t,p){ $('st').textContent=t||''; var b=$('bar'); if(p==null){b.style.display='none';} else {b.style.display='block'; b.firstChild.style.width=Math.round(p*100)+'%';} }
+
+/* ---------- 1. choose a photo ---------- */
+$('bCam').onclick=function(){$('fCam').click()}; $('bPick').onclick=function(){$('fPick').click()};
+['fCam','fPick'].forEach(function(id){ $(id).onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(f) loadFile(f); e.target.value=''; }; });
+function loadFile(f){
+  status('بنفتح الصورة…');
+  var img=new Image(), url=URL.createObjectURL(f);
+  img.onload=function(){
+    var M=1024,w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,M/Math.max(w,h));
+    srcCanvas=document.createElement('canvas'); srcCanvas.width=Math.round(w*s); srcCanvas.height=Math.round(h*s);
+    srcCanvas.getContext('2d').drawImage(img,0,0,srcCanvas.width,srcCanvas.height);
+    URL.revokeObjectURL(url);
+    show($('cBefore'),srcCanvas); var a=$('cAfter'); a.width=srcCanvas.width; a.height=srcCanvas.height; a.getContext('2d').clearRect(0,0,a.width,a.height);
+    $('s2').style.display=''; $('s3').style.display='none'; status(''); $('info').textContent='';
+    $('s2').scrollIntoView({behavior:'smooth'});
+  };
+  img.onerror=function(){ status('الصورة دي مش بتفتح، جرّب غيرها'); };
+  img.src=url;
+}
+function show(c,src){ c.width=src.width; c.height=src.height; c.getContext('2d').drawImage(src,0,0); }
+
+/* ---------- 2. engine: tf + model from the parts next to this page ---------- */
+function loadEngine(){
+  if(engine) return engine;
+  engine=(async function(){
+    var parts=[];
+    for(var i=0;i<NP;i++){
+      status('بنجهّز الموديل… '+(i+1)+' من '+NP,(i)/NP);
+      var r=await fetch('q'+(i<10?'0':'')+i+'.txt'); if(!r.ok) throw new Error('part '+i+' '+r.status);
+      parts.push((await r.text()).replace(/\s+/g,''));
+    }
+    status('بنفك الموديل…',0.95);
+    var bin=atob(parts.join('')), u=new Uint8Array(bin.length); for(var k=0;k<bin.length;k++) u[k]=bin.charCodeAt(k);
+    var tfText=new TextDecoder().decode(u.subarray(0,SIZES[0]));
+    var mj=JSON.parse(new TextDecoder().decode(u.subarray(SIZES[0],SIZES[0]+SIZES[1])));
+    var wd=u.slice(SIZES[0]+SIZES[1]).buffer;
+    await new Promise(function(ok,no){ var s=document.createElement('script'); s.src=URL.createObjectURL(new Blob([tfText],{type:'text/javascript'})); s.onload=ok; s.onerror=function(){no(new Error('tf load'))}; document.head.appendChild(s); });
+    var be='cpu';
+    try{ await tf.setBackend('webgl'); await tf.ready(); be=tf.getBackend(); }catch(e){ await tf.setBackend('cpu'); await tf.ready(); be='cpu'; }
+    var model=await tf.loadGraphModel(tf.io.fromMemory({modelTopology:mj.modelTopology,weightSpecs:mj.weightsManifest[0].weights,weightData:wd,format:mj.format,generatedBy:mj.generatedBy,convertedBy:mj.convertedBy}));
+    return {model:model,backend:be};
+  })();
+  engine.catch(function(){ engine=null; });
+  return engine;
+}
+async function runModel(){
+  var eng=await loadEngine(); var m=eng.model;
+  var S=cfg.size, w=srcCanvas.width, h=srcCanvas.height, sc=S/Math.max(w,h);
+  var tw=Math.max(32,Math.round(w*sc/8)*8), th=Math.max(32,Math.round(h*sc/8)*8);
+  var t0=performance.now();
+  var out=tf.tidy(function(){
+    var x=tf.browser.fromPixels(srcCanvas).toFloat();
+    x=tf.image.resizeBilinear(x,[th,tw]).div(127.5).sub(1).expandDims(0);
+    var y=m.predict({'input_photo:0':x}); if(Array.isArray(y)) y=y[0];
+    return y.squeeze().add(1).div(2).clipByValue(0,1);
+  });
+  var c=document.createElement('canvas'); await tf.browser.toPixels(out,c); out.dispose();
+  var ms=Math.round(performance.now()-t0);
+  // upscale back to the photo size with smoothing
+  var res=document.createElement('canvas'); res.width=w; res.height=h; var cx=res.getContext('2d'); cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality='high'; cx.drawImage(c,0,0,w,h);
+  return {canvas:res,ms:ms,backend:eng.backend,size:tw+'x'+th};
+}
+
+/* ---------- fast fallback: smooth + posterize, no model ---------- */
+function fastCartoon(src){
+  var M=480,s=Math.min(1,M/Math.max(src.width,src.height)),w=Math.round(src.width*s),h=Math.round(src.height*s);
+  var c=document.createElement('canvas'); c.width=w; c.height=h; var cx=c.getContext('2d'); cx.drawImage(src,0,0,w,h);
+  var id=cx.getImageData(0,0,w,h), d=id.data, n=w*h;
+  var cur=new Float32Array(n*3); for(var i=0;i<n;i++){cur[i*3]=d[i*4];cur[i*3+1]=d[i*4+1];cur[i*3+2]=d[i*4+2];}
+  var R=3, sig=28*28*2;
+  for(var it=0;it<3;it++){
+    var nxt=new Float32Array(n*3);
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+      var p=(y*w+x)*3, r0=cur[p],g0=cur[p+1],b0=cur[p+2], sr=0,sg=0,sb=0,sw=0;
+      for(var dy=-R;dy<=R;dy++){var yy=y+dy; if(yy<0||yy>=h)continue;
+        for(var dx=-R;dx<=R;dx++){var xx=x+dx; if(xx<0||xx>=w)continue; var q=(yy*w+xx)*3;
+          var dr=cur[q]-r0,dg=cur[q+1]-g0,db=cur[q+2]-b0, wt=Math.exp(-(dr*dr+dg*dg+db*db)/sig);
+          sr+=cur[q]*wt;sg+=cur[q+1]*wt;sb+=cur[q+2]*wt;sw+=wt;}}
+      nxt[p]=sr/sw;nxt[p+1]=sg/sw;nxt[p+2]=sb/sw;
+    }
+    cur=nxt;
+  }
+  var L=9;
+  for(var i=0;i<n;i++){
+    var r=cur[i*3],g=cur[i*3+1],b=cur[i*3+2], mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2;
+    var k=1.25; r=l+(r-l)*k; g=l+(g-l)*k; b=l+(b-l)*k;
+    var q=function(v){ v=Math.max(0,Math.min(255,v)); return Math.round(v/255*(L-1))/(L-1)*255; };
+    d[i*4]=q(r);d[i*4+1]=q(g);d[i*4+2]=q(b);d[i*4+3]=255;
+  }
+  cx.putImageData(id,0,0);
+  var res=document.createElement('canvas'); res.width=src.width; res.height=src.height; var rc=res.getContext('2d'); rc.imageSmoothingQuality='high'; rc.drawImage(c,0,0,res.width,res.height);
+  return res;
+}
+$('bFast').onclick=function(){
+  if(!srcCanvas) return; status('بنحوّل…'); var t0=performance.now();
+  setTimeout(function(){ cartoon=fastCartoon(srcCanvas); show($('cAfter'),cartoon); status(''); $('info').textContent='كرتون سريع · '+Math.round(performance.now()-t0)+' ms · من غير موديل'; startPaint(cartoon); },30);
+};
+$('bGo').onclick=async function(){
+  if(!srcCanvas) return; this.disabled=true;
+  try{
+    var r=await runModel(); cartoon=r.canvas; show($('cAfter'),cartoon); status('');
+    $('info').textContent='موديل الكرتون · '+(r.ms/1000).toFixed(1)+' ثانية · '+r.backend+' · '+r.size;
+    startPaint(cartoon);
+  }catch(e){
+    console.log(e); status('الموديل ما اشتغلش على الجهاز ده، بنستخدم الكرتون السريع…');
+    setTimeout(function(){ cartoon=fastCartoon(srcCanvas); show($('cAfter'),cartoon); status(''); $('info').textContent='كرتون سريع (الموديل ما اشتغلش: '+(e&&e.message||e)+')'; startPaint(cartoon); },60);
+  }
+  this.disabled=false;
+};
+
+/* ---------- 3. coloring ---------- */
+var P=$('paint'), px=P.getContext('2d',{willReadFrequently:true}), undo=[], tool='brush', color='#e03131', drawing=false, last=null;
+var COLORS=['#e03131','#ff8a3d','#fcc419','#40c057','#12b886','#4c6ef5','#845ef7','#f06595','#8b5a2b','#212529','#ffffff','#ffd8a8'];
+COLORS.forEach(function(c,i){ var s=document.createElement('div'); s.className='sw'+(i===0?' on':''); s.style.background=c; s.onclick=function(){ color=c; [].forEach.call(document.querySelectorAll('.sw'),function(x){x.classList.remove('on')}); s.classList.add('on'); }; $('pal').appendChild(s); });
+function startPaint(src){
+  base=src; P.width=src.width; P.height=src.height; px.drawImage(src,0,0); undo=[]; $('s3').style.display=''; $('s3').scrollIntoView({behavior:'smooth'});
+}
+function pastel(src){
+  var c=document.createElement('canvas'); c.width=src.width; c.height=src.height; var x=c.getContext('2d'); x.drawImage(src,0,0);
+  var id=x.getImageData(0,0,c.width,c.height), d=id.data, L=6;
+  for(var i=0;i<d.length;i+=4){ for(var k=0;k<3;k++){ var v=Math.round(d[i+k]/255*(L-1))/(L-1)*255; d[i+k]=Math.round(v*0.35+255*0.65); } }
+  x.putImageData(id,0,0); return c;
+}
+$('bPaintMode').onclick=function(){ if(cartoon) startPaint(cartoon); };
+$('bPastel').onclick=function(){ if(cartoon) startPaint(pastel(cartoon)); };
+function setTool(t){ tool=t; $('tBrush').classList.toggle('on',t==='brush'); $('tFill').classList.toggle('on',t==='fill'); }
+$('tBrush').onclick=function(){setTool('brush')}; $('tFill').onclick=function(){setTool('fill')};
+$('tUndo').onclick=function(){ var s=undo.pop(); if(s) px.putImageData(s,0,0); };
+$('tReset').onclick=function(){ if(base){ undo=[]; px.drawImage(base,0,0); } };
+function pos(e){ var r=P.getBoundingClientRect(); return {x:(e.clientX-r.left)*P.width/r.width, y:(e.clientY-r.top)*P.height/r.height}; }
+function snap(){ undo.push(px.getImageData(0,0,P.width,P.height)); if(undo.length>8) undo.shift(); }
+P.addEventListener('pointerdown',function(e){
+  e.preventDefault(); var p=pos(e);
+  if(tool==='fill'){ snap(); flood(Math.round(p.x),Math.round(p.y),color); return; }
+  snap(); drawing=true; last=p; try{P.setPointerCapture(e.pointerId)}catch(x){}
+  var bs=+$('size').value*P.width/600; px.fillStyle=color; px.beginPath(); px.arc(p.x,p.y,bs/2,0,7); px.fill();
+});
+P.addEventListener('pointermove',function(e){
+  if(!drawing) return; e.preventDefault(); var p=pos(e), bs=+$('size').value*P.width/600;
+  px.strokeStyle=color; px.lineWidth=bs; px.lineCap='round'; px.lineJoin='round'; px.beginPath(); px.moveTo(last.x,last.y); px.lineTo(p.x,p.y); px.stroke(); last=p;
+});
+['pointerup','pointercancel'].forEach(function(n){ P.addEventListener(n,function(){ drawing=false; }); });
+function hex(c){ return [parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]; }
+function flood(sx,sy,col){
+  var w=P.width,h=P.height; if(sx<0||sy<0||sx>=w||sy>=h) return;
+  var bd=base.getContext?base.getContext('2d').getImageData(0,0,w,h).data:null;
+  var id=px.getImageData(0,0,w,h), d=id.data, src=bd||d, f=hex(col), i0=(sy*w+sx)*4, tr=src[i0],tg=src[i0+1],tb=src[i0+2], T=24*24*3;
+  var sl=(tr*0.3+tg*0.59+tb*0.11);
+  var seen=new Uint8Array(w*h), st=[sx,sy];
+  function ok(p){ var a=src[p]-tr,b=src[p+1]-tg,c=src[p+2]-tb; return a*a+b*b+c*c<=T; }
+  function put(p){ var l=(src[p]*0.3+src[p+1]*0.59+src[p+2]*0.11)-sl, k=l*0.7;
+    for(var j=0;j<3;j++){ var v=f[j]+k; d[p+j]=v<0?0:v>255?255:v; } d[p+3]=255; }
+  while(st.length){
+    var y=st.pop(), x=st.pop();
+    while(x>0 && !seen[y*w+x-1] && ok((y*w+x-1)*4)) x--;
+    var up=false,dn=false;
+    while(x<w && !seen[y*w+x] && ok((y*w+x)*4)){
+      seen[y*w+x]=1; put((y*w+x)*4);
+      if(y>0){ var ou=ok(((y-1)*w+x)*4)&&!seen[(y-1)*w+x]; if(ou&&!up){st.push(x,y-1);up=true;} else if(!ou) up=false; }
+      if(y<h-1){ var od=ok(((y+1)*w+x)*4)&&!seen[(y+1)*w+x]; if(od&&!dn){st.push(x,y+1);dn=true;} else if(!od) dn=false; }
+      x++;
+    }
+  }
+  px.putImageData(id,0,0);
+}
+$('bSave').onclick=function(){
+  P.toBlob(function(b){
+    var file=null; try{ file=new File([b],'rawdaty-cartoon.png',{type:'image/png'}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]}) && /Android|iPhone/i.test(navigator.userAgent)){ navigator.share({files:[file],title:'رسمتي'}).catch(function(){ dl(b); }); }
+    else dl(b);
+  },'image/png');
+};
+function dl(b){ var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='rawdaty-cartoon.png'; document.body.appendChild(a); a.click(); setTimeout(function(){a.remove();},500); }
+window.__kgphoto={loadFile:loadFile,fast:function(){$('bFast').click()},go:function(){$('bGo').click()},flood:flood,setTool:setTool,P:P};
+})();
+</script></body></html>
