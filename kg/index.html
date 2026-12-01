@@ -291,7 +291,7 @@ h2{font-size:22px;font-weight:800}
         try{ o.push('net: ' + ((navigator.connection && navigator.connection.effectiveType) || '?')); }catch(e){}
         try{ o.push('sw: ' + (navigator.serviceWorker ? (navigator.serviceWorker.controller ? 'controlling' : 'not controlling') : 'none')); }catch(e){}
         if(window.__errs.length) o.push('err: ' + window.__errs.slice(0,2).join(' | '));
-        o.push('v44');
+        o.push('v46');
         return o.join(' · ');
       }
       function retry(){
@@ -305,7 +305,7 @@ h2{font-size:22px;font-weight:800}
           if(window.caches){
             p.push(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== 'kg-media'; }).map(function(k){ return caches.delete(k); })); }));
           }
-          ['data.js','data2.js','50_drawings.js','app.js'].forEach(function(f){ p.push(fetch(f + '?v=44', {cache:'reload'}).then(function(r){ return r.text(); }).catch(function(){})); });
+          ['data.js','data2.js','50_drawings.js','app.js'].forEach(function(f){ p.push(fetch(f + '?v=46', {cache:'reload'}).then(function(r){ return r.text(); }).catch(function(){})); });
           Promise.all(p).then(done, done);
           setTimeout(done, 8000);
         }catch(e){ done(); }
@@ -627,7 +627,7 @@ h2{font-size:22px;font-weight:800}
 
   </main>
   <div class="toast" id="toast"></div>
-  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 44</div>
+  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 46</div>
 </div>
 
 <script>/* data.js */
@@ -2493,8 +2493,7 @@ function renderWordRound(){
           wordsRun.idx++;
           if(wordsRun.idx >= wordsRun.order.length){ finishWords(); } else { renderWordRound(); }
         };
-        afterSpeech(advanceW, 1400);
-        setTimeout(advanceW, 8000);
+        kgNextBtn($('wordFb').parentNode, advanceW);
       } else {
         b.classList.add('bad'); sfxBad();
         $('wordFb').textContent = 'مش دي… جرّب تاني';
@@ -2562,6 +2561,16 @@ function renderCountRound(){
   ['touchstart','pointerdown','click','keydown'].forEach(function(ev){ document.addEventListener(ev, unlock, {capture:true, passive:true}); });
 })();
 
+/* the child decides when to move on: a visible "next" button instead of auto-advance */
+function kgNextBtn(parent, fn){
+  var old = parent.querySelector('.kg-next'); if(old) old.remove();
+  var nb = el('button','btn teal kg-next','التالي ◀');
+  nb.style.cssText = 'width:100%;margin-top:14px;font-size:20px';
+  var once = false;
+  nb.onclick = function(){ if(once) return; once = true; try{ nb.remove(); }catch(x){} try{ fn(); }catch(e){} };
+  parent.appendChild(nb);
+  try{ nb.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(x){}
+}
 /* ---------- situations ---------- */
 var sitRun = {idx:0};
 var sitAdvToken = 0;
@@ -2600,8 +2609,7 @@ function renderSit(){
         var advance = function(){ if(advT !== sitAdvToken) return; sitRun.idx++; renderSit(); };
         say('sito_' + s.id + '_' + oi, o.t, 'ar-EG');
         sayNext('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG');
-        afterSpeech(advance, 2600);
-        setTimeout(advance, 12000);
+        kgNextBtn(card, advance);
       } else {
         b.classList.add('bad'); sfxBad(); fb.textContent = o.fb;
         say('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG');
@@ -2689,8 +2697,7 @@ function renderSent(){
         state.sentIdx = sentRun.idx + 1; save();
         var advS = ++sentAdvToken;
         var advanceS = function(){ if(advS !== sentAdvToken) return; sentRun.idx++; renderSent(); };
-        afterSpeech(advanceS, 1600);
-        setTimeout(advanceS, 9000);
+        kgNextBtn(card, advanceS);
       } else { b.classList.add('bad'); sfxBad(); setTimeout(function(){ b.classList.remove('bad'); }, 700); }
     };
     opts.appendChild(b);
@@ -4117,7 +4124,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 45;
+var APP_VERSION = 46;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
