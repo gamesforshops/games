@@ -165,6 +165,13 @@ h2{font-size:22px;font-weight:800}
 .palette{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 12px}
 .pal{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:var(--shadow);cursor:pointer;padding:0}
 .pal.on{outline:3px solid var(--ink);outline-offset:2px}
+#colorPick{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}
+.pickbtn{flex:0 0 auto;width:94px;background:#fff;border:3px solid transparent;border-radius:16px;padding:6px 4px 4px;box-shadow:var(--shadow);font-family:inherit;cursor:pointer}
+.pickbtn.on{border-color:#ff8a3d}
+.pickbtn svg{width:82px;height:62px;display:block}
+.pickbtn .fillable{stroke:#4a3728;stroke-width:4}
+.pickbtn span{font-size:13px;font-weight:700;color:#5b4636;display:block;text-align:center}
+#padCanvas{width:100%;height:auto;background:#fff;border-radius:24px;box-shadow:var(--shadow);touch-action:none;display:block;margin-bottom:10px}
 #colorSvg{width:100%;height:auto;display:block;background:#fff;border-radius:24px;box-shadow:var(--shadow);touch-action:manipulation}
 #colorSvg .fillable{cursor:pointer;stroke:#4a3728;stroke-width:3;transition:fill .12s}
 /* sentences */
@@ -265,7 +272,7 @@ h2{font-size:22px;font-weight:800}
       <button class="tile t-letters" data-go="menu" data-sub="ar"><span class="ico">أ ب</span><span class="tl">العربية</span><span class="ts" id="tAr">٠ من ٦ حروف</span></button>
       <button class="tile t-words" data-go="menu" data-sub="math"><span class="ico">١ ٢ ٣</span><span class="tl">الحساب</span><span class="ts" id="tMath">٠ من ٥ أرقام</span></button>
       <button class="tile t-colors" data-go="menu" data-sub="en"><span class="ico">A B C</span><span class="tl">English</span><span class="ts" id="tEn">٠ من ٤ حروف</span></button>
-      <button class="tile t-color-in" data-go="menu" data-sub="art"><span class="ico">🎨</span><span class="tl">الرسم والتلوين</span><span class="ts">ألوان وأشكال + لوحة</span></button>
+      <button class="tile t-color-in" data-go="menu" data-sub="art"><span class="ico">🎨</span><span class="tl">الرسم والتلوين</span><span class="ts">ألوان وأشكال + تلوين ورسم</span></button>
       <button class="tile t-game" data-go="game"><span class="ico">🎮</span><span class="tl">لعبة الحروف</span><span class="ts" id="tGame">أحسن نتيجة: ٠</span></button>
       <button class="tile t-cert" data-go="cert"><span class="ico">🏅</span><span class="tl">الشهادة</span><span class="ts" id="tCert">لسه</span></button>
     </div>
@@ -315,13 +322,27 @@ h2{font-size:22px;font-weight:800}
   </section>
 
   <section id="s-colorin" class="screen">
-    <h2>لوّن التوك توك</h2>
-    <p class="sub">اختار لون، وبعدين دوس على أي جزء في الرسمة.</p>
+    <h2>لوّن صورة</h2>
+    <p class="sub">اختار رسمة، اختار لون، ودوس على أي جزء يتلون.</p>
+    <div id="colorPick"></div>
     <div class="palette" id="palette"></div>
     <div id="colorSvgWrap"></div>
     <div class="row" style="margin-top:12px">
       <button class="btn ghost sm" id="colorClear">امسح الكل</button>
       <button class="btn teal sm" id="colorSave">احفظ اللوحة</button>
+    </div>
+  </section>
+
+  <section id="s-pad" class="screen">
+    <h2>ارسم بحرية</h2>
+    <p class="sub">اختار لون وارسم اللي يعجبك.</p>
+    <canvas id="padCanvas" width="800" height="600"></canvas>
+    <div class="palette" id="padPalette"></div>
+    <div class="row" style="margin-top:4px">
+      <button class="btn ghost sm on" id="padBrushS">قلم رفيع</button>
+      <button class="btn ghost sm" id="padBrushL">قلم تخين</button>
+      <button class="btn ghost sm" id="padClear">امسح الكل</button>
+      <button class="btn teal sm" id="padSave">احفظ الرسمة</button>
     </div>
   </section>
 
@@ -391,7 +412,7 @@ h2{font-size:22px;font-weight:800}
 
   </main>
   <div class="toast" id="toast"></div>
-  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 4</div>
+  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 5</div>
 </div>
 
 <script>
@@ -557,10 +578,13 @@ var COLOR_SVG = [
 ].join('');
 
 </script>
-<script src="audio1.js?v=4"></script>
-<script src="audio2.js?v=4"></script>
-<script src="audio3.js?v=4"></script>
-<script src="audio4.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="50_drawings.js?v=5"></script>
+<script src="audio1.js?v=5"></script>
+<script src="audio2.js?v=5"></script>
+<script src="audio3.js?v=5"></script>
+<script src="audio4.js?v=5"></script>
+<script src="audio5.js?v=5"></script>
+<script src="audio6.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
-</html>
+  </html>
