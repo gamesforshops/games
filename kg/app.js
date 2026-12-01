@@ -345,7 +345,7 @@ function nextLesson(){
 function stepLearn(box, it, sub){
   var big = el('div','bigletter', it.glyph);
   big.style.cursor = 'pointer';
-  big.onclick = function(){ say('n_'+it.id, it.name, sub.lang); setTimeout(function(){ say('s_'+it.id, it.sound, sub.lang); }, 900); };
+  big.onclick = function(){ say(vkey('n',it), it.name, sub.lang); sayNext(vkey('s',it), it.sound, sub.lang); };
   box.appendChild(big);
   var hint = el('p','tap-hint', lbl().hint);
   box.appendChild(hint);
@@ -355,14 +355,31 @@ function stepLearn(box, it, sub){
     for(var i=0;i<it.count;i++){ row.appendChild(el('span','',it.emoji)); }
     box.appendChild(row);
   }
-  var b = el('button','btn', lbl().hear); b.onclick = function(){ say('n_'+it.id, it.name, sub.lang); setTimeout(function(){ say('s_'+it.id, it.sound, sub.lang); }, 900); };
+  var b = el('button','btn', lbl().hear); b.onclick = function(){ say(vkey('n',it), it.name, sub.lang); sayNext(vkey('s',it), it.sound, sub.lang); };
   box.appendChild(b);
   var n = el('button','btn teal','التالي'); n.style.marginTop='10px'; n.onclick = nextStep;
   box.appendChild(n);
-  setTimeout(function(){ say('n_'+it.id, it.name, sub.lang); }, 350);
+  setTimeout(function(){ say(vkey('n',it), it.name, sub.lang); }, 350);
 }
 
-function wordKey(it, i){ return i === 0 ? 'w_'+it.id : 'w_'+it.id+'_'+(i+1); }
+function vkey(kind, it, i){
+  if(it && typeof it.id === 'string' && it.id.length === 1 && it.id >= 'A' && it.id <= 'Z'){
+    if(kind === 'n') return 'en_' + it.id;
+    if(kind === 's') return 'es_' + it.id;
+    if(kind === 'w'){
+      var wl = (it.words && it.words.length) ? it.words : [{w:it.word}];
+      var w = (wl[i || 0] || wl[0]).w;
+      return 'ew_' + String(w).toLowerCase().replace(/[ -]+/g, '_');
+    }
+    return null;
+  }
+  if(kind === 'n') return 'n_' + it.id;
+  if(kind === 's') return 's_' + it.id;
+  if(kind === 'w') return (i === 0 ? 'w_' + it.id : 'w_' + it.id + '_' + (i + 1));
+  if(kind === 'q') return 'q_' + it.id;
+  return null;
+}
+function wordKey(it, i){ return vkey('w', it, i); }
 function stepWord(box, it, sub){
   var list = (it.words && it.words.length) ? it.words : [{w:it.word, e:it.e || '❓', img:it.img}];
   var first = list[0];
@@ -473,7 +490,7 @@ function stepQuiz(box, it, sub){
     grid.appendChild(b);
   });
   box.appendChild(grid);
-  say('q_'+it.id, lbl().ask + it.name, sub.lang);
+  say(vkey('q',it), lbl().ask + it.name, sub.lang);
 }
 
 function stepCountQ(box, it, sub){
@@ -526,7 +543,7 @@ function renderWordRound(){
         answered = true; b.classList.add('good'); sfxGood();
         wordsRun.correct++;
         $('wordFb').textContent = 'برافو! ' + (it.word || it.name);
-        if(wordsRun.set === 'en'){ say('w_'+it.id, 'Yes! ' + it.word, sub.lang); } else { say('ui_praise', 'برافو', sub.lang); }
+        if(wordsRun.set === 'en'){ say(vkey('w',it,0), 'Yes! ' + it.word, sub.lang); } else { say('ui_praise', 'برافو', sub.lang); }
         var advW = ++wordAdvToken;
         var advanceW = function(){ if(advW !== wordAdvToken) return;
           wordsRun.idx++;
@@ -542,8 +559,8 @@ function renderWordRound(){
     };
     box.appendChild(b);
   });
-  setTimeout(function(){ say('w_'+it.id, it.word, sub.lang); }, 350);
-  $('wordHear').onclick = function(){ say('w_'+it.id, it.word, sub.lang); };
+  setTimeout(function(){ say(vkey('w',it,0), it.word, sub.lang); }, 350);
+  $('wordHear').onclick = function(){ say(vkey('w',it,0), it.word, sub.lang); };
 }
 function finishWords(){
   if(wordsRun.correct > state.words) state.words = wordsRun.correct;
@@ -1510,6 +1527,205 @@ var SONGS = [
     {w:"نَنَام بُدْرِي وِ نِصْحَى بِأَحْلَى إِحْسَاس", img:'s1_l11', dur:4.10}
   ]}
 ];
+var SONGS_MORE = [
+{
+"id": "s2",
+"keyf": "song2_l",
+"t": "أغنية الحروف ١: أ ب ت ث ج ح خ",
+"d": "الحروف أ ب ت ث ج ح خ بكلمات من حياتنا",
+"icon": "🎶",
+"lines": [
+{
+"w": "أَلِف زِي الأَرْنَب بِيِجْرِي",
+"img": "song2_s0",
+"dur": 3.12
+},
+{
+"w": "بَاء زِي البَطَّة فِي المَيَّة",
+"img": "song2_s1",
+"dur": 3.9
+},
+{
+"w": "تَاء زِي التُّفَّاحَة الحُمْرَا",
+"img": "song2_s2",
+"dur": 3.55
+},
+{
+"w": "ثَاء زِي الثَّعْلَب الشَّاطِر",
+"img": "song2_s3",
+"dur": 3.01
+},
+{
+"w": "جِيم زِي الجَمَل فِي الصَّحْرَا",
+"img": "song2_s4",
+"dur": 3.2
+},
+{
+"w": "حَاء زِي الحُوت فِي البَحْر",
+"img": "song2_s5",
+"dur": 3.87
+},
+{
+"w": "خَاء زِي الخَرُوف فِي البَيْت",
+"img": "song2_s6",
+"dur": 3.73
+},
+{
+"w": "أ ب ت ث ج ح خ، أَحْلَى حُرُوف، هَيَّا نِغَنِّي لِلحُرُوف",
+"img": "song2_s7",
+"dur": 9.23
+}
+]
+},
+{
+"id": "s3",
+"keyf": "song3_l",
+"t": "أغنية الحروف ٢: د ذ ر ز س ش ص",
+"d": "الحروف د ذ ر ز س ش ص بكلمات من حياتنا",
+"icon": "🎶",
+"lines": [
+{
+"w": "دَال زِي الدِّيك بِيْقُول كُوكُو",
+"img": "song3_s0",
+"dur": 4.41
+},
+{
+"w": "ذَال زِي الذِّئْب فِي الغَابَة",
+"img": "song3_s1",
+"dur": 3.14
+},
+{
+"w": "رَاء زِي الرِّيشَة الخَفِيفَة",
+"img": "song3_s2",
+"dur": 3.38
+},
+{
+"w": "زَاي زِي الزَّرَافَة الطُّوِيلَة",
+"img": "song3_s3",
+"dur": 4.23
+},
+{
+"w": "سِين زِي السَّمَكَة فِي النِّيل",
+"img": "song3_s4",
+"dur": 3.68
+},
+{
+"w": "شِين زِي الشَّمْس فِي السَّمَا",
+"img": "song3_s5",
+"dur": 3.54
+},
+{
+"w": "صَاد زِي الصَّارُوخ بِيِطِير",
+"img": "song3_s6",
+"dur": 4.83
+},
+{
+"w": "د ذ ر ز س ش ص، كَمَلْنَاهُم بِالحُب",
+"img": "song3_s7",
+"dur": 8.51
+}
+]
+},
+{
+"id": "s4",
+"keyf": "song4_l",
+"t": "أغنية الحروف ٣: ض ط ظ ع غ ف ق",
+"d": "الحروف ض ط ظ ع غ ف ق بكلمات من حياتنا",
+"icon": "🎶",
+"lines": [
+{
+"w": "ضَاد زِي الضِّفْدَع بِيِنُطّ",
+"img": "song4_s0",
+"dur": 3.56
+},
+{
+"w": "طَاء زِي الطَّائِرَة فِي السَّمَا",
+"img": "song4_s1",
+"dur": 4.71
+},
+{
+"w": "ظَاء زِي الظِّلّ تَحْت الشَّجَرَة",
+"img": "song4_s2",
+"dur": 4.31
+},
+{
+"w": "عَيْن زِي العُصْفُور بِيْغَنِّي",
+"img": "song4_s3",
+"dur": 3.63
+},
+{
+"w": "غَيْن زِي الغَيْمَة فَوْق البَيْت",
+"img": "song4_s4",
+"dur": 4.11
+},
+{
+"w": "فَاء زِي الفِيل الكَبِير",
+"img": "song4_s5",
+"dur": 3.65
+},
+{
+"w": "قَاف زِي القَمَر بِيْنُوِّر",
+"img": "song4_s6",
+"dur": 3.78
+},
+{
+"w": "ض ط ظ ع غ ف ق، حُرُوف عَرَبِي حِلْوَة",
+"img": "song4_s7",
+"dur": 10.7
+}
+]
+},
+{
+"id": "s5",
+"keyf": "song5_l",
+"t": "أغنية الحروف ٤: ك ل م ن هـ و ي",
+"d": "الحروف ك ل م ن هـ و ي بكلمات من حياتنا",
+"icon": "🎶",
+"lines": [
+{
+"w": "كَاف زِي الكِتَاب اللِّي بِنِحِبُّه",
+"img": "song5_s0",
+"dur": 3.99
+},
+{
+"w": "لَام زِي اللَّيْمُون البَلَدِي",
+"img": "song5_s1",
+"dur": 3.64
+},
+{
+"w": "مِيم زِي المُوز الحِلْو",
+"img": "song5_s2",
+"dur": 3.2
+},
+{
+"w": "نُون زِي النَّحْلَة فِي الوَرْد",
+"img": "song5_s3",
+"dur": 4.02
+},
+{
+"w": "هَاء زِي الهِلَال فِي اللِّيل",
+"img": "song5_s4",
+"dur": 4.39
+},
+{
+"w": "وَاو زِي الوَرْدَة الجَمِيلَة",
+"img": "song5_s5",
+"dur": 3.7
+},
+{
+"w": "يَاء زِي اليَاسَمِين فِي البَلْكُونَة",
+"img": "song5_s6",
+"dur": 4.77
+},
+{
+"w": "ك ل م ن هـ و ي، خَلَّصْنَا الحُرُوف يَا حِلْوِين",
+"img": "song5_s7",
+"dur": 5.4
+}
+]
+}
+];
+SONGS.push.apply(SONGS, SONGS_MORE);
 var songRun = {timer:null, audio:null, on:false, cur:null};
 function stopSong(){
   songRun.on = false;
