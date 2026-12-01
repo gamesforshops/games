@@ -704,6 +704,17 @@ function kgNextBtn(parent, fn){
   parent.appendChild(nb);
   try{ nb.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(x){}
 }
+/* fixed display order per item: the correct answer rotates through the positions (same every time; clips are keyed by option identity) */
+function kgOptOrder(opts, gi, salt){
+  var ci = 0; for(var i=0;i<opts.length;i++){ if(opts[i].ok){ ci = i; break; } }
+  var pat = [0,2,1,1,0,2,2,1,0];
+  var p = pat[(gi + (salt||0)) % pat.length] % opts.length;
+  var others = []; for(var j=0;j<opts.length;j++){ if(j !== ci) others.push(j); }
+  if((gi % 2) === 1) others.reverse();
+  var order = []; var oi = 0;
+  for(var k=0;k<opts.length;k++){ order.push(k === p ? ci : others[oi++]); }
+  return order;
+}
 /* ---------- situations ---------- */
 var sitRun = {idx:0};
 var sitAdvToken = 0;
@@ -727,7 +738,8 @@ function renderSit(){
   card.appendChild(q);
   var fb = el('div','feedback','');
   var answered = false;
-  s.opts.forEach(function(o, oi){
+  kgOptOrder(s.opts, sitRun.idx, 0).forEach(function(oi){
+    var o = s.opts[oi];
     var b = el('button','sit-opt');
     b.innerHTML = '<span class="e">'+o.e+'</span><span>'+o.t+'</span>';
     b.onclick = function(){
@@ -816,8 +828,7 @@ function renderSent(){
   opts.style.gridTemplateColumns = 'repeat(3,1fr)';
   var answered = false;
   say('sentq_' + s.id, s.q, 'ar-EG');
-  var sentOrder = s.opts.map(function(o, i){ return {o:o, i:i}; });
-  sentOrder = shuffle(sentOrder);
+  var sentOrder = kgOptOrder(s.opts, sentRun.idx, 1).map(function(i){ return {o:s.opts[i], i:i}; });
   sentOrder.forEach(function(pair){
     var o = pair.o, oi = pair.i;
     var b = el('button','pic-opt');
@@ -2257,7 +2268,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 46;
+var APP_VERSION = 47;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
