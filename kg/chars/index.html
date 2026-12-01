@@ -7,9 +7,14 @@
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff7ea;color:#3b2b1f;padding:12px 12px 40px}
 h1{font-size:22px;margin:4px 0;text-align:center}.sub{text-align:center;color:#7a6a5c;font-size:13px;margin:0 0 10px}
 .card{background:#fff;border-radius:18px;padding:12px;margin:10px auto;max-width:520px;box-shadow:0 4px 14px rgba(120,80,30,.12)}
-.pick{display:flex;gap:8px;justify-content:center}
-.pick button{flex:1;max-width:90px;height:62px;border-radius:14px;border:3px solid #eadcc8;background:#fffaf2;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
-.pick button.on{border-color:#ff8a3d;background:#ffe9d2}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.cats button{flex:0 0 auto;border:0;border-radius:20px;padding:9px 14px;font:inherit;font-weight:800;font-size:15px;background:#f1e6d6;color:#3b2b1f;cursor:pointer}
+.cats button.on{background:#ff8a3d;color:#fff}
+.grid{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 8px;-webkit-overflow-scrolling:touch}
+.grid button{flex:0 0 auto;width:74px;border:3px solid #eadcc8;border-radius:14px;background:#fff;padding:3px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;color:#3b2b1f}
+.grid button img{width:100%;height:60px;object-fit:contain;display:block}
+.grid button.on{border-color:#ff8a3d;background:#ffe9d2}
+#msg{text-align:center;font-weight:700;min-height:20px;font-size:13px}
 canvas{width:100%;border-radius:14px;border:2px dashed #eadcc8;margin-top:10px;display:block;touch-action:none;background:#fff}
 .pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d9c9b6;cursor:pointer}.sw.on{box-shadow:0 0 0 4px #3b2b1f}
@@ -18,27 +23,33 @@ canvas{width:100%;border-radius:14px;border:2px dashed #eadcc8;margin-top:10px;d
 </style></head><body>
 <h1>🎨 شخصيات للتلوين</h1><p class="sub">تجربة · شخصيات أصلية جاهزة، من غير رفع صور</p>
 <div class="card">
-<div class="pick" id="pick"></div>
+<div class="cats" id="cats"></div><div class="grid" id="grid"></div><div id="msg"></div>
 <canvas id="cv"></canvas>
 <div class="pal" id="pal"></div>
 <div class="row"><button class="btn o on" id="tFill">🪣 املا منطقة</button><button class="btn o" id="tBrush">🖌️ فرشاة</button></div>
 <div class="row"><button class="btn g" id="undo">↩️ رجوع</button><button class="btn g" id="reset">♻️ من الأول</button><button class="btn" id="save">💾 احفظ</button></div>
 <div class="note">اختار لون واضغط على أي جزء في الشخصية</div>
 </div>
-<script src="chars_data.js"></script>
+<script src="meta.js"></script>
 <script>
-var NAMES={boy:'ولد',girl:'بنت',cat:'قطة',bunny:'أرنب'};
+var NAMES={};KGMETA.forEach(function(c){c.items.forEach(function(i){NAMES[i.k]=i.n})});window.KGCHARS=window.KGCHARS||{};var LOADED={};
 var $=function(i){return document.getElementById(i)}, cv=$('cv'), px=cv.getContext('2d',{willReadFrequently:true});
 var COL=['#e03131','#ff8a3d','#fcc419','#40c057','#12b886','#4c6ef5','#845ef7','#f06595','#8b5a2b','#495057','#ffffff','#ffd8a8','#74c0fc','#b2f2bb'];
 var color=COL[0],tool='fill',undo=[],orig=null,cur='boy',drawing=false,last=null;
 function hex(c){return [parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]}
-Object.keys(NAMES).forEach(function(k){var b=document.createElement('button');b.textContent=NAMES[k];b.id='p_'+k;b.onclick=function(){load(k)};$('pick').appendChild(b)});
 COL.forEach(function(c,i){var s=document.createElement('div');s.className='sw'+(i===0?' on':'');s.style.background=c;s.onclick=function(){color=c;[].forEach.call(document.querySelectorAll('.sw'),function(x){x.classList.remove('on')});s.classList.add('on')};$('pal').appendChild(s)});
-function load(k){cur=k;undo=[];[].forEach.call($('pick').children,function(b){b.classList.toggle('on',b.id==='p_'+k)});
- var im=new Image();im.onload=function(){cv.width=im.width;cv.height=im.height;var t=document.createElement('canvas');t.width=im.width;t.height=im.height;var tx=t.getContext('2d');tx.filter='blur(1.6px)';tx.drawImage(im,0,0);orig=tx.getImageData(0,0,t.width,t.height);px.drawImage(im,0,0);
+var curCat=null;
+function bundle(cid,cb){if(LOADED[cid]===true)return cb();$('msg').textContent='بنحمّل الشخصيات…';var sc=document.createElement('script');sc.src='cat_'+cid+'.js';sc.onload=function(){LOADED[cid]=true;$('msg').textContent='';cb()};sc.onerror=function(){$('msg').textContent='مفيش نت، جرّب تاني';};document.head.appendChild(sc)}
+function showCat(cid,first){curCat=cid;[].forEach.call($('cats').children,function(b){b.classList.toggle('on',b.dataset.c===cid)});$('grid').innerHTML='';
+ var c=KGMETA.filter(function(x){return x.id===cid})[0];c.items.forEach(function(i){var b=document.createElement('button');b.id='p_'+i.k;b.innerHTML='<img alt="" src="'+KGTHUMBS[i.k]+'">'+i.n;b.onclick=function(){load(i.k,cid)};$('grid').appendChild(b)});
+ if(first)load(c.items[0].k,cid)}
+KGMETA.forEach(function(c){var b=document.createElement('button');b.textContent=c.name;b.dataset.c=c.id;b.onclick=function(){showCat(c.id,false)};$('cats').appendChild(b)});
+function catOf(k){return KGMETA.filter(function(c){return c.items.some(function(i){return i.k===k})})[0].id}
+function load(k,cid){cid=cid||catOf(k);if(curCat!==cid)showCat(cid,false);cur=k;undo=[];[].forEach.call($('grid').children,function(b){b.classList.toggle('on',b.id==='p_'+k)});
+ bundle(cid,function(){var im=new Image();im.onload=function(){cv.width=im.width;cv.height=im.height;var t=document.createElement('canvas');t.width=im.width;t.height=im.height;var tx=t.getContext('2d');tx.filter='blur(1.6px)';tx.drawImage(im,0,0);orig=tx.getImageData(0,0,t.width,t.height);px.drawImage(im,0,0);
   var id=px.getImageData(0,0,cv.width,cv.height),d=id.data;
   for(var i=0;i<d.length;i+=4){var l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;var v=Math.min(255,235-(255-l)*.55);d[i]=d[i+1]=d[i+2]=v;}
-  px.putImageData(id,0,0);};im.src=KGCHARS[k];}
+  px.putImageData(id,0,0);};im.src=KGCHARS[k];})}
 function setTool(t){tool=t;$('tFill').classList.toggle('on',t==='fill');$('tBrush').classList.toggle('on',t==='brush')}
 $('tFill').onclick=function(){setTool('fill')};$('tBrush').onclick=function(){setTool('brush')};
 $('undo').onclick=function(){var s=undo.pop();if(s)px.putImageData(s,0,0)};$('reset').onclick=function(){load(cur)};
@@ -46,7 +57,7 @@ function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.
 function snap(){undo.push(px.getImageData(0,0,cv.width,cv.height));if(undo.length>8)undo.shift()}
 cv.addEventListener('pointerdown',function(e){e.preventDefault();var p=pos(e);snap();
  if(tool==='fill'){flood(Math.round(p.x),Math.round(p.y),color);return}
- drawing=true;last=p;try{cv.setPointerCapture(e.pointerId)}catch(x){}px.fillStyle=color;px.beginPath();px.arc(p.x,p.y,9,0,7);px.fill()});
+ drawing=true;last=p;try{cv.setPointerCapture(e.pointerId)}catch(x){}px.fillStyle=color;px.beginPath();px.arc(p.x,p.y,8,0,7);px.fill()});
 cv.addEventListener('pointermove',function(e){if(!drawing)return;e.preventDefault();var p=pos(e);px.strokeStyle=color;px.lineWidth=18;px.lineCap='round';px.beginPath();px.moveTo(last.x,last.y);px.lineTo(p.x,p.y);px.stroke();last=p});
 ['pointerup','pointercancel'].forEach(function(n){cv.addEventListener(n,function(){drawing=false})});
 function flood(sx,sy,col){var w=cv.width,h=cv.height;if(sx<0||sy<0||sx>=w||sy>=h)return;
@@ -61,5 +72,5 @@ function flood(sx,sy,col){var w=cv.width,h=cv.height;if(sx<0||sy<0||sx>=w||sy>=h
    if(y<h-1){var od=ok(((y+1)*w+x)*4)&&!seen[(y+1)*w+x];if(od&&!dn){st.push(x,y+1);dn=true}else if(!od)dn=false}x++}}
  px.putImageData(id,0,0)}
 $('save').onclick=function(){cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rawdaty-'+NAMES[cur]+'.png';document.body.appendChild(a);a.click()})};
-load('boy');window.__ch={load:load,flood:flood,setColor:function(c){color=c},cv:cv};
+showCat('kids',true);window.__ch={load:load,flood:flood,setColor:function(c){color=c},cv:cv};
 </script></body></html>
