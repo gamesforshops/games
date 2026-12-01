@@ -1,6 +1,6 @@
 /* ---------- core ---------- */
 var KEY = 'rawdati_v1';
-var state = {name:'', sound:true, steps:{}, words:0, sit:0, sent:0, gameBest:0, days:[], seen:{}};
+var state = {name:'', sound:true, steps:{}, words:0, sit:0, sent:0, gameBest:0, days:[], seen:{}, album:{days:{}, streak:0}, mission:{date:'', parts:{}}};
 
 function load(){
   try{
@@ -206,6 +206,7 @@ function renderHome(){
   $('tGame').textContent = 'أحسن نتيجة: ' + arNum(state.gameBest);
   var canCert = itemsDone('ar') >= 3;
   $('tCert').textContent = canCert ? 'مفتوحة' : 'خلّص ' + arNum(3) + ' حروف';
+  if(window.renderMission) renderMission();
 }
 
 /* ---------- menu ---------- */
@@ -334,6 +335,7 @@ function finishLesson(){
   card.appendChild(b1); card.appendChild(b2);
   box.appendChild(card);
   say('ui_hero');
+  if(window.missionDone) missionDone('lesson');
 }
 function nextLesson(){
   var sub = SUBJECTS[lesson.sub];
@@ -567,6 +569,7 @@ function finishWords(){
   save(); sfxWin();
   toast('خلّصت الكلمات: ' + arNum(wordsRun.correct) + ' صح 🎉');
   show('menu', false); renderMenu();
+  if(window.missionDone) missionDone('words');
 }
 
 /* ---------- count quiz ---------- */
@@ -634,6 +637,7 @@ function renderSit(){
         fb.textContent = o.fb;
         state.seen['sit:'+s.id] = 1; state.sit = Object.keys(state.seen).filter(function(k){return k.indexOf('sit:')===0;}).length;
         state.sitIdx = sitRun.idx + 1; save();
+        if(window.missionDone) missionDone('sit');
         var advT = ++sitAdvToken;
         var advance = function(){ if(advT !== sitAdvToken) return; sitRun.idx++; renderSit(); };
         say('sito_' + s.id + '_' + oi, o.t, 'ar-EG');
@@ -1064,6 +1068,8 @@ function renderParent(){
   $('pGame').textContent = arNum(state.gameBest);
   $('pStars').textContent = arNum(totalStars());
   $('pDays').textContent = arNum(Math.max(1, state.days.length));
+  if($('pAlbum')) $('pAlbum').textContent = arNum(albumCount());
+  if($('pStreak')) $('pStreak').textContent = arNum(state.album && state.album.streak || 0);
 }
 
 /* ---------- init ---------- */
@@ -1103,6 +1109,7 @@ function init(){
         else if(g === 'game'){ show('game'); $('gOverlay').innerHTML = '<div class="big">جاهز؟</div><p class="sub" style="margin:0">٣٠ ثانية… دوس على الحرف اللي فوق بس.</p>'; var sb = el('button','btn','ابدأ اللعب'); sb.style.maxWidth='220px'; sb.onclick = startGame; $('gOverlay').appendChild(sb); $('gOverlay').classList.add('on'); }
         else if(g === 'cert'){ renderCert(); show('cert'); }
         else if(g === 'parent'){ renderParent(); show('parent'); }
+        else if(g === 'album'){ renderAlbum(); show('album'); }
         else show(g);
         var a = b.getAttribute('data-anchor');
         if(a){ var t = document.getElementById(a); if(t){ setTimeout(function(){ try{ t.scrollIntoView({block:'start'}); }catch(e){} }, 120); } }
@@ -1113,7 +1120,7 @@ function init(){
   $('pReset').onclick = function(){
     if(confirm('متأكد إنك عايز تمسح كل التقدّم؟')){
       try{ localStorage.removeItem(KEY); }catch(e){}
-      state = {name:state.name, sound:state.sound, steps:{}, words:0, sit:0, sent:0, gameBest:0, days:[], seen:{}};
+      state = {name:state.name, sound:state.sound, steps:{}, words:0, sit:0, sent:0, gameBest:0, days:[], seen:{}, album:{days:{}, streak:0}, mission:{date:'', parts:{}}};
       save(); renderHome(); toast('اتمسح التقدّم');
     }
   };
@@ -2034,6 +2041,119 @@ var RUNS = {
   sent:   {run:function(){return sentRun;}, render:'renderSent'}
 };
 var resumeOn = false;
+
+/* ---------- daily mission + sticker album ---------- */
+var STICKERS = [
+  {e:'👦', n:'صاحب روضتي'}, {e:'👧', n:'صاحبة روضتي'},
+  {e:'🦁', n:'الأسد'}, {e:'🐱', n:'القطة'}, {e:'🐶', n:'الكلب'}, {e:'🐰', n:'الأرنب'},
+  {e:'🦒', n:'الزرافة'}, {e:'🐘', n:'الفيل'}, {e:'🐢', n:'السلحفاة'}, {e:'🦉', n:'البومة'},
+  {e:'🐥', n:'الكتكوت'}, {e:'🐠', n:'السمكة'}, {e:'🐴', n:'الحصان'}, {e:'🐑', n:'الخروف'},
+  {e:'🐄', n:'البقرة'}, {e:'🐒', n:'القرد'}, {e:'🐪', n:'الجمل'}, {e:'🦋', n:'الفراشة'},
+  {e:'🐝', n:'النحلة'}, {e:'🐿️', n:'السنجاب'}, {e:'🦆', n:'البطة'}, {e:'🐸', n:'الضفدع'},
+  {e:'🦜', n:'الببغاء'}, {e:'🐊', n:'التمساح'}
+];
+var MISSION_PARTS = [
+  {k:'lesson', icon:'📖', label:'اتعلم حرف'},
+  {k:'words', icon:'🎧', label:'العب الكلمات'},
+  {k:'sit', icon:'🤝', label:'موقف حلو'}
+];
+function todayKey(){
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+}
+function getMission(){
+  if(!state.mission || state.mission.date !== todayKey()){
+    state.mission = {date: todayKey(), parts: {lesson:false, words:false, sit:false}};
+    save();
+  }
+  return state.mission;
+}
+function missionDone(part){
+  var m = getMission();
+  if(m.parts[part]) return;
+  m.parts[part] = true; save();
+  var left = MISSION_PARTS.filter(function(p){ return !m.parts[p.k]; }).length;
+  if(left > 0){
+    toast('برافو! باقي ' + arNum(left) + ' في مهمة النهاردة 🌟');
+  } else {
+    awardSticker();
+  }
+  if($('missionList')) renderMission();
+}
+function stickerFor(dateKeyStr){
+  if(!state.album) state.album = {days:{}, streak:0};
+  var owned = {}; for(var k in state.album.days) owned[state.album.days[k]] = 1;
+  var seed = 0; for(var i = 0; i < dateKeyStr.length; i++) seed = (seed * 31 + dateKeyStr.charCodeAt(i)) >>> 0;
+  for(var j = 0; j < STICKERS.length; j++){ var idx = (seed + j) % STICKERS.length; if(!owned[idx]) return idx; }
+  return seed % STICKERS.length;
+}
+function awardSticker(){
+  if(!state.album) state.album = {days:{}, streak:0};
+  var tk = todayKey();
+  if(state.album.days[tk] !== undefined) return;
+  var idx = stickerFor(tk);
+  state.album.days[tk] = idx;
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  var yk = y.getFullYear() + '-' + ('0'+(y.getMonth()+1)).slice(-2) + '-' + ('0'+y.getDate()).slice(-2);
+  state.album.streak = state.album.days[yk] !== undefined ? (state.album.streak || 0) + 1 : 1;
+  save();
+  var st = STICKERS[idx];
+  sfxWin(); say('ui_hero');
+  toast('مبروك! ملصق جديد: ' + st.e + ' ' + st.n + ' 🎁');
+}
+function albumCount(){ return state.album && state.album.days ? Object.keys(state.album.days).length : 0; }
+function renderMission(){
+  var m = getMission();
+  var list = $('missionList'); if(!list) return;
+  list.innerHTML = '';
+  MISSION_PARTS.forEach(function(p){
+    var row = el('div', '', '');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px';
+    var done = !!m.parts[p.k];
+    var txt = el('span', '', p.icon + ' ' + p.label);
+    txt.style.cssText = 'flex:1;font-weight:700';
+    row.appendChild(txt);
+    if(done){
+      row.appendChild(el('b', '', '✅'));
+    } else {
+      var btn = el('button', 'btn teal sm', 'يلّا');
+      btn.style.cssText = 'padding:6px 18px;min-height:36px;width:auto;flex:none;margin:0';
+      btn.onclick = function(){
+        if(p.k === 'lesson'){ curSub = 'ar'; renderLetters(); show('letters'); }
+        else if(p.k === 'words'){ startWords('ar'); }
+        else { startSit(); }
+      };
+      row.appendChild(btn);
+    }
+    list.appendChild(row);
+  });
+  var all = MISSION_PARTS.every(function(p){ return m.parts[p.k]; });
+  if(all) list.appendChild(el('p', 'sub', 'مهمة النهاردة خلصت! شوف ملصقك في الألبوم 🎉'));
+  if($('missionStreak')){
+    var s = state.album && state.album.streak || 0;
+    $('missionStreak').textContent = s > 1 ? '· ' + arNum(s) + ' أيام ورا بعض 🔥' : '';
+  }
+  if($('albumCount')) $('albumCount').textContent = arNum(albumCount());
+}
+function renderAlbum(){
+  var g = $('albumGrid'); if(!g) return;
+  g.innerHTML = '';
+  var ownedDates = state.album && state.album.days ? state.album.days : {};
+  var owned = {}; for(var k in ownedDates) owned[ownedDates[k]] = k;
+  STICKERS.forEach(function(st, idx){
+    var has = owned[idx] !== undefined;
+    var c = el('div', '', '');
+    c.style.cssText = 'background:' + (has ? '#fff8e1' : '#f3f4f6') + ';border-radius:16px;padding:12px 6px;text-align:center;box-shadow:var(--shadow);' + (has ? '' : 'opacity:.55');
+    c.innerHTML = '<div style="font-size:38px">' + (has ? st.e : '❓') + '</div>' +
+      '<div style="font-size:13px;font-weight:800;margin-top:4px">' + (has ? st.n : 'لسه') + '</div>' +
+      (has ? '' : '<div style="font-size:11px;color:#888">خلّص مهمة يوم</div>');
+    g.appendChild(c);
+  });
+  var s = state.album && state.album.streak || 0;
+  $('albumSub').textContent = 'ألبوم ' + (state.name || 'صاحبي') + ': ' + arNum(albumCount()) + ' ملصق' +
+    (s > 0 ? ' · ' + arNum(s) + (s > 1 ? ' أيام ورا بعض 🔥' : ' يوم 🔥') : '');
+}
+
 function curScreenId(){ var a = document.querySelector('.screen.active'); return a ? a.id.replace(/^s-/, '') : 'home'; }
 function snapResume(){
   if(!resumeOn) return;
