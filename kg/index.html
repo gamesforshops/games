@@ -611,6 +611,12 @@ var GRIDHEAD = {
   math:{t:'الأرقام', d:'دوس على أي رقم: تسمع اسمه، تشوف العدد، تكتبه بصباعك، وبعدين اختبار صغير.'},
   en:{t:'Letters', d:'Tap any letter: hear it, see a word and picture, trace it with your finger, then a quick quiz.'}
 };
+var LBL = {
+  ar:{hint:'دوس على الحرف تسمعه', hear:'اسمع الحرف', trace:'اكتب الحرف بصباعك فوق الرسمة الرمادية', quiz:'فين حرف ', quizHint:'دوس على الحرف الصح', ask:'فين حرف '},
+  math:{hint:'دوس على الرقم تسمعه', hear:'اسمع الرقم', trace:'اكتب الرقم بصباعك فوق الرسمة الرمادية', quiz:'فين رقم ', quizHint:'دوس على الرقم الصح', ask:'فين رقم '},
+  en:{hint:'Tap the letter to hear it', hear:'Hear the letter', trace:'Trace the letter with your finger', quiz:'Where is the letter ', quizHint:'Tap the right letter', ask:'Where is the letter '}
+};
+function lbl(){ return LBL[curSub] || LBL.ar; }
 var stack = ['name'];
 
 function show(id, push){
@@ -784,7 +790,7 @@ function stepLearn(box, it, sub){
   big.style.cursor = 'pointer';
   big.onclick = function(){ speak(it.name, sub.lang); setTimeout(function(){ speak(it.sound, sub.lang); }, 900); };
   box.appendChild(big);
-  var hint = el('p','tap-hint','دوس على الحرف تسمعه');
+  var hint = el('p','tap-hint', lbl().hint);
   box.appendChild(hint);
   if(lesson.sub === 'math'){
     var row = el('div','', '');
@@ -792,7 +798,7 @@ function stepLearn(box, it, sub){
     for(var i=0;i<it.count;i++){ row.appendChild(el('span','',it.emoji)); }
     box.appendChild(row);
   }
-  var b = el('button','btn','اسمع الحرف'); b.onclick = function(){ speak(it.name, sub.lang); setTimeout(function(){ speak(it.sound, sub.lang); }, 900); };
+  var b = el('button','btn', lbl().hear); b.onclick = function(){ speak(it.name, sub.lang); setTimeout(function(){ speak(it.sound, sub.lang); }, 900); };
   box.appendChild(b);
   var n = el('button','btn teal','التالي'); n.style.marginTop='10px'; n.onclick = nextStep;
   box.appendChild(n);
@@ -820,7 +826,7 @@ function stepTrace(box, it, sub){
   var c = el('canvas'); c.id = 'traceCanvas';
   wrap.appendChild(c);
   box.appendChild(wrap);
-  var hint = el('p','tap-hint','اكتب الحرف بصباعك فوق الرسمة الرمادية');
+  var hint = el('p','tap-hint', lbl().trace);
   box.appendChild(hint);
   var row = el('div','row');
   var clear = el('button','btn ghost sm','امسح');
@@ -874,10 +880,10 @@ function setupTrace(canvas, glyph, lang){
 }
 
 function stepQuiz(box, it, sub){
-  var q = el('h2','','فين حرف '+it.glyph+'؟');
+  var q = el('h2','', lbl().quiz + it.glyph + (curSub === 'en' ? '?' : '؟'));
   q.style.textAlign = 'center';
   box.appendChild(q);
-  var hint = el('p','tap-hint','دوس على الحرف الصح');
+  var hint = el('p','tap-hint', lbl().quizHint);
   box.appendChild(hint);
   var others = shuffle(sub.items.filter(function(x){ return x.id !== it.id; })).slice(0,2);
   var opts = shuffle([it].concat(others));
@@ -898,7 +904,7 @@ function stepQuiz(box, it, sub){
     grid.appendChild(b);
   });
   box.appendChild(grid);
-  speak('فين حرف ' + it.name, sub.lang);
+  speak(lbl().ask + it.name, sub.lang);
 }
 
 function stepCountQ(box, it, sub){
@@ -1424,4 +1430,4 @@ document.addEventListener('DOMContentLoaded', init);
 
 </script>
 </body>
-  </html>
+    </html>
