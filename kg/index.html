@@ -299,7 +299,7 @@ h2{font-size:22px;font-weight:800}
         try{ o.push('net: ' + ((navigator.connection && navigator.connection.effectiveType) || '?')); }catch(e){}
         try{ o.push('sw: ' + (navigator.serviceWorker ? (navigator.serviceWorker.controller ? 'controlling' : 'not controlling') : 'none')); }catch(e){}
         if(window.__errs.length) o.push('err: ' + window.__errs.slice(0,2).join(' | '));
-        o.push('v49');
+        o.push('v50');
         return o.join(' · ');
       }
       function retry(){
@@ -313,7 +313,7 @@ h2{font-size:22px;font-weight:800}
           if(window.caches){
             p.push(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== 'kg-media'; }).map(function(k){ return caches.delete(k); })); }));
           }
-          ['data.js','data2.js','50_drawings.js','app.js'].forEach(function(f){ p.push(fetch(f + '?v=49', {cache:'reload'}).then(function(r){ return r.text(); }).catch(function(){})); });
+          ['data.js','data2.js','50_drawings.js','app.js'].forEach(function(f){ p.push(fetch(f + '?v=50', {cache:'reload'}).then(function(r){ return r.text(); }).catch(function(){})); });
           Promise.all(p).then(done, done);
           setTimeout(done, 8000);
         }catch(e){ done(); }
@@ -648,7 +648,7 @@ h2{font-size:22px;font-weight:800}
 
   </main>
   <div class="toast" id="toast"></div>
-  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 49</div>
+  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 50</div>
 </div>
 
 <script>/* data.js */
@@ -1722,7 +1722,7 @@ var COLORS = [
   {id:'red',    name:'أَحْمَر',   hex:'#e03131'},
   {id:'blue',   name:'أَزْرَق',   hex:'#1971c2'},
   {id:'green',  name:'أَخْضَر',   hex:'#2f9e44'},
-  {id:'yellow', name:'أَصْفَر',   hex:'#f0a800'},
+  {id:'yellow', name:'أَصْفَر',   hex:'#ffd60a'},
   {id:'orange', name:'بُرْتُقَالي', hex:'#f76707'},
   {id:'purple', name:'بَنَفْسَجي', hex:'#7048e8'},
   {id:'white',  name:'أَبْيَض',   hex:'#f8f9fa', ink:'#333'},
@@ -1770,7 +1770,7 @@ var WORLD = [
   {id:'flower',   e:'🌸', t:'زَهْرة',      c:'pink'}
 ];
 
-var PALETTE = ['#e03131','#f76707','#f0a800','#2f9e44','#1971c2','#7048e8','#e64980','#ffffff','#3b2b1f','#a9e34b','#66d9e8','#ffd8a8'];
+var PALETTE = ['#e03131','#f76707','#ffd60a','#2f9e44','#1971c2','#7048e8','#e64980','#ffffff','#3b2b1f','#a9e34b','#66d9e8','#ffd8a8'];
 
 /* coloring page: tuk-tuk street, every fillable region starts white */
 var COLOR_SVG = [
@@ -4157,7 +4157,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 49;
+var APP_VERSION = 50;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -4808,7 +4808,7 @@ window.kgSoundTest = kgSoundTest;
   var cv, px;
   function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
   function loadScript(src, ok, bad){
-    var s = document.createElement('script'); s.src = src + '?v=49'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = src + '?v=50'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
   }
   function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
   function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
