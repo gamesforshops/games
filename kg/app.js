@@ -52,7 +52,7 @@ function ensureClip(k, cb){
   var pk = clipPackOf(k);
   if(!pk || !window.packWant){ cb(null); return; }
   var done = false;
-  var to = setTimeout(function(){ fin(false); }, 9000);
+  var to = setTimeout(function(){ fin(false); }, 25000);
   try{ window.packWant(pk, function(ok){ fin(ok); }); }catch(e){ fin(false); }
   function fin(ok){
     if(done) return; done = true; clearTimeout(to);
@@ -69,7 +69,7 @@ function startClip(k){
     try{ clipEl.currentTime = 0; }catch(e){}
     speakingNow = true;
     clipEl.onended = clipEl.onerror = function(){ speakingNow = false; pumpSpeech(); };
-    var p = clipEl.play(); if(p && p.catch) p.catch(function(){});
+    var p = clipEl.play(); if(p && p.catch) p.catch(function(){ speakingNow = false; pumpSpeech(); });
     return true;
   }catch(e){ speakingNow = false; return false; }
 }
@@ -720,6 +720,7 @@ function renderSit(){
   card.appendChild(fb);
   box.appendChild(card);
   say('sitq_' + s.id, s.q, 'ar-EG');
+  [s, SITUATIONS[sitRun.idx+1]].forEach(function(z){ if(!z) return; warmKey('sitq_'+z.id); z.opts.forEach(function(o,i){ warmKey('sito_'+z.id+'_'+i); warmKey('sitf_'+z.id+'_'+i); }); });
 }
 
 /* ---------- sentences ---------- */
@@ -753,6 +754,13 @@ function renderSent(){
   var hear = el('button','btn blue sm','🔊 اسمع الجملة');
   hear.onclick = function(){
     var bs = words.querySelectorAll('.sent-w');
+    if(window.CLIP_PACK && CLIP_PACK['sentf_' + s.id] != null){
+      // one recorded clip for the whole sentence; highlight the words evenly while it plays
+      say('sentf_' + s.id, s.words.join(' '), 'ar-EG');
+      s.words.forEach(function(w, i){ setTimeout(function(){ for(var k=0;k<bs.length;k++) bs[k].classList.remove('on'); if(bs[i]) bs[i].classList.add('on'); }, i*750); });
+      setTimeout(function(){ for(var k=0;k<bs.length;k++) bs[k].classList.remove('on'); }, s.words.length*750 + 400);
+      return;
+    }
     s.words.forEach(function(w,i){
       if(i === 0){
         for(var k=0;k<bs.length;k++) bs[k].classList.remove('on');
@@ -774,7 +782,10 @@ function renderSent(){
   opts.style.gridTemplateColumns = 'repeat(3,1fr)';
   var answered = false;
   say('sentq_' + s.id, s.q, 'ar-EG');
-  shuffle(s.opts).forEach(function(o, oi){
+  var sentOrder = s.opts.map(function(o, i){ return {o:o, i:i}; });
+  sentOrder = shuffle(sentOrder);
+  sentOrder.forEach(function(pair){
+    var o = pair.o, oi = pair.i;
     var b = el('button','pic-opt');
     b.innerHTML = '<div style="font-size:40px;padding:10px 0;text-align:center">'+o.e+'</div><div style="text-align:center;font-weight:700;font-size:14px;padding-bottom:6px">'+o.t+'</div>';
     b.onclick = function(){
@@ -2213,7 +2224,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 42;
+var APP_VERSION = 43;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2749,6 +2760,7 @@ async function kgOffRun(){
     await new Promise(function(resolve){
       function pump(){
         if(!navigator.onLine){ kgOff.state = 'paused'; kgOffPaint(); resolve(); return; }
+        if(window.__kgBusy > 0 || (Date.now() - (window.__kgBusyAt || 0)) < 3000){ setTimeout(pump, 500); return; }
         while(active < 2 && idx < need.length){
           (function(it){
             active++;
