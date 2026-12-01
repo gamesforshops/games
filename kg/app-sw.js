@@ -1,4 +1,4 @@
-const V = 'kg-45';
+const V = 'kg-46';
 const M = 'kg-media'; // permanent cache for the big voice/art packs (content-hashed URLs, survives app updates)
 const inflight = {};
 self.addEventListener('install', function(e){
@@ -18,7 +18,7 @@ self.addEventListener('activate', function(e){
     await self.clients.claim();
     try{
       const cls = await self.clients.matchAll({type:'window', includeUncontrolled:true});
-      cls.forEach(function(c){ try{ c.postMessage({type:'kg-ping', v:45}); }catch(err){} });
+      cls.forEach(function(c){ try{ c.postMessage({type:'kg-ping', v:46}); }catch(err){} });
     }catch(err){}
   })());
 });
