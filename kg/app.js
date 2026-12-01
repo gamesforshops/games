@@ -2213,7 +2213,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 41;
+var APP_VERSION = 42;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2690,7 +2690,7 @@ if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoad
 /* ===== offline download: everything is saved on the device once, in the background ===== */
 var kgOff = {state:'idle', done:0, total:0, fails:0, running:false, bar:null};
 window.kgOff = kgOff;
-var KG_SHELL = ['./', 'index.html', 'data.js', 'data2.js', '50_drawings.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon.svg'];
+var KG_SHELL = ['./', 'index.html', 'data.js', 'data2.js', '50_drawings.js', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 function kgOffUrls(){
   var base = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
   return (window.LAZY_PACKS || []).map(function(f){ return {f:f, url: base + f + '?p=' + (window.PACK_HASH || '')}; });
