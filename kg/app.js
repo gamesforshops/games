@@ -626,8 +626,7 @@ function renderWordRound(){
           wordsRun.idx++;
           if(wordsRun.idx >= wordsRun.order.length){ finishWords(); } else { renderWordRound(); }
         };
-        afterSpeech(advanceW, 1400);
-        setTimeout(advanceW, 8000);
+        kgNextBtn($('wordFb').parentNode, advanceW);
       } else {
         b.classList.add('bad'); sfxBad();
         $('wordFb').textContent = 'مش دي… جرّب تاني';
@@ -695,6 +694,16 @@ function renderCountRound(){
   ['touchstart','pointerdown','click','keydown'].forEach(function(ev){ document.addEventListener(ev, unlock, {capture:true, passive:true}); });
 })();
 
+/* the child decides when to move on: a visible "next" button instead of auto-advance */
+function kgNextBtn(parent, fn){
+  var old = parent.querySelector('.kg-next'); if(old) old.remove();
+  var nb = el('button','btn teal kg-next','التالي ◀');
+  nb.style.cssText = 'width:100%;margin-top:14px;font-size:20px';
+  var once = false;
+  nb.onclick = function(){ if(once) return; once = true; try{ nb.remove(); }catch(x){} try{ fn(); }catch(e){} };
+  parent.appendChild(nb);
+  try{ nb.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(x){}
+}
 /* ---------- situations ---------- */
 var sitRun = {idx:0};
 var sitAdvToken = 0;
@@ -733,8 +742,7 @@ function renderSit(){
         var advance = function(){ if(advT !== sitAdvToken) return; sitRun.idx++; renderSit(); };
         say('sito_' + s.id + '_' + oi, o.t, 'ar-EG');
         sayNext('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG');
-        afterSpeech(advance, 2600);
-        setTimeout(advance, 12000);
+        kgNextBtn(card, advance);
       } else {
         b.classList.add('bad'); sfxBad(); fb.textContent = o.fb;
         say('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG');
@@ -822,8 +830,7 @@ function renderSent(){
         state.sentIdx = sentRun.idx + 1; save();
         var advS = ++sentAdvToken;
         var advanceS = function(){ if(advS !== sentAdvToken) return; sentRun.idx++; renderSent(); };
-        afterSpeech(advanceS, 1600);
-        setTimeout(advanceS, 9000);
+        kgNextBtn(card, advanceS);
       } else { b.classList.add('bad'); sfxBad(); setTimeout(function(){ b.classList.remove('bad'); }, 700); }
     };
     opts.appendChild(b);
@@ -2250,7 +2257,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 45;
+var APP_VERSION = 46;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
