@@ -1,4 +1,4 @@
-const V = 'kg-34';
+const V = 'kg-35';
 const ALL = ["./", "index.html", "data.js", "data2.js", "app.js", "50_drawings.js", "manifest.webmanifest", "icon.svg"];
 self.addEventListener('install', function(e){
   e.waitUntil((async function(){
