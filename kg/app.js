@@ -33,23 +33,65 @@ function pickVoice(lang){
   }
   return exact || near || null;
 }
-var clipEl = null, clipKey = null;
+var clipEl = null, clipKey = null, speakingNow = false;
+var speechQ = [];
 function clipSrc(k){ return (window.AUDIO && AUDIO[k]) || null; }
-function playKey(k){
-  if(!state.sound) return false;
+function startClip(k){
   var src = clipSrc(k); if(!src) return false;
   try{
     if(!clipEl){ clipEl = new Audio(); clipEl.preload = 'auto'; }
     if(clipKey !== k){ clipEl.src = src; clipKey = k; }
     try{ clipEl.currentTime = 0; }catch(e){}
+    speakingNow = true;
+    clipEl.onended = clipEl.onerror = function(){ speakingNow = false; pumpSpeech(); };
     var p = clipEl.play(); if(p && p.catch) p.catch(function(){});
     return true;
-  }catch(e){ return false; }
+  }catch(e){ speakingNow = false; return false; }
+}
+function playKey(k){
+  if(!state.sound) return false;
+  speechQ = [];
+  if(clipEl){ try{ clipEl.pause(); }catch(e){} }
+  speakingNow = false;
+  return startClip(k);
 }
 function say(k, text, lang){
   if(!state.sound) return;
-  if(playKey(k)) return;
+  speechQ = [];
+  if(clipEl){ try{ clipEl.pause(); }catch(e){} }
+  speakingNow = false;
+  if(startClip(k)) return;
   speakText(text, lang);
+}
+function sayNext(k, text, lang){
+  if(!state.sound) return;
+  speechQ.push({k:k, text:text, lang:lang});
+  pumpSpeech();
+}
+function afterSpeech(fn, fallbackMs){
+  if(!state.sound){ setTimeout(fn, fallbackMs || 1500); return; }
+  speechQ.push({fn:fn});
+  pumpSpeech();
+}
+function pumpSpeech(){
+  if(speakingNow) return;
+  var it = speechQ.shift();
+  if(!it) return;
+  if(it.fn){ try{ it.fn(); }catch(e){} pumpSpeech(); return; }
+  if(startClip(it.k)) return;
+  if(it.text && ('speechSynthesis' in window)){
+    speakingNow = true;
+    try{
+      var u = new SpeechSynthesisUtterance(it.text);
+      u.lang = it.lang || 'ar-EG';
+      var v = pickVoice(u.lang); if(v) u.voice = v;
+      u.rate = 0.82; u.pitch = 1.05;
+      u.onend = u.onerror = function(){ speakingNow = false; pumpSpeech(); };
+      window.speechSynthesis.speak(u);
+    }catch(e){ speakingNow = false; pumpSpeech(); }
+    return;
+  }
+  pumpSpeech();
 }
 function speakText(text, lang){
   if(!state.sound) return;
@@ -459,6 +501,7 @@ function stepCountQ(box, it, sub){
 
 /* ---------- words: listen and pick a picture ---------- */
 var wordsRun = {set:'ar', order:[], idx:0, correct:0};
+var wordAdvToken = 0;
 function startWords(setKey){
   wordsRun.set = setKey; wordsRun.idx = 0; wordsRun.correct = 0;
   wordsRun.order = shuffle(SUBJECTS[setKey].items);
@@ -484,10 +527,13 @@ function renderWordRound(){
         wordsRun.correct++;
         $('wordFb').textContent = 'برافو! ' + (it.word || it.name);
         if(wordsRun.set === 'en'){ say('w_'+it.id, 'Yes! ' + it.word, sub.lang); } else { say('ui_praise', 'برافو', sub.lang); }
-        setTimeout(function(){
+        var advW = ++wordAdvToken;
+        var advanceW = function(){ if(advW !== wordAdvToken) return;
           wordsRun.idx++;
           if(wordsRun.idx >= wordsRun.order.length){ finishWords(); } else { renderWordRound(); }
-        }, 900);
+        };
+        afterSpeech(advanceW, 1400);
+        setTimeout(advanceW, 8000);
       } else {
         b.classList.add('bad'); sfxBad();
         $('wordFb').textContent = 'مش دي… جرّب تاني';
@@ -540,6 +586,7 @@ function renderCountRound(){
 
 /* ---------- situations ---------- */
 var sitRun = {idx:0};
+var sitAdvToken = 0;
 function startSit(){ sitRun.idx = state.sitIdx || 0; show('sit'); renderSit(); }
 function renderSit(){
   var box = $('sitBody'); box.innerHTML = '';
@@ -570,9 +617,12 @@ function renderSit(){
         fb.textContent = o.fb;
         state.seen['sit:'+s.id] = 1; state.sit = Object.keys(state.seen).filter(function(k){return k.indexOf('sit:')===0;}).length;
         state.sitIdx = sitRun.idx + 1; save();
+        var advT = ++sitAdvToken;
+        var advance = function(){ if(advT !== sitAdvToken) return; sitRun.idx++; renderSit(); };
         say('sito_' + s.id + '_' + oi, o.t, 'ar-EG');
-        setTimeout(function(){ say('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG'); }, 1200);
-        setTimeout(function(){ sitRun.idx++; renderSit(); }, 1500);
+        sayNext('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG');
+        afterSpeech(advance, 2600);
+        setTimeout(advance, 12000);
       } else {
         b.classList.add('bad'); sfxBad(); fb.textContent = o.fb;
         say('sitf_' + s.id + '_' + oi, o.fb, 'ar-EG');
@@ -588,6 +638,7 @@ function renderSit(){
 
 /* ---------- sentences ---------- */
 var sentRun = {idx:0};
+var sentAdvToken = 0;
 function startSent(){ sentRun.idx = state.sentIdx || 0; show('sent'); renderSent(); }
 function renderSent(){
   var box = $('sentBody'); box.innerHTML = '';
@@ -617,12 +668,18 @@ function renderSent(){
   hear.onclick = function(){
     var bs = words.querySelectorAll('.sent-w');
     s.words.forEach(function(w,i){
-      setTimeout(function(){
+      if(i === 0){
         for(var k=0;k<bs.length;k++) bs[k].classList.remove('on');
-        if(bs[i]) bs[i].classList.add('on');
-        say('sentw_' + s.id + '_' + i, w, 'ar-EG');
-      }, i*900);
+        if(bs[0]) bs[0].classList.add('on');
+        say('sentw_' + s.id + '_0', s.words[0], 'ar-EG');
+      } else {
+        (function(idx){
+          afterSpeech(function(){ for(var k=0;k<bs.length;k++) bs[k].classList.remove('on'); if(bs[idx]) bs[idx].classList.add('on'); }, idx*900);
+          sayNext('sentw_' + s.id + '_' + idx, s.words[idx], 'ar-EG');
+        })(i);
+      }
     });
+    afterSpeech(function(){ for(var k=0;k<bs.length;k++) bs[k].classList.remove('on'); }, s.words.length*900);
   };
   card.appendChild(hear);
   var q = el('h2','', s.q); q.style.marginTop = '16px';
@@ -640,7 +697,10 @@ function renderSent(){
         say('sento_' + s.id + '_' + oi, o.t, 'ar-EG');
         state.seen['sent:'+s.id] = 1; state.sent = Object.keys(state.seen).filter(function(k){return k.indexOf('sent:')===0;}).length;
         state.sentIdx = sentRun.idx + 1; save();
-        setTimeout(function(){ sentRun.idx++; renderSent(); }, 900);
+        var advS = ++sentAdvToken;
+        var advanceS = function(){ if(advS !== sentAdvToken) return; sentRun.idx++; renderSent(); };
+        afterSpeech(advanceS, 1600);
+        setTimeout(advanceS, 9000);
       } else { b.classList.add('bad'); sfxBad(); setTimeout(function(){ b.classList.remove('bad'); }, 700); }
     };
     opts.appendChild(b);
