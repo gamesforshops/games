@@ -1547,4 +1547,281 @@ function restoreResume(){
     if(r.id === 'colorin'){ renderColorin(); show('colorin'); return; }
     if(r.id === 'pad'){ renderPad(); show('pad'); return; }
   }catch(e){ stack = ['home']; show('home', false); }
-                                       }
+}
+
+/* ---------- parent extras: worksheets, mic, share summary ---------- */
+
+/* ===== worksheets ===== */
+var WS_FONT = '800 %dpx "Baloo Bhaijaan 2", "Noto Kufi Arabic", Tahoma, sans-serif';
+var wsReady = false;
+
+function wsFill(){
+  var sel = $('wsPick'); if(!sel || sel.options.length) return;
+  var subs = [['ar','عربي'],['math','أرقام'],['en','English']];
+  for(var i=0;i<subs.length;i++){
+    var sub = SUBJECTS[subs[i][0]]; if(!sub) continue;
+    var g = document.createElement('optgroup'); g.label = subs[i][1];
+    for(var j=0;j<sub.items.length;j++){
+      var it = sub.items[j];
+      var o = document.createElement('option');
+      o.value = subs[i][0] + '|' + j;
+      o.textContent = subs[i][1] + ' — ' + (it.name || it.glyph);
+      g.appendChild(o);
+    }
+    sel.appendChild(g);
+  }
+}
+
+function wsDraw(){
+  var cv = $('wsCanvas'); if(!cv) return;
+  var v = ($('wsPick').value || 'ar|0').split('|');
+  var sub = SUBJECTS[v[0]]; if(!sub) return;
+  var it = sub.items[+v[1]]; if(!it) return;
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H);
+  ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // header
+  ctx.fillStyle = '#ff8a3d'; ctx.fillRect(0,0,W,120);
+  ctx.fillStyle = '#fff';
+  ctx.font = WS_FONT.replace('%d',62);
+  ctx.textAlign = 'right';
+  ctx.fillText('رَوْضَتي · ورقة عمل', W-60, 62);
+  ctx.textAlign = 'left';
+  ctx.fillText(state.name ? state.name : '', 60, 62);
+
+  // name / date line
+  ctx.textAlign = 'right'; ctx.fillStyle = '#6b5b4b';
+  ctx.font = WS_FONT.replace('%d',38);
+  ctx.fillText('الاسم: ......................................', W-60, 175);
+  ctx.textAlign = 'left';
+  ctx.fillText('التاريخ: ................', 60, 175);
+
+  // glyph header
+  var glyph = it.glyph || '';
+  ctx.textAlign = 'center'; ctx.fillStyle = '#3b2b1f';
+  ctx.font = WS_FONT.replace('%d',150);
+  ctx.fillText(glyph, W/2, 320);
+  ctx.fillStyle = '#b98b5e';
+  ctx.font = WS_FONT.replace('%d',44);
+  ctx.fillText((it.name || '') + (it.sound ? '  ·  صوت: ' + it.sound : ''), W/2, 425);
+
+  // trace rows
+  var rows = 4, top = 500, rh = 225;
+  for(var r=0;r<rows;r++){
+    var y = top + r*rh;
+    // baseline guides
+    ctx.strokeStyle = '#e7dccd'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(90, y+rh-60); ctx.lineTo(W-90, y+rh-60); ctx.stroke();
+    ctx.setLineDash([12,12]);
+    ctx.beginPath(); ctx.moveTo(90, y+rh-140); ctx.lineTo(W-90, y+rh-140); ctx.stroke();
+    ctx.setLineDash([]);
+    var n = (r===0) ? 1 : 3;
+    var fs = (r===0) ? 180 : 150;
+    ctx.font = WS_FONT.replace('%d', fs);
+    ctx.textBaseline = 'alphabetic';
+    for(var k=0;k<n;k++){
+      var cx = W - (W/(n+1))*(k+1) - 0;
+      ctx.fillStyle = (r===0) ? '#dccdb8' : '#e8dcc9';
+      ctx.fillText(glyph, cx, y + rh - 68);
+    }
+    ctx.textBaseline = 'middle';
+  }
+
+  // words
+  var words = (it.words || []).slice(0,4);
+  var wy = top + rows*rh + 30;
+  ctx.fillStyle = '#3b2b1f'; ctx.font = WS_FONT.replace('%d',44); ctx.textAlign = 'right';
+  ctx.fillText('كلمات فيها ' + (it.glyph||''), W-90, wy);
+  ctx.font = WS_FONT.replace('%d',52);
+  var cols = 2, cw = (W-180)/cols;
+  for(var i=0;i<words.length;i++){
+    var cx2 = W - 90 - cw*(i%cols) - cw/2;
+    var cy2 = wy + 78 + Math.floor(i/cols)*100;
+    ctx.textAlign = 'center'; ctx.fillStyle = '#3b2b1f';
+    ctx.fillText((words[i].e ? words[i].e + '  ' : '') + words[i].w, cx2, cy2);
+  }
+  if(!words.length){
+    ctx.textAlign = 'center'; ctx.fillStyle = '#3b2b1f';
+    ctx.fillText(it.name || glyph, W/2, wy+90);
+  }
+
+  // footer
+  ctx.textAlign = 'center'; ctx.fillStyle = '#b9a894';
+  ctx.font = WS_FONT.replace('%d',30);
+  ctx.fillText('روضتي — تعلّم ولعب', W/2, H-45);
+
+  wsReady = true;
+  $('wsSave').disabled = false; $('wsPrint').disabled = false;
+}
+
+function wsSave(){
+  if(!wsReady) return;
+  try{
+    var cv = $('wsCanvas');
+    var url = cv.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = url; a.download = 'ورقة-عمل-' + (state.name || 'روضتي') + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('الورقة اتحفظت 🖨️');
+  }catch(e){ toast('لو التحميل مشتغلش، دوس مطوّل على الورقة واحفظها'); }
+}
+
+function wsPrint(){
+  if(!wsReady) return;
+  try{
+    var cv = $('wsCanvas');
+    var url = cv.toDataURL('image/png');
+    var w = window.open('', '_blank');
+    if(!w){ toast('المتصفح منع النافذة. احفظ الصورة واطبعها من المعرض'); return; }
+    w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورقة عمل</title><style>body{margin:0}img{width:100%;display:block}@media print{img{width:100%}}</style></head><body><img src="' + url + '"></body></html>');
+    w.document.close();
+    setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} }, 500);
+  }catch(e){ toast('الطباعة مش متاحة هنا. احفظ الصورة واطبعها'); }
+}
+
+/* ===== mic: parent gate, device only ===== */
+var micQ = null, micUnlocked = false;
+var micStream = null, micRec = null, micChunks = [], micBlob = null, micUrl = null, micT0 = 0, micTimer = null;
+
+function micNewQ(){
+  var a = 6 + Math.floor(Math.random()*4), b = 6 + Math.floor(Math.random()*4);
+  micQ = a*b;
+  var el2 = $('micQLabel');
+  if(el2) el2.textContent = 'قفل لولي الأمر: كام ' + arNum(a) + ' × ' + arNum(b) + '؟';
+  if($('micAns')) $('micAns').value = '';
+  if($('micLockMsg')) $('micLockMsg').textContent = '';
+}
+function micUnlock(){
+  var v = parseInt(($('micAns').value || '').replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10);
+  if(v === micQ){
+    micUnlocked = true;
+    $('micLock').style.display = 'none';
+    $('micBox').style.display = '';
+    $('micState').textContent = 'مسموح. التسجيل على الجهاز بس.';
+  }else{
+    if($('micLockMsg')) $('micLockMsg').textContent = 'الإجابة غلط. جرّب تاني.';
+    micNewQ();
+  }
+}
+function micSetState(t){ var e2 = $('micState'); if(e2) e2.textContent = t; }
+function micButtons(){
+  $('micRec').disabled = !!micRec;
+  $('micStop').disabled = !micRec;
+  $('micPlay').disabled = !micBlob;
+  $('micShare').disabled = !micBlob;
+  $('micDel').disabled = !micBlob;
+}
+function micStart(){
+  if(!micUnlocked) return;
+  if(!navigator.mediaDevices || !window.MediaRecorder){ micSetState('التسجيل مش مدعوم على المتصفح ده.'); return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    micStream = st; micChunks = [];
+    var mt = (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm')) ? 'audio/webm' : '';
+    try{ micRec = mt ? new MediaRecorder(st, {mimeType:mt}) : new MediaRecorder(st); }
+    catch(e){ micRec = new MediaRecorder(st); }
+    micRec.ondataavailable = function(ev){ if(ev.data && ev.data.size) micChunks.push(ev.data); };
+    micRec.onstop = function(){
+      try{
+        micBlob = new Blob(micChunks, {type: micRec.mimeType || 'audio/webm'});
+        if(micUrl) URL.revokeObjectURL(micUrl);
+        micUrl = URL.createObjectURL(micBlob);
+      }catch(e){}
+      if(micStream){ micStream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); micStream = null; }
+      micRec = null; clearInterval(micTimer);
+      micSetState('التسجيل جاهز. تقدر تسمعه أو تشاركه لو عايز.');
+      micButtons();
+    };
+    micRec.start();
+    micT0 = Date.now();
+    micTimer = setInterval(function(){ micSetState('بيسجّل… ' + arNum(Math.round((Date.now()-micT0)/1000)) + ' ثانية'); }, 400);
+    micSetState('بيسجّل… ٠ ثانية');
+    micButtons();
+  }).catch(function(){ micSetState('الميكروفون مش متاح. لازم تسمح للمتصفح بالميكروفون.'); micButtons(); });
+}
+function micStop(){ try{ if(micRec && micRec.state !== 'inactive') micRec.stop(); }catch(e){} }
+function micPlay(){
+  if(!micUrl) return;
+  try{ var a = new Audio(micUrl); a.play(); }catch(e){}
+}
+function micShare(){
+  if(!micBlob) return;
+  try{
+    var f = new File([micBlob], 'تسجيل-روضتي.webm', {type: micBlob.type || 'audio/webm'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){
+      navigator.share({files:[f], title:'تسجيل صوت الطفل'}).catch(function(){});
+      micSetState('لو المشاركة اتلغت، التسجيل لسه على الجهاز.');
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = micUrl; a.download = 'تسجيل-روضتي.webm';
+    document.body.appendChild(a); a.click(); a.remove();
+    micSetState('اتحفظ على الجهاز. مفيش حاجة اتبعتت لأي مكان.');
+  }catch(e){ micSetState('المشاركة مش متاحة هنا. التسجيل لسه على الجهاز.'); }
+}
+function micDelete(){
+  try{ if(micUrl) URL.revokeObjectURL(micUrl); }catch(e){}
+  micBlob = null; micUrl = null; micChunks = [];
+  micSetState('اتمسح. مفيش تسجيل محفوظ.');
+  micButtons();
+}
+
+/* ===== share summary (never automatic) ===== */
+function summaryText(){
+  var ar = itemsDone('ar'), mt = itemsDone('math'), en = itemsDone('en');
+  var lines = [];
+  lines.push('رَوْضَتي — ملخص تقدّم' + (state.name ? ' · ' + state.name : ''));
+  lines.push('حروف عربية: ' + arNum(ar) + ' من ' + arNum(SUBJECTS.ar.items.length));
+  lines.push('أرقام: ' + arNum(mt) + ' من ' + arNum(SUBJECTS.math.items.length));
+  lines.push('حروف إنجليزي: ' + arNum(en) + ' من ' + arNum(SUBJECTS.en.items.length));
+  lines.push('كلمات صح: ' + arNum(state.words) + ' · مواقف: ' + arNum(state.sit) + ' · جُمل: ' + arNum(state.sent));
+  lines.push('أحسن نتيجة في اللعبة: ' + arNum(state.gameBest));
+  lines.push('نجوم: ' + arNum(totalStars()) + ' · أيام لعب: ' + arNum(Math.max(1, state.days.length)));
+  lines.push('(ملخص من تطبيق روضتي على الجهاز. مفيش بيانات مرفوعة.)');
+  return lines.join('\n');
+}
+function sumShare(){
+  var t = summaryText();
+  try{
+    if(navigator.share){ navigator.share({text:t, title:'ملخص تقدّم روضتي'}).catch(function(){}); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast('الملخص اتنسخ'); }, function(){ toast('مش قادر أنسخ هنا'); });
+      return;
+    }
+    toast('المشاركة مش متاحة هنا');
+  }catch(e){ toast('المشاركة مش متاحة هنا'); }
+}
+
+/* ===== wire ===== */
+function initParentExtras(){
+  wsFill();
+  if($('wsMake')) $('wsMake').onclick = wsDraw;
+  if($('wsSave')) $('wsSave').onclick = wsSave;
+  if($('wsPrint')) $('wsPrint').onclick = wsPrint;
+  if($('micUnlock')) $('micUnlock').onclick = micUnlock;
+  if($('micAns')) $('micAns').addEventListener('keydown', function(e){ if(e.key === 'Enter') micUnlock(); });
+  if($('micRec')) $('micRec').onclick = micStart;
+  if($('micStop')) $('micStop').onclick = micStop;
+  if($('micPlay')) $('micPlay').onclick = micPlay;
+  if($('micShare')) $('micShare').onclick = micShare;
+  if($('micDel')) $('micDel').onclick = micDelete;
+  if($('sumShare')) $('sumShare').onclick = sumShare;
+  micNewQ(); micButtons();
+  // lock again every time the parent screen opens, so a child cannot reuse an open mic
+  var pv = window.show;
+  if(typeof pv === 'function' && !window.__micWrapped){
+    window.__micWrapped = true;
+    window.show = function(id, push){
+      var out = pv.apply(this, arguments);
+      if(id === 'parent'){
+        micUnlocked = false;
+        if($('micLock')) $('micLock').style.display = '';
+        if($('micBox')) $('micBox').style.display = 'none';
+        micNewQ();
+      }
+      return out;
+    };
+  }
+}
+document.addEventListener('DOMContentLoaded', function(){ try{ initParentExtras(); }catch(e){} });
