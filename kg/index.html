@@ -336,6 +336,36 @@ h2{font-size:22px;font-weight:800}
     <div class="shape-row" id="shapeRow"></div>
   </section>
 
+  <section id="s-mix" class="screen">
+    <div class="game-hud"><span id="mixProg">١ من ٦</span></div>
+    <h2 style="text-align:center;margin:4px 0 10px">إيه اللون اللي هيطلع؟ 🎨</h2>
+    <div id="mixTray" style="display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:12px"></div>
+    <div id="mixOpts" class="opt-grid" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div class="feedback" id="mixFb"></div>
+  </section>
+
+  <section id="s-pattern" class="screen">
+    <div class="game-hud"><span id="patProg">١ من ٨</span></div>
+    <h2 style="text-align:center;margin:4px 0 10px">إيه اللي يجي بعد كده؟ 🔁</h2>
+    <div id="patRow" style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px;min-height:96px"></div>
+    <div id="patOpts" class="opt-grid" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div class="feedback" id="patFb"></div>
+  </section>
+
+  <section id="s-sort" class="screen">
+    <div class="game-hud"><span id="sortProg">١ من ٥</span></div>
+    <h2 id="sortQ" style="text-align:center;margin:4px 0 10px">دوس على كل حاجة لونها أحمر</h2>
+    <div id="sortGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:14px;margin-bottom:14px"></div>
+    <div class="feedback" id="sortFb"></div>
+  </section>
+
+  <section id="s-world" class="screen">
+    <div class="game-hud"><span id="worldProg">١ من ٨</span></div>
+    <h2 id="worldQ" style="text-align:center;margin:4px 0 10px">فين اللي لونه أحمر؟</h2>
+    <div id="worldOpts" class="opt-grid" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div class="feedback" id="worldFb"></div>
+  </section>
+
   <section id="s-colorin" class="screen">
     <h2>لوّن صورة</h2>
     <p class="sub">اختار رسمة، اختار لون، ودوس على أي جزء يتلون.</p>
@@ -427,58 +457,59 @@ h2{font-size:22px;font-weight:800}
 
   </main>
   <div class="toast" id="toast"></div>
-  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 11</div>
+  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 12</div>
 </div>
 
-<script src="data.js?v=11"></script>
-<script src="50_drawings.js?v=11"></script>
-<script src="audio1.js?v=11"></script>
-<script src="audio2.js?v=11"></script>
-<script src="audio3.js?v=11"></script>
-<script src="audio4.js?v=11"></script>
-<script src="audio5.js?v=11"></script>
-<script src="audio6.js?v=11"></script>
-<script src="audio7.js?v=11"></script>
-<script src="audio8.js?v=11"></script>
-<script src="audio9.js?v=11"></script>
-<script src="audio10.js?v=11"></script>
-<script src="audio11.js?v=11"></script>
-<script src="audio12.js?v=11"></script>
-<script src="audio13.js?v=11"></script>
-<script src="audio14.js?v=11"></script>
-<script src="audio15.js?v=11"></script>
-<script src="audio16.js?v=11"></script>
-<script src="audio17.js?v=11"></script>
-<script src="audio18.js?v=11"></script>
-<script src="audio19.js?v=11"></script>
-<script src="audio20.js?v=11"></script>
-<script src="audio21.js?v=11"></script>
-<script src="audio22.js?v=11"></script>
-<script src="audio23.js?v=11"></script>
-<script src="audio24.js?v=11"></script>
-<script src="audio25.js?v=11"></script>
-<script src="audio26.js?v=11"></script>
-<script src="audio27.js?v=11"></script>
-<script src="audio28.js?v=11"></script>
-<script src="audio29.js?v=11"></script>
-<script src="audio30.js?v=11"></script>
-<script src="audio31.js?v=11"></script>
-<script src="audio32.js?v=11"></script>
-<script src="audio33.js?v=11"></script>
-<script src="audio34.js?v=11"></script>
-<script src="audio35.js?v=11"></script>
-<script src="audio36.js?v=11"></script>
-<script src="audio37.js?v=11"></script>
-<script src="audio38.js?v=11"></script>
-<script src="audio39.js?v=11"></script>
-<script src="audio40.js?v=11"></script>
-<script src="audio41.js?v=11"></script>
-<script src="audio42.js?v=11"></script>
-<script src="audio43.js?v=11"></script>
-<script src="audio44.js?v=11"></script>
-<script src="audio45.js?v=11"></script>
-<script src="audio46.js?v=11"></script>
-<script src="audio47.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script src="50_drawings.js?v=12"></script>
+<script src="audio1.js?v=12"></script>
+<script src="audio2.js?v=12"></script>
+<script src="audio3.js?v=12"></script>
+<script src="audio4.js?v=12"></script>
+<script src="audio5.js?v=12"></script>
+<script src="audio6.js?v=12"></script>
+<script src="audio7.js?v=12"></script>
+<script src="audio8.js?v=12"></script>
+<script src="audio9.js?v=12"></script>
+<script src="audio10.js?v=12"></script>
+<script src="audio11.js?v=12"></script>
+<script src="audio12.js?v=12"></script>
+<script src="audio13.js?v=12"></script>
+<script src="audio14.js?v=12"></script>
+<script src="audio15.js?v=12"></script>
+<script src="audio16.js?v=12"></script>
+<script src="audio17.js?v=12"></script>
+<script src="audio18.js?v=12"></script>
+<script src="audio19.js?v=12"></script>
+<script src="audio20.js?v=12"></script>
+<script src="audio21.js?v=12"></script>
+<script src="audio22.js?v=12"></script>
+<script src="audio23.js?v=12"></script>
+<script src="audio24.js?v=12"></script>
+<script src="audio25.js?v=12"></script>
+<script src="audio26.js?v=12"></script>
+<script src="audio27.js?v=12"></script>
+<script src="audio28.js?v=12"></script>
+<script src="audio29.js?v=12"></script>
+<script src="audio30.js?v=12"></script>
+<script src="audio31.js?v=12"></script>
+<script src="audio32.js?v=12"></script>
+<script src="audio33.js?v=12"></script>
+<script src="audio34.js?v=12"></script>
+<script src="audio35.js?v=12"></script>
+<script src="audio36.js?v=12"></script>
+<script src="audio37.js?v=12"></script>
+<script src="audio38.js?v=12"></script>
+<script src="audio39.js?v=12"></script>
+<script src="audio40.js?v=12"></script>
+<script src="audio41.js?v=12"></script>
+<script src="audio42.js?v=12"></script>
+<script src="audio43.js?v=12"></script>
+<script src="audio44.js?v=12"></script>
+<script src="audio45.js?v=12"></script>
+<script src="audio46.js?v=12"></script>
+<script src="audio47.js?v=12"></script>
+<script src="audio64.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
