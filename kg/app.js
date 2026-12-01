@@ -990,7 +990,9 @@ function renderParent(){
 /* ---------- init ---------- */
 function init(){
   load();
-  try{ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){ navigator.serviceWorker.register('sw.js'); } }catch(e){}
+  try{ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+    window.addEventListener('load', function(){ setTimeout(function(){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }, 2500); });
+  } }catch(e){}
   markDay();
   refreshVoices();
   $('hdrSound').textContent = state.sound ? '🔊' : '🔇';
