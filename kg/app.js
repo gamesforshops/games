@@ -1176,7 +1176,9 @@ function init(){
     if(!state.sound) stopMusic();
   };
   $('hdrBack').onclick = back;
-  $('nameInput').value = state.name || '';
+  // do NOT clear nameInput here: on slow networks the child has often typed their name
+  // before app.js finishes loading; wiping it would lose it. (state.name is never remembered.)
+  window.__startBound = true;
   $('btnStart').onclick = function(){
     var v = ($('nameInput').value || '').trim();
     var nm = v || 'صاحبي';
@@ -1198,6 +1200,12 @@ function init(){
     show('home');
     setTimeout(function(){ try{ ac(); say('ui_welcome'); }catch(e){} }, 400);
   };
+  // tapped before app.js finished loading? run the start now
+  if(window.__pendingStart){
+    window.__pendingStart = false;
+    var pb = $('btnStart'); pb.textContent = 'يَلَّا نبدأ'; pb.style.opacity = '';
+    setTimeout(function(){ try{ pb.click(); }catch(e){} }, 30);
+  }
   $('nameInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('btnStart').click(); });
 
   var navs = document.querySelectorAll('[data-go]');
@@ -2199,7 +2207,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 39;
+var APP_VERSION = 40;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
