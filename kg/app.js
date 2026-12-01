@@ -102,7 +102,7 @@ function toast(msg){
 }
 
 /* ---------- router ---------- */
-var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'مين أكتر؟', addsub:'جمع وطرح',
+var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', games:'الألعاب', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'مين أكتر؟', addsub:'جمع وطرح',
   colors:'الألوان والأشكال', colorin:'لوّن صورة', pad:'ارسم بحرية', mix:'خلط الألوان', pattern:'الأنماط', sort:'صنّف ولاقي', world:'ألوان في الحياة', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
 var GRIDHEAD = {
   ar:{t:'الحروف', d:'دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.'},
@@ -127,6 +127,7 @@ function show(id, push){
   $('hdrBack').classList.toggle('on', id !== 'name' && id !== 'home');
   window.scrollTo(0,0);
   if(id === 'home') renderHome();
+  if(id === 'games') renderGames();
 }
 function back(){
   if(stack.length > 1){ stack.pop(); var prev = stack[stack.length-1]; show(prev, false); if(prev==='menu') renderMenu(); if(prev==='letters') renderLetters(); }
@@ -1389,4 +1390,37 @@ function renderWorldRound(){
     grid.appendChild(b);
   });
   say('ui_world', 'فين الحاجة اللي لونها ' + cname + '؟', 'ar-EG');
-    }
+}
+
+/* ---------- games hub ---------- */
+var GAMES = [
+  {t:'لعبة الحروف', d:'٣٠ ثانية: دوس على الحرف اللي فوق', icon:'🎮', cls:'t-game', run:function(){ launchLetterGame(); }},
+  {t:'العدّ', d:'عدّ الحاجات واختار الرقم', icon:'🔢', cls:'t-words', run:function(){ startCount(); }},
+  {t:'مين أكتر؟', d:'قارن بين مجموعتين', icon:'⚖️', cls:'t-words', run:function(){ startCmp(); }},
+  {t:'جمع وطرح', d:'اجمع واطرح بالصور', icon:'➕', cls:'t-words', run:function(){ startAddSub(); }},
+  {t:'خلط الألوان', d:'أحمر + أصفر = إيه؟', icon:'🧪', cls:'t-colors', run:function(){ startMix(); }},
+  {t:'الأنماط', d:'كمّل النمط اللي ناقص', icon:'🔁', cls:'t-colors', run:function(){ startPattern(); }},
+  {t:'صنّف ولاقي', d:'دوس على كل حاجة لونها واحد', icon:'🖐️', cls:'t-colors', run:function(){ startSort(); }},
+  {t:'ألوان في الحياة', d:'فين الحاجة اللي لونها كذا؟', icon:'🍎', cls:'t-colors', run:function(){ startWorld(); }},
+  {t:'الكلمات', d:'اسمع الكلمة واختار الصورة', icon:'🎧', cls:'t-letters', run:function(){ startWords('ar'); }},
+  {t:'المواقف', d:'مواقف يومية وتصرفات حلوة', icon:'🤝', cls:'t-letters', run:function(){ startSit(); }},
+  {t:'جُمل بسيطة', d:'كلمات وجُمل وفهم بسيط', icon:'💬', cls:'t-letters', run:function(){ startSent(); }}
+];
+function launchLetterGame(){
+  show('game');
+  $('gOverlay').innerHTML = '<div class="big">جاهز؟</div><p class="sub" style="margin:0">٣٠ ثانية… دوس على الحرف اللي فوق بس.</p>';
+  var sb = el('button','btn','ابدأ اللعب'); sb.style.maxWidth = '220px'; sb.onclick = startGame;
+  $('gOverlay').appendChild(sb); $('gOverlay').classList.add('on');
+}
+function renderGames(){
+  var body = $('gamesBody'); if(!body) return;
+  body.innerHTML = '';
+  var grid = el('div','tiles');
+  GAMES.forEach(function(g){
+    var b = el('button','tile ' + g.cls);
+    b.innerHTML = '<span class="ico">' + g.icon + '</span><span class="tl">' + g.t + '</span><span class="ts">' + g.d + '</span>';
+    b.onclick = g.run;
+    grid.appendChild(b);
+  });
+  body.appendChild(grid);
+                                    }
