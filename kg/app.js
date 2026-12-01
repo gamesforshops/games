@@ -1076,7 +1076,23 @@ function renderParent(){
 function init(){
   load();
   try{ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
-    window.addEventListener('load', function(){ setTimeout(function(){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }, 2500); });
+    window.addEventListener('load', function(){ setTimeout(function(){
+      try{
+        navigator.serviceWorker.register('app-sw.js', {updateViaCache:'none'}).then(function(reg){
+          window.__swReg = reg;
+          try{ reg.update(); }catch(e){}
+        }).catch(function(){});
+      }catch(e){}
+    }, 1500); });
+    navigator.serviceWorker.addEventListener('message', function(ev){
+      var d = ev.data || {};
+      if(d.type === 'kg-ping'){
+        try{ if(ev.source) ev.source.postMessage({type:'kg-ack', v:APP_VERSION}); }catch(e){}
+        if(d.v > APP_VERSION) swReloadOnce(d.v);
+      }
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', function(){ swReloadOnce(0); });
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') swCheckUpdate(); });
   } }catch(e){}
   markDay();
   refreshVoices();
@@ -2041,6 +2057,38 @@ var RUNS = {
   sent:   {run:function(){return sentRun;}, render:'renderSent'}
 };
 var resumeOn = false;
+
+
+/* ---------- version update helpers ---------- */
+var APP_VERSION = 36;
+function swReloadOnce(v){
+  var key = 'kg-rel-' + (v || 'x');
+  try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
+  location.reload();
+}
+function showUpdateBanner(){
+  if($('updBanner')){ $('updBanner').style.display = 'block'; return; }
+  var b = el('button', 'btn teal', 'تحديث جديد جاهز 🎉 اضغط هنا');
+  b.id = 'updBanner';
+  b.style.cssText = 'position:fixed;bottom:14px;left:14px;right:14px;z-index:9999;width:auto;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+  b.onclick = function(){
+    try{ if(window.__swReg && __swReg.waiting) __swReg.waiting.postMessage({type:'kg-skip-waiting'}); }catch(e){}
+    setTimeout(function(){ location.reload(); }, 300);
+  };
+  document.body.appendChild(b);
+}
+function swCheckUpdate(){
+  try{
+    if(window.__swReg) __swReg.update().catch(function(){});
+    fetch('app-sw.js?ts=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
+      var m = t.match(/kg-(\d+)/);
+      if(m && +m[1] > APP_VERSION){
+        try{ if(window.__swReg) __swReg.update().catch(function(){}); }catch(e){}
+        setTimeout(function(){ showUpdateBanner(); }, 4000);
+      }
+    }).catch(function(){});
+  }catch(e){}
+}
 
 /* ---------- daily mission + sticker album ---------- */
 var STICKERS = [
