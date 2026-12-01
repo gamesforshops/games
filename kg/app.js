@@ -1736,6 +1736,8 @@ function stopSong(){
   stopMusic();
   if(songRun.timer){ clearTimeout(songRun.timer); songRun.timer = null; }
   if(songRun.audio){ try{ songRun.audio.pause(); songRun.audio.src=''; }catch(e){} songRun.audio = null; }
+  if(songRun.echo){ songRun.echo.forEach(function(a){ try{ a.pause(); a.src=''; }catch(e){} }); songRun.echo = null; }
+  if(songRun.echoTimer){ clearTimeout(songRun.echoTimer); songRun.echoTimer = null; }
   var b = $('songPlay'); if(b) b.textContent = '▶ شغّل';
 }
 function renderSongs(){
@@ -1769,7 +1771,8 @@ function setSongLine(sg, i, speak){
 }
 function playSong(sg){
   stopSong(); songRun.on = true; ac();
-  startMusic(parseInt(String(sg.id).slice(1), 10) || 0);
+  var totSec = 0; sg.lines.forEach(function(l){ totSec += (l.dur || 3) + 0.35; });
+  startMusic(parseInt(String(sg.id).slice(1), 10) || 0, totSec);
   if(!document.getElementById('songCss')){ var st = document.createElement('style'); st.id='songCss'; st.textContent='@keyframes songbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.03)}}'; document.head.appendChild(st); }
   $('songPlay').textContent = '⏹ وقّف';
   var i = 0;
@@ -1792,6 +1795,20 @@ function playSong(sg){
         a.onended = next;
         var p = a.play(); if(p && p.catch) p.catch(function(){ songRun.audio=null; songRun.timer = setTimeout(next, (ln.dur||3)*1000); });
         songRun.timer = setTimeout(next, ((ln.dur||4)+1.5)*1000);
+        if(i === sg.lines.length){
+          songRun.echo = [];
+          [280, 520].forEach(function(ms, ei){
+            songRun.echoTimer = setTimeout(function(){
+              if(!songRun.on) return;
+              try{
+                var ea = new Audio(src);
+                ea.volume = ei === 0 ? 0.45 : 0.25;
+                songRun.echo.push(ea);
+                var ep = ea.play(); if(ep && ep.catch) ep.catch(function(){});
+              }catch(e){}
+            }, ms);
+          });
+        }
       }catch(e){ songRun.timer = setTimeout(next, 100); }
     }else{
       songRun.timer = setTimeout(next, ((ln.dur||3)+0.4)*1000);
@@ -1799,61 +1816,150 @@ function playSong(sg){
   })();
 }
 
-/* ---------- background music: tiny original procedural loop under the vocals ---------- */
-var musicRun = {on:false, timer:null, step:0, nextT:0, gain:null, bass:null};
-var MELODIES = [
-  {root:261.63, notes:[0,4,7,4,9,7,4,0]},
-  {root:293.66, notes:[0,2,4,7,4,2,4,7]},
-  {root:349.23, notes:[7,4,0,4,7,9,7,4]},
-  {root:392.00, notes:[0,4,7,9,7,4,7,4]},
-  {root:329.63, notes:[4,0,4,7,9,7,4,0]}
+/* ---------- background music: original procedural backing, generated per song ---------- */
+var musicRun = {on:false, timer:null, gain:null, evs:null, idx:0, t0:0, noise:null};
+var SONG_MUSIC = [
+  {root:261.63, bpm:116, wave:'triangle', kick:[1,0,1,0], swing:0.0,  shk:0.7},
+  {root:293.66, bpm:100, wave:'sine',     kick:[1,0,0,0], swing:0.35, shk:0.5},
+  {root:349.23, bpm:128, wave:'square',   kick:[1,1,1,1], swing:0.0,  shk:1.0},
+  {root:220.00, bpm:108, wave:'triangle', kick:[1,0,1,0], swing:0.15, shk:0.6},
+  {root:392.00, bpm:122, wave:'sawtooth', kick:[1,0,1,1], swing:0.0,  shk:0.8}
 ];
-function musicFreq(root, semi){ return root * Math.pow(2, semi / 12); }
-function startMusic(seed){
+var PENT = [0,2,4,7,9];
+var PROG = [[0,4,7],[-3,1,4],[5,9,12],[7,11,14]];
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function buildTrack(seed, cfg, totalSec){
+  var rnd = mulberry32(seed * 1013 + 7);
+  var spb = 60 / cfg.bpm, bar = spb * 4, eighth = spb / 2;
+  var totalBars = Math.max(10, Math.ceil(totalSec / bar) + 2);
+  var chorusFrom = Math.max(6, Math.floor(totalSec / bar) - 3);
+  var evs = [];
+  function degF(deg, oct){
+    var n = PENT.length, o = Math.floor(deg / n), s = PENT[((deg % n) + n) % n];
+    return cfg.root * Math.pow(2, (s + 12 * (o + (oct || 0))) / 12);
+  }
+  function motif(){
+    var m = [], deg = 3 + Math.floor(rnd() * 4);
+    for(var i = 0; i < 16; i++){
+      if(rnd() < 0.16){ m.push(-1); continue; }
+      deg += rnd() < 0.8 ? (rnd() < 0.5 ? -1 : 1) * (rnd() < 0.85 ? 1 : 2) : (rnd() < 0.5 ? -3 : 3);
+      deg = Math.max(0, Math.min(10, deg));
+      m.push(deg);
+    }
+    return m;
+  }
+  function vary(m, amt){
+    return m.map(function(d){
+      if(d < 0) return -1;
+      return Math.max(0, Math.min(10, d + (rnd() < amt ? (rnd() < 0.5 ? -2 : 2) : 0)));
+    });
+  }
+  var mA = motif(), mB = motif();
+  for(var b = 0; b < totalBars; b++){
+    var section = b < 2 ? 'intro' : (b >= chorusFrom ? 'chorus' : (Math.floor((b - 2) / 4) % 2 ? 'B' : 'A'));
+    var chord = PROG[Math.floor(b / 2) % 4];
+    var t0 = b * bar;
+    var padV = section === 'chorus' ? 1.15 : 1.0;
+    chord.forEach(function(s){
+      evs.push({t:t0, f:cfg.root * Math.pow(2, s / 12), d:bar * 2, k:'pad', v:padV});
+      evs.push({t:t0, f:cfg.root * Math.pow(2, s / 12) * 1.004, d:bar * 2, k:'pad', v:padV * 0.7});
+    });
+    for(var bt = 0; bt < 4; bt++){
+      if(bt === 0 || bt === 2 || (section === 'chorus' && cfg.kick[bt]))
+        evs.push({t:t0 + bt * spb, f:cfg.root * Math.pow(2, chord[bt === 2 ? 1 : 0] / 12) / 2, d:spb * 0.9, k:'bass', v:1});
+    }
+    for(var kb = 0; kb < 4; kb++){
+      if(cfg.kick[kb] && section !== 'intro')
+        evs.push({t:t0 + kb * spb, f:0, d:0.12, k:'kick', v:section === 'chorus' ? 1 : 0.8});
+    }
+    for(var sh = 0; sh < 8; sh++){
+      evs.push({t:t0 + sh * eighth + (sh % 2 ? cfg.swing * eighth * 0.5 : 0), f:0, d:0.05,
+        k:'shk', v:(sh % 2 ? 0.6 : 1.0) * cfg.shk * (section === 'chorus' ? 1.2 : 1)});
+    }
+    if(section !== 'intro'){
+      var m = section === 'A' ? (Math.floor((b - 2) / 4) % 2 === 0 && b % 8 < 6 ? mA : vary(mA, 0.3)) : (section === 'B' ? mB : vary(mB, 0.25));
+      var oct = section === 'chorus' ? 1 : 0;
+      for(var s2 = 0; s2 < 8; s2++){
+        var d2 = m[(b % 2) * 8 + s2];
+        if(d2 < 0) continue;
+        evs.push({t:t0 + s2 * eighth + (s2 % 2 ? cfg.swing * eighth * 0.5 : 0), f:degF(d2, oct),
+          d:eighth * 0.92, k:'mel', v:section === 'chorus' ? 1.1 : 1});
+      }
+    }
+  }
+  evs.sort(function(a, b){ return a.t - b.t; });
+  return evs;
+}
+function makeNoiseBuf(c){
+  if(musicRun.noise) return musicRun.noise;
+  var len = Math.floor(c.sampleRate * 0.5), buf = c.createBuffer(1, len, c.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  musicRun.noise = buf; return buf;
+}
+function startMusic(seed, totalSec){
   if(!state.sound || state.music === false) return;
   var c = ac(); if(!c) return;
   stopMusic();
-  var mel = MELODIES[(seed || 0) % MELODIES.length];
-  var g = c.createGain(); g.gain.value = 0.055; g.connect(c.destination);
-  var bg = c.createGain(); bg.gain.value = 0.04; bg.connect(c.destination);
-  musicRun.on = true; musicRun.gain = g; musicRun.bass = bg; musicRun.step = 0;
-  musicRun.nextT = c.currentTime + 0.06;
-  var eighth = 60 / 112 / 2;
+  var cfg = SONG_MUSIC[((seed - 1) % SONG_MUSIC.length + SONG_MUSIC.length) % SONG_MUSIC.length];
+  var g = c.createGain(); g.gain.value = 0.9; g.connect(c.destination);
+  var evs = buildTrack(seed, cfg, totalSec || 30);
+  var noiseBuf = makeNoiseBuf(c);
+  musicRun.on = true; musicRun.gain = g; musicRun.evs = evs; musicRun.idx = 0;
+  musicRun.t0 = c.currentTime + 0.08;
+  function playEv(e, t){
+    try{
+      var o, og;
+      if(e.k === 'kick'){
+        o = c.createOscillator(); og = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(150, t);
+        o.frequency.exponentialRampToValueAtTime(45, t + 0.11);
+        og.gain.setValueAtTime(0.12 * e.v, t);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        o.connect(og); og.connect(g); o.start(t); o.stop(t + 0.14);
+      } else if(e.k === 'shk'){
+        var s = c.createBufferSource(); s.buffer = noiseBuf;
+        var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6000;
+        og = c.createGain();
+        og.gain.setValueAtTime(0.016 * e.v, t);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + e.d);
+        s.connect(hp); hp.connect(og); og.connect(g);
+        s.start(t, Math.random() * 0.4, e.d + 0.02);
+      } else {
+        o = c.createOscillator(); og = c.createGain();
+        o.type = e.k === 'mel' ? cfg.wave : (e.k === 'pad' ? 'sine' : 'triangle');
+        o.frequency.value = e.f;
+        var peak = (e.k === 'mel' ? 0.05 : (e.k === 'pad' ? 0.010 : 0.05)) * e.v;
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + (e.k === 'pad' ? 0.4 : 0.02));
+        og.gain.exponentialRampToValueAtTime(0.0001, t + e.d);
+        o.connect(og); og.connect(g);
+        o.start(t); o.stop(t + e.d + 0.03);
+      }
+    }catch(err){}
+  }
   (function sched(){
     if(!musicRun.on) return;
-    while(musicRun.nextT < c.currentTime + 0.18){
-      var st = musicRun.step, t = musicRun.nextT;
-      var n = mel.notes[st % mel.notes.length];
-      try{
-        var o = c.createOscillator(); o.type = 'triangle';
-        o.frequency.value = musicFreq(mel.root, n);
-        var oe = c.createGain();
-        oe.gain.setValueAtTime(0.0001, t);
-        oe.gain.exponentialRampToValueAtTime(0.9, t + 0.02);
-        oe.gain.exponentialRampToValueAtTime(0.0001, t + eighth * 0.95);
-        o.connect(oe); oe.connect(g);
-        o.start(t); o.stop(t + eighth);
-        if(st % 4 === 0){
-          var b = c.createOscillator(); b.type = 'sine';
-          b.frequency.value = musicFreq(mel.root, n) / 2;
-          var be = c.createGain();
-          be.gain.setValueAtTime(0.0001, t);
-          be.gain.exponentialRampToValueAtTime(1, t + 0.03);
-          be.gain.exponentialRampToValueAtTime(0.0001, t + eighth * 3.8);
-          b.connect(be); be.connect(bg);
-          b.start(t); b.stop(t + eighth * 4);
-        }
-      }catch(e){}
-      musicRun.step++; musicRun.nextT += eighth;
+    var ahead = c.currentTime + 0.25 - musicRun.t0;
+    while(musicRun.idx < evs.length && evs[musicRun.idx].t < ahead){
+      playEv(evs[musicRun.idx], musicRun.t0 + evs[musicRun.idx].t);
+      musicRun.idx++;
     }
-    musicRun.timer = setTimeout(sched, 40);
+    if(musicRun.idx < evs.length) musicRun.timer = setTimeout(sched, 60);
   })();
 }
 function stopMusic(){
   musicRun.on = false;
   if(musicRun.timer){ clearTimeout(musicRun.timer); musicRun.timer = null; }
   if(musicRun.gain){ try{ musicRun.gain.disconnect(); }catch(e){} musicRun.gain = null; }
-  if(musicRun.bass){ try{ musicRun.bass.disconnect(); }catch(e){} musicRun.bass = null; }
 }
 function musicLabel(){ return state.music === false ? '🎵 المزيكا: مكتومة' : '🎵 المزيكا: شغّالة'; }
 function wireMusicBtn(){
@@ -1862,7 +1968,10 @@ function wireMusicBtn(){
   mb.onclick = function(){
     state.music = (state.music === false); save();
     mb.textContent = musicLabel();
-    if(state.music){ if(songRun.on && songRun.cur) startMusic(parseInt(String(songRun.cur.id).slice(1), 10) || 0); }
+    if(state.music){ if(songRun.on && songRun.cur){
+      var ts = 0; songRun.cur.lines.forEach(function(l){ ts += (l.dur || 3) + 0.35; });
+      startMusic(parseInt(String(songRun.cur.id).slice(1), 10) || 0, ts);
+    } }
     else stopMusic();
   };
 }
