@@ -102,7 +102,7 @@ function toast(msg){
 }
 
 /* ---------- router ---------- */
-var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', games:'الألعاب', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'مين أكتر؟', addsub:'جمع وطرح',
+var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', games:'الألعاب', songs:'الأغاني', song:'هتفة', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'مين أكتر؟', addsub:'جمع وطرح',
   colors:'الألوان والأشكال', colorin:'لوّن صورة', pad:'ارسم بحرية', mix:'خلط الألوان', pattern:'الأنماط', sort:'صنّف ولاقي', world:'ألوان في الحياة', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
 var GRIDHEAD = {
   ar:{t:'الحروف', d:'دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.'},
@@ -128,6 +128,8 @@ function show(id, push){
   window.scrollTo(0,0);
   if(id === 'home') renderHome();
   if(id === 'games') renderGames();
+  if(id === 'songs') renderSongs();
+  if(id !== 'song') stopSong();
 }
 function back(){
   if(stack.length > 1){ stack.pop(); var prev = stack[stack.length-1]; show(prev, false); if(prev==='menu') renderMenu(); if(prev==='letters') renderLetters(); }
@@ -1034,7 +1036,8 @@ function init(){
     $('nameInput').value = state.name || '';
     stack = ['name']; show('name', false);
   };
-  if(state.name){ stack = ['home']; show('home', false); }
+  if(!SHOW_SONGS){ var st = document.querySelector('[data-go="songs"]'); if(st && st.parentNode) st.parentNode.removeChild(st); }
+  if(state.name){ stack = ['home']; show('home', false); restoreResume(); }
   else { show('name', false); }
 }
 document.addEventListener('DOMContentLoaded', init);
@@ -1424,4 +1427,124 @@ function renderGames(){
     grid.appendChild(b);
   });
   body.appendChild(grid);
-          }
+}
+
+/* ---------- songs corner: original chants ---------- */
+var SONGS = [
+  {id:'gm', t:'صباح الخير', d:'نسلّم على أصحابنا الحيوانات', icon:'🌞', lines:[
+    {w:'صَبَاحُ الخَيْرِ يَا أَسَدْ', img:'lion'},{w:'صَبَاحُ الخَيْرِ يَا بَطَّة', img:'duck'},
+    {w:'صَبَاحُ الخَيْرِ يَا قِطَّة', img:'cat'},{w:'صَبَاحُ الخَيْرِ يَا كَلْبْ', img:'dog'},
+    {w:'صَبَاحُ الخَيْرِ يَا حِصَانْ', img:'horse'},{w:'صَبَاحُ الخَيْرِ يَا جَمَلْ', img:'camel'},
+    {w:'صَبَاحُ الخَيْرِ يَا صَاحْبِي', img:'mascot'}]}
+];
+var songRun = {timer:null, beat:null, on:false, cur:null};
+function stopSong(){
+  songRun.on = false;
+  if(songRun.timer){ clearTimeout(songRun.timer); songRun.timer = null; }
+  if(songRun.beat){ clearInterval(songRun.beat); songRun.beat = null; }
+  var b = $('songPlay'); if(b) b.textContent = '▶ شغّل';
+}
+function renderSongs(){
+  var body = $('songsBody'); if(!body) return;
+  body.innerHTML = '';
+  var grid = el('div','tiles');
+  SONGS.forEach(function(sg){
+    var b = el('button','tile t-colors');
+    b.innerHTML = '<span class="ico">'+sg.icon+'</span><span class="tl">'+sg.t+'</span><span class="ts">'+sg.d+'</span>';
+    b.onclick = function(){ openSong(sg); };
+    grid.appendChild(b);
+  });
+  body.appendChild(grid);
+}
+function openSong(sg){
+  songRun.cur = sg; show('song'); $('hdrTitle').textContent = sg.t;
+  var d = $('songDots'); d.innerHTML = '';
+  sg.lines.forEach(function(){ var i = el('i',''); i.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#e9ecef;display:inline-block'; d.appendChild(i); });
+  setSongLine(sg, 0, false);
+  $('songPlay').onclick = function(){ if(songRun.on){ stopSong(); } else { playSong(sg); } };
+}
+function setSongLine(sg, i, speak){
+  var ln = sg.lines[i];
+  var w = $('songImgWrap'); w.innerHTML = '';
+  var im = el('img',''); im.src = IMG[ln.img]; im.style.cssText = 'max-height:220px;max-width:70%;border-radius:24px;animation:songbounce .65s ease-in-out infinite alternate';
+  w.appendChild(im);
+  $('songLine').textContent = ln.w;
+  var dots = $('songDots').children;
+  for(var k=0;k<dots.length;k++) dots[k].style.background = (k===i) ? '#ff8a3d' : (k<i ? '#ffc93c' : '#e9ecef');
+  if(speak) say('song_'+sg.id+'_'+i, ln.w, 'ar-EG');
+}
+function playSong(sg){
+  stopSong(); songRun.on = true; ac();
+  if(!document.getElementById('songCss')){ var st = document.createElement('style'); st.id='songCss'; st.textContent='@keyframes songbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-14px) scale(1.06)}}'; document.head.appendChild(st); }
+  $('songPlay').textContent = '⏹ وقّف';
+  var n = 0;
+  songRun.beat = setInterval(function(){
+    if(!songRun.on) return;
+    n++;
+    if(n % 2 === 1) tone(110, .16, 'sine', .22, 0); else tone(1800, .04, 'square', .035, 0);
+  }, 325);
+  var i = 0;
+  (function step(){
+    if(!songRun.on) return;
+    setSongLine(sg, i, true);
+    i++;
+    if(i >= sg.lines.length){
+      songRun.timer = setTimeout(function(){ stopSong(); sfxWin(); toast('برافو! خلّصنا الهتفة 🎉'); }, 2600);
+    } else songRun.timer = setTimeout(step, 2600);
+  })();
+}
+
+/* ---------- resume: reopen at the same screen and step ---------- */
+var SHOW_SONGS = false;
+var RUNS = {
+  words:  {run:function(){return wordsRun;}, render:'renderWordRound'},
+  count:  {run:function(){return countRun;}, render:'renderCountRound'},
+  cmp:    {run:function(){return cmpRun;}, render:'renderCmpRound'},
+  addsub: {run:function(){return asRun;}, render:'renderAddSubRound'},
+  mix:    {run:function(){return mixRun;}, render:'renderMixRound'},
+  pattern:{run:function(){return patRun;}, render:'renderPatternRound'},
+  sort:   {run:function(){return sortRun;}, render:'renderSortRound'},
+  world:  {run:function(){return worldRun;}, render:'renderWorldRound'},
+  sit:    {run:function(){return sitRun;}, render:'renderSit'},
+  sent:   {run:function(){return sentRun;}, render:'renderSent'}
+};
+var resumeOn = false;
+function curScreenId(){ var a = document.querySelector('.screen.active'); return a ? a.id.replace(/^s-/, '') : 'home'; }
+function snapResume(){
+  if(!resumeOn) return;
+  var id = curScreenId();
+  var r = {id:id, sub:curSub};
+  if(id === 'letter') r.lesson = {sub:lesson.sub, idx:lesson.idx, step:lesson.step};
+  if(RUNS[id]){ try{ r.run = JSON.parse(JSON.stringify(RUNS[id].run())); }catch(e){} }
+  state.resume = r; save();
+}
+function wrapForResume(name){
+  var f = window[name]; if(typeof f !== 'function') return;
+  window[name] = function(){ var out = f.apply(this, arguments); snapResume(); return out; };
+}
+['show','renderLessonStep','renderWordRound','renderCountRound','renderCmpRound','renderAddSubRound','renderMixRound','renderPatternRound','renderSortRound','renderWorldRound','renderSit','renderSent'].forEach(wrapForResume);
+function restoreResume(){
+  var r = state.resume;
+  resumeOn = true;
+  if(!r || !r.id || r.id === 'home' || r.id === 'name' || r.id === 'song' || r.id === 'songs' || r.id === 'game') return;
+  try{
+    if(r.sub) curSub = r.sub;
+    stack = ['home'];
+    if(r.id === 'menu'){ renderMenu(); show('menu'); return; }
+    if(r.id === 'letters'){ renderMenu(); stack.push('menu'); renderLetters(); show('letters'); return; }
+    if(r.id === 'letter' && r.lesson){
+      renderMenu(); stack.push('menu'); renderLetters(); stack.push('letters');
+      lesson.sub = r.lesson.sub; lesson.idx = r.lesson.idx; lesson.step = r.lesson.step;
+      show('letter'); renderLessonStep(); return;
+    }
+    if(RUNS[r.id] && r.run){
+      var run = RUNS[r.id].run();
+      for(var k in r.run){ run[k] = r.run[k]; }
+      if(r.id === 'words'){ $('hdrTitle').textContent = run.set === 'en' ? 'Listen & pick' : 'الكلمات'; }
+      show(r.id); window[RUNS[r.id].render](); return;
+    }
+    if(r.id === 'colors'){ renderColors(); show('colors'); return; }
+    if(r.id === 'colorin'){ renderColorin(); show('colorin'); return; }
+    if(r.id === 'pad'){ renderPad(); show('pad'); return; }
+  }catch(e){ stack = ['home']; show('home', false); }
+                                       }
