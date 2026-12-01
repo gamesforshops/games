@@ -102,7 +102,7 @@ function toast(msg){
 }
 
 /* ---------- router ---------- */
-var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ',
+var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'مين أكتر؟', addsub:'جمع وطرح',
   colors:'الألوان والأشكال', colorin:'لوّن صورة', pad:'ارسم بحرية', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
 var GRIDHEAD = {
   ar:{t:'الحروف', d:'دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.'},
@@ -155,9 +155,9 @@ function markDay(){
 function renderHome(){
   $('homeName').textContent = state.name || 'صاحبي';
   $('homeStars').textContent = arNum(totalStars());
-  $('tAr').textContent = arNum(itemsDone('ar')) + ' من ' + arNum(6) + ' حروف';
-  $('tMath').textContent = arNum(itemsDone('math')) + ' من ' + arNum(5) + ' أرقام';
-  $('tEn').textContent = arNum(itemsDone('en')) + ' من ' + arNum(4) + ' حروف';
+  $('tAr').textContent = arNum(itemsDone('ar')) + ' من ' + arNum(SUBJECTS.ar.items.length) + ' حرف';
+  $('tMath').textContent = arNum(itemsDone('math')) + ' من ' + arNum(SUBJECTS.math.items.length) + ' رقم';
+  $('tEn').textContent = arNum(itemsDone('en')) + ' من ' + arNum(SUBJECTS.en.items.length) + ' حرف';
   $('tGame').textContent = 'أحسن نتيجة: ' + arNum(state.gameBest);
   var canCert = itemsDone('ar') >= 3;
   $('tCert').textContent = canCert ? 'مفتوحة' : 'خلّص ' + arNum(3) + ' حروف';
@@ -168,12 +168,14 @@ var MENUS = {
   ar:{title:'العربية', sub:'حروف، كلمات، مواقف، وجُمل بسيطة.', items:[
     {t:'الحروف', d:'٦ حروف: صوت، صورة، كتابة، اختبار', go:'letters', icon:'أ ب', cls:'t-letters'},
     {t:'الكلمات', d:'تسمع الكلمة وتختار الصورة', go:'words', icon:'🎧', cls:'t-words'},
-    {t:'المواقف', d:'٤ مواقف يومية وتصرفات حلوة', go:'sit', icon:'🤝', cls:'t-sit'},
+    {t:'المواقف', d:'١٠٠ موقف يومي وتصرفات حلوة', go:'sit', icon:'🤝', cls:'t-sit'},
     {t:'جُمل بسيطة', d:'كلمات وجُمل وفهم بسيط', go:'sent', icon:'💬', cls:'t-sent'}
   ]},
-  math:{title:'الحساب', sub:'أرقام من ١ لـ ٥، عدّ، واختيار الرقم الصح.', items:[
-    {t:'الأرقام', d:'٥ أرقام: شكل، عدّ، كتابة، اختبار', go:'letters', icon:'١ ٢', cls:'t-words'},
-    {t:'العدّ', d:'عدّ الحاجات واختار الرقم', go:'count', icon:'🔢', cls:'t-sent'}
+  math:{title:'الحساب', sub:'أرقام من ١ لـ ٢٠، عدّ، مقارنة، وجمع وطرح بالصور.', items:[
+    {t:'الأرقام', d:'٢٠ رقم: شكل، عدّ، كتابة، اختبار', go:'letters', icon:'١ ٢', cls:'t-words'},
+    {t:'العدّ', d:'عدّ الحاجات واختار الرقم', go:'count', icon:'🔢', cls:'t-sent'},
+    {t:'مين أكتر؟', d:'قارن بين مجموعتين واختار الأكتر', go:'cmp', icon:'⚖️', cls:'t-sent'},
+    {t:'جمع وطرح', d:'اجمع واطرح بالصور والإيموجي', go:'addsub', icon:'➕', cls:'t-sent'}
   ]},
   en:{title:'English', sub:'Letters A to D with words and sounds.', items:[
     {t:'Letters', d:'A B C D: sound, word, tracing, quiz', go:'letters', icon:'A B', cls:'t-colors'},
@@ -205,6 +207,8 @@ function openMenuTarget(target){
   if(target === 'letters'){ renderLetters(); show('letters'); }
   else if(target === 'words'){ startWords(curSub === 'en' ? 'en' : 'ar'); }
   else if(target === 'count'){ startCount(); }
+  else if(target === 'cmp'){ startCmp(); }
+  else if(target === 'addsub'){ startAddSub(); }
   else if(target === 'sit'){ startSit(); }
   else if(target === 'sent'){ startSent(); }
   else if(target === 'colors'){ renderColors(); show('colors'); }
@@ -294,7 +298,7 @@ function stepLearn(box, it, sub){
   box.appendChild(hint);
   if(lesson.sub === 'math'){
     var row = el('div','', '');
-    row.style.cssText = 'display:flex;gap:8px;justify-content:center;font-size:38px;margin:6px 0 10px';
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:34px;margin:6px 0 10px';
     for(var i=0;i<it.count;i++){ row.appendChild(el('span','',it.emoji)); }
     box.appendChild(row);
   }
@@ -423,7 +427,7 @@ function stepCountQ(box, it, sub){
   var q = el('h2','','كام واحدة فيهم؟'); q.style.textAlign='center';
   box.appendChild(q);
   var row = el('div','');
-  row.style.cssText = 'display:flex;gap:10px;justify-content:center;font-size:46px;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:18px;margin:10px 0 14px';
+  row.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:40px;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:18px;margin:10px 0 14px';
   for(var i=0;i<it.count;i++) row.appendChild(el('span','',it.emoji));
   box.appendChild(row);
   var others = shuffle(SUBJECTS.math.items.filter(function(x){ return x.id !== it.id; })).slice(0,2);
@@ -1022,3 +1026,115 @@ function init(){
   else { show('name', false); }
 }
 document.addEventListener('DOMContentLoaded', init);
+
+
+/* ---------- compare: which group has more ---------- */
+var CMP_EMOJIS = ['🍎','🍌','⭐','🐟','🎈','🍇','🐥','🍊','🚗','🌹'];
+var cmpRun = {idx:0, rounds:10, correct:0, a:0, b:0, em:'🍎'};
+function startCmp(){
+  cmpRun.idx = 0; cmpRun.correct = 0;
+  show('cmp'); renderCmpRound();
+}
+function renderCmpRound(){
+  var a = 1 + Math.floor(Math.random()*10);
+  var b = 1 + Math.floor(Math.random()*10);
+  while(b === a){ b = 1 + Math.floor(Math.random()*10); }
+  cmpRun.a = a; cmpRun.b = b;
+  cmpRun.em = CMP_EMOJIS[Math.floor(Math.random()*CMP_EMOJIS.length)];
+  $('cmpProg').textContent = arNum(cmpRun.idx+1) + ' من ' + arNum(cmpRun.rounds);
+  $('cmpFb').textContent = '';
+  var box = $('cmpGroups'); box.innerHTML = '';
+  var groups = shuffle([{n:a},{n:b}]);
+  var answered = false;
+  var hi = Math.max(a,b), lo = Math.min(a,b);
+  groups.forEach(function(g){
+    var card = el('button','opt','');
+    card.style.cssText = 'flex:1;max-width:46%;min-height:150px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:28px;padding:12px;line-height:1.1';
+    for(var i=0;i<g.n;i++) card.appendChild(el('span','',cmpRun.em));
+    card.onclick = function(){
+      if(answered) return;
+      if(g.n === hi){
+        answered = true; card.classList.add('good'); sfxGood(); cmpRun.correct++;
+        $('cmpFb').textContent = 'صح! ' + arNum(hi) + ' أكتر من ' + arNum(lo);
+        setTimeout(function(){
+          cmpRun.idx++;
+          if(cmpRun.idx >= cmpRun.rounds){ sfxWin(); toast('برافو! خلّصت المقارنة 🎉'); show('menu', false); renderMenu(); }
+          else renderCmpRound();
+        }, 1100);
+      } else {
+        card.classList.add('bad'); sfxBad(); say('ui_try','جرّب تاني','ar-EG');
+        setTimeout(function(){ card.classList.remove('bad'); }, 600);
+      }
+    };
+    box.appendChild(card);
+  });
+  say('ui_cmp', 'فين الأكتر؟', 'ar-EG');
+}
+
+/* ---------- add & subtract with pictures ---------- */
+var asRun = {idx:0, rounds:10, correct:0, ans:0, add:true, a:0, b:0};
+function mathItemByCount(n){
+  var it = SUBJECTS.math.items;
+  for(var i=0;i<it.length;i++) if(it[i].count === n) return it[i];
+  return null;
+}
+function startAddSub(){
+  asRun.idx = 0; asRun.correct = 0;
+  show('addsub'); renderAddSubRound();
+}
+function renderAddSubRound(){
+  var add = (asRun.idx % 2 === 0);
+  var a, b, ans;
+  if(add){ a = 1 + Math.floor(Math.random()*8); b = 1 + Math.floor(Math.random()*(10-a)); ans = a + b; }
+  else { a = 3 + Math.floor(Math.random()*8); b = 1 + Math.floor(Math.random()*(a-1)); ans = a - b; }
+  asRun.ans = ans; asRun.add = add; asRun.a = a; asRun.b = b;
+  $('asProg').textContent = arNum(asRun.idx+1) + ' من ' + arNum(asRun.rounds);
+  $('asFb').textContent = '';
+  $('asQ').textContent = add ? 'كام المجموع؟ ➕' : 'كام فاضل؟ ➖';
+  var em = CMP_EMOJIS[Math.floor(Math.random()*CMP_EMOJIS.length)];
+  var box = $('asItems'); box.innerHTML = '';
+  var i, x;
+  if(add){
+    for(i=0;i<a;i++) box.appendChild(el('span','',em));
+    x = el('span','','➕'); x.style.fontSize = '26px'; box.appendChild(x);
+    for(i=0;i<b;i++) box.appendChild(el('span','',em));
+  } else {
+    for(i=0;i<a;i++){
+      x = el('span','',em);
+      if(i >= a-b){ x.style.cssText = 'opacity:.3;text-decoration:line-through'; }
+      box.appendChild(x);
+    }
+  }
+  var seen = {}; seen[ans] = true;
+  while(Object.keys(seen).length < 3){
+    var d = ans + (Math.floor(Math.random()*5)-2);
+    if(d >= 1 && d <= 20) seen[d] = true;
+  }
+  var nums = shuffle(Object.keys(seen).map(Number));
+  var grid = $('asOpts'); grid.innerHTML = '';
+  var answered = false;
+  nums.forEach(function(n){
+    var itm = mathItemByCount(n);
+    var btn = el('button','opt', itm ? itm.glyph : (''+n));
+    btn.onclick = function(){
+      if(answered) return;
+      if(n === asRun.ans){
+        answered = true; btn.classList.add('good'); sfxGood(); asRun.correct++;
+        $('asFb').textContent = asRun.add
+          ? ('صح! ' + arNum(asRun.a) + ' زائد ' + arNum(asRun.b) + ' يساوي ' + arNum(asRun.ans))
+          : ('صح! ' + arNum(asRun.a) + ' ناقص ' + arNum(asRun.b) + ' يساوي ' + arNum(asRun.ans));
+        setTimeout(function(){
+          asRun.idx++;
+          if(asRun.idx >= asRun.rounds){ sfxWin(); toast('برافو! خلّصت الجمع والطرح 🎉'); show('menu', false); renderMenu(); }
+          else renderAddSubRound();
+        }, 1400);
+      } else {
+        btn.classList.add('bad'); sfxBad(); say('ui_try','جرّب تاني','ar-EG');
+        setTimeout(function(){ btn.classList.remove('bad'); }, 600);
+      }
+    };
+    grid.appendChild(btn);
+  });
+  if(add) say('ui_addq', 'كام المجموع؟', 'ar-EG');
+  else say('ui_subq', 'كام فاضل؟', 'ar-EG');
+  }
