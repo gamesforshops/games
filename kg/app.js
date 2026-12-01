@@ -117,7 +117,15 @@ function speakSeq(list, lang, gap){
 var actx = null;
 function ac(){
   if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx=null; } }
+  if(actx && actx.state === 'suspended'){ try{ actx.resume(); }catch(e){} }
   return actx;
+}
+// mobile browsers (Android Chrome/Brave, in-app webviews) keep AudioContext
+// suspended until a real user gesture: resume it on every tap, anywhere
+if(typeof document !== 'undefined'){
+  var unlock = function(){ if(actx && actx.state === 'suspended'){ try{ actx.resume(); }catch(e){} } };
+  document.addEventListener('touchend', unlock, {passive:true});
+  document.addEventListener('click', unlock);
 }
 function tone(freq, dur, type, vol, delay){
   if(!state.sound) return;
@@ -1069,6 +1077,13 @@ function renderParent(){
   $('pStars').textContent = arNum(totalStars());
   $('pDays').textContent = arNum(Math.max(1, state.days.length));
   if($('pAlbum')) $('pAlbum').textContent = arNum(albumCount());
+  if($('pDiag')){
+    var swOn = ('serviceWorker' in navigator);
+    var swCtl = swOn && navigator.serviceWorker.controller ? 'شغّالة' : (swOn ? 'لسه بتتسجّل' : 'مش مدعومة');
+    var audioOk = !!(window.AudioContext || window.webkitAudioContext);
+    var storeOk = true; try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); }catch(e){ storeOk = false; }
+    $('pDiag').textContent = 'فحص الجهاز: إصدار ' + arNum(APP_VERSION) + ' · خدمة الخلفية: ' + swCtl + ' · الصوت: ' + (audioOk ? 'مدعوم' : 'غير مدعوم') + ' · الحفظ: ' + (storeOk ? 'شغّال' : 'مقفول');
+  }
   if($('pStreak')) $('pStreak').textContent = arNum(state.album && state.album.streak || 0);
 }
 
@@ -1793,7 +1808,14 @@ function setSongLine(sg, i, speak){
   for(var k=0;k<dots.length;k++) dots[k].style.background = (k===i) ? '#ff8a3d' : (k<i ? '#ffc93c' : '#e9ecef');
 }
 function playSong(sg){
-  stopSong(); songRun.on = true; ac();
+  stopSong(); songRun.on = true;
+  var c0 = ac(); if(c0 && c0.state === 'suspended'){ try{ c0.resume(); }catch(e){} }
+  setTimeout(function(){
+    var c2 = (typeof actx !== 'undefined') ? actx : null;
+    if(songRun.on && state.sound && state.music !== false && c2 && c2.state !== 'running'){
+      toast('لو المزيكا مش شغّالة، دوس على الشاشة مرة كمان 🎵');
+    }
+  }, 1200);
   if(!document.getElementById('songCss')){ var st = document.createElement('style'); st.id='songCss'; st.textContent='@keyframes songbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.03)}}'; document.head.appendChild(st); }
   $('songPlay').textContent = '⏹ وقّف';
   var seed = parseInt(String(sg.id).slice(1), 10) || 0;
@@ -1829,7 +1851,7 @@ function playSong(sg){
         try{
           var a = new Audio(src);
           songRun.audio = a;
-          var p = a.play(); if(p && p.catch) p.catch(function(){});
+          var p = a.play(); if(p && p.catch) p.catch(function(){ try{ speakText(ln.w, 'ar-EG'); }catch(e2){} });
           if(li === sg.lines.length - 1){
             songRun.echo = [];
             [280, 520].forEach(function(ms, ei){
@@ -1965,12 +1987,20 @@ function makeNoiseBuf(c){
 function startMusic(seed, cfg, bpm, slots){
   if(!state.sound || state.music === false) return null;
   var c = ac(); if(!c) return null;
+  if(c.state === 'suspended'){ try{ c.resume(); }catch(e){} }
   stopMusic();
   var tr = buildTrack(seed, cfg, bpm, slots);
   var g = c.createGain(); g.gain.value = 0.9; g.connect(c.destination);
   var noiseBuf = makeNoiseBuf(c);
   musicRun.on = true; musicRun.gain = g; musicRun.evs = tr.evs; musicRun.idx = 0;
   musicRun.t0 = c.currentTime + 0.08;
+  if(c.state !== 'running'){
+    // context still unlocking: re-anchor t0 when it starts running so nothing is skipped
+    c.resume().then(function(){
+      if(musicRun.on && musicRun.gain === g){ musicRun.t0 = c.currentTime + 0.08; musicRun.idx = 0; }
+    }).catch(function(){});
+  }
+  updateMusicBtn();
   function playEv(e, t){
     try{
       var o, og;
@@ -2018,8 +2048,20 @@ function stopMusic(){
   musicRun.on = false;
   if(musicRun.timer){ clearTimeout(musicRun.timer); musicRun.timer = null; }
   if(musicRun.gain){ try{ musicRun.gain.disconnect(); }catch(e){} musicRun.gain = null; }
+  updateMusicBtn();
+}
+function updateMusicBtn(){
+  var mb = $('songMusic'); if(!mb) return;
+  var base = musicLabel();
+  if(state.music !== false){
+    var c = (typeof actx !== 'undefined') ? actx : null;
+    if(musicRun.on && c && c.state === 'running') mb.innerHTML = '🎵 المزيكا: شغّالة <span style="color:#2ea44f">●</span>';
+    else if(musicRun.on) mb.textContent = '🎵 المزيكا: بتجهّز…';
+    else mb.textContent = base;
+  } else mb.textContent = base;
 }
 function musicLabel(){ return state.music === false ? '🎵 المزيكا: مكتومة' : '🎵 المزيكا: شغّالة'; }
+setInterval(updateMusicBtn, 1500);
 function wireMusicBtn(){
   var mb = $('songMusic'); if(!mb) return;
   mb.textContent = musicLabel();
@@ -2060,7 +2102,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 36;
+var APP_VERSION = 37;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2110,13 +2152,17 @@ function todayKey(){
   return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
 }
 function getMission(){
+  try{
   if(!state.mission || state.mission.date !== todayKey()){
     state.mission = {date: todayKey(), parts: {lesson:false, words:false, sit:false}};
     save();
   }
   return state.mission;
+
+  }catch(e){}
 }
 function missionDone(part){
+  try{
   var m = getMission();
   if(m.parts[part]) return;
   m.parts[part] = true; save();
@@ -2127,6 +2173,8 @@ function missionDone(part){
     awardSticker();
   }
   if($('missionList')) renderMission();
+
+  }catch(e){}
 }
 function stickerFor(dateKeyStr){
   if(!state.album) state.album = {days:{}, streak:0};
@@ -2136,6 +2184,7 @@ function stickerFor(dateKeyStr){
   return seed % STICKERS.length;
 }
 function awardSticker(){
+  try{
   if(!state.album) state.album = {days:{}, streak:0};
   var tk = todayKey();
   if(state.album.days[tk] !== undefined) return;
@@ -2148,9 +2197,12 @@ function awardSticker(){
   var st = STICKERS[idx];
   sfxWin(); say('ui_hero');
   toast('مبروك! ملصق جديد: ' + st.e + ' ' + st.n + ' 🎁');
+
+  }catch(e){}
 }
 function albumCount(){ return state.album && state.album.days ? Object.keys(state.album.days).length : 0; }
 function renderMission(){
+  try{
   var m = getMission();
   var list = $('missionList'); if(!list) return;
   list.innerHTML = '';
@@ -2182,8 +2234,11 @@ function renderMission(){
     $('missionStreak').textContent = s > 1 ? '· ' + arNum(s) + ' أيام ورا بعض 🔥' : '';
   }
   if($('albumCount')) $('albumCount').textContent = arNum(albumCount());
+
+  }catch(e){}
 }
 function renderAlbum(){
+  try{
   var g = $('albumGrid'); if(!g) return;
   g.innerHTML = '';
   var ownedDates = state.album && state.album.days ? state.album.days : {};
@@ -2200,6 +2255,8 @@ function renderAlbum(){
   var s = state.album && state.album.streak || 0;
   $('albumSub').textContent = 'ألبوم ' + (state.name || 'صاحبي') + ': ' + arNum(albumCount()) + ' ملصق' +
     (s > 0 ? ' · ' + arNum(s) + (s > 1 ? ' أيام ورا بعض 🔥' : ' يوم 🔥') : '');
+
+  }catch(e){}
 }
 
 function curScreenId(){ var a = document.querySelector('.screen.active'); return a ? a.id.replace(/^s-/, '') : 'home'; }
