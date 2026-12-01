@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>روضتي — تحديث</title>
+<style>body{font-family:sans-serif;background:#fff8e7;text-align:center;padding-top:30vh;color:#5b4636}</style>
+</head>
+<body>
+<h2>بنحدّث روضتي… ⏳</h2>
+<script>
+(async function(){
+  try{
+    if('serviceWorker' in navigator){
+      const rs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(rs.map(function(r){ return r.unregister(); }));
+    }
+  }catch(e){}
+  try{
+    if(window.caches){
+      const ks = await caches.keys();
+      await Promise.all(ks.map(function(k){ return caches.delete(k); }));
+    }
+  }catch(e){}
+  location.replace('index.html?fresh=' + Date.now());
+})();
+</script>
+</body>
+</html>
