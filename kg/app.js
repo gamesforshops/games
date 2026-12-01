@@ -1475,7 +1475,7 @@ function openSong(sg){
 function setSongLine(sg, i, speak){
   var ln = sg.lines[i];
   var w = $('songImgWrap'); w.innerHTML = '';
-  var im = el('img',''); im.src = ln.src || IMG[ln.img];
+  var im = el('img',''); im.src = (window.SONG_IMG && SONG_IMG[ln.img]) || IMG[ln.img];
   im.style.cssText = 'max-height:306px;max-width:96%;border-radius:22px;box-shadow:0 10px 22px rgba(150,100,40,.18);animation:songbounce 1.3s ease-in-out infinite alternate';
   w.appendChild(im);
   $('songLine').textContent = ln.w;
