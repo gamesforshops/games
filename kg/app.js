@@ -2269,7 +2269,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 49;
+var APP_VERSION = 50;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2920,7 +2920,7 @@ window.kgSoundTest = kgSoundTest;
   var cv, px;
   function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
   function loadScript(src, ok, bad){
-    var s = document.createElement('script'); s.src = src + '?v=49'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = src + '?v=50'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
   }
   function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
   function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
