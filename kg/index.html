@@ -275,8 +275,8 @@ h2{font-size:22px;font-weight:800}
   </section>
 
   <section id="s-letters" class="screen">
-    <h2>الحروف</h2>
-    <p class="sub">دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.</p>
+    <h2 id="lettersTitle">الحروف</h2>
+    <p class="sub" id="lettersSub">دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.</p>
     <div class="lgrid" id="lettersGrid"></div>
   </section>
 
@@ -606,6 +606,11 @@ function toast(msg){
 /* ---------- router ---------- */
 var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ',
   colors:'الألوان والأشكال', colorin:'لوّن التوك توك', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
+var GRIDHEAD = {
+  ar:{t:'الحروف', d:'دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.'},
+  math:{t:'الأرقام', d:'دوس على أي رقم: تسمع اسمه، تشوف العدد، تكتبه بصباعك، وبعدين اختبار صغير.'},
+  en:{t:'Letters', d:'Tap any letter: hear it, see a word and picture, trace it with your finger, then a quick quiz.'}
+};
 var stack = ['name'];
 
 function show(id, push){
@@ -614,6 +619,7 @@ function show(id, push){
   var s = $('s-'+id); if(s) s.classList.add('active');
   if(push !== false){ if(stack[stack.length-1] !== id) stack.push(id); }
   $('hdrTitle').textContent = TITLES[id] || '';
+  if(id === 'letters'){ $('hdrTitle').textContent = (GRIDHEAD[curSub] || GRIDHEAD.ar).t; }
   $('hdrBack').classList.toggle('on', id !== 'name' && id !== 'home');
   window.scrollTo(0,0);
   if(id === 'home') renderHome();
@@ -704,7 +710,10 @@ function openMenuTarget(target){
 function renderLetters(){
   var sub = SUBJECTS[curSub];
   var g = $('lettersGrid'); g.innerHTML = '';
-  $('hdrTitle').textContent = sub.title;
+  var hd = GRIDHEAD[curSub] || GRIDHEAD.ar;
+  $('hdrTitle').textContent = hd.t;
+  if($('lettersTitle')) $('lettersTitle').textContent = hd.t;
+  if($('lettersSub')) $('lettersSub').textContent = hd.d;
   sub.items.forEach(function(it, i){
     var done = stepsDone(curSub, it.id) >= stepCount(curSub);
     var c = el('button','lcard'+(done?' done':''));
@@ -1415,4 +1424,4 @@ document.addEventListener('DOMContentLoaded', init);
 
 </script>
 </body>
-</html>
+  </html>
