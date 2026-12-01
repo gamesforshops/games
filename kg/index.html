@@ -467,80 +467,119 @@ h2{font-size:22px;font-weight:800}
     <div class="stat"><span>النجوم</span><b id="pStars">٠</b></div>
     <div class="stat"><span>أيام اللعب</span><b id="pDays">١</b></div>
     <div class="note">
-      <b>اللي في النسخة الأولى:</b> ٦ حروف (أ ب ت ث ج ح) بالصوت والكتابة والاختبار، ٦ كلمات بالصور،
-      ٤ مواقف اجتماعية، جُمل بسيطة، الألوان والأشكال، لوحة تلوين، لعبة، وشهادة.
+      <b>اللي جاهز دلوقتي:</b> ٢٨ حرف عربي بالصوت والكتابة والاختبار، أكثر من ٢٠٠ كلمة بالصور،
+      حروف إنجليزي A–D، أرقام من ١ لـ ٢٠ مع العدّ والمقارنة والجمع والطرح، الألوان والأشكال،
+      خلط الألوان والأنماط والتصنيف، ١٠٠ موقف اجتماعي، جُمل بسيطة، ١١ لعبة، تلوين ورسم، وشهادة.
       <br><br>
-      <b>اللي لسه:</b> باقي الحروف (٢٨)، الأرقام والحساب، قصص وأناشيد، مستويات أصعب، وتقارير أسبوعية لولي الأمر.
+      <b>اللي لسه:</b> الأغاني (مستنية موافقتك)، وحروف إنجليزي بعد D، ومستويات أصعب للحساب.
       <br><br>
-      <b>ملاحظات:</b> الصوت بيستخدم قارئ النصوص الموجود في الموبايل، فجودة النطق بتختلف من جهاز لجهاز.
-      التقدّم محفوظ على الجهاز ده بس، ولو مسحت بيانات المتصفح هيتمسح.
+      <b>ملاحظات:</b> التطبيق بيشتغل من غير نت بعد أول فتحة، والتقدّم محفوظ على الجهاز ده بس.
+      لو مسحت بيانات المتصفح هيتمسح التقدّم. مفيش حسابات ومفيش إعلانات ومفيش أي بيانات بتترفع.
     </div>
     <div class="row" style="margin-top:12px">
       <button class="btn ghost sm" id="pReset">مسح التقدّم</button>
       <button class="btn ghost sm" id="pNameBtn">تغيير الاسم</button>
     </div>
+    <h3 style="margin:22px 0 6px">أوراق عمل للطباعة</h3>
+    <p class="sub">اختار حرف أو رقم، اطلع ورقة فيها الحرف رمادي للتتبّع + كلمات وصور. اطبعها أو احفظها صورة.</p>
+    <div class="row">
+      <select id="wsPick" class="name-input" style="flex:2;text-align:right"></select>
+      <button class="btn sm" id="wsMake" style="flex:1">اعمل ورقة</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" id="wsSave" disabled>احفظ صورة</button>
+      <button class="btn ghost sm" id="wsPrint" disabled>اطبع</button>
+    </div>
+    <div class="cert-wrap" style="margin-top:12px"><canvas id="wsCanvas" width="1240" height="1754" style="width:100%;height:auto;border-radius:18px;box-shadow:var(--shadow);background:#fff"></canvas></div>
+
+    <h3 style="margin:22px 0 6px">صوت الطفل</h3>
+    <p class="sub">التسجيل بيتم على الجهاز بس ومش بيترفع على أي مكان. لازم ولي الأمر يفتح القفل الأول.</p>
+    <div id="micLock">
+      <p class="sub" id="micQLabel" style="font-weight:800;font-size:18px">—</p>
+      <div class="row">
+        <input class="name-input" id="micAns" inputmode="numeric" placeholder="الإجابة" style="flex:1">
+        <button class="btn sm" id="micUnlock" style="flex:1">فتح</button>
+      </div>
+      <p class="foot" id="micLockMsg"></p>
+    </div>
+    <div id="micBox" style="display:none">
+      <div class="row">
+        <button class="btn sm" id="micRec">سجّل</button>
+        <button class="btn ghost sm" id="micStop" disabled>وقّف</button>
+      </div>
+      <p class="foot" id="micState">جاهز</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost sm" id="micPlay" disabled>اسمع</button>
+        <button class="btn ghost sm" id="micShare" disabled>شارك</button>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="micDel" disabled>امسح التسجيل</button></div>
+    </div>
+
+    <h3 style="margin:22px 0 6px">ملخص التقدّم</h3>
+    <p class="sub">مفيش أي حاجة بتتبعت لوحدها. لو عايز تشارك ملخص، دوس الزرار.</p>
+    <button class="btn ghost sm" id="sumShare">شارك ملخص التقدّم</button>
   </section>
 
   </main>
   <div class="toast" id="toast"></div>
-  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 20</div>
+  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 21</div>
 </div>
 
-<script src="data.js?v=20"></script>
-<script src="50_drawings.js?v=20"></script>
-<script src="audio1.js?v=20"></script>
-<script src="audio2.js?v=20"></script>
-<script src="audio3.js?v=20"></script>
-<script src="audio4.js?v=20"></script>
-<script src="audio5.js?v=20"></script>
-<script src="audio6.js?v=20"></script>
-<script src="audio7.js?v=20"></script>
-<script src="audio8.js?v=20"></script>
-<script src="audio9.js?v=20"></script>
-<script src="audio10.js?v=20"></script>
-<script src="audio11.js?v=20"></script>
-<script src="audio12.js?v=20"></script>
-<script src="audio13.js?v=20"></script>
-<script src="audio14.js?v=20"></script>
-<script src="audio15.js?v=20"></script>
-<script src="audio16.js?v=20"></script>
-<script src="audio17.js?v=20"></script>
-<script src="audio18.js?v=20"></script>
-<script src="audio19.js?v=20"></script>
-<script src="audio20.js?v=20"></script>
-<script src="audio21.js?v=20"></script>
-<script src="audio22.js?v=20"></script>
-<script src="audio23.js?v=20"></script>
-<script src="audio24.js?v=20"></script>
-<script src="audio25.js?v=20"></script>
-<script src="audio26.js?v=20"></script>
-<script src="audio27.js?v=20"></script>
-<script src="audio28.js?v=20"></script>
-<script src="audio29.js?v=20"></script>
-<script src="audio30.js?v=20"></script>
-<script src="audio31.js?v=20"></script>
-<script src="audio32.js?v=20"></script>
-<script src="audio33.js?v=20"></script>
-<script src="audio34.js?v=20"></script>
-<script src="audio35.js?v=20"></script>
-<script src="audio36.js?v=20"></script>
-<script src="audio37.js?v=20"></script>
-<script src="audio38.js?v=20"></script>
-<script src="audio39.js?v=20"></script>
-<script src="audio40.js?v=20"></script>
-<script src="audio41.js?v=20"></script>
-<script src="audio42.js?v=20"></script>
-<script src="audio43.js?v=20"></script>
-<script src="audio44.js?v=20"></script>
-<script src="audio45.js?v=20"></script>
-<script src="audio46.js?v=20"></script>
-<script src="audio47.js?v=20"></script>
-<script src="audio64.js?v=20"></script>
-<script src="audio65.js?v=20"></script>
-<script src="audio66.js?v=20"></script>
-<script src="audio67.js?v=20"></script>
-<script src="audio68.js?v=20"></script>
-<script src="audio69.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="50_drawings.js?v=21"></script>
+<script src="audio1.js?v=21"></script>
+<script src="audio2.js?v=21"></script>
+<script src="audio3.js?v=21"></script>
+<script src="audio4.js?v=21"></script>
+<script src="audio5.js?v=21"></script>
+<script src="audio6.js?v=21"></script>
+<script src="audio7.js?v=21"></script>
+<script src="audio8.js?v=21"></script>
+<script src="audio9.js?v=21"></script>
+<script src="audio10.js?v=21"></script>
+<script src="audio11.js?v=21"></script>
+<script src="audio12.js?v=21"></script>
+<script src="audio13.js?v=21"></script>
+<script src="audio14.js?v=21"></script>
+<script src="audio15.js?v=21"></script>
+<script src="audio16.js?v=21"></script>
+<script src="audio17.js?v=21"></script>
+<script src="audio18.js?v=21"></script>
+<script src="audio19.js?v=21"></script>
+<script src="audio20.js?v=21"></script>
+<script src="audio21.js?v=21"></script>
+<script src="audio22.js?v=21"></script>
+<script src="audio23.js?v=21"></script>
+<script src="audio24.js?v=21"></script>
+<script src="audio25.js?v=21"></script>
+<script src="audio26.js?v=21"></script>
+<script src="audio27.js?v=21"></script>
+<script src="audio28.js?v=21"></script>
+<script src="audio29.js?v=21"></script>
+<script src="audio30.js?v=21"></script>
+<script src="audio31.js?v=21"></script>
+<script src="audio32.js?v=21"></script>
+<script src="audio33.js?v=21"></script>
+<script src="audio34.js?v=21"></script>
+<script src="audio35.js?v=21"></script>
+<script src="audio36.js?v=21"></script>
+<script src="audio37.js?v=21"></script>
+<script src="audio38.js?v=21"></script>
+<script src="audio39.js?v=21"></script>
+<script src="audio40.js?v=21"></script>
+<script src="audio41.js?v=21"></script>
+<script src="audio42.js?v=21"></script>
+<script src="audio43.js?v=21"></script>
+<script src="audio44.js?v=21"></script>
+<script src="audio45.js?v=21"></script>
+<script src="audio46.js?v=21"></script>
+<script src="audio47.js?v=21"></script>
+<script src="audio64.js?v=21"></script>
+<script src="audio65.js?v=21"></script>
+<script src="audio66.js?v=21"></script>
+<script src="audio67.js?v=21"></script>
+<script src="audio68.js?v=21"></script>
+<script src="audio69.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
