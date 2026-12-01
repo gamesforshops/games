@@ -1023,6 +1023,8 @@ function init(){
         else if(g === 'cert'){ renderCert(); show('cert'); }
         else if(g === 'parent'){ renderParent(); show('parent'); }
         else show(g);
+        var a = b.getAttribute('data-anchor');
+        if(a){ var t = document.getElementById(a); if(t){ setTimeout(function(){ try{ t.scrollIntoView({block:'start'}); }catch(e){} }, 120); } }
       };
     })(navs[i]);
   }
@@ -1516,7 +1518,7 @@ function playSong(sg){
 }
 
 /* ---------- resume: reopen at the same screen and step ---------- */
-var SHOW_SONGS = false;
+var SHOW_SONGS = true;
 var RUNS = {
   words:  {run:function(){return wordsRun;}, render:'renderWordRound'},
   count:  {run:function(){return countRun;}, render:'renderCountRound'},
