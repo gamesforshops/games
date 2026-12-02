@@ -340,7 +340,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serv
   st.textContent="#navbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(255,250,240,.97);box-shadow:0 -4px 14px rgba(0,0,0,.18);z-index:60}#navbar button{flex:1;min-height:58px;font:inherit;font-size:19px;font-weight:800;border:0;border-radius:18px;background:#0f7a4f;color:#fff;box-shadow:0 4px 0 #0a5c3b;cursor:pointer;touch-action:manipulation}#navbar button:active{transform:translateY(3px);box-shadow:0 1px 0 #0a5c3b}#navbar button.off{opacity:.35;box-shadow:none}#navbar #navNext{background:#f2b53a;color:#2a2118;box-shadow:0 4px 0 #c8902a}body{padding-bottom:96px}#toast{bottom:100px !important}";
   document.head.appendChild(st);
   const bar=document.createElement("div"); bar.id="navbar";
-  bar.innerHTML='<button id="navBack" type="button" aria-label="رجوع">➡ رجوع</button><button id="navNext" type="button" aria-label="التالي">التالي ⬅</button>';
+  bar.innerHTML='<button id="navBack" type="button" aria-label="رجوع">➡ رجوع</button><button id="navHome" type="button" aria-label="القائمة الرئيسية">🏠</button><button id="navNext" type="button" aria-label="التالي">التالي ⬅</button>';
   document.body.appendChild(bar);
   const H=[]; let F=[]; let busy=false; const REG={};
   const same=(a,b)=>a.n===b.n&&JSON.stringify(a.a)===JSON.stringify(b.a);
@@ -369,6 +369,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serv
     n.classList.toggle("off",!(F.length||nextTarget()));
   }
   document.getElementById("navBack").onclick=function(){ if(H.length<2) return; SFX.tap(); stopTimers(); const cur=H.pop(); F.push(cur); run(H[H.length-1]); };
+  document.getElementById("navHome").onclick=function(){ SFX.tap(); try{stopTimers();}catch(e){} H.length=0; F=[]; const e={n:"screenHome",a:[]}; H.push(e); run(e); };
   document.getElementById("navNext").onclick=function(){
     SFX.tap();
     if(F.length){ const e=F.pop(); H.push(e); run(e); return; }
