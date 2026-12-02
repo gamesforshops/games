@@ -2,14 +2,11 @@
 (function(){
 "use strict";
 const IMGS = {
-  sign:{f:"img/sign.jpg", cap:"الشيخ زايد يوقّع اتفاقية الاتحاد، 2 ديسمبر 1971", lic:"ملك عام", by:"مجهول (أرشيف The National)", page:"https://commons.wikimedia.org/wiki/File:Sheikh_Zayed_signing_the_Federation_Agreement.jpg"},
-  union:{f:"img/union.jpg", cap:"الشيخ زايد وحكام الشارقة ودبي وعجمان والفجيرة في بيت الاتحاد بدبي، 2 ديسمبر 1971", lic:"ملك عام", by:"Noor Ali Rashid", page:"https://commons.wikimedia.org/wiki/File:After_the_flag_raising_ceremony_at_the_Union_House_in_Dubai.jpg"},
+  zayed:{f:"img/zayed.jpg", cap:"الشيخ زايد بن سلطان آل نهيان خلال زيارة وزير الدفاع الأمريكي لأبوظبي، 5 نوفمبر 1998", lic:"ملك عام (عمل حكومي أمريكي)", by:"وزارة الدفاع الأمريكية، تصوير R. D. Ward", page:"https://commons.wikimedia.org/wiki/File:Zayid_bin_Sultan_Al_Nuhayyan_1998.jpg"},
   oasis:{f:"img/oasis.jpg", cap:"واحة العين", lic:"CC BY 3.0 pl", by:"Radosław Botev", page:"https://commons.wikimedia.org/wiki/File:Al-Ain_Oasis_(1).jpg"},
   hosn:{f:"img/hosn.jpg", cap:"ساحة قصر الحصن في أبوظبي", lic:"ملك عام", by:"مصوّر ويكيميديا (Myself)", page:"https://commons.wikimedia.org/wiki/File:AlHosn04.JPG"},
   oryx:{f:"img/oryx.jpg", cap:"المها العربي في جزيرة صير بني ياس (2012)", lic:"CC BY-SA 3.0", by:"Losttraveller", page:"https://commons.wikimedia.org/wiki/File:Sir_Bani_Yas_-Arabisk_oryx.JPG"},
   mosque:{f:"img/mosque.jpg", cap:"الطريق إلى جامع الشيخ زايد الكبير", lic:"CC BY 2.0", by:"Guilhem Vellut", page:"https://commons.wikimedia.org/wiki/File:Sheikh_Zayed_Grand_Mosque_@_Abu_Dhabi_(15856602738).jpg"},
-  khalifa:{f:"img/khalifa.jpg", cap:"الشيخ زايد مع ابنه الشيخ خليفة، نوفمبر 1971", lic:"ملك عام", by:"مجهول (أرشيف The National)", page:"https://commons.wikimedia.org/wiki/File:Khalifa_and_Zayed_Al_Nahyan.jpg"},
-  marib:{f:"img/marib.jpg", cap:"الشيخ زايد في افتتاح سد مأرب باليمن، حوالي 1986", lic:"ملك عام", by:"مجهول", page:"https://commons.wikimedia.org/wiki/File:Presidents_Ali_Abdullah_Saleh_and_Sheikh_Zayed_bin_Sultan_during_the_opening_ceremony_of_the_Marib_Dam.jpg"}
 };
 if(window.IMGDATA)for(const k in IMGS)if(IMGDATA[k])IMGS[k].f=IMGDATA[k];
 
@@ -23,7 +20,7 @@ Object.assign(SRC,{
   szgmc:{n:"مركز جامع الشيخ زايد الكبير", u:"https://www.szgmc.gov.ae/en/islamic-architecture/overview"},
   visit:{n:"زوروا أبوظبي - حقائق عن الجامع", u:"https://visitabudhabi.ae/en/plan-your-trip/article-hub/facts-about-szgm"},
   wam50:{n:"وكالة أنباء الإمارات - مبادئ الخمسين", u:"https://www.wam.ae/en/article/hszrczm4-uae-announces-%E2%80%98the-principles-the-50%E2%80%99-pave"},
-  cunion:{n:"ويكيميديا كومنز - بيت الاتحاد في دبي 1971", u:IMGS.union.page}
+  cunion:{n:"ويكيميديا كومنز - بيت الاتحاد في دبي 1971", u:"https://commons.wikimedia.org/wiki/File:After_the_flag_raising_ceremony_at_the_Union_House_in_Dubai.jpg"}
 });
 
 /* ---------- الأبواب والمستويات الجديدة ---------- */
@@ -81,7 +78,7 @@ const NEWLV = [
   "كل حاجة قابلناها في الرحلة لسه موجودة النهارده، من العين لأبوظبي لدبي.","uae",
   "ويوم 2 ديسمبر 1971 اتجمع الشيخ زايد وحكام الإمارات في بيت الاتحاد بدبي.","cunion",
   "dlink",{title:"وصّل الحكاية بمكانها",hint:"اسحب كل كارت لمكانه.",pairs:[["🏥 مستشفى الواحة","العين"],["🕌 جامع الشيخ زايد الكبير","أبوظبي"],["🦌 المها العربي","صير بني ياس"],["🇦🇪 بيت الاتحاد 1971","دبي"]]},
-  "في 2 ديسمبر 1971 اتصوّر الشيخ زايد وحكام الشارقة ودبي وعجمان والفجيرة في بيت الاتحاد بدبي (ولي عهد أم القيوين حضر بدل الحاكم).","cunion","union")
+  "في 2 ديسمبر 1971 اتصوّر الشيخ زايد وحكام الشارقة ودبي وعجمان والفجيرة في بيت الاتحاد بدبي (ولي عهد أم القيوين حضر بدل الحاكم).","cunion","")
 ];
 
 /* ---------- حقن المستويات: قبل الباب الأخير بدون ما نغيّر أرقام التقدم القديم ---------- */
@@ -258,7 +255,7 @@ function drawCert(name){
   x.direction="rtl"; x.textAlign="center"; x.fillStyle="#0a5c3b"; x.font="bold 86px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("شهادة باني الاتحاد",540,200);
   x.font="110px serif"; x.fillText("🦅",540,330);
   const fin=function(img){
-    if(img){ const w=760,h=Math.round(760*img.height/img.width); x.save(); x.beginPath(); x.rect(160,370,w,h); x.clip(); x.drawImage(img,160,370,w,h); x.restore(); x.strokeStyle="#f2b53a"; x.lineWidth=8; x.strokeRect(160,370,w,h); }
+    if(img){ const w=760,h=480; x.save(); x.beginPath(); x.rect(160,370,w,h); x.clip(); x.drawImage(img,0,Math.round(img.height*0.05),img.width,Math.round(img.width*480/760),160,370,w,h); x.restore(); x.strokeStyle="#f2b53a"; x.lineWidth=8; x.strokeRect(160,370,w,h); }
     x.fillStyle="#2a2118"; x.font="46px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("تُمنح هذه الشهادة إلى البطل",540,900);
     x.fillStyle="#c8102e"; x.font="bold 100px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText(name||"البطل الصغير",540,1030,900);
     x.fillStyle="#2a2118"; x.font="42px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("لإكماله رحلة «زايد.. باني الاتحاد»",540,1110);
@@ -267,7 +264,7 @@ function drawCert(name){
     const cv=document.querySelector("#certc"); if(cv){ cv.width=c.width; cv.height=c.height; cv.getContext("2d").drawImage(c,0,0); }
     window.__cert=c;
   };
-  const im=new Image(); im.onload=()=>fin(im); im.onerror=()=>fin(null); im.src=IMGS.sign.f;
+  const im=new Image(); im.onload=()=>fin(im); im.onerror=()=>fin(null); im.src=IMGS.zayed.f;
 }
 function screenCert(){
   app.innerHTML=`${hud()}<div class="card center"><h2>🏅 شهادتك</h2><canvas id="certc" class="certc" width="270" height="338"></canvas><input class="nameinp" id="nm" placeholder="اكتب اسمك" value="${esc(S.name||"")}" maxlength="24"><button class="btn gold" id="dl">حمّل الصورة</button><button class="btn ghost small" id="sh">شارك البطاقة</button><button class="btn ghost small" id="bk">رجوع</button></div>`;
