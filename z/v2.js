@@ -309,6 +309,78 @@ screenStory=function(i,step){
 /* ---------- أوفلاين ---------- */
 if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 
+
+/* ---------- الصوت: فك القفل على الموبايل + صوت أعلى + رسالة عند الكتم ---------- */
+(function(){
+  const _t=tone; tone=function(f,d,t,vol,dl){ return _t(f,d,t,Math.min(.5,(vol||.18)*2.4),dl); };
+  let unl=false;
+  function unlock(){
+    try{ const c=ac(); if(c){ if(c.state==="suspended") c.resume(); if(!unl){ const b=c.createBuffer(1,1,22050), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(0); } } }catch(e){}
+    if(unl) return; unl=true;
+    try{ const n=2205, u=new Uint8Array(44+n); const dv=new DataView(u.buffer); const w=(o,s)=>{for(let k=0;k<s.length;k++)u[o+k]=s.charCodeAt(k);};
+      w(0,"RIFF"); dv.setUint32(4,36+n,true); w(8,"WAVEfmt "); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,22050,true); dv.setUint32(28,22050,true); dv.setUint16(32,1,true); dv.setUint16(34,8,true); w(36,"data"); dv.setUint32(40,n,true); for(let k=0;k<n;k++)u[44+k]=128;
+      const a=new Audio(URL.createObjectURL(new Blob([u],{type:"audio/wav"}))); a.loop=true; a.volume=0.01; a.play().catch(()=>{}); window.__sil=a; }catch(e){}
+  }
+  ["pointerdown","touchstart","touchend","click","keydown"].forEach(e=>addEventListener(e,unlock,{passive:true}));
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ try{ const c=ac(); if(c&&c.state==="suspended") c.resume(); }catch(e){} } });
+  const _w=wireHud; wireHud=function(){ _w(); const m=el("#muteBtn"); if(m){ const o=m.onclick; m.onclick=function(){ o(); toast(S.muted?"🔇 الصوت مقفول":"🔊 الصوت شغال"); if(!S.muted){ SFX.good(); } }; } };
+})();
+
+/* ---------- أزرار تنقّل ثابتة: رجوع / التالي ---------- */
+(function(){
+  const st=document.createElement("style");
+  st.textContent="#navbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(255,250,240,.97);box-shadow:0 -4px 14px rgba(0,0,0,.18);z-index:60}#navbar button{flex:1;min-height:58px;font:inherit;font-size:19px;font-weight:800;border:0;border-radius:18px;background:#0f7a4f;color:#fff;box-shadow:0 4px 0 #0a5c3b;cursor:pointer;touch-action:manipulation}#navbar button:active{transform:translateY(3px);box-shadow:0 1px 0 #0a5c3b}#navbar button.off{opacity:.35;box-shadow:none}#navbar #navNext{background:#f2b53a;color:#2a2118;box-shadow:0 4px 0 #c8902a}body{padding-bottom:96px}#toast{bottom:100px !important}";
+  document.head.appendChild(st);
+  const bar=document.createElement("div"); bar.id="navbar";
+  bar.innerHTML='<button id="navBack" type="button" aria-label="رجوع">➡ رجوع</button><button id="navNext" type="button" aria-label="التالي">التالي ⬅</button>';
+  document.body.appendChild(bar);
+  const H=[]; let F=[]; let busy=false; const REG={};
+  const same=(a,b)=>a.n===b.n&&JSON.stringify(a.a)===JSON.stringify(b.a);
+  function wrap(name,orig,set){
+    REG[name]=orig;
+    set(function(){
+      const a=[].slice.call(arguments);
+      if(!busy){ const e={n:name,a:a}; const top=H[H.length-1];
+        if(!(top&&same(top,e))){ if(name==="screenFact"&&top&&top.n==="startGame") H.pop(); H.push(e); F=[]; } }
+      const r=orig.apply(null,a); upd(); return r;
+    });
+  }
+  function run(e){ busy=true; try{ REG[e.n].apply(null,e.a); } finally{ busy=false; } upd(); }
+  function nextTarget(){
+    const top=H[H.length-1]; if(!top) return null;
+    if(top.n==="screenStory") return ()=>screenStory(top.a[0],top.a[1]+1);
+    if(top.n==="startGame") return null;
+    let k;
+    if(top.n==="screenFact") k=top.a[0]+1; else k=nextLevel();
+    if(k<0||k>=CH.length) return ()=>screenFinale();
+    return ()=>screenStory(k,0);
+  }
+  function upd(){
+    const b=document.getElementById("navBack"), n=document.getElementById("navNext"); if(!b) return;
+    b.classList.toggle("off",H.length<2);
+    n.classList.toggle("off",!(F.length||nextTarget()));
+  }
+  document.getElementById("navBack").onclick=function(){ if(H.length<2) return; SFX.tap(); stopTimers(); const cur=H.pop(); F.push(cur); run(H[H.length-1]); };
+  document.getElementById("navNext").onclick=function(){
+    SFX.tap();
+    if(F.length){ const e=F.pop(); H.push(e); run(e); return; }
+    const t=nextTarget(); if(t) t();
+  };
+  wrap("screenHome",screenHome,f=>{screenHome=f;});
+  wrap("screenMap",screenMap,f=>{screenMap=f;});
+  wrap("screenStory",screenStory,f=>{screenStory=f;});
+  wrap("screenFact",screenFact,f=>{screenFact=f;});
+  wrap("screenFinale",screenFinale,f=>{screenFinale=f;});
+  wrap("screenSources",screenSources,f=>{screenSources=f;});
+  wrap("startGame",startGame,f=>{startGame=f;});
+  wrap("screenGallery",screenGallery,f=>{screenGallery=f;});
+  wrap("screenStickers",screenStickers,f=>{screenStickers=f;});
+  wrap("screenCert",screenCert,f=>{screenCert=f;});
+  /* زر الرجوع القديم جوه الشاشات يرجع للشاشة اللي قبلها */
+  document.addEventListener("click",function(ev){ const t=ev.target.closest&&ev.target.closest("#bk"); if(t){ ev.stopImmediatePropagation(); document.getElementById("navBack").click(); } },true);
+  window.__nav={H:H,F:F};
+})();
+
 /* ---------- إعادة رسم الشاشة بعد التحميل ---------- */
 screenHome();
 })();
