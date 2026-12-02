@@ -292,17 +292,22 @@ screenFinale=function(){ _fin(); const b=el("#againBtn"); if(b){ const c=documen
 
 /* ---------- زر الاستماع (يشتغل لما ملفات الصوت تتضاف في audio/) ---------- */
 let AUD=null;
-fetch("audio/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ AUD=j; }).catch(()=>{});
+(function(){ const s=document.createElement("script"); s.src="audmap.js"; s.onload=()=>{ AUD=window.AUDMAP||null; try{ const c=document.querySelector("#nextBtn"); if(c&&!document.querySelector(".pbtn")&&window.__curStory){ screenStory.apply(null,window.__curStory); } }catch(e){} }; document.head.appendChild(s); })();
 let curAudio=null;
+function loadAud(chunk){ return new Promise((res,rej)=>{ if(window.__chk&&window.__chk[chunk]) return res(); const s=document.createElement("script"); s.src="aud/"+chunk; s.onload=()=>{ (window.__chk=window.__chk||{})[chunk]=1; res(); }; s.onerror=()=>rej(); document.head.appendChild(s); }); }
 const _story=screenStory;
 screenStory=function(i,step){
-  _story(i,step);
+  _story(i,step); window.__curStory=[i,step];
   try{ if(curAudio){ curAudio.pause(); curAudio=null; } }catch(e){}
   const c=CH[i]; if(!c||!c.story||step>=c.story.length||!AUD) return;
-  const f=AUD[c.id+"_"+step]; if(!f) return;
+  const id=c.id+"_"+step, chunk=AUD[id]; if(!chunk) return;
   const nb=el("#nextBtn"); if(!nb) return;
-  const b=document.createElement("button"); b.type="button"; b.className="pbtn"; b.textContent="🔊 اسمع الحكاية";
-  b.onclick=()=>{ try{ if(curAudio) curAudio.pause(); curAudio=new Audio("audio/"+f); curAudio.play(); b.textContent="🔊 بيحكي..."; curAudio.onended=()=>{ b.textContent="🔊 اسمع تاني"; }; }catch(e){} };
+  const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.style.marginBottom="8px"; b.textContent="🔊 اسمع الحكاية";
+  b.onclick=()=>{
+    try{ if(curAudio){ curAudio.pause(); curAudio=null; } }catch(e){}
+    b.textContent="⏳ لحظة...";
+    loadAud(chunk).then(()=>{ const a=new Audio(window.AUDB[id]); curAudio=a; a.onended=()=>{ b.textContent="🔊 اسمع تاني"; }; a.onerror=()=>{ b.textContent="🔊 اسمع الحكاية"; toast("الصوت مش متاح دلوقتي"); }; b.textContent="🔊 بيحكي... (اضغط للإيقاف)"; b.onclick=()=>{ if(curAudio&&!curAudio.paused){ curAudio.pause(); b.textContent="🔊 كمّل"; } else if(curAudio){ curAudio.play(); b.textContent="🔊 بيحكي..."; } }; return a.play(); }).catch(()=>{ b.textContent="🔊 اسمع الحكاية"; toast(window.__chk&&window.__chk[chunk]?"الصوت مش اشتغل، جرّب تاني":"محتاج إنترنت للمرة الأولى عشان يحمّل الصوت"); });
+  };
   nb.before(b);
 };
 
