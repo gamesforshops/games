@@ -247,19 +247,19 @@ function screenStickers(){
   app.innerHTML=`${hud()}<div class="card center"><h2>🎁 ألبوم الستيكرات</h2><p>جمعت <b>${Object.keys(S.stk).length}</b> من ${CH.length} ستيكر.</p><div class="stgrid">${g}</div><button class="btn ghost" id="bk">رجوع</button></div>`;
   wireHud(); el("#bk").onclick=()=>{SFX.tap();screenHome();};
 }
-function arDate(){ try{ return new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"}); }catch(e){ return ""; } }
+function arDate(){ try{ var en=document.documentElement.dir==="ltr"; return new Date().toLocaleDateString(en?"en-GB":"ar-EG",{year:"numeric",month:"long",day:"numeric"}); }catch(e){ return ""; } }
 function drawCert(name){
   const c=document.createElement("canvas"); c.width=1080; c.height=1350; const x=c.getContext("2d");
   const g=x.createLinearGradient(0,0,0,1350); g.addColorStop(0,"#fff3cf"); g.addColorStop(1,"#f6b469"); x.fillStyle=g; x.fillRect(0,0,1080,1350);
   x.strokeStyle="#0f7a4f"; x.lineWidth=14; x.strokeRect(36,36,1008,1278); x.strokeStyle="#f2b53a"; x.lineWidth=6; x.strokeRect(58,58,964,1234);
-  x.direction="rtl"; x.textAlign="center"; x.fillStyle="#0a5c3b"; x.font="bold 86px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("شهادة باني الاتحاد",540,200);
+  x.direction="rtl"; x.textAlign="center"; x.fillStyle="#0a5c3b"; x.font="bold 86px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("شهادة باني الاتحاد",540,200,960);
   x.font="110px serif"; x.fillText("🦅",540,330);
   const fin=function(img){
     if(img){ const w=760,h=480; x.save(); x.beginPath(); x.rect(160,370,w,h); x.clip(); x.drawImage(img,0,Math.round(img.height*0.05),img.width,Math.round(img.width*480/760),160,370,w,h); x.restore(); x.strokeStyle="#f2b53a"; x.lineWidth=8; x.strokeRect(160,370,w,h); }
-    x.fillStyle="#2a2118"; x.font="46px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("تُمنح هذه الشهادة إلى البطل",540,900);
+    x.fillStyle="#2a2118"; x.font="46px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("تُمنح هذه الشهادة إلى البطل",540,900,960);
     x.fillStyle="#c8102e"; x.font="bold 100px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText(name||"البطل الصغير",540,1030,900);
-    x.fillStyle="#2a2118"; x.font="42px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("لإكماله رحلة «زايد.. باني الاتحاد»",540,1110);
-    x.fillText("وجمع "+totalStars()+" نجمة و"+Object.keys(S.stk).length+" ستيكر",540,1170);
+    x.fillStyle="#2a2118"; x.font="42px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText("لإكماله رحلة «زايد.. باني الاتحاد»",540,1110,940);
+    x.fillText("وجمع "+totalStars()+" نجمة و"+Object.keys(S.stk).length+" ستيكر",540,1170,940);
     x.fillStyle="#7a6a55"; x.font="34px Tajawal,Cairo,Tahoma,sans-serif"; x.fillText(arDate(),540,1240);
     const cv=document.querySelector("#certc"); if(cv){ cv.width=c.width; cv.height=c.height; cv.getContext("2d").drawImage(c,0,0); }
     window.__cert=c;
@@ -386,6 +386,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serv
   window.__nav={H:H,F:F};
 })();
 
+(function(){ var s=document.createElement("script"); s.src="en.js"; document.head.appendChild(s); })();
 /* ---------- إعادة رسم الشاشة بعد التحميل ---------- */
 screenHome();
 })();
