@@ -294,7 +294,7 @@ screenFinale=function(){ _fin(); const b=el("#againBtn"); if(b){ const c=documen
 let AUD=null;
 (function(){ const s=document.createElement("script"); s.src="audmap.js"; s.onload=()=>{ AUD=window.AUDMAP||null; try{ const c=document.querySelector("#nextBtn"); if(c&&!document.querySelector(".pbtn")&&window.__curStory){ screenStory.apply(null,window.__curStory); } }catch(e){} }; document.head.appendChild(s); })();
 let curAudio=null;
-function loadAud(chunk){ return new Promise((res,rej)=>{ if(window.__chk&&window.__chk[chunk]) return res(); const s=document.createElement("script"); s.src="aud/"+chunk; s.onload=()=>{ (window.__chk=window.__chk||{})[chunk]=1; res(); }; s.onerror=()=>rej(); document.head.appendChild(s); }); }
+function loadAud(chunk){ return new Promise((res,rej)=>{ if(window.__chk&&window.__chk[chunk]) return res(); const s=document.createElement("script"); s.src="aud/aud/"+chunk; s.onload=()=>{ (window.__chk=window.__chk||{})[chunk]=1; res(); }; s.onerror=()=>rej(); document.head.appendChild(s); }); }
 const _story=screenStory;
 screenStory=function(i,step){
   _story(i,step); window.__curStory=[i,step];
