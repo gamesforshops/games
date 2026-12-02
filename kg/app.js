@@ -2244,11 +2244,9 @@ function wireMusicBtn(){
 /* ---------- credits ---------- */
 function renderCredit(){
   if(typeof CONTACT === 'undefined') return;
-  var inner = 'للشكاوى والمقترحات وخدمة العملاء:<br>' +
-    '<a href="mailto:' + CONTACT.email + '" style="font-weight:800;color:#1971c2;direction:ltr;display:inline-block">' + CONTACT.email + '</a>' +
-    '<br><span style="direction:ltr;display:inline-block">' + CONTACT.name + '</span>';
+  var inner = '<span style="direction:ltr;display:inline-block">' + CONTACT.name + '</span>';
   var h = $('creditHome'); if(h) h.innerHTML = inner;
-  var p = $('creditParent'); if(p) p.innerHTML = '<b>تواصل معنا</b><br>' + inner;
+  var p = $('creditParent'); if(p) p.innerHTML = inner;
 }
 
 /* ---------- resume: reopen at the same screen and step ---------- */
@@ -2269,7 +2267,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 51;
+var APP_VERSION = 52;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2920,7 +2918,7 @@ window.kgSoundTest = kgSoundTest;
   var cv, px;
   function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
   function loadScript(src, ok, bad){
-    var s = document.createElement('script'); s.src = src + '?v=51'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = src + '?v=52'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
   }
   function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
   function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
