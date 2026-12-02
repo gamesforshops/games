@@ -2328,7 +2328,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 53;
+var APP_VERSION = 54;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2940,7 +2940,7 @@ async function kgOffRun(){
     var idx = 0, active = 0, fails = 0;
     await new Promise(function(resolve){
       function pump(){
-        if(!navigator.onLine){ kgOff.state = 'paused'; kgOffPaint(); resolve(); return; }
+        if(!navigator.onLine){ kgOff.state = 'paused'; kgOffPaint(); if(active === 0) resolve(); else setTimeout(pump, 700); return; }
         if(window.__kgBusy > 0 || (Date.now() - (window.__kgBusyAt || 0)) < 3000){ setTimeout(pump, 500); return; }
         while(active < 2 && idx < need.length){
           (function(it){
@@ -2948,7 +2948,7 @@ async function kgOffRun(){
             fetch(it.url, it.kind === 'shell' ? {cache:'reload'} : undefined).then(function(res){
               if(!res || !res.ok) throw new Error('bad');
               return (it.kind === 'pack' ? media : shell).put(it.url, res.clone()).then(function(){ return res.arrayBuffer(); });
-            }).then(function(){ kgOff.done++; kgOffPaint(); }, function(){ fails++; })
+            }).then(function(){ if(kgOff.done < kgOff.total) kgOff.done++; kgOffPaint(); }, function(){ fails++; })
               .then(function(){ active--; setTimeout(pump, 80); });
           })(need[idx++]);
         }
@@ -2964,9 +2964,31 @@ async function kgOffRun(){
   }catch(e){ kgOff.state = 'paused'; }
   kgOff.running = false;
 }
+var KG_OFF_MB = 21;
+function kgOffNet(){
+  try{ var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection; if(c){ if(c.saveData) return 'save'; if(c.type === 'cellular') return 'cell'; if(c.type === 'wifi' || c.type === 'ethernet') return 'wifi'; if(/2g|3g/.test(c.effectiveType || '')) return 'cell'; } }catch(e){}
+  return '';
+}
+function kgOffAsk(){
+  var c = kgOffUI(); if(!c) return;
+  var t = document.getElementById('offTxt'), b = document.getElementById('offBar');
+  var net = kgOffNet();
+  t.innerHTML = '📥 تحب تحمّل اللعبة عشان تشتغل من غير نت؟<br><span style="font-weight:700">حجم التحميل حوالي ' + arNum(KG_OFF_MB) + ' ميجا، مرة واحدة بس.' +
+    (net === 'wifi' ? ' إنت على واي فاي 👍' : ' يفضّل تكون على واي فاي.') + (net === 'cell' || net === 'save' ? ' <b style="color:#c92a2a">⚠️ باين إنك على بيانات الموبايل.</b>' : '') + '</span>';
+  b.parentNode.style.display = 'none';
+  var old = document.getElementById('offBtns'); if(old) old.remove();
+  var row = document.createElement('div'); row.id = 'offBtns'; row.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+  var yes = document.createElement('button'); yes.className = 'btn teal sm'; yes.textContent = 'حمّل (' + arNum(KG_OFF_MB) + ' ميجا)'; yes.style.cssText = 'flex:1;margin:0';
+  var no = document.createElement('button'); no.className = 'btn ghost sm'; no.textContent = 'مش دلوقتي'; no.style.cssText = 'flex:1;margin:0';
+  yes.onclick = function(){ try{ localStorage.setItem('kg_off_ok', '1'); }catch(e){} try{ window.kgLazyStart && window.kgLazyStart(); }catch(e){} row.remove(); b.parentNode.style.display = ''; kgOffRun(); };
+  no.onclick = function(){ try{ localStorage.setItem('kg_off_later', String(Date.now())); }catch(e){} row.remove(); c.style.display = 'none'; };
+  row.appendChild(yes); row.appendChild(no); c.appendChild(row); c.style.display = '';
+}
 function kgOffStart(){
-  // never during startup: wait until home is showing, then a calm 4s, then low concurrency
-  var go = function(){ setTimeout(function(){ try{ kgOffRun(); }catch(e){} }, 4000); };
+  // nothing downloads in the background until the parent says yes (size shown first); an earlier yes is remembered
+  var okBefore = false, later = 0;
+  try{ okBefore = localStorage.getItem('kg_off_ok') === '1' || localStorage.getItem('kg_off_' + APP_VERSION) === '1'; later = +(localStorage.getItem('kg_off_later') || 0); }catch(e){}
+  var go = function(){ setTimeout(function(){ try{ if(okBefore) kgOffRun(); else if(Date.now() - later > 3 * 86400000) kgOffAsk(); }catch(e){} }, 4000); };
   var h = document.getElementById('s-home');
   if(h && h.classList.contains('active')){ go(); return; }
   var mo = new MutationObserver(function(){
@@ -3056,7 +3078,7 @@ window.kgSoundTest = kgSoundTest;
   var cv, px;
   function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
   function loadScript(src, ok, bad){
-    var s = document.createElement('script'); s.src = src + '?v=53'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = src + '?v=54'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
   }
   function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
   function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
