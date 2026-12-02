@@ -7,6 +7,18 @@ const IMGS = {
   hosn:{f:"img/hosn.jpg", cap:"ساحة قصر الحصن في أبوظبي", lic:"ملك عام", by:"مصوّر ويكيميديا (Myself)", page:"https://commons.wikimedia.org/wiki/File:AlHosn04.JPG"},
   oryx:{f:"img/oryx.jpg", cap:"المها العربي في جزيرة صير بني ياس (2012)", lic:"CC BY-SA 3.0", by:"Losttraveller", page:"https://commons.wikimedia.org/wiki/File:Sir_Bani_Yas_-Arabisk_oryx.JPG"},
   mosque:{f:"img/mosque.jpg", cap:"الطريق إلى جامع الشيخ زايد الكبير", lic:"CC BY 2.0", by:"Guilhem Vellut", page:"https://commons.wikimedia.org/wiki/File:Sheikh_Zayed_Grand_Mosque_@_Abu_Dhabi_(15856602738).jpg"},
+  zlula:{f:"img/zlula.jpg", cap:"الشيخ زايد مع الرئيس البرازيلي لولا دا سيلفا في أبوظبي، 2003", lic:"CC BY 3.0 br", by:"Antônio Milena / Agência Brasil", page:"https://commons.wikimedia.org/wiki/File:Luiz_In%C3%A1cio_Lula_da_Silva_and_Zayed_bin_Sultan_Al_Nahyan_on_December_7,_2003.jpg"},
+  zport:{f:"img/zport.jpg", cap:"الشيخ زايد بن سلطان آل نهيان، 2003", lic:"CC BY 3.0 br", by:"Antônio Milena / Agência Brasil", page:"https://commons.wikimedia.org/wiki/File:Zayed_bin_Al_Nahayan_(cropped).jpg"},
+  zmfm:{f:"img/zmfm.jpg", cap:"الشيخ زايد والشيخ راشد بن سعيد ومحمد الغز بعد قيام الاتحاد", lic:"CC BY-SA 4.0", by:"UAEHistory1972", page:"https://commons.wikimedia.org/wiki/File:MFM1.jpg"},
+  zgreen:{f:"img/zgreen.jpg", cap:"الشيخ زايد يتسلّم شتلة في أول مشروع تخضير في الإمارات", lic:"CC BY-SA 4.0", by:"Faisad Wadwai", page:"https://commons.wikimedia.org/wiki/File:Mian_Ataullah_with_High_Highness.jpg"},
+  zegypt:{f:"img/zegypt.jpg", cap:"الشيخ زايد خلال زيارة لمصر", lic:"CC BY 4.0", by:"سيف121", page:"https://commons.wikimedia.org/wiki/File:40053178989055ae.jpg"},
+  zpass:{f:"img/zpass.jpg", cap:"جواز سفر الشيخ زايد الصادر سنة 1951", lic:"ملك عام (PD-1996)", by:"persiangulfstudies", page:"https://commons.wikimedia.org/wiki/File:1951_passport_of_the_founder_of_UAE.jpg"},
+  ztv:{f:"img/ztv.jpg", cap:"الشيخ زايد في لقاء غير رسمي مع الصحفي حمدي نصر، 1995", lic:"CC BY-SA 4.0", by:"Shorbagy82", page:"https://commons.wikimedia.org/wiki/File:%D9%85%D9%82%D8%A7%D8%A8%D9%84%D8%A9_%D8%BA%D9%8A%D8%B1_%D8%A8%D8%B1%D9%88%D8%AA%D9%88%D9%83%D9%88%D9%84%D9%8A%D8%A9_%D9%84%D9%80_%D8%AD%D9%85%D8%AF%D9%8A_%D9%86%D8%B5%D8%B1_%D9%85%D8%B9_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%B2%D8%A7%D9%8A%D8%AF_%D8%B1%D8%A6%D9%8A%D8%B3_%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA_%D9%81%D9%8A_%D8%B9%D8%A7%D9%85_1995.webp"},
+  fort:{f:"img/fort.jpg", cap:"قلعة الجاهلي في العين", lic:"CC BY 2.0", by:"Dr. Norbert Heidenbluth", page:"https://commons.wikimedia.org/wiki/File:Al_Ain_(Abu_Dhabi)-_Fort_Al_Jahili.jpg"},
+  hosp:{f:"img/hosp.jpg", cap:"مستشفى الواحة في العين (مستشفى كناد اليوم)", lic:"CC BY-SA 3.0", by:"haroon_tt", page:"https://commons.wikimedia.org/wiki/File:Oasis_Hospital-_Al-Ain_-_panoramio.jpg"},
+  bridge:{f:"img/bridge.jpg", cap:"جسر الشيخ زايد في أبوظبي", lic:"CC BY 2.0", by:"Ali from Riyadh", page:"https://commons.wikimedia.org/wiki/File:%D8%AC%D8%B3%D8%B1_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%B2%D8%A7%D9%8A%D8%AF.jpg"},
+  szroad:{f:"img/szroad.jpg", cap:"شارع الشيخ زايد في دبي ليلًا", lic:"CC BY-SA 3.0", by:"Simisa", page:"https://commons.wikimedia.org/wiki/File:2008-03-21_Sheikh_Zayed_Street,_Dubai.jpg"},
+  city:{f:"img/city.jpg", cap:"أبوظبي من الجو، 2013", lic:"CC BY 3.0", by:"Валерий Дед (Valery Ded)", page:"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_2013_-_panoramio.jpg"},
 };
 if(window.IMGDATA)for(const k in IMGS)if(IMGDATA[k])IMGS[k].f=IMGDATA[k];
 
@@ -81,6 +93,8 @@ const NEWLV = [
   "في 2 ديسمبر 1971 اتصوّر الشيخ زايد وحكام الشارقة ودبي وعجمان والفجيرة في بيت الاتحاد بدبي (ولي عهد أم القيوين حضر بدل الحاكم).","cunion","")
 ];
 
+/* ---------- صور لمستويات قديمة ---------- */
+const LVK={L1:"fort",L2:"zpass",L18:"zmfm",N2:"hosp",L66:"city",L72:"szroad",L75:"zport",L76:"ztv",L77:"bridge",L86:"zlula",L97:"zgreen"};
 /* ---------- حقن المستويات: قبل الباب الأخير بدون ما نغيّر أرقام التقدم القديم ---------- */
 (function(){
   const lastCh = CHAPS.length-1;               // الباب الأخير القديم
@@ -89,6 +103,7 @@ const NEWLV = [
   const at = CH.findIndex(c=>c.ch===lastCh+NEWCH.length);
   const add = NEWLV.map((l,k)=>Object.assign({},l,{id:"N"+(k+1), ch:lastCh+l.ch, sub:NEWCH[l.ch].title}));
   CH.splice(at<0?CH.length:at,0,...add);
+  CH.forEach(c=>{ if(LVK[c.id]&&!c.photo) c.photo=LVK[c.id]; });
 })();
 
 /* ---------- CSS ---------- */
