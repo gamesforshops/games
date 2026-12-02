@@ -234,6 +234,7 @@ function lbl(){ return LBL[curSub] || LBL.ar; }
 var stack = ['name'];
 
 function show(id, push){
+  try{ var _sc = document.getElementById('stkCard'); if(_sc) _sc.remove(); }catch(e){}
   var secs = document.querySelectorAll('.screen');
   for(var i=0;i<secs.length;i++) secs[i].classList.remove('active');
   var s = $('s-'+id); if(s) s.classList.add('active');
@@ -1177,7 +1178,9 @@ function renderCert(){
   var W = can.width, H = can.height;
   var lettersDone = itemsDone('ar');
   var unlocked = lettersDone >= 3;
-  $('certSub').textContent = unlocked
+  var cm = certMode, cnt = albumCount();
+  if(cm){ unlocked = cnt >= cm; lettersDone = cnt; }
+  $('certSub').textContent = cm ? (unlocked ? 'شهادة ' + (state.name || 'صاحبي') + ' — اضغط «احفظ الشهادة» عشان تحتفظ بيها.' : 'اجمع ' + arNum(cm) + ' ملصقات عشان تفتح الشهادة دي. (معاك ' + arNum(cnt) + ')') : unlocked
     ? 'شهادة ' + (state.name || 'صاحبي') + ' — اضغط «احفظ الشهادة» عشان تحتفظ بيها.'
     : 'خلّص ' + arNum(3) + ' حروف على الأقل عشان تفتح شهادتك. (خلّصت ' + arNum(lettersDone) + ')';
   var g = ctx.createLinearGradient(0,0,W,H);
@@ -1200,9 +1203,10 @@ function renderCert(){
   ctx.fillText(state.name || 'صاحبي', W/2, 470);
   ctx.fillStyle = '#3b2b1f';
   ctx.font = '600 40px "Baloo Bhaijaan 2", Tahoma, sans-serif';
-  ctx.fillText(unlocked ? 'لإتمام وحدة الحروف بنجاح' : 'لسه محتاج يخلّص ٣ حروف', W/2, 570);
-  ctx.fillText('ومعاه ' + arNum(lettersDone) + ' نجوم ⭐', W/2, 640);
-  var stars = Math.min(5, Math.max(1, lettersDone));
+  if(cm){ ctx.fillText(unlocked ? 'لجمع ' + (cm >= STICKERS.length ? 'كل ملصقات الألبوم' : arNum(cm) + ' ملصقات') : 'لسه محتاج يجمع ' + arNum(cm) + ' ملصقات', W/2, 570); ctx.fillText('ومعاه ' + arNum(cnt) + ' ملصق 🎁', W/2, 640); }
+  else { ctx.fillText(unlocked ? 'لإتمام وحدة الحروف بنجاح' : 'لسه محتاج يخلّص ٣ حروف', W/2, 570);
+  ctx.fillText('ومعاه ' + arNum(lettersDone) + ' نجوم ⭐', W/2, 640); }
+  var stars = cm ? (cm >= 24 ? 5 : cm >= 12 ? 4 : 3) : Math.min(5, Math.max(1, lettersDone));
   for(var i=0;i<5;i++){
     drawStar(ctx, W/2 - 200 + i*100, 760, 40, i < stars ? '#f0a800' : '#e6dcc8');
   }
@@ -1332,7 +1336,7 @@ function init(){
         var g = b.getAttribute('data-go');
         if(g === 'menu'){ curSub = b.getAttribute('data-sub') || 'ar'; renderMenu(); show('menu'); }
         else if(g === 'game'){ show('game'); $('gOverlay').innerHTML = '<div class="big">جاهز؟</div><p class="sub" style="margin:0">٣٠ ثانية… دوس على الحرف اللي فوق بس.</p>'; var sb = el('button','btn','ابدأ اللعب'); sb.style.maxWidth='220px'; sb.onclick = startGame; $('gOverlay').appendChild(sb); $('gOverlay').classList.add('on'); }
-        else if(g === 'cert'){ renderCert(); show('cert'); }
+        else if(g === 'cert'){ certMode = null; renderCert(); show('cert'); }
         else if(g === 'parent'){ renderParent(); show('parent'); }
         else if(g === 'album'){ renderAlbum(); show('album'); }
         else show(g);
@@ -2324,7 +2328,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 52;
+var APP_VERSION = 53;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2364,6 +2368,69 @@ var STICKERS = [
   {e:'🐝', n:'النحلة'}, {e:'🐿️', n:'السنجاب'}, {e:'🦆', n:'البطة'}, {e:'🐸', n:'الضفدع'},
   {e:'🦜', n:'الببغاء'}, {e:'🐊', n:'التمساح'}
 ];
+/* ---------- sticker cards (each sticker = a small learning card) ---------- */
+var STK_INFO = [
+  {s:'أَنَا صَاحِبُ رَوْضَتِي، وَأُحِبُّ أَتَعَلَّمُ', c:'boy'},
+  {s:'أَنَا صَاحِبَةُ رَوْضَتِي، وَأُحِبُّ أَلْعَبُ', c:'girl'},
+  {s:'الْأَسَدُ يَعِيشُ فِي الْغَابَةِ', c:'lion'},
+  {s:'الْقِطَّةُ تَشْرَبُ اللَّبَنَ', c:'cat'},
+  {s:'الْكَلْبُ يَحْرُسُ الْبَيْتَ'},
+  {s:'الْأَرْنَبُ يُحِبُّ الْجَزَرَ', c:'bunny'},
+  {s:'الزَّرَافَةُ رَقَبَتُهَا طَوِيلَةٌ', c:'giraffe'},
+  {s:'الْفِيلُ كَبِيرٌ جِدًّا', c:'elephant'},
+  {s:'السُّلَحْفَاةُ تَمْشِي بِبُطْءٍ'},
+  {s:'الْبُومَةُ تَسْهَرُ فِي اللَّيْلِ'},
+  {s:'الْكُتْكُوتُ صَغِيرٌ وَأَصْفَرُ'},
+  {s:'السَّمَكَةُ تَعُومُ فِي الْمَاءِ'},
+  {s:'الْحِصَانُ يَجْرِي بِسُرْعَةٍ', c:'horse'},
+  {s:'الْخَرُوفُ صُوفُهُ نَاعِمٌ', c:'sheep'},
+  {s:'الْبَقَرَةُ تُعْطِينَا اللَّبَنَ', c:'cow'},
+  {s:'الْقِرْدُ يَتَسَلَّقُ الشَّجَرَةَ', c:'monkey'},
+  {s:'الْجَمَلُ يَمْشِي فِي الصَّحْرَاءِ', c:'camel'},
+  {s:'الْفَرَاشَةُ تَطِيرُ بَيْنَ الزُّهُورِ'},
+  {s:'النَّحْلَةُ تَصْنَعُ الْعَسَلَ'},
+  {s:'السِّنْجَابُ يُحِبُّ الْمَكَسَّرَاتِ'},
+  {s:'الْبَطَّةُ تَعُومُ فِي الْبُحَيْرَةِ', c:'duck'},
+  {s:'الضِّفْدَعُ يَقْفِزُ عَالِيًا'},
+  {s:'الْبَبْغَاءُ يُقَلِّدُ الْكَلَامَ'},
+  {s:'التِّمْسَاحُ يَعِيشُ فِي النِّيلِ'}
+];
+var ALBUM_MILESTONES = [5, 12, 24];
+var certMode = null; // null = letters certificate, else the sticker milestone it is for
+function closeStickerCard(){ var o = $('stkCard'); if(o) o.remove(); }
+function speakSticker(i){
+  var st = STICKERS[i], inf = STK_INFO[i]; if(!st || !inf) return;
+  say('stkn_' + i, st.n, 'ar-EG');
+  sayNext('stks_' + i, inf.s, 'ar-EG');
+}
+function openStickerCard(i){
+  var st = STICKERS[i], inf = STK_INFO[i]; if(!st || !inf) return;
+  closeStickerCard();
+  var o = el('div', ''); o.id = 'stkCard';
+  o.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(40,25,10,.55);display:flex;align-items:center;justify-content:center;padding:18px';
+  o.onclick = function(e){ if(e.target === o) closeStickerCard(); };
+  var c = el('div', '');
+  c.style.cssText = 'background:#fff8e1;border-radius:24px;box-shadow:var(--shadow2);padding:20px 16px;width:100%;max-width:380px;text-align:center';
+  var big = el('div', '', st.e); big.style.cssText = 'font-size:96px;line-height:1.1;cursor:pointer';
+  big.onclick = function(){ speakSticker(i); };
+  c.appendChild(big);
+  var nm = el('div', '', st.n); nm.style.cssText = 'font-size:34px;font-weight:800;margin-top:6px;color:#3b2b1f';
+  c.appendChild(nm);
+  var sen = el('div', '', inf.s); sen.style.cssText = 'font-size:24px;font-weight:700;line-height:1.7;margin:12px 4px;background:#fff;border-radius:16px;padding:10px 8px';
+  c.appendChild(sen);
+  var hear = el('button', 'btn blue', '🔊 اسمع'); hear.onclick = function(){ speakSticker(i); };
+  c.appendChild(hear);
+  if(inf.c){
+    var col = el('button', 'btn teal', '🎨 لوّن ' + st.n); col.style.marginTop = '10px';
+    col.onclick = function(){ closeStickerCard(); if(window.openChar) openChar(inf.c); };
+    c.appendChild(col);
+  }
+  var x = el('button', 'btn ghost', 'إغلاق'); x.style.marginTop = '10px'; x.onclick = closeStickerCard;
+  c.appendChild(x);
+  o.appendChild(c); document.body.appendChild(o);
+  speakSticker(i);
+}
+function milestoneLabel(n){ return n >= STICKERS.length ? 'كل الملصقات' : arNum(n) + ' ملصقات'; }
 var MISSION_PARTS = [
   {k:'lesson', icon:'📖', label:'اتعلم حرف'},
   {k:'words', icon:'🎧', label:'العب الكلمات'},
@@ -2418,7 +2485,8 @@ function awardSticker(){
   save();
   var st = STICKERS[idx];
   sfxWin(); say('ui_hero');
-  toast('مبروك! ملصق جديد: ' + st.e + ' ' + st.n + ' 🎁');
+  var nowN = albumCount(), hit = ALBUM_MILESTONES.filter(function(n){ return n === nowN; })[0];
+  toast('مبروك! ملصق جديد: ' + st.e + ' ' + st.n + ' 🎁' + (hit ? ' وفتحت شهادة ' + milestoneLabel(hit) + ' 🏅' : ''));
 
   }catch(e){}
 }
@@ -2468,15 +2536,28 @@ function renderAlbum(){
   STICKERS.forEach(function(st, idx){
     var has = owned[idx] !== undefined;
     var c = el('div', '', '');
-    c.style.cssText = 'background:' + (has ? '#fff8e1' : '#f3f4f6') + ';border-radius:16px;padding:12px 6px;text-align:center;box-shadow:var(--shadow);' + (has ? '' : 'opacity:.55');
+    c.style.cssText = 'background:' + (has ? '#fff8e1' : '#f3f4f6') + ';border-radius:16px;padding:12px 6px;text-align:center;box-shadow:var(--shadow);' + (has ? 'cursor:pointer' : 'opacity:.55');
     c.innerHTML = '<div style="font-size:38px">' + (has ? st.e : '❓') + '</div>' +
       '<div style="font-size:13px;font-weight:800;margin-top:4px">' + (has ? st.n : 'لسه') + '</div>' +
-      (has ? '' : '<div style="font-size:11px;color:#888">خلّص مهمة يوم</div>');
+      (has ? '<div style="font-size:11px;color:#b8860b">👆</div>' : '<div style="font-size:11px;color:#888">خلّص مهمة يوم</div>');
+    c.onclick = function(){ if(has) openStickerCard(idx); else toast('خلّص مهمة يوم عشان تفتح الملصق ده 🎁'); };
     g.appendChild(c);
   });
+  var ms = $('albumMiles');
+  if(ms){
+    ms.innerHTML = '';
+    var cnt = albumCount();
+    ALBUM_MILESTONES.forEach(function(n){
+      var ok = cnt >= n;
+      var b = el('button', ok ? 'btn teal sm' : 'btn ghost sm', ok ? '🏅 شهادة ' + milestoneLabel(n) : '🔒 ' + milestoneLabel(n) + ' (باقي ' + arNum(n - cnt) + ')');
+      b.style.cssText = 'width:auto;flex:1 1 auto;margin:0;font-size:13px;padding:8px 10px;' + (ok ? '' : 'opacity:.75');
+      b.onclick = function(){ if(ok){ certMode = n; renderCert(); show('cert'); } else toast('لسه باقي ' + arNum(n - cnt) + ' ملصق عشان تفتح الشهادة دي'); };
+      ms.appendChild(b);
+    });
+  }
   var s = state.album && state.album.streak || 0;
   $('albumSub').textContent = 'ألبوم ' + (state.name || 'صاحبي') + ': ' + arNum(albumCount()) + ' ملصق' +
-    (s > 0 ? ' · ' + arNum(s) + (s > 1 ? ' أيام ورا بعض 🔥' : ' يوم 🔥') : '');
+    (s > 0 ? ' · ' + arNum(s) + (s > 1 ? ' أيام ورا بعض 🔥' : ' يوم 🔥') : '') + ' · اضغط على الملصق 👆';
 
   }catch(e){}
 }
@@ -2975,7 +3056,7 @@ window.kgSoundTest = kgSoundTest;
   var cv, px;
   function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
   function loadScript(src, ok, bad){
-    var s = document.createElement('script'); s.src = src + '?v=52'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = src + '?v=53'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
   }
   function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
   function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
@@ -3102,6 +3183,7 @@ window.kgSoundTest = kgSoundTest;
     CH.key = k; CH.undo = [];
     var g = $('chGrid').children; for(var i=0;i<g.length;i++) g[i].classList.toggle('on', g[i].id === 'chp_' + k);
     function draw(){
+      if(CH.key !== k) return;
       var im = new Image();
       im.onload = function(){
         cv.width = im.width; cv.height = im.height;
@@ -3119,11 +3201,15 @@ window.kgSoundTest = kgSoundTest;
     msg('بنحمّل الشخصيات…');
     loadScript('chars/cat_' + cid + '.js', function(){ CH.bundles[cid] = true; msg(''); draw(); }, function(){ msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
   }
+  window.openChar = function(k){
+    CH.want = k; show('chars');
+    if(CH.meta){ CH.want = null; loadChar(k, catOf(k)); }
+  };
   window.renderChars = function(){
     if(!CH.meta){
       if(CH.loading) return;
       CH.loading = true; msg('بنحمّل الشخصيات…');
-      loadScript('chars/meta.js', function(){ CH.meta = true; CH.loading = false; msg(''); build(); showCat('kids', true); },
+      loadScript('chars/meta.js', function(){ CH.meta = true; CH.loading = false; msg(''); build(); if(CH.want){ var w = CH.want; CH.want = null; showCat(catOf(w), false); loadChar(w, catOf(w)); } else showCat('kids', true); },
         function(){ CH.loading = false; msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
       return;
     }
