@@ -1450,16 +1450,27 @@ oryx(i,cfg){
   shell("أنقذ المها 🦌",`اضغط على غزال المها بسرعة وانقله لجزيرة صير بني ياس. محتاجين ${NEED}.`,
     `<div class="arena" id="arena"><div class="island">🏝️ صير بني ياس <b id="oc">0</b></div></div><div class="bar"><i id="obar"></i></div><div class="muted center" id="ot">الوقت: ${TIME}</div>`);
   const arena=el("#arena"), oc=el("#oc"), obar=el("#obar"), ot=el("#ot");
+  const items=[];
   function spawn(){
     if(!document.getElementById("arena")) return;
+    if(items.length>=5) return;
     const d=document.createElement("div"); d.className="oryx"; d.textContent="🦌";
     d.style.top=(14+Math.random()*180)+"px"; d.style.left="-46px"; arena.appendChild(d);
-    requestAnimationFrame(()=>{ d.style.transition="left 3.6s linear"; d.style.left="112%"; });
-    d.onclick=(ev)=>{ ev.stopPropagation(); if(d.dataset.done) return; d.dataset.done="1"; d.remove(); saved++; SFX.good();
+    items.push(d);
+    const hit=(ev)=>{ ev.stopPropagation(); if(d.dataset.done) return; d.dataset.done="1"; d.remove(); saved++; SFX.good();
       oc.textContent=saved; obar.style.width=Math.min(100,saved/NEED*100)+"%"; if(saved>=NEED) finish(i,3,90); };
-    later(()=>{ if(d.parentNode) d.remove(); },3700);
+    d.addEventListener("pointerdown",hit); d.addEventListener("click",hit);
+    later(()=>{ if(d.parentNode) d.remove(); },4200);
   }
   every(spawn,700);
+  every(()=>{ /* تحريك بالجافاسكربت مش CSS عشان يشتغل على كل موبايل */
+    const w=arena&&arena.clientWidth||360;
+    for(let k=items.length-1;k>=0;k--){ const d=items[k];
+      if(!d.parentNode){ items.splice(k,1); continue; }
+      const x=(parseFloat(d.style.left)||-46)+w*0.012; d.style.left=x+"px";
+      if(x>w+60){ d.remove(); items.splice(k,1); }
+    }
+  },40);
   every(()=>{ left--; if(!document.getElementById("ot")) return; ot.textContent="الوقت: "+left; if(left<=0){ finish(i, saved>=NEED?3:saved>=NEED-2?2:1, 30); } },1000);
   spawn();
 },
@@ -1547,18 +1558,28 @@ catch(i,cfg){
   const NEED=cfg.need||10, TIME=cfg.time||28; let got=0, bad=0, left=TIME;
   shell("اصطاد الصح 🎯", cfg.legend, `<div class="arena catcharena" id="arena"></div><div class="bar"><i id="obar"></i></div><div class="muted center" id="ot">0 / ${NEED} · الوقت: ${TIME}</div>`);
   const arena=el("#arena"), bar=el("#obar"), ot=el("#ot");
+  const items=[];
   function spawn(){
     if(!document.getElementById("arena")) return;
+    if(items.length>=6) return;
     const isGood=Math.random()<0.68, pool=isGood?cfg.good:cfg.bad;
     const d=document.createElement("div"); d.className="oryx fall"; d.textContent=pool[Math.floor(Math.random()*pool.length)];
     d.style.left=(6+Math.random()*80)+"%"; d.style.top="-40px"; arena.appendChild(d);
-    requestAnimationFrame(()=>{ d.style.transition="top 3.2s linear"; d.style.top="300px"; });
-    d.onclick=(ev)=>{ ev.stopPropagation(); if(d.dataset.done) return; d.dataset.done="1"; d.remove();
+    items.push(d);
+    const hit=(ev)=>{ ev.stopPropagation(); if(d.dataset.done) return; d.dataset.done="1"; d.remove();
       if(isGood){ got++; SFX.good(); bar.style.width=Math.min(100,got/NEED*100)+"%"; } else { bad++; SFX.bad(); toast("ده مش من الصح!"); }
       ot.textContent=got+" / "+NEED+" · الوقت: "+left; if(got>=NEED) finish(i, starsBy(bad), 90); };
-    later(()=>{ if(d.parentNode) d.remove(); },3300);
+    d.addEventListener("pointerdown",hit); d.addEventListener("click",hit);
+    later(()=>{ if(d.parentNode) d.remove(); },4000);
   }
   every(spawn,620);
+  every(()=>{ /* تحريك بالجافاسكربت مش CSS عشان يشتغل على كل موبايل */
+    for(let k=items.length-1;k>=0;k--){ const d=items[k];
+      if(!d.parentNode){ items.splice(k,1); continue; }
+      const y=(parseFloat(d.style.top)||-40)+4.3; d.style.top=y+"px";
+      if(y>340){ d.remove(); items.splice(k,1); }
+    }
+  },40);
   every(()=>{ left--; if(!document.getElementById("ot")) return; ot.textContent=got+" / "+NEED+" · الوقت: "+left; if(left<=0){ finish(i, got>=NEED-3?2:1, 30); } },1000);
   spawn();
 }
@@ -1592,20 +1613,30 @@ GAMES.balloon=function(i,cfg){
   shell("فرقع البالونات 🎈", cfg.legend, `<div class="arena balarena" id="arena"></div><div class="bar"><i id="obar"></i></div><div class="muted center" id="ot">0 / ${NEED} · الوقت: ${TIME}</div>`);
   const arena=el("#arena"), bar=el("#obar"), ot=el("#ot");
   let n=0;
+  const items=[];
   function spawn(){
     if(!document.getElementById("arena")) return;
+    if(items.length>=5) return;
     n++; const isGood=(n%3!==0)||!cfg.bad.length, pool=isGood?cfg.good:cfg.bad;
     const d=document.createElement("div"); d.className="balloon"; d.textContent=pool[Math.floor(Math.random()*pool.length)];
     d.style.background=cols[Math.floor(Math.random()*cols.length)];
     d.style.left=(4+Math.random()*68)+"%"; d.style.top="290px"; arena.appendChild(d);
-    requestAnimationFrame(()=>{ d.style.transition="top 4.2s linear"; d.style.top="-70px"; });
-    d.onclick=(ev)=>{ ev.stopPropagation(); if(d.dataset.done) return; d.dataset.done="1"; d.textContent="💥"; d.style.background="transparent";
+    items.push(d);
+    const hit=(ev)=>{ ev.stopPropagation(); if(d.dataset.done) return; d.dataset.done="1"; d.textContent="💥"; d.style.background="transparent";
       if(isGood){ got++; SFX.pop(); bar.style.width=Math.min(100,got/NEED*100)+"%"; } else { bad++; SFX.bad(); toast("البالون ده غلط!"); }
       later(()=>d.remove(),250);
       ot.textContent=got+" / "+NEED+" · الوقت: "+left; if(got>=NEED) finish(i, starsBy(bad), 90); };
-    later(()=>{ if(d.parentNode) d.remove(); },4300);
+    d.addEventListener("pointerdown",hit); d.addEventListener("click",hit);
+    later(()=>{ if(d.parentNode) d.remove(); },5200);
   }
   every(spawn,700);
+  every(()=>{ /* تحريك بالجافاسكربت مش CSS عشان يشتغل على كل موبايل */
+    for(let k=items.length-1;k>=0;k--){ const d=items[k];
+      if(!d.parentNode){ items.splice(k,1); continue; }
+      const y=(parseFloat(d.style.top)||290)-3.4; d.style.top=y+"px";
+      if(y<-80){ d.remove(); items.splice(k,1); }
+    }
+  },40);
   every(()=>{ left--; if(!document.getElementById("ot")) return; ot.textContent=got+" / "+NEED+" · الوقت: "+left; if(left<=0){ finish(i, got>=NEED-3?2:1, 30); } },1000);
   spawn();
 };
