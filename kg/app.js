@@ -594,21 +594,75 @@ function stepCountQ(box, it, sub){
 }
 
 /* ---------- words: listen and pick a picture ---------- */
-var wordsRun = {set:'ar', order:[], idx:0, correct:0};
+var wordsRun = {set:'ar', order:[], idx:0, correct:0, recent:[]};
 var wordAdvToken = 0;
+var WORDS_ROUNDS = 40;
+/* a fixed varied set of 100 words spread over all the letters; every word has its own emoji (no two look alike) */
+var __wordPools = {};
+function wordPool(setKey){
+  if(__wordPools[setKey]) return __wordPools[setKey];
+  var items = SUBJECTS[setKey].items, total = 100, n = items.length;
+  var base = Math.floor(total / n), extra = total - base * n, taken = {}, out = [];
+  var wantMore = {};
+  for(var q = 0; q < extra; q++) wantMore[Math.floor((q + 0.5) * n / extra)] = 1;
+  var rest = [];
+  items.forEach(function(it, li){
+    var wl = (it.words && it.words.length) ? it.words : [{w:it.word, e:it.e, img:it.img}];
+    var want = base + (wantMore[li] ? 1 : 0), got = 0;
+    wl.forEach(function(w, i){
+      var e = w.e || '❓';
+      var rec = {id:it.id + '#' + i, _id:it.id + '#' + i, _key:vkey('w', it, i), word:w.w, name:w.w, e:e, img:w.img, L:it.id};
+      if(got < want && !taken[e]){ taken[e] = 1; out.push(rec); got++; } else rest.push(rec);
+    });
+  });
+  rest = rest.filter(function(r){ return !taken[r.e]; });
+  while(out.length < total && rest.length){ var r = rest.shift(); if(taken[r.e]) continue; taken[r.e] = 1; out.push(r); }
+  __wordPools[setKey] = out;
+  return out;
+}
+function pickWordRounds(setKey, n){ return shuffle(wordPool(setKey)); }
+var WORD_LOOK = (function(){
+  var g = [['🐴','🐎','🦄'],['🐓','🐔'],['🐦','🐦‍⬛','🦅','🦉'],['🦆','🪿'],['🐑','🐐'],['🐋','🐟','🐙'],['🦁','🐯','🐱','🦊'],['🍊','🍋'],['🌙','⭐'],['☀️','🟡'],['🧄','🧅'],['🐊','🐸','🐢'],['🌸','🌹','🌼'],['🐶','🐺'],['🐰','🐭'],['🚗','🚐'],['🚂','🚀','✈️'],['⛵','🏺'],['✋','👂','👁️','👃','👅','🦷']];
+  var m = {}; g.forEach(function(a, i){ a.forEach(function(e){ m[e] = i; }); }); return m;
+})();
+function wordLook(x){ return (WORD_LOOK[x.e] === undefined) ? x.e : 'g' + WORD_LOOK[x.e]; }
+function pickWordOptions(pool, it, avoid){
+  function ok(x, strict){
+    if(x._id === it._id || x.e === it.e || x.word === it.word || wordLook(x) === wordLook(it)) return false;
+    if(!!x.img !== !!it.img) return false;         // art-style picture never gives the answer away
+    if(strict && avoid[x._id]) return false;
+    return true;
+  }
+  var cand = shuffle(pool.filter(function(x){ return ok(x, true); }));
+  if(cand.length < 6) cand = shuffle(pool.filter(function(x){ return ok(x, false); }));
+  var pick = [];
+  for(var i = 0; i < cand.length && pick.length < 2; i++){
+    var c = cand[i], clash = false;
+    for(var j = 0; j < pick.length; j++) if(pick[j].e === c.e || wordLook(pick[j]) === wordLook(c) || pick[j].L === c.L) clash = true;
+    if(!clash) pick.push(c);
+  }
+  for(var k = 0; k < cand.length && pick.length < 2; k++){
+    if(pick.indexOf(cand[k]) < 0 && pick.every(function(q){ return wordLook(q) !== wordLook(cand[k]); })) pick.push(cand[k]);
+  }
+  return pick;
+}
 function startWords(setKey){
-  wordsRun.set = setKey; wordsRun.idx = 0; wordsRun.correct = 0;
-  wordsRun.order = shuffle(SUBJECTS[setKey].items);
+  wordsRun.set = setKey; wordsRun.idx = 0; wordsRun.correct = 0; wordsRun.recent = [];
+  wordsRun.order = pickWordRounds(setKey, WORDS_ROUNDS);
   show('words');
   renderWordRound();
 }
 function renderWordRound(){
   var sub = SUBJECTS[wordsRun.set], it = wordsRun.order[wordsRun.idx];
-  warmKey(vkey('w',it,0)); warmKey('ui_praise');
+  var wk = it._key || vkey('w',it,0);
+  warmKey(wk); warmKey('ui_praise');
   $('hdrTitle').textContent = wordsRun.set === 'en' ? 'Listen & pick' : 'الكلمات';
   $('wordProg').textContent = arNum(wordsRun.idx+1) + ' من ' + arNum(wordsRun.order.length);
   $('wordFb').textContent = '';
-  var others = shuffle(sub.items.filter(function(x){ return x.id !== it.id; })).slice(0,2);
+  if(!wordsRun.recent) wordsRun.recent = [];
+  var avoid = {}; wordsRun.recent.forEach(function(id){ avoid[id] = 1; });
+  var others = pickWordOptions(wordPool(wordsRun.set), it, avoid);
+  wordsRun.recent = wordsRun.recent.concat(others.map(function(x){ return x._id; })).slice(-12);
   var opts = shuffle([it].concat(others));
   var box = $('wordOpts'); box.className = 'pic-list'; box.innerHTML = '';
   var answered = false;
@@ -620,8 +674,9 @@ function renderWordRound(){
       if(o.id === it.id){
         answered = true; b.classList.add('good'); sfxGood();
         wordsRun.correct++;
+        if(window.missionDone) missionDone('words');
         $('wordFb').textContent = 'برافو! ' + (it.word || it.name);
-        if(wordsRun.set === 'en'){ say(vkey('w',it,0), 'Yes! ' + it.word, sub.lang); } else { say('ui_praise', 'برافو', sub.lang); }
+        if(wordsRun.set === 'en'){ say(wk, 'Yes! ' + it.word, sub.lang); } else { say('ui_praise', 'برافو', sub.lang); }
         var advW = ++wordAdvToken;
         var advanceW = function(){ if(advW !== wordAdvToken) return;
           wordsRun.idx++;
@@ -636,8 +691,8 @@ function renderWordRound(){
     };
     box.appendChild(b);
   });
-  setTimeout(function(){ say(vkey('w',it,0), it.word, sub.lang); }, 350);
-  $('wordHear').onclick = function(){ say(vkey('w',it,0), it.word, sub.lang); };
+  setTimeout(function(){ say(wk, it.word, sub.lang); }, 350);
+  $('wordHear').onclick = function(){ say(wk, it.word, sub.lang); };
 }
 function finishWords(){
   if(wordsRun.correct > state.words) state.words = wordsRun.correct;
@@ -2269,7 +2324,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 51;
+var APP_VERSION = 52;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -2920,7 +2975,7 @@ window.kgSoundTest = kgSoundTest;
   var cv, px;
   function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
   function loadScript(src, ok, bad){
-    var s = document.createElement('script'); s.src = src + '?v=51'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = src + '?v=52'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
   }
   function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
   function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
