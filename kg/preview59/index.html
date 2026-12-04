@@ -422,18 +422,20 @@ h2{font-size:22px;font-weight:800}
 
   <section id="s-cmp" class="screen">
     <div class="game-hud"><span id="cmpProg">١ من ١٠</span></div>
-    <h2 style="text-align:center;margin:4px 0 10px">فين المجموعة الأكتر؟ 🤔</h2>
+    <h2 style="text-align:center;margin:4px 0 10px">أيهما أكبر؟ 🤔</h2>
     <div id="cmpGroups" style="display:flex;gap:14px;justify-content:center;align-items:stretch"></div>
     <div class="feedback" id="cmpFb"></div>
   </section>
 
   <section id="s-addsub" class="screen">
     <div class="game-hud"><span id="asProg">١ من ١٠</span></div>
-    <h2 id="asQ" style="text-align:center;margin:4px 0 10px">كام المجموع؟</h2>
+    <h2 id="asQ" style="text-align:center;margin:4px 0 10px">اجمع الأشكال</h2>
     <div id="asItems" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:40px;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px;min-height:96px"></div>
     <div class="opt-grid" id="asOpts" style="grid-template-columns:repeat(3,1fr)"></div>
     <div class="feedback" id="asFb"></div>
   </section>
+
+  <section id="s-sing" class="screen"></section>
 
   <section id="s-letters" class="screen">
     <h2 id="lettersTitle">الحروف</h2>
@@ -661,34 +663,34 @@ var IMG = {
 var ARABIC = {
   key:'ar', title:'العربية', icon:'أ ب', lang:'ar-EG',
   items:[
-    { "id": "alef", "glyph": "أ", "name": "أَلِف", "sound": "أَ", "word": "أَسَد", "e": "🦁", "img": "lion", "words": [{ "w": "أَسَد", "e": "🦁", "img": "lion" }, { "w": "أَرْنَب", "e": "🐰" }, { "w": "أَنَانَاس", "e": "🍍" }, { "w": "أُمّ", "e": "👩" }, { "w": "أَب", "e": "👨" }, { "w": "أُذُن", "e": "👂" }, { "w": "أَرْز", "e": "🍚" }, { "w": "أَصَابِع", "e": "✋" }, { "w": "أَلْوَان", "e": "🎨" }, { "w": "أَغْنِيَة", "e": "🎵" }]},
-    { "id": "ba", "glyph": "ب", "name": "بَاء", "sound": "بَ", "word": "بَطَّة", "e": "🦆", "img": "duck", "words": [{ "w": "بَطَّة", "e": "🦆", "img": "duck" }, { "w": "بَيْت", "e": "🏠" }, { "w": "بَاب", "e": "🚪" }, { "w": "بَقَرَة", "e": "🐄" }, { "w": "بُرْتُقَال", "e": "🍊" }, { "w": "بَاذِنْجَان", "e": "🍆" }, { "w": "بَلُون", "e": "🎈" }, { "w": "بِنْطَال", "e": "👖" }, { "w": "بُومَة", "e": "🦉" }, { "w": "بَصَل", "e": "🧅" }]},
-    { "id": "ta", "glyph": "ت", "name": "تَاء", "sound": "تَ", "word": "تُفَّاحَة", "e": "🍎", "img": "apple", "words": [{ "w": "تُفَّاحَة", "e": "🍎", "img": "apple" }, { "w": "تَمْر", "e": "🌴" }, { "w": "تَاج", "e": "👑" }, { "w": "تِمْسَاح", "e": "🐊" }, { "w": "تِلْفَاز", "e": "📺" }, { "w": "تَخْت", "e": "🛏" }, { "w": "تُرَاب", "e": "🏜" }, { "w": "تُوت", "e": "🫐" }, { "w": "تُرَابِيزَة", "e": "🪑" }]},
-    { "id": "tha", "glyph": "ث", "name": "ثَاء", "sound": "ثَ", "word": "ثَعْلَب", "e": "🦊", "img": "fox", "words": [{ "w": "ثَعْلَب", "e": "🦊", "img": "fox" }, { "w": "ثَوْم", "e": "🧄" }, { "w": "ثَوْب", "e": "👕" }, { "w": "ثَلَاجَة", "e": "🧊" }, { "w": "ثَلْج", "e": "❄️" }, { "w": "ثَوْر", "e": "🐂" }, { "w": "ثُعْبَان", "e": "🐍" }, { "w": "ثَمَرَة", "e": "🍒" }, { "w": "ثِيَاب", "e": "👕" }]},
-    { "id": "gim", "glyph": "ج", "name": "جِيم", "sound": "جَ", "word": "جَمَل", "e": "🐪", "img": "camel", "words": [{ "w": "جَمَل", "e": "🐪", "img": "camel" }, { "w": "جَزَر", "e": "🥕" }, { "w": "جَبَل", "e": "⛰️" }, { "w": "جَرَس", "e": "🔔" }, { "w": "جَزْمَة", "e": "👟" }, { "w": "جِبْنَة", "e": "🧀" }, { "w": "جِرْو", "e": "🐕" }, { "w": "جَرِيدَة", "e": "📰" }, { "w": "جُورَاب", "e": "🧦" }, { "w": "جَوْزَة", "e": "🌰" }]},
-    { "id": "ha", "glyph": "ح", "name": "حَاء", "sound": "حَ", "word": "حِصَان", "e": "🐴", "img": "horse", "words": [{ "w": "حِصَان", "e": "🐴", "img": "horse" }, { "w": "حُوت", "e": "🐋" }, { "w": "حَقِيبَة", "e": "🎒" }, { "w": "حَلِيب", "e": "🥛" }, { "w": "حَجَر", "e": "🪨" }, { "w": "حَدِيقَة", "e": "🌳" }, { "w": "حَمَامَة", "e": "🕊️" }, { "w": "حَذَاء", "e": "👞" }, { "w": "حَاسُوب", "e": "💻" }, { "w": "حَمَّام", "e": "🛁" }]},
-    { "id": "kha", "glyph": "خ", "name": "خَاء", "sound": "خَ", "word": "خُبْز", "e": "🍞", "words": [{ "w": "خُبْز", "e": "🍞" }, { "w": "خَرُوف", "e": "🐑" }, { "w": "خِيَار", "e": "🥒" }, { "w": "خَيْل", "e": "🐎" }, { "w": "خُوخ", "e": "🍑" }, { "w": "خَرِيطَة", "e": "🗺️" }, { "w": "خَشَب", "e": "🪵" }, { "w": "خِزَانَة", "e": "🗄️" }, { "w": "خُضَار", "e": "🥬" }]},
-    {"id": "dal", "glyph": "د", "name": "دَال", "sound": "دَ", "word": "دُبّ", "e": "🐻", "words": [{"w": "دُبّ", "e": "🐻"}, {"w": "دَجَاجَة", "e": "🐔"}, {"w": "دَرَّاجَة", "e": "🚲"}, {"w": "دِيك", "e": "🐓"}, {"w": "دُولَاب", "e": "🗄️"}, {"w": "دِفْتَر", "e": "📓"}, {"w": "دُكَّان", "e": "🏪"}, {"w": "دَمْيَة", "e": "🪆"}, {"w": "دُودَة", "e": "🐛"}, {"w": "دَرَج", "e": "🪜"}]},
-    {"id": "dhal", "glyph": "ذ", "name": "ذَال", "sound": "ذَ", "word": "ذِئْب", "e": "🐺", "words": [{"w": "ذِئْب", "e": "🐺"}, {"w": "ذَهَب", "e": "🥇"}, {"w": "ذُرَة", "e": "🌽"}, {"w": "ذَيْل", "e": "🐕"}, {"w": "ذِرَاع", "e": "💪"}, {"w": "ذُبَابَة", "e": "🪰"}]},
+    {"id": "alef", "glyph": "أ", "name": "أَلِف", "sound": "أَ", "word": "أَسَد", "e": "🦁", "img": "lion", "words": [{"w": "أَسَد", "e": "🦁", "img": "lion"}, {"w": "أَرْنَب", "e": "🐰"}, {"w": "أَنَانَاس", "e": "🍍"}, {"w": "أُمّ", "e": "👩"}, {"w": "أَب", "e": "👨"}, {"w": "أُذُن", "e": "👂"}, {"w": "أَرْز", "e": "🍚"}, {"w": "أَصَابِع", "e": "✋"}, {"w": "أَلْوَان", "e": "🎨"}, {"w": "أَغْنِيَة", "e": "🎵"}]},
+    {"id": "ba", "glyph": "ب", "name": "بَاء", "sound": "بَ", "word": "بَطَّة", "e": "🦆", "img": "duck", "words": [{"w": "بَطَّة", "e": "🦆", "img": "duck"}, {"w": "بَيْت", "e": "🏠"}, {"w": "بَاب", "e": "🚪"}, {"w": "بَقَرَة", "e": "🐄"}, {"w": "بُرْتُقَال", "e": "🍊"}, {"w": "بَاذِنْجَان", "e": "🍆"}, {"w": "بَلُون", "e": "🎈"}, {"w": "بِنْطَال", "e": "👖"}, {"w": "بُومَة", "e": "🦉"}, {"w": "بَصَل", "e": "🧅"}]},
+    {"id": "ta", "glyph": "ت", "name": "تَاء", "sound": "تَ", "word": "تُفَّاحَة", "e": "🍎", "img": "apple", "words": [{"w": "تُفَّاحَة", "e": "🍎", "img": "apple", "oi": 0}, {"w": "تَمْر", "e": "🌴", "oi": 1}, {"w": "تَاج", "e": "👑", "oi": 2}, {"w": "تِمْسَاح", "e": "🐊", "oi": 3}, {"w": "تِلْفَاز", "e": "📺", "oi": 4}, {"w": "تُوت", "e": "🫐", "oi": 7}, {"w": "تُرَابِيزَة", "e": "🪑", "oi": 8}]},
+    {"id": "tha", "glyph": "ث", "name": "ثَاء", "sound": "ثَ", "word": "ثَعْلَب", "e": "🦊", "img": "fox", "words": [{"w": "ثَعْلَب", "e": "🦊", "img": "fox", "oi": 0}, {"w": "ثَوْم", "e": "🧄", "oi": 1}, {"w": "ثَوْب", "e": "👕", "oi": 2}, {"w": "ثَوْر", "e": "🐂", "oi": 5}, {"w": "ثُعْبَان", "e": "🐍", "oi": 6}, {"w": "ثَمَرَة", "e": "🍒", "oi": 7}, {"w": "ثِيَاب", "e": "👕", "oi": 8}]},
+    {"id": "gim", "glyph": "ج", "name": "جِيم", "sound": "جَ", "word": "جَمَل", "e": "🐪", "img": "camel", "words": [{"w": "جَمَل", "e": "🐪", "img": "camel", "oi": 0}, {"w": "جَزَر", "e": "🥕", "oi": 1}, {"w": "جَبَل", "e": "⛰️", "oi": 2}, {"w": "جَرَس", "e": "🔔", "oi": 3}, {"w": "جِبْنَة", "e": "🧀", "oi": 5}, {"w": "جِرْو", "e": "🐕", "oi": 6}, {"w": "جَرِيدَة", "e": "📰", "oi": 7}, {"w": "جُورَاب", "e": "🧦", "oi": 8}, {"w": "جَوْزَة", "e": "🌰", "oi": 9}]},
+    {"id": "ha", "glyph": "ح", "name": "حَاء", "sound": "حَ", "word": "حِصَان", "e": "🐴", "img": "horse", "words": [{"w": "حِصَان", "e": "🐴", "img": "horse"}, {"w": "حُوت", "e": "🐋"}, {"w": "حَقِيبَة", "e": "🎒"}, {"w": "حَلِيب", "e": "🥛"}, {"w": "حَجَر", "e": "🪨"}, {"w": "حَدِيقَة", "e": "🌳"}, {"w": "حَمَامَة", "e": "🕊️"}, {"w": "حَذَاء", "e": "👞"}, {"w": "حَاسُوب", "e": "💻"}, {"w": "حَمَّام", "e": "🛁"}]},
+    {"id": "kha", "glyph": "خ", "name": "خَاء", "sound": "خَ", "word": "خُبْز", "e": "🍞", "words": [{"w": "خُبْز", "e": "🍞", "oi": 0}, {"w": "خَرُوف", "e": "🐑", "oi": 1}, {"w": "خِيَار", "e": "🥒", "oi": 2}, {"w": "خُوخ", "e": "🍑", "oi": 4}, {"w": "خَشَب", "e": "🪵", "oi": 6}, {"w": "خِزَانَة", "e": "🗄️", "oi": 7}, {"w": "خُضَار", "e": "🥬", "oi": 8}]},
+    {"id": "dal", "glyph": "د", "name": "دَال", "sound": "دَ", "word": "دُبّ", "e": "🐻", "words": [{"w": "دُبّ", "e": "🐻", "oi": 0}, {"w": "دَجَاجَة", "e": "🐔", "oi": 1}, {"w": "دَرَّاجَة", "e": "🚲", "oi": 2}, {"w": "دِيك", "e": "🐓", "oi": 3}, {"w": "دُولَاب", "e": "🗄️", "oi": 4}, {"w": "دِفْتَر", "e": "📓", "oi": 5}, {"w": "دُكَّان", "e": "🏪", "oi": 6}, {"w": "دَمْيَة", "e": "🪆", "oi": 7}, {"w": "دُودَة", "e": "🐛", "oi": 8}]},
+    {"id": "dhal", "glyph": "ذ", "name": "ذَال", "sound": "ذَ", "word": "ذِئْب", "e": "🐺", "words": [{"w": "ذِئْب", "e": "🐺", "oi": 0}, {"w": "ذَهَب", "e": "🥇", "oi": 1}, {"w": "ذِرَاع", "e": "💪", "oi": 4}, {"w": "ذُبَابَة", "e": "🪰", "oi": 5}]},
     {"id": "ra", "glyph": "ر", "name": "رَاء", "sound": "رَ", "word": "رُزّ", "e": "🍚", "words": [{"w": "رُزّ", "e": "🍚"}, {"w": "رِيشَة", "e": "🪶"}, {"w": "رَجُل", "e": "🧍"}, {"w": "رَادْيُو", "e": "📻"}, {"w": "رِسَالَة", "e": "✉️"}, {"w": "رَمَضَان", "e": "🌙"}, {"w": "رَوْضَة", "e": "🌷"}]},
     {"id": "zay", "glyph": "ز", "name": "زَاي", "sound": "زَ", "word": "زَرَافَة", "e": "🦒", "words": [{"w": "زَرَافَة", "e": "🦒"}, {"w": "زَهْرَة", "e": "🌸"}, {"w": "زَيْتُون", "e": "🫒"}, {"w": "زُجَاج", "e": "🥃"}, {"w": "زِينَة", "e": "💄"}, {"w": "زَلَابِيَة", "e": "🍩"}, {"w": "زَرْع", "e": "🌱"}, {"w": "زُبْدَة", "e": "🧈"}]},
-    {"id": "sin", "glyph": "س", "name": "سِين", "sound": "سَ", "word": "سَمَكَة", "e": "🐟", "words": [{"w": "سَمَكَة", "e": "🐟"}, {"w": "سَيَّارَة", "e": "🚗"}, {"w": "سُلْحَفَاة", "e": "🐢"}, {"w": "سَاعَة", "e": "⌚"}, {"w": "سُكَّر", "e": "🍬"}, {"w": "سِرْوَال", "e": "👖"}, {"w": "سَحَابَة", "e": "☁️"}, {"w": "سِكِّين", "e": "🔪"}, {"w": "سَلَطَة", "e": "🥗"}, {"w": "سُلَّم", "e": "🪜"}]},
+    {"id": "sin", "glyph": "س", "name": "سِين", "sound": "سَ", "word": "سَمَكَة", "e": "🐟", "words": [{"w": "سَمَكَة", "e": "🐟", "oi": 0}, {"w": "سَيَّارَة", "e": "🚗", "oi": 1}, {"w": "سُلْحَفَاة", "e": "🐢", "oi": 2}, {"w": "سَاعَة", "e": "⌚", "oi": 3}, {"w": "سَحَابَة", "e": "☁️", "oi": 6}, {"w": "سِكِّين", "e": "🔪", "oi": 7}, {"w": "سَلَطَة", "e": "🥗", "oi": 8}, {"w": "سُلَّم", "e": "🪜", "oi": 9}]},
     {"id": "shin", "glyph": "ش", "name": "شِين", "sound": "شَ", "word": "شَمْس", "e": "☀️", "words": [{"w": "شَمْس", "e": "☀️"}, {"w": "شَجَرَة", "e": "🌳"}, {"w": "شَمْعَة", "e": "🕯️"}, {"w": "شُرْبَة", "e": "🍲"}, {"w": "شُوكَة", "e": "🍴"}, {"w": "شَرِيط", "e": "🎀"}, {"w": "شَاطِئ", "e": "🏖️"}, {"w": "شُبَّاك", "e": "🪟"}, {"w": "شَمَّام", "e": "🍈"}]},
-    {"id": "sad", "glyph": "ص", "name": "صَاد", "sound": "صَ", "word": "صَقْر", "e": "🦅", "words": [{"w": "صَقْر", "e": "🦅"}, {"w": "صَارُوخ", "e": "🚀"}, {"w": "صَحْن", "e": "🍽️"}, {"w": "صَابُون", "e": "🧼"}, {"w": "صَنْدُوق", "e": "📦"}, {"w": "صَيْدَلِيَّة", "e": "💊"}, {"w": "صُوف", "e": "🧶"}, {"w": "صَدِيق", "e": "🧑‍🤝‍🧑"}, {"w": "صَلَاة", "e": "🕌"}]},
-    {"id": "dad", "glyph": "ض", "name": "ضَاد", "sound": "ضَ", "word": "ضِفْدَع", "e": "🐸", "words": [{"w": "ضِفْدَع", "e": "🐸"}, {"w": "ضِرْس", "e": "🦷"}, {"w": "ضَوْء", "e": "💡"}, {"w": "ضَحْكَة", "e": "😄"}, {"w": "ضَابِط", "e": "👮"}, {"w": "ضَبَاب", "e": "🌫️"}, {"w": "ضِلْع", "e": "🦴"}]},
-    {"id": "taa", "glyph": "ط", "name": "طَاء", "sound": "طَ", "word": "طَائِرَة", "e": "✈️", "words": [{"w": "طَائِرَة", "e": "✈️"}, {"w": "طَمَاطِم", "e": "🍅"}, {"w": "طَبْل", "e": "🥁"}, {"w": "طَبَق", "e": "🍽️"}, {"w": "طِين", "e": "🟤"}, {"w": "طُوب", "e": "🧱"}, {"w": "طَائِر", "e": "🐦"}, {"w": "طَبِيب", "e": "🩺"}, {"w": "طَرِيق", "e": "🛣️"}]},
-    {"id": "zaa", "glyph": "ظ", "name": "ظَاء", "sound": "ظَ", "word": "ظَرْف", "e": "✉️", "words": [{"w": "ظَرْف", "e": "✉️"}, {"w": "ظَبْي", "e": "🦌"}, {"w": "ظُفْر", "e": "💅"}, {"w": "ظِلّ", "e": "🌑"}, {"w": "ظَهْر", "e": "🧍"}]},
-    {"id": "ain", "glyph": "ع", "name": "عَيْن", "sound": "عَ", "word": "عَيْن", "e": "👁️", "words": [{"w": "عَيْن", "e": "👁️"}, {"w": "عَسَل", "e": "🍯"}, {"w": "عُصْفُور", "e": "🐦"}, {"w": "عِنَب", "e": "🍇"}, {"w": "عَرَبِيَّة", "e": "🔤"}, {"w": "عَجَلَة", "e": "🛞"}, {"w": "عِطْر", "e": "🌸"}, {"w": "عُمْلَة", "e": "🪙"}, {"w": "عَصِير", "e": "🧃"}, {"w": "عَائِلَة", "e": "👨‍👩‍👧"}]},
-    {"id": "ghain", "glyph": "غ", "name": "غَيْن", "sound": "غَ", "word": "غُرَاب", "e": "🐦‍⬛", "words": [{"w": "غُرَاب", "e": "🐦‍⬛"}, {"w": "غَيْمَة", "e": "☁️"}, {"w": "غِيتَار", "e": "🎸"}, {"w": "غَزَال", "e": "🦌"}, {"w": "غُبَار", "e": "🌫️"}, {"w": "غَنَم", "e": "🐑"}, {"w": "غَرْفَة", "e": "🚪"}]},
-    {"id": "fa", "glyph": "ف", "name": "فَاء", "sound": "فَ", "word": "فِيل", "e": "🐘", "words": [{"w": "فِيل", "e": "🐘"}, {"w": "فَرَاشَة", "e": "🦋"}, {"w": "فَرَاوْلَة", "e": "🍓"}, {"w": "فَانُوس", "e": "🏮"}, {"w": "فُطُور", "e": "🍳"}, {"w": "فَم", "e": "👄"}, {"w": "فُرْشَاة", "e": "🪥"}, {"w": "فُول", "e": "🫘"}, {"w": "فِنْجَان", "e": "☕"}]},
-    {"id": "qaf", "glyph": "ق", "name": "قَاف", "sound": "قَ", "word": "قَمَر", "e": "🌙", "words": [{"w": "قَمَر", "e": "🌙"}, {"w": "قِطّ", "e": "🐱"}, {"w": "قَلَم", "e": "✏️"}, {"w": "قِطَار", "e": "🚂"}, {"w": "قِرْد", "e": "🐒"}, {"w": "قُرْآن", "e": "📖"}, {"w": "قَلْب", "e": "❤️"}, {"w": "قُبَّعَة", "e": "🎩"}, {"w": "قَوْس", "e": "🌈"}, {"w": "قِرْش", "e": "🦈"}]},
-    { "id": "kaf", "glyph": "ك", "name": "كَاف", "sound": "كَ", "word": "كِتَاب", "e": "📖", "words": [{ "w": "كِتَاب", "e": "📖" }, { "w": "كَلْب", "e": "🐶", "img": "dog" }, { "w": "كُرَة", "e": "⚽", "img": "ball" }, { "w": "كُرْسِي", "e": "🪑" }, { "w": "كَعْكَة", "e": "🍰" }, { "w": "كَامِيرَا", "e": "📷" }, { "w": "كُوب", "e": "🥛" }]},
-    { "id": "lam", "glyph": "ل", "name": "لَام", "sound": "لَ", "word": "لَيْمُون", "e": "🍋", "words": [{ "w": "لَيْمُون", "e": "🍋" }, { "w": "لُعْبَة", "e": "🧸" }, { "w": "لِسَان", "e": "👅" }, { "w": "لَيْل", "e": "🌙" }, { "w": "لَحْم", "e": "🍖" }, { "w": "لَوْحَة", "e": "🖼️" }, { "w": "لُغَة", "e": "🗣️" }]},
-    { "id": "mim", "glyph": "م", "name": "مِيم", "sound": "مَ", "word": "مَوْز", "e": "🍌", "words": [{ "w": "مَوْز", "e": "🍌" }, { "w": "مِفْتَاح", "e": "🔑" }, { "w": "مَاء", "e": "💧" }, { "w": "مَدْرَسَة", "e": "🏫" }, { "w": "مِصْبَاح", "e": "💡" }, { "w": "مَلْعَب", "e": "🏟️" }, { "w": "مِيزَان", "e": "⚖️" }]},
-    { "id": "nun", "glyph": "ن", "name": "نُون", "sound": "نَ", "word": "نَجْمَة", "e": "⭐", "words": [{ "w": "نَجْمَة", "e": "⭐" }, { "w": "نَحْلَة", "e": "🐝" }, { "w": "نَمِر", "e": "🐯" }, { "w": "نَار", "e": "🔥" }, { "w": "نَافِذَة", "e": "🪟" }, { "w": "نَخْلَة", "e": "🌴" }, { "w": "نُور", "e": "✨" }]},
-    { "id": "haa", "glyph": "ه", "name": "هَاء", "sound": "هَ", "word": "هَدِيَّة", "e": "🎁", "words": [{ "w": "هَدِيَّة", "e": "🎁" }, { "w": "هَاتِف", "e": "📱" }, { "w": "هُدْهُد", "e": "🐦" }, { "w": "هِلَال", "e": "🌙" }, { "w": "هَوَاء", "e": "💨" }, { "w": "هَرَم", "e": "🔺" }]},
-    { "id": "waw", "glyph": "و", "name": "وَاو", "sound": "وَ", "word": "وَرْدَة", "e": "🌹", "words": [{ "w": "وَرْدَة", "e": "🌹" }, { "w": "وَلَد", "e": "👦" }, { "w": "وَزَّة", "e": "🪿" }, { "w": "وَجْه", "e": "😊" }, { "w": "وِسَادَة", "e": "🛏️" }, { "w": "وَطَن", "e": "🏳️" }, { "w": "وَادِي", "e": "🏞️" }]},
-    { "id": "ya", "glyph": "ي", "name": "يَاء", "sound": "يَ", "word": "يَد", "e": "✋", "words": [{ "w": "يَد", "e": "✋" }, { "w": "يَاسَمِين", "e": "🌼" }, { "w": "يَقْطِين", "e": "🎃" }, { "w": "يَخْت", "e": "⛵" }, { "w": "يَوْم", "e": "📅" }, { "w": "يَاقُوت", "e": "💎" }]}
+    {"id": "sad", "glyph": "ص", "name": "صَاد", "sound": "صَ", "word": "صَقْر", "e": "🦅", "words": [{"w": "صَقْر", "e": "🦅", "oi": 0}, {"w": "صَارُوخ", "e": "🚀", "oi": 1}, {"w": "صَابُون", "e": "🧼", "oi": 3}, {"w": "صَنْدُوق", "e": "📦", "oi": 4}, {"w": "صُوف", "e": "🧶", "oi": 6}, {"w": "صَدِيق", "e": "🧑‍🤝‍🧑", "oi": 7}, {"w": "صَلَاة", "e": "🕌", "oi": 8}]},
+    {"id": "dad", "glyph": "ض", "name": "ضَاد", "sound": "ضَ", "word": "ضِفْدَع", "e": "🐸", "words": [{"w": "ضِفْدَع", "e": "🐸", "oi": 0}, {"w": "ضِرْس", "e": "🦷", "oi": 1}, {"w": "ضَوْء", "e": "💡", "oi": 2}, {"w": "ضَابِط", "e": "👮", "oi": 4}, {"w": "ضَبَاب", "e": "🌫️", "oi": 5}]},
+    {"id": "taa", "glyph": "ط", "name": "طَاء", "sound": "طَ", "word": "طَائِرَة", "e": "✈️", "words": [{"w": "طَائِرَة", "e": "✈️", "oi": 0}, {"w": "طَمَاطِم", "e": "🍅", "oi": 1}, {"w": "طَبَق", "e": "🍽️", "oi": 3}, {"w": "طِين", "e": "🟤", "oi": 4}, {"w": "طُوب", "e": "🧱", "oi": 5}, {"w": "طَائِر", "e": "🐦", "oi": 6}, {"w": "طَرِيق", "e": "🛣️", "oi": 8}]},
+    {"id": "zaa", "glyph": "ظ", "name": "ظَاء", "sound": "ظَ", "word": "ظَرْف", "e": "✉️", "words": [{"w": "ظَرْف", "e": "✉️", "oi": 0}, {"w": "ظَبْي", "e": "🦌", "oi": 1}, {"w": "ظُفْر", "e": "💅", "oi": 2}]},
+    {"id": "ain", "glyph": "ع", "name": "عَيْن", "sound": "عَ", "word": "عَسَل", "e": "🍯", "words": [{"w": "عَسَل", "e": "🍯", "oi": 1}, {"w": "عُصْفُور", "e": "🐦", "oi": 2}, {"w": "عِنَب", "e": "🍇", "oi": 3}, {"w": "عَرَبِيَّة", "e": "🔤", "oi": 4}, {"w": "عُمْلَة", "e": "🪙", "oi": 7}, {"w": "عَصِير", "e": "🧃", "oi": 8}, {"w": "عَائِلَة", "e": "👨‍👩‍👧", "oi": 9}]},
+    {"id": "ghain", "glyph": "غ", "name": "غَيْن", "sound": "غَ", "word": "غُرَاب", "e": "🐦‍⬛", "words": [{"w": "غُرَاب", "e": "🐦‍⬛", "oi": 0}, {"w": "غَيْمَة", "e": "☁️", "oi": 1}, {"w": "غَزَال", "e": "🦌", "oi": 3}, {"w": "غُبَار", "e": "🌫️", "oi": 4}, {"w": "غَنَم", "e": "🐑", "oi": 5}, {"w": "غَرْفَة", "e": "🚪", "oi": 6}]},
+    {"id": "fa", "glyph": "ف", "name": "فَاء", "sound": "فَ", "word": "فِيل", "e": "🐘", "words": [{"w": "فِيل", "e": "🐘", "oi": 0}, {"w": "فَرَاشَة", "e": "🦋", "oi": 1}, {"w": "فَرَاوْلَة", "e": "🍓", "oi": 2}, {"w": "فَانُوس", "e": "🏮", "oi": 3}, {"w": "فَم", "e": "👄", "oi": 5}, {"w": "فُرْشَاة", "e": "🪥", "oi": 6}, {"w": "فُول", "e": "🫘", "oi": 7}, {"w": "فِنْجَان", "e": "☕", "oi": 8}]},
+    {"id": "qaf", "glyph": "ق", "name": "قَاف", "sound": "قَ", "word": "قِطّ", "e": "🐱", "words": [{"w": "قِطّ", "e": "🐱", "oi": 1}, {"w": "قَلَم", "e": "✏️", "oi": 2}, {"w": "قِطَار", "e": "🚂", "oi": 3}, {"w": "قِرْد", "e": "🐒", "oi": 4}, {"w": "قُرْآن", "e": "📖", "oi": 5}, {"w": "قَلْب", "e": "❤️", "oi": 6}, {"w": "قُبَّعَة", "e": "🎩", "oi": 7}, {"w": "قَوْس", "e": "🌈", "oi": 8}, {"w": "قِرْش", "e": "🦈", "oi": 9}]},
+    {"id": "kaf", "glyph": "ك", "name": "كَاف", "sound": "كَ", "word": "كِتَاب", "e": "📖", "words": [{"w": "كِتَاب", "e": "📖"}, {"w": "كَلْب", "e": "🐶", "img": "dog"}, {"w": "كُرَة", "e": "⚽", "img": "ball"}, {"w": "كُرْسِي", "e": "🪑"}, {"w": "كَعْكَة", "e": "🍰"}, {"w": "كَامِيرَا", "e": "📷"}, {"w": "كُوب", "e": "🥛"}]},
+    {"id": "lam", "glyph": "ل", "name": "لَام", "sound": "لَ", "word": "لَيْمُون", "e": "🍋", "words": [{"w": "لَيْمُون", "e": "🍋", "oi": 0}, {"w": "لُعْبَة", "e": "🧸", "oi": 1}, {"w": "لِسَان", "e": "👅", "oi": 2}, {"w": "لَحْم", "e": "🍖", "oi": 4}, {"w": "لَوْحَة", "e": "🖼️", "oi": 5}, {"w": "لُغَة", "e": "🗣️", "oi": 6}]},
+    {"id": "mim", "glyph": "م", "name": "مِيم", "sound": "مَ", "word": "مَوْز", "e": "🍌", "words": [{"w": "مَوْز", "e": "🍌"}, {"w": "مِفْتَاح", "e": "🔑"}, {"w": "مَاء", "e": "💧"}, {"w": "مَدْرَسَة", "e": "🏫"}, {"w": "مِصْبَاح", "e": "💡"}, {"w": "مَلْعَب", "e": "🏟️"}, {"w": "مِيزَان", "e": "⚖️"}]},
+    {"id": "nun", "glyph": "ن", "name": "نُون", "sound": "نَ", "word": "نَحْلَة", "e": "🐝", "words": [{"w": "نَحْلَة", "e": "🐝", "oi": 1}, {"w": "نَمِر", "e": "🐯", "oi": 2}, {"w": "نَار", "e": "🔥", "oi": 3}, {"w": "نَافِذَة", "e": "🪟", "oi": 4}, {"w": "نَخْلَة", "e": "🌴", "oi": 5}]},
+    {"id": "haa", "glyph": "ه", "name": "هَاء", "sound": "هَ", "word": "هَدِيَّة", "e": "🎁", "words": [{"w": "هَدِيَّة", "e": "🎁"}, {"w": "هَاتِف", "e": "📱"}, {"w": "هُدْهُد", "e": "🐦"}, {"w": "هِلَال", "e": "🌙"}, {"w": "هَوَاء", "e": "💨"}, {"w": "هَرَم", "e": "🔺"}]},
+    {"id": "waw", "glyph": "و", "name": "وَاو", "sound": "وَ", "word": "وَرْدَة", "e": "🌹", "words": [{"w": "وَرْدَة", "e": "🌹"}, {"w": "وَلَد", "e": "👦"}, {"w": "وَزَّة", "e": "🪿"}, {"w": "وَجْه", "e": "😊"}, {"w": "وِسَادَة", "e": "🛏️"}, {"w": "وَطَن", "e": "🏳️"}, {"w": "وَادِي", "e": "🏞️"}]},
+    {"id": "ya", "glyph": "ي", "name": "يَاء", "sound": "يَ", "word": "يَد", "e": "✋", "words": [{"w": "يَد", "e": "✋"}, {"w": "يَاسَمِين", "e": "🌼"}, {"w": "يَقْطِين", "e": "🎃"}, {"w": "يَخْت", "e": "⛵"}, {"w": "يَوْم", "e": "📅"}, {"w": "يَاقُوت", "e": "💎"}]}
   ]
 };
 
@@ -2566,7 +2568,7 @@ function toast(msg){
 }
 
 /* ---------- router ---------- */
-var TITLES = {name:'رَوْضَتي', home:'رَوْضَتي', menu:'', games:'الألعاب', behav:'سلوكيات', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'مين أكتر؟', addsub:'جمع وطرح',
+var TITLES = {sing:'غنّي', name:'رَوْضَتي', home:'رَوْضَتي', menu:'', games:'الألعاب', behav:'سلوكيات', letters:'الحروف', letter:'', words:'الكلمات', count:'العدّ', cmp:'أيهما أكبر؟', addsub:'جمع وطرح الأشكال',
   colors:'الألوان والأشكال', colorin:'لوّن صورة', chars:'شخصيات للتلوين', pad:'ارسم بحرية', mix:'خلط الألوان', pattern:'الأنماط', sort:'صنّف ولاقي', world:'ألوان في الحياة', sit:'المواقف', sent:'جُمل بسيطة', game:'لعبة الحروف', cert:'الشهادة', parent:'لولي الأمر'};
 var GRIDHEAD = {
   ar:{t:'الحروف', d:'دوس على أي حرف: تسمع اسمه وصوته، تشوف كلمة وصورة، تكتبه بصباعك، وبعدين اختبار صغير.'},
@@ -2584,7 +2586,7 @@ var MEN = false;
 function T(a,e){ return MEN ? e : a; }
 function mnum(n){ return MEN ? String(n) : arNum(n); }
 function MS(){ return SUBJECTS[MEN ? 'emath' : 'math']; }
-function mathScreen(id, h2sel, ar, en){ var h = document.querySelector('#s-'+id+' '+h2sel); if(h) h.textContent = MEN ? en : ar; var sc = $('s-'+id); if(sc) sc.setAttribute('dir', MEN ? 'ltr' : 'rtl'); $('hdrTitle').textContent = MEN ? ({count:'Counting',cmp:'Which is more?',addsub:'Add & Subtract'}[id]) : (TITLES[id]||''); }
+function mathScreen(id, h2sel, ar, en){ var h = document.querySelector('#s-'+id+' '+h2sel); if(h) h.textContent = MEN ? en : ar; var sc = $('s-'+id); if(sc) sc.setAttribute('dir', MEN ? 'ltr' : 'rtl'); $('hdrTitle').textContent = MEN ? ({count:'Counting',cmp:'Which is bigger?\u200E',addsub:'Add & Subtract'}[id]) : (TITLES[id]||''); }
 function isMathSub(k){ return k === 'math' || k === 'emath'; }
 function isEn(k){ return k === 'en' || k === 'emath'; }
 function lbl(){ return LBL[curSub] || LBL.ar; }
@@ -2651,17 +2653,19 @@ var MENUS = {
     {t:'المواقف', d:'١٠٠ موقف يومي وتصرفات حلوة', go:'sit', icon:'🤝', cls:'t-sit'},
     {t:'جُمل بسيطة', d:'كلمات وجُمل وفهم بسيط', go:'sent', icon:'💬', cls:'t-sent'}
   ]},
-  math:{title:'الحساب', sub:'أرقام من ١ لـ ٢٠، عدّ، مقارنة، وجمع وطرح بالصور.', items:[
+  math:{title:'الحساب', sub:'أرقام من ١ لـ ٢٠، عدّ، مقارنة (أكبر، أصغر، يساوي)، وجمع وطرح بالأشكال.', items:[
     {t:'الأرقام', d:'٢٠ رقم: شكل، عدّ، كتابة، اختبار', go:'letters', icon:'١ ٢', cls:'t-words'},
-    {t:'العدّ', d:'عدّ الحاجات واختار الرقم', go:'count', icon:'🔢', cls:'t-sent'},
-    {t:'مين أكتر؟', d:'قارن بين مجموعتين واختار الأكتر', go:'cmp', icon:'⚖️', cls:'t-sent'},
-    {t:'جمع وطرح', d:'اجمع واطرح بالصور والإيموجي', go:'addsub', icon:'➕', cls:'t-sent'}
+    {t:'العدّ', d:'عدّ الأشكال واختار الرقم الصحيح', go:'count', icon:'🔢', cls:'t-sent'},
+    {t:'أيهما أكبر؟', d:'قارن بين مجموعتين من الأشكال واختار الأكبر', go:'cmp', icon:'⚖️', cls:'t-sent'},
+    {t:'أكبر، أصغر، يساوي', d:'قارن بين مجموعتين من الأشكال', go:'rel', icon:'🟰', cls:'t-sent'},
+    {t:'جمع وطرح', d:'اجمع الأشكال واطرح', go:'addsub', icon:'➕', cls:'t-sent'}
   ]},
   emath:{title:'Math', sub:'Numbers 1 to 20, counting, comparing, adding and subtracting.', items:[
     {t:'Numbers', d:'20 numbers: see, count, trace, quiz', go:'letters', icon:'1 2', cls:'t-words'},
-    {t:'Counting', d:'Count the things, pick the number', go:'count_en', icon:'🔢', cls:'t-sent'},
-    {t:'Which is more?', d:'Compare two groups', go:'cmp_en', icon:'⚖️', cls:'t-sent'},
-    {t:'Add & Subtract', d:'Add and subtract with pictures', go:'addsub_en', icon:'➕', cls:'t-sent'}
+    {t:'Counting', d:'Count the shapes, pick the right number', go:'count_en', icon:'🔢', cls:'t-sent'},
+    {t:'Which is bigger?', d:'Compare two groups of shapes', go:'cmp_en', icon:'⚖️', cls:'t-sent'},
+    {t:'Bigger, smaller, equal', d:'Compare two groups of shapes', go:'rel_en', icon:'🟰', cls:'t-sent'},
+    {t:'Add & Subtract', d:'Add and subtract the shapes', go:'addsub_en', icon:'➕', cls:'t-sent'}
   ]},
   en:{title:'English', sub:'Letters A to Z with words and sounds.', items:[
     {t:'Letters', d:'A to Z: sound, word, tracing, quiz', go:'letters', icon:'A B', cls:'t-colors'},
@@ -2701,6 +2705,8 @@ function openMenuTarget(target){
   else if(target === 'cmp_en'){ startCmp(true); }
   else if(target === 'addsub_en'){ startAddSub(true); }
   else if(target === 'cmp'){ startCmp(); }
+  else if(target === 'rel'){ startCmp(false, true); }
+  else if(target === 'rel_en'){ startCmp(true, true); }
   else if(target === 'addsub'){ startAddSub(); }
   else if(target === 'sit'){ startSit(); }
   else if(target === 'sent'){ startSent(); }
@@ -2820,7 +2826,7 @@ function vkey(kind, it, i){
   }
   if(kind === 'n') return 'n_' + it.id;
   if(kind === 's') return 's_' + it.id;
-  if(kind === 'w') return (i === 0 ? 'w_' + it.id : 'w_' + it.id + '_' + (i + 1));
+  if(kind === 'w'){ var oi = (it.words && it.words[i || 0] && it.words[i || 0].oi != null) ? it.words[i || 0].oi : (i || 0); return (oi === 0 ? 'w_' + it.id : 'w_' + it.id + '_' + (oi + 1)); }
   if(kind === 'q') return 'q_' + it.id;
   return null;
 }
@@ -3076,7 +3082,7 @@ function startCount(en){
   MEN = !!en;
   countRun.idx = 0; countRun.correct = 0;
   countRun.order = shuffle(MS().items);
-  show('count'); mathScreen('count','h2','العدّ','Counting'); var sb=document.querySelector('#s-count .sub'); if(sb) sb.textContent = T('عدّ الحاجات… وبعدين دوس على الرقم الصح.','Count the things, then tap the right number.'); renderCountRound();
+  show('count'); mathScreen('count','h2','العدّ','Counting'); var sb=document.querySelector('#s-count .sub'); if(sb) sb.textContent = T('عدّ الأشكال… وبعدين اضغط أو المس الرقم الصحيح.','Count the shapes, then tap the right number.'); renderCountRound();
 }
 function renderCountRound(){
   var it = countRun.order[countRun.idx];
@@ -3740,14 +3746,58 @@ if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoad
 
 
 /* ---------- compare: which group has more ---------- */
-var CMP_EMOJIS = ['🍎','🍌','⭐','🐟','🎈','🍇','🐥','🍊','🚗','🌹'];
+var CMP_EMOJIS = ['🔴','🟦','⭐','🔺','🟩','🟣','🔶','🟨','🔷','🟠'];
 var cmpRun = {idx:0, rounds:10, correct:0, a:0, b:0, em:'🍎'};
-function startCmp(en){
-  MEN = !!en;
+function startCmp(en, rel){
+  MEN = !!en; cmpRun.rel = !!rel;
   cmpRun.idx = 0; cmpRun.correct = 0;
-  show('cmp'); mathScreen('cmp','h2','فين المجموعة الأكتر؟ 🤔','Which group has more? 🤔'); renderCmpRound();
+  show('cmp'); mathScreen('cmp','h2', rel ? 'قارن: أكبر من، أصغر من، يساوي' : 'أيهما أكبر؟ 🤔', rel ? 'Compare: bigger, smaller or equal' : 'Which is bigger? 🤔'); renderCmpRound();
+}
+function renderRelRound(){
+  var a = 1 + Math.floor(Math.random()*9), b;
+  if(cmpRun.idx % 3 === 2){ b = a; } else { b = 1 + Math.floor(Math.random()*9); while(b === a){ b = 1 + Math.floor(Math.random()*9); } }
+  var rel = a > b ? 'gt' : (a < b ? 'lt' : 'eq');
+  cmpRun.em = CMP_EMOJIS[Math.floor(Math.random()*CMP_EMOJIS.length)];
+  $('cmpProg').textContent = MEN ? ((cmpRun.idx+1) + ' of ' + cmpRun.rounds) : (arNum(cmpRun.idx+1) + ' من ' + arNum(cmpRun.rounds));
+  $('cmpFb').textContent = '';
+  var box = $('cmpGroups'); box.innerHTML = ''; box.style.flexWrap = 'wrap';
+  [a, b].forEach(function(n){
+    var card = el('div','');
+    card.style.cssText = 'flex:1;max-width:46%;min-height:130px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:28px;padding:12px;line-height:1.1;background:#fff;border-radius:24px;box-shadow:var(--shadow)';
+    for(var i=0;i<n;i++) card.appendChild(el('span','',cmpRun.em));
+    box.appendChild(card);
+  });
+  var q = el('div','', MEN ? 'The left group is … the right group' : 'المجموعة الأولى … المجموعة التانية');
+  q.style.cssText = 'width:100%;text-align:center;font-weight:900;font-size:18px;margin:10px 0 4px';
+  box.appendChild(q);
+  var opts = el('div','opt-grid'); opts.style.cssText = 'width:100%;grid-template-columns:repeat(3,1fr)';
+  var answered = false;
+  var labels = MEN ? [['gt','bigger than'],['lt','smaller than'],['eq','equal to']] : [['gt','أكبر من'],['lt','أصغر من'],['eq','يساوي']];
+  labels.forEach(function(o){
+    var b2 = el('button','opt', o[1]); b2.style.fontSize = '18px';
+    b2.onclick = function(){
+      if(answered) return;
+      if(o[0] === rel){
+        answered = true; b2.classList.add('good'); sfxGood(); cmpRun.correct++;
+        $('cmpFb').textContent = MEN ? ('Yes! ' + a + ' is ' + o[1] + ' ' + b) : ('صح! ' + arNum(a) + ' ' + o[1] + ' ' + arNum(b));
+        setTimeout(function(){
+          cmpRun.idx++;
+          if(cmpRun.idx >= cmpRun.rounds){ sfxWin(); toast(T('برافو! خلّصت المقارنة 🎉','Great! You finished 🎉')); show('menu', false); renderMenu(); }
+          else renderCmpRound();
+        }, 1300);
+      } else {
+        b2.classList.add('bad'); sfxBad(); if(MEN) say('ui_try_en','Try again','en-US'); else say('ui_try','جرّب تاني','ar-EG');
+        setTimeout(function(){ b2.classList.remove('bad'); }, 600);
+      }
+    };
+    opts.appendChild(b2);
+  });
+  box.appendChild(opts);
+  if(MEN) say('ui_rel_en', 'Compare the two groups', 'en-US'); else say('ui_rel', 'قارن بين المجموعتين', 'ar-EG');
 }
 function renderCmpRound(){
+  if(cmpRun.rel){ renderRelRound(); return; }
+  $('cmpGroups').style.flexWrap = '';
   var a = 1 + Math.floor(Math.random()*10);
   var b = 1 + Math.floor(Math.random()*10);
   while(b === a){ b = 1 + Math.floor(Math.random()*10); }
@@ -3767,7 +3817,7 @@ function renderCmpRound(){
       if(answered) return;
       if(g.n === hi){
         answered = true; card.classList.add('good'); sfxGood(); cmpRun.correct++;
-        $('cmpFb').textContent = MEN ? ('Yes! ' + hi + ' is more than ' + lo) : ('صح! ' + arNum(hi) + ' أكتر من ' + arNum(lo));
+        $('cmpFb').textContent = MEN ? ('Yes! ' + hi + ' is bigger than ' + lo) : ('صح! ' + arNum(hi) + ' أكبر من ' + arNum(lo));
         setTimeout(function(){
           cmpRun.idx++;
           if(cmpRun.idx >= cmpRun.rounds){ sfxWin(); toast(T('برافو! خلّصت المقارنة 🎉','Great! You finished 🎉')); show('menu', false); renderMenu(); }
@@ -3780,7 +3830,7 @@ function renderCmpRound(){
     };
     box.appendChild(card);
   });
-  if(MEN) say('ui_cmp_en', 'Which group has more?', 'en-US'); else say('ui_cmp', 'فين الأكتر؟', 'ar-EG');
+  if(MEN) say('ui_cmp_en2', 'Which is bigger?', 'en-US'); else say('ui_cmp2', 'أيهما أكبر؟', 'ar-EG');
 }
 
 /* ---------- add & subtract with pictures ---------- */
@@ -3793,7 +3843,7 @@ function mathItemByCount(n){
 function startAddSub(en){
   MEN = !!en;
   asRun.idx = 0; asRun.correct = 0;
-  show('addsub'); mathScreen('addsub','h2','كام المجموع؟','What is the total?'); renderAddSubRound();
+  show('addsub'); mathScreen('addsub','h2','اجمع واطرح الأشكال','Add and subtract the shapes'); renderAddSubRound();
 }
 function renderAddSubRound(){
   var add = (asRun.idx % 2 === 0);
@@ -3803,7 +3853,7 @@ function renderAddSubRound(){
   asRun.ans = ans; asRun.add = add; asRun.a = a; asRun.b = b;
   $('asProg').textContent = MEN ? ((asRun.idx+1) + ' of ' + asRun.rounds) : (arNum(asRun.idx+1) + ' من ' + arNum(asRun.rounds));
   $('asFb').textContent = '';
-  $('asQ').textContent = MEN ? (add ? 'What is the total? ➕' : 'How many are left? ➖') : (add ? 'كام المجموع؟ ➕' : 'كام فاضل؟ ➖');
+  $('asQ').textContent = MEN ? (add ? 'Add the shapes ➕' : 'Subtract the shapes ➖') : (add ? 'اجمع الأشكال ➕' : 'اطرح الأشكال ➖');
   var em = CMP_EMOJIS[Math.floor(Math.random()*CMP_EMOJIS.length)];
   var box = $('asItems'); box.innerHTML = '';
   var i, x;
@@ -3849,9 +3899,9 @@ function renderAddSubRound(){
     };
     grid.appendChild(btn);
   });
-  if(MEN){ if(add) say('ui_addq_en', 'What is the total?', 'en-US'); else say('ui_subq_en', 'How many are left?', 'en-US'); }
-  else if(add) say('ui_addq', 'كام المجموع؟', 'ar-EG');
-  else say('ui_subq', 'كام فاضل؟', 'ar-EG');
+  if(MEN){ if(add) say('ui_addq_en2', 'Add the shapes', 'en-US'); else say('ui_subq_en2', 'Subtract the shapes', 'en-US'); }
+  else if(add) say('ui_addq2', 'اجمع الأشكال', 'ar-EG');
+  else say('ui_subq2', 'اطرح الأشكال', 'ar-EG');
 }
 
 /* ---------- colours & shapes expansion: mixing, patterns, sorting, real world ---------- */
@@ -4099,9 +4149,10 @@ function renderWorldRound(){
 /* ---------- games hub ---------- */
 var GAMES = [
   {t:'لعبة الحروف', d:'٣٠ ثانية: دوس على الحرف اللي فوق', icon:'🎮', cls:'t-game', run:function(){ launchLetterGame(); }},
-  {t:'العدّ', d:'عدّ الحاجات واختار الرقم', icon:'🔢', cls:'t-words', run:function(){ startCount(); }},
-  {t:'مين أكتر؟', d:'قارن بين مجموعتين', icon:'⚖️', cls:'t-words', run:function(){ startCmp(); }},
-  {t:'جمع وطرح', d:'اجمع واطرح بالصور', icon:'➕', cls:'t-words', run:function(){ startAddSub(); }},
+  {t:'العدّ', d:'عدّ الأشكال واختار الرقم الصحيح', icon:'🔢', cls:'t-words', run:function(){ startCount(); }},
+  {t:'أيهما أكبر؟', d:'قارن بين مجموعتين من الأشكال', icon:'⚖️', cls:'t-words', run:function(){ startCmp(); }},
+  {t:'أكبر، أصغر، يساوي', d:'قارن بين مجموعتين من الأشكال', icon:'🟰', cls:'t-words', run:function(){ startCmp(false, true); }},
+  {t:'جمع وطرح', d:'اجمع الأشكال واطرح', icon:'➕', cls:'t-words', run:function(){ startAddSub(); }},
   {t:'خلط الألوان', d:'أحمر + أصفر = إيه؟', icon:'🧪', cls:'t-colors', run:function(){ startMix(); }},
   {t:'الأنماط', d:'كمّل النمط اللي ناقص', icon:'🔁', cls:'t-colors', run:function(){ startPattern(); }},
   {t:'صنّف ولاقي', d:'اضغط أو المس كل حاجة لونها واحد', icon:'🖐️', cls:'t-colors', run:function(){ startSort(); }},
@@ -7268,6 +7319,76 @@ var BEHAV = [
     wrap.appendChild(line); wrap.appendChild(row); box.appendChild(wrap);
     say2(ui('وصّل حرف ' + it.name + ' بالصورة', 'Connect the letter ' + it.glyph + ' to its picture'));
   }
+})();
+
+/* ===== v59: continuous reading / song screen for Arabic letters, English letters, Arabic numbers, English numbers =====
+   The child hears every name in a row over a simple melody (made on the device, no recording of a singer). */
+(function(){
+  var SC = [262, 294, 330, 392, 440, 523, 440, 392];
+  var run = {on:false, tok:0, i:0, sub:'ar'};
+  var ICO = {ar:'🎵', en:'🎵', math:'🎵', emath:'🎵'};
+  function T2(a, e){ return isEn(run.sub) ? e : a; }
+  function items(){ return SUBJECTS[run.sub].items; }
+  function stop(){ run.on = false; run.tok++; try{ if(window.clipEl) clipEl.pause(); }catch(e){} try{ speechQ = []; speakingNow = false; }catch(e){} var b = document.getElementById('singBtn'); if(b) b.textContent = T2('▶ شغّل الغنوة', '▶ Play the song'); }
+  function mark(i){
+    var cells = document.querySelectorAll('#singGrid .sg');
+    for(var k = 0; k < cells.length; k++) cells[k].classList.toggle('on', k === i);
+    var big = document.getElementById('singBig'); var it = items()[i];
+    if(big && it){ big.textContent = it.glyph; }
+    if(cells[i] && cells[i].scrollIntoView){ try{ cells[i].scrollIntoView({block:'nearest'}); }catch(e){} }
+  }
+  function step(tok){
+    if(tok !== run.tok || !run.on) return;
+    var list = items();
+    if(run.i >= list.length){
+      run.on = false; sfxWin(); mark(-1);
+      var b = document.getElementById('singBtn'); if(b) b.textContent = T2('▶ من الأول', '▶ Again');
+      return;
+    }
+    var it = list[run.i], i = run.i;
+    mark(i);
+    var f = SC[i % SC.length];
+    tone(f, .35, 'triangle', .10, 0); tone(f * 1.5, .25, 'sine', .05, .02);
+    say(vkey('n', it), it.name, SUBJECTS[run.sub].lang);
+    afterSpeech(function(){ if(tok !== run.tok) return; run.i++; setTimeout(function(){ step(tok); }, 220); }, 1500);
+  }
+  function play(){
+    if(run.on){ stop(); return; }
+    if(run.i >= items().length) run.i = 0;
+    run.on = true; run.tok++;
+    var b = document.getElementById('singBtn'); if(b) b.textContent = T2('⏹ وقّف', '⏹ Stop');
+    step(run.tok);
+  }
+  window.openSing = function(){
+    stop(); run.sub = curSub; run.i = 0;
+    var sc = document.getElementById('s-sing'); if(!sc) return;
+    sc.setAttribute('dir', isEn(run.sub) ? 'ltr' : 'rtl');
+    var nm = ({ar:'الحروف العربية', en:'English letters', math:'الأرقام', emath:'Numbers'})[run.sub] || '';
+    sc.innerHTML = '';
+    var h = el('h2', '', T2('غنّي معانا: ' + nm, 'Sing along: ' + nm)); h.style.textAlign = 'center'; sc.appendChild(h);
+    sc.appendChild(el('p', 'sub', T2('اسمع كلهم ورا بعض، وتابع الحرف وهو بينوّر.', 'Listen to all of them in a row and follow the glowing one.')));
+    var big = el('div', 'bigletter', ''); big.id = 'singBig'; big.style.cssText = 'font-size:88px;line-height:1.7;height:150px;margin:4px 0'; big.textContent = items()[0].glyph; sc.appendChild(big);
+    var btn = el('button', 'btn', T2('▶ شغّل الغنوة', '▶ Play the song')); btn.id = 'singBtn'; btn.onclick = play; sc.appendChild(btn);
+    var g = el('div', ''); g.id = 'singGrid'; g.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0';
+    items().forEach(function(it, i){
+      var c = el('button', 'sg', it.glyph); c.style.cssText = 'font-size:26px;font-weight:900;padding:8px 0;border-radius:12px;border:2px solid #ffd8a8;background:#fff';
+      if(isEn(run.sub)) c.style.direction = 'ltr';
+      c.onclick = function(){ stop(); run.i = i; mark(i); say(vkey('n', it), it.name, SUBJECTS[run.sub].lang); };
+      g.appendChild(c);
+    });
+    sc.appendChild(g);
+    var st = document.createElement('style'); st.textContent = '#singGrid .sg.on{background:#ffe066;border-color:#f08c00;transform:scale(1.12)}'; sc.appendChild(st);
+    $('hdrTitle').textContent = T2('غنّي', 'Sing');
+    show('sing');
+  };
+  var oldShow = window.show;
+  window.show = function(id){ if(id !== 'sing' && run.on) stop(); return oldShow.apply(this, arguments); };
+  var oldOpen = window.openMenuTarget;
+  window.openMenuTarget = function(t){ if(t === 'sing'){ return openSing(); } return oldOpen.apply(this, arguments); };
+  MENUS.ar.items.splice(1, 0, {t:'غنّي الحروف', d:'كل الحروف ورا بعض بلحن حلو', go:'sing', icon:'🎵', cls:'t-letters'});
+  MENUS.en.items.splice(1, 0, {t:'Sing the letters', d:'A to Z in a row with a tune', go:'sing', icon:'🎵', cls:'t-colors'});
+  MENUS.math.items.splice(1, 0, {t:'غنّي الأرقام', d:'الأرقام ورا بعض بلحن حلو', go:'sing', icon:'🎵', cls:'t-words'});
+  MENUS.emath.items.splice(1, 0, {t:'Sing the numbers', d:'1 to 20 in a row with a tune', go:'sing', icon:'🎵', cls:'t-words'});
 })();
 
 </script>
