@@ -368,7 +368,7 @@ h2{font-size:22px;font-weight:800}
       <button class="tile t-color-in" data-go="menu" data-sub="art"><span class="ico">🎨</span><span class="tl">الرسم والتلوين</span><span class="ts">ألوان وأشكال + تلوين ورسم</span></button>
       <button class="tile t-colors" data-go="chars"><span class="ico">🧸</span><span class="tl">شخصيات للتلوين</span><span class="ts">٣٣ شخصية: أطفال، حيوانات، مركبات…</span></button>
       <button class="tile t-game" data-go="games"><span class="ico">🎮</span><span class="tl">الألعاب</span><span class="ts" id="tGame">١١ لعبة</span></button>
-      <button class="tile t-sent" data-go="quran"><span class="ico">📖</span><span class="tl">القرآن والأحاديث</span><span class="ts">١٥ سورة و٢٠ حديث والصلاة والأذكار</span></button>
+      <button class="tile t-sent" data-go="quran"><span class="ico">📖</span><span class="tl">القرآن والأحاديث</span><span class="ts">٣٨ سورة و٢٠ حديث والصلاة والأذكار</span></button>
       <button class="tile t-cert" data-go="special"><span class="ico">⭐</span><span class="tl">ليه مختلف؟</span><span class="ts">٧ حاجات مميزاتنا</span></button>
       <button class="tile t-game" data-go="behav"><span class="ico">🌟</span><span class="tl">سلوكيات</span><span class="ts">عدم التنمر والصدق والمشاركة…</span></button>
       <button class="tile t-cert" data-go="cert"><span class="ico">🏅</span><span class="tl">الشهادة</span><span class="ts" id="tCert">لسه</span></button>
@@ -5922,7 +5922,7 @@ function renderSurahList(){
     g.appendChild(b);
   });
   s.appendChild(g);
-  var cr = el('div','qnote','التلاوة: «Aaqib Azeez» على ويكيميديا كومنز. السور اللي ترخيصها CC0: ' + [1,103,104,107,108,109,110,111,112,83,84,85,86,87,88,89,90,91,92,94].map(function(k){ return surahOf(k).name; }).join('، ') + '. السور اللي ترخيصها CC BY-SA 4.0: ' + [101,102,105,106,113,114,78,79,80,81,82,93,95,96,97,98,99,100].map(function(k){ return surahOf(k).name; }).join('، ') + ' (https://creativecommons.org/licenses/by-sa/4.0/) https://creativecommons.org/licenses/by-sa/4.0/ ، والملفات اتصغّرت (ضغط الصوت) من غير تغيير في الكلام.');
+  var cr = el('div','qnote','التلاوة: «Aaqib Azeez» على ويكيميديا كومنز. السور اللي ترخيصها CC0: ' + [1,103,104,107,108,109,110,111,112,83,84,85,86,87,88,89,90,91,92,94].map(function(k){ return surahOf(k).name; }).join('، ') + '. السور اللي ترخيصها CC BY-SA 4.0: ' + [101,102,105,106,113,114,78,79,80,81,82,93,95,96,97,98,99,100].map(function(k){ return surahOf(k).name; }).join('، ') + ' https://creativecommons.org/licenses/by-sa/4.0/ ، والملفات اتصغّرت (ضغط الصوت) من غير تغيير في الكلام.');
   s.appendChild(cr);
 }
 var qView = 'hub';
