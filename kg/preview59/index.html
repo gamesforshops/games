@@ -499,7 +499,7 @@ h2{font-size:22px;font-weight:800}
     <div id="chMsg"></div>
     <canvas id="chCv"></canvas>
     <div class="palette" id="chPal"></div>
-    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm tool on" id="chTFill" style="flex:1">🪣 املا منطقة</button><button class="btn ghost sm tool" id="chTBrush" style="flex:1">🖌️ فرشاة</button></div>
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm tool on" id="chTFill" style="flex:1">🪣 املا منطقة</button><button class="btn ghost sm tool" id="chTBrush" style="flex:1">🖌️ فرشاة</button><button class="btn ghost sm tool" id="chTErase" style="flex:1">🧽 ممحاة</button></div>
     <div class="row"><button class="btn ghost sm" id="chUndo" style="flex:1">↩️ رجوع</button><button class="btn ghost sm" id="chReset" style="flex:1">♻️ من الأول</button><button class="btn teal sm" id="chSave" style="flex:1">💾 احفظ</button></div>
   </section>
 
@@ -520,9 +520,10 @@ h2{font-size:22px;font-weight:800}
     <p class="sub">اختار لون وارسم اللي يعجبك.</p>
     <canvas id="padCanvas" width="800" height="600"></canvas>
     <div class="palette" id="padPalette"></div>
-    <div class="row" style="margin-top:4px">
+    <div class="row" style="margin-top:4px;flex-wrap:wrap;justify-content:center">
       <button class="btn ghost sm on" id="padBrushS">قلم رفيع</button>
       <button class="btn ghost sm" id="padBrushL">قلم تخين</button>
+      <button class="btn ghost sm" id="padEraser">🧽 ممحاة</button>
       <button class="btn ghost sm" id="padClear">امسح الكل</button>
       <button class="btn teal sm" id="padSave">احفظ الرسمة</button>
     </div>
@@ -2541,7 +2542,19 @@ function tone(freq, dur, type, vol, delay){
     o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+0.02);
   }catch(e){}
 }
-function sfxGood(){ tone(660,.12,'sine',.12,0); tone(880,.16,'sine',.12,.1); }
+function sfxGood(){ tone(660,.12,'sine',.12,0); tone(880,.16,'sine',.12,.1); try{ exStar(); }catch(e){} }
+function exStar(){
+  if(curSub !== 'en' && curSub !== 'math' && curSub !== 'emath') return;
+  var old = document.getElementById('exBadge'); if(old) old.remove();
+  var b = document.createElement('div'); b.id = 'exBadge';
+  b.style.cssText = 'position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:9999;pointer-events:none;text-align:center;opacity:0;transition:all .28s ease;background:#fff;border-radius:28px;padding:14px 26px;box-shadow:0 8px 28px rgba(0,0,0,.25)';
+  b.innerHTML = '<div style="font-size:64px;line-height:1">⭐</div><div style="font-size:28px;font-weight:900;color:#f08c00;direction:ltr">Excellent!</div>' + (curSub === 'en' || curSub === 'emath' ? '' : '<div style="font-size:22px;font-weight:900;color:#2f9e44">برافو</div>');
+  document.body.appendChild(b);
+  setTimeout(function(){ b.style.opacity = 1; b.style.transform = 'translate(-50%,-50%) scale(1)'; }, 20);
+  setTimeout(function(){ b.style.opacity = 0; }, 1100);
+  setTimeout(function(){ if(b.parentNode) b.remove(); }, 1450);
+  if(state.sound){ setTimeout(function(){ try{ sayNext('ui_excellent', 'Excellent', 'en-US'); }catch(e){} }, 500); }
+}
 function sfxBad(){ tone(230,.2,'sine',.10,0); }
 function sfxWin(){ [523,659,784,1046].forEach(function(f,i){ tone(f,.18,'triangle',.12,i*.11); }); }
 
@@ -2658,7 +2671,7 @@ var MENUS = {
     {t:'الألوان والأشكال', d:'تسمع اسم اللون والشكل', go:'colors', icon:'🎨', cls:'t-color-in'},
     {t:'خلط الألوان', d:'أحمر + أصفر = إيه؟', go:'mix', icon:'🧪', cls:'t-color-in'},
     {t:'الأنماط', d:'إيه اللي يجي بعد كده؟', go:'pattern', icon:'🔁', cls:'t-color-in'},
-    {t:'صنّف ولاقي', d:'دوس على كل حاجة لونها واحد', go:'sort', icon:'🖐️', cls:'t-color-in'},
+    {t:'صنّف ولاقي', d:'اضغط أو المس كل حاجة لونها واحد', go:'sort', icon:'🖐️', cls:'t-color-in'},
     {t:'ألوان في الحياة', d:'فين الحاجة اللي لونها كذا؟', go:'world', icon:'🍎', cls:'t-color-in'},
     {t:'لوّن صورة', d:'اختار من رسومات كتير ولوّنها', go:'colorin', icon:'🖍️', cls:'t-color-in'},
     {t:'ارسم بحرية', d:'لوحة فاضية ترسم عليها بريشتك', go:'pad', icon:'✏️', cls:'t-color-in'}
@@ -3290,7 +3303,7 @@ function bindColorSvg(){
   svg.addEventListener('click', function(ev){
     var t = ev.target;
     if(t && t.classList && t.classList.contains('fillable')){
-      t.setAttribute('fill', colorState.color);
+      t.setAttribute('fill', colorState.eraser ? '#ffffff' : colorState.color);
       tone(520 + Math.random()*180, .09, 'sine', .07, 0);
     }
   });
@@ -3333,6 +3346,9 @@ function renderColorin(){
     var f = svg.querySelectorAll('.fillable');
     for(var i=0;i<f.length;i++) f[i].setAttribute('fill','#ffffff');
   };
+  if(!$('colorEraser')){ var eb = el('button','btn ghost sm','🧽 ممحاة'); eb.id = 'colorEraser'; $('colorClear').parentNode.insertBefore(eb, $('colorClear')); }
+  colorState.eraser = false; $('colorEraser').classList.remove('on');
+  $('colorEraser').onclick = function(){ colorState.eraser = !colorState.eraser; $('colorEraser').classList.toggle('on', colorState.eraser); };
   $('colorSave').onclick = function(){ saveColoring(); };
 }
 function saveColoring(){
@@ -3376,14 +3392,14 @@ function renderPad(){
     cv.addEventListener('pointerdown', function(ev){
       ev.preventDefault(); drawing = true;
       var p = pos(ev); lx = p.x; ly = p.y;
-      ctx.fillStyle = padState.color;
-      ctx.beginPath(); ctx.arc(lx, ly, padState.size / 2, 0, 7); ctx.fill();
+      ctx.fillStyle = padState.eraser ? '#ffffff' : padState.color;
+      ctx.beginPath(); ctx.arc(lx, ly, padState.size / 2 * (padState.eraser ? 1.8 : 1), 0, 7); ctx.fill();
       cv.setPointerCapture(ev.pointerId);
     });
     cv.addEventListener('pointermove', function(ev){
       if(!drawing) return;
       var p = pos(ev);
-      ctx.strokeStyle = padState.color; ctx.lineWidth = padState.size;
+      ctx.strokeStyle = padState.eraser ? '#ffffff' : padState.color; ctx.lineWidth = padState.size * (padState.eraser ? 1.8 : 1);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y); ctx.stroke();
       lx = p.x; ly = p.y;
@@ -3392,6 +3408,7 @@ function renderPad(){
     cv.addEventListener('pointercancel', function(){ drawing = false; });
     $('padBrushS').onclick = function(){ padState.size = 8; $('padBrushS').classList.add('on'); $('padBrushL').classList.remove('on'); };
     $('padBrushL').onclick = function(){ padState.size = 24; $('padBrushL').classList.add('on'); $('padBrushS').classList.remove('on'); };
+    $('padEraser').onclick = function(){ padState.eraser = !padState.eraser; $('padEraser').classList.toggle('on', padState.eraser); };
     $('padClear').onclick = function(){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height); };
     $('padSave').onclick = function(){
       cv.toBlob(function(blob){
@@ -3980,7 +3997,7 @@ function renderSortRound(){
   var targetColor = null, targetShape = null, items = [], i;
   if(byShape){
     targetShape = SHAPES[Math.floor(Math.random()*SHAPES.length)];
-    $('sortQ').textContent = 'دوس على كل شكل ' + targetShape.name;
+    $('sortQ').textContent = 'اضغط أو المس كل شكل ' + targetShape.name;
     for(i=0;i<need;i++) items.push({shape:targetShape, ok:true});
     while(items.length < 9){
       var s2 = SHAPES[Math.floor(Math.random()*SHAPES.length)];
@@ -3989,7 +4006,7 @@ function renderSortRound(){
   } else {
     var cc = COLORS[Math.floor(Math.random()*COLORS.length)];
     targetColor = cc;
-    $('sortQ').textContent = 'دوس على كل حاجة لونها ' + cc.name;
+    $('sortQ').textContent = 'اضغط أو المس كل حاجة لونها ' + cc.name;
     for(i=0;i<need;i++) items.push({color:cc, ok:true});
     while(items.length < 9){
       var c2 = COLORS[Math.floor(Math.random()*COLORS.length)];
@@ -4025,8 +4042,8 @@ function renderSortRound(){
     grid.appendChild(b);
   });
   $('sortProg').textContent = arNum(sortRun.idx+1) + ' من ' + arNum(sortRun.rounds);
-  if(byShape){ say('ui_sortsh', 'دوس على كل شكل', 'ar-EG'); sayNext('sh_' + targetShape.id, targetShape.name, 'ar-EG'); }
-  else { say('ui_sort', 'دوس على كل حاجة لونها', 'ar-EG'); sayNext('c_' + targetColor.id, targetColor.name, 'ar-EG'); }
+  if(byShape){ say('ui_sortsh2', 'اضغط أو المس كل شكل', 'ar-EG'); sayNext('sh_' + targetShape.id, targetShape.name, 'ar-EG'); }
+  else { say('ui_sort2', 'اضغط أو المس كل حاجة لونها', 'ar-EG'); sayNext('c_' + targetColor.id, targetColor.name, 'ar-EG'); }
 }
 
 /* --- 4) real-world objects and their colours --- */
@@ -4087,7 +4104,7 @@ var GAMES = [
   {t:'جمع وطرح', d:'اجمع واطرح بالصور', icon:'➕', cls:'t-words', run:function(){ startAddSub(); }},
   {t:'خلط الألوان', d:'أحمر + أصفر = إيه؟', icon:'🧪', cls:'t-colors', run:function(){ startMix(); }},
   {t:'الأنماط', d:'كمّل النمط اللي ناقص', icon:'🔁', cls:'t-colors', run:function(){ startPattern(); }},
-  {t:'صنّف ولاقي', d:'دوس على كل حاجة لونها واحد', icon:'🖐️', cls:'t-colors', run:function(){ startSort(); }},
+  {t:'صنّف ولاقي', d:'اضغط أو المس كل حاجة لونها واحد', icon:'🖐️', cls:'t-colors', run:function(){ startSort(); }},
   {t:'ألوان في الحياة', d:'فين الحاجة اللي لونها كذا؟', icon:'🍎', cls:'t-colors', run:function(){ startWorld(); }},
   {t:'الكلمات', d:'اسمع الكلمة واختار الصورة', icon:'🎧', cls:'t-letters', run:function(){ startWords('ar'); }},
   {t:'المواقف', d:'مواقف يومية وتصرفات حلوة', icon:'🤝', cls:'t-letters', run:function(){ startSit(); }},
@@ -4918,9 +4935,10 @@ window.kgSoundTest = kgSoundTest;
       b.onclick = function(){ CH.color = h; var all = p.querySelectorAll('.pal'); for(var i=0;i<all.length;i++) all[i].classList.remove('on'); b.classList.add('on'); tone(700,.08,'sine',.08,0); };
       p.appendChild(b);
     });
-    function setTool(t){ CH.tool = t; $('chTFill').classList.toggle('on', t === 'fill'); $('chTBrush').classList.toggle('on', t === 'brush'); }
+    function setTool(t){ CH.tool = t; $('chTFill').classList.toggle('on', t === 'fill'); $('chTBrush').classList.toggle('on', t === 'brush'); $('chTErase').classList.toggle('on', t === 'erase'); }
     $('chTFill').onclick = function(){ setTool('fill'); };
     $('chTBrush').onclick = function(){ setTool('brush'); };
+    $('chTErase').onclick = function(){ setTool('erase'); };
     $('chUndo').onclick = function(){ var s = CH.undo.pop(); if(s) px.putImageData(s, 0, 0); };
     $('chReset').onclick = function(){ if(CH.key) loadChar(CH.key, CH.cat); };
     $('chSave').onclick = function(){
@@ -4934,13 +4952,24 @@ window.kgSoundTest = kgSoundTest;
       if(!CH.orig) return; e.preventDefault(); var p = pos(e); snap();
       if(CH.tool === 'fill'){ flood(Math.round(p.x), Math.round(p.y), CH.color); tone(520+Math.random()*180,.09,'sine',.07,0); return; }
       CH.drawing = true; CH.last = p; try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+      if(CH.tool === 'erase'){ eraseAt(p.x, p.y, p.x, p.y); return; }
       px.fillStyle = CH.color; px.beginPath(); px.arc(p.x, p.y, 8, 0, 7); px.fill();
     });
     cv.addEventListener('pointermove', function(e){
       if(!CH.drawing) return; e.preventDefault(); var p = pos(e);
+      if(CH.tool === 'erase'){ eraseAt(CH.last.x, CH.last.y, p.x, p.y); CH.last = p; return; }
       px.strokeStyle = CH.color; px.lineWidth = 16; px.lineCap = 'round'; px.beginPath(); px.moveTo(CH.last.x, CH.last.y); px.lineTo(p.x, p.y); px.stroke(); CH.last = p;
     });
     ['pointerup','pointercancel'].forEach(function(n){ cv.addEventListener(n, function(){ CH.drawing = false; }); });
+  }
+  function eraseAt(x0, y0, x1, y1){
+    /* part-by-part eraser: brings the original picture back only under the finger */
+    px.save(); px.beginPath();
+    var n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6));
+    for(var i = 0; i <= n; i++){ var x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; px.moveTo(x + 18, y); px.arc(x, y, 18, 0, 7); }
+    px.clip();
+    if(CH.clean) px.drawImage(CH.clean, 0, 0);
+    px.restore();
   }
   function flood(sx, sy, col){
     var w = cv.width, h = cv.height; if(sx < 0 || sy < 0 || sx >= w || sy >= h) return;
@@ -5032,6 +5061,7 @@ window.kgSoundTest = kgSoundTest;
         var t = document.createElement('canvas'); t.width = im.width; t.height = im.height;
         var tx = t.getContext('2d'); try{ tx.filter = 'blur(1.6px)'; }catch(e){} tx.drawImage(im, 0, 0);
         CH.orig = tx.getImageData(0, 0, t.width, t.height);
+        var cl = document.createElement('canvas'); cl.width = im.width; cl.height = im.height; cl.getContext('2d').drawImage(im, 0, 0); CH.clean = cl;
         px.drawImage(im, 0, 0);
         var id = px.getImageData(0, 0, cv.width, cv.height), d = id.data;
         for(var i = 0; i < d.length; i += 4){ var l = d[i]*.3 + d[i+1]*.59 + d[i+2]*.11; var v = Math.min(255, 235 - (255-l)*.55); d[i] = d[i+1] = d[i+2] = v; }
@@ -6077,7 +6107,7 @@ function renderHadith(){
   var s = sc('hadith'); s.innerHTML = '';
   s.appendChild(el('div','qnote','أحاديث قصيرة للأطفال. النص زي ما هو في كتب الحديث.'));
   HADITH20.forEach(function(h, i){
-    var c = el('div','hd', '<div class="hn">حديث ' + arNum(i + 1) + '</div><div class="ht">' + h.t + '</div><div class="hw">الراوي: ' + h.who + '</div><div class="hs">' + h.src + '</div>');
+    var c = el('div','hd', '<div class="hn">حديث ' + arNum(i + 1) + '</div><div class="hq" style="font-weight:900;color:var(--orange);margin:4px 0">' + (({h2:1,h11:1,h13:1})[h.id] ? 'عن رسول الله ﷺ:' : 'قال رسول الله ﷺ:') + '</div><div class="ht">' + h.t + '</div><div class="hw">الراوي: ' + h.who + '</div><div class="hs">' + h.src + '</div>');
     var pb = el('button','btn ghost sm','🔊 اسمع الحديث');
     pb.style.marginTop = '6px';
     pb.onclick = function(){ say(h.id, h.t, 'ar-EG'); };
@@ -6934,7 +6964,7 @@ else setTimeout(wire58, 90);
    Each item: its own picture (cartoon art in the same style as the old song art, loaded on demand from
    bhimg1-N.js), a short spoken line, and a clip key bh_* that loads on demand through say().
    Bullying (عدم التنمر) is a big 4-page card shown first. */
-var BH_KEYS = ["b1", "b2", "b3", "b4", "sidq", "sorry", "help", "share", "turn", "elder", "clean", "things", "thanks", "quiet", "animal", "permission", "eating", "healthy", "sleep", "listen", "try", "angry", "safe", "env", "found", "parents", "teacher", "allfriends", "hamdullah", "street", "water", "bag", "read", "accept"];
+var BH_KEYS = ["b1", "b2", "b3", "b4", "sidq", "sorry", "help", "share", "turn", "elder", "clean", "things", "thanks", "quiet", "animal", "permission", "eating", "healthy", "sleep", "listen", "try", "angry", "safe", "env", "found", "parents", "teacher", "allfriends", "hamdullah", "street", "water", "bag", "read", "accept", "steal", "time"];
 var BH_PACKS = ["bhimg1.js", "bhimg2.js", "bhimg3.js", "bhimg4.js"], BH_PH = '9986f1c8';
 var BH_SC = (function(){
   var R = {};
@@ -6943,6 +6973,7 @@ var BH_SC = (function(){
   });
   return R;
 })();
+var BH_NOART = {steal:1, time:1};
 var __bhState = {}, __bhTry = 0;
 function bhFill(){
   var D = window.BH_IMG || {};
@@ -6984,6 +7015,8 @@ var BEHAV = [
   {k:'bh_permission', s:'permission', ic:'🙋', n:'الاستئذان', t:'أَسْتَأْذِنُ قَبْلَ أَنْ آخُذَ شَيْئًا، وَأَقُولُ: مِنْ فَضْلِكَ.'},
   {k:'bh_eating', s:'eating', ic:'🍽️', n:'آداب الطعام', t:'آكُلُ بِأَدَبٍ، وَلَا أُسْرِفُ فِي الطَّعَامِ.'},
   {k:'bh_healthy', s:'healthy', ic:'🍎', n:'الأكل الصحي', t:'آكُلُ الْفَاكِهَةَ وَالْخُضَارَ، وَأَشْرَبُ الْمَاءَ كَثِيرًا.'},
+  {k:'bh_steal', s:'steal', ic:'🚫', n:'عدم السرقة', t:'لَا آخُذُ شَيْئًا لَيْسَ لِي. إِذَا أَرَدْتُ شَيْئًا أَطْلُبُهُ، وَإِذَا وَجَدْتُ شَيْئًا لِغَيْرِي أُرْجِعُهُ.'},
+  {k:'bh_time', s:'time', ic:'⏰', n:'تنظيم الوقت', t:'أُنَظِّمُ وَقْتِي: وَقْتٌ لِلَّعِبِ، وَوَقْتٌ لِلدِّرَاسَةِ، وَوَقْتٌ لِلنَّوْمِ.'},
   {k:'bh_sleep', s:'sleep', ic:'😴', n:'النوم المبكر', t:'أَنَامُ فِي وَقْتٍ مُبَكِّرٍ، لِأَكُونَ نَشِيطًا فِي الصَّبَاحِ.'},
   {k:'bh_listen', s:'listen', ic:'👂', n:'حسن الاستماع', t:'أَسْتَمِعُ إِلَى مَنْ يَتَكَلَّمُ، وَلَا أُقَاطِعُهُ.'},
   {k:'bh_try', s:'try', ic:'💪', n:'المحاولة من جديد', t:'إِذَا لَمْ أَنْجَحْ، أُحَاوِلُ مَرَّةً أُخْرَى، وَلَا أَحْزَنُ.'},
@@ -7024,7 +7057,7 @@ var BEHAV = [
     b.appendChild(big);
     var g = E('div', ''); g.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
     BEHAV.forEach(function(it, i){
-      var c = E('button', 'xcard', '<div class="prpc" style="box-shadow:none;padding:0;margin:0">' + BH_SC[it.s] + '</div><div style="font-size:17px;font-weight:900;margin-top:6px">' + it.ic + ' ' + it.n + '</div>');
+      var c = E('button', 'xcard', '<div class="prpc" style="box-shadow:none;padding:0;margin:0">' + (BH_NOART[it.s] ? '<div style="aspect-ratio:16/9;border-radius:14px;background:linear-gradient(135deg,#ffe8c7,#ffd8a8);display:flex;align-items:center;justify-content:center;font-size:56px">' + it.ic + '</div>' : BH_SC[it.s]) + '</div><div style="font-size:17px;font-weight:900;margin-top:6px">' + it.ic + ' ' + it.n + '</div>');
       c.style.cssText = 'padding:8px;text-align:center;border-radius:18px'; c.setAttribute('data-bh', it.k);
       c.onclick = function(){ openBehav(i); };
       g.appendChild(c);
@@ -7060,7 +7093,7 @@ var BEHAV = [
     var b = $('behItem'); b.innerHTML = '';
     var card = E('div', 'note', ''); card.style.cssText = 'text-align:center;padding:18px 14px;background:#fff';
     card.innerHTML = '<div style="font-size:24px;font-weight:900;color:var(--orange)">' + it.ic + ' ' + it.n + '</div>' +
-      '<div class="prpc" style="box-shadow:none;padding:0;margin:8px 0">' + BH_SC[it.s] + '</div>' +
+      '<div class="prpc" style="box-shadow:none;padding:0;margin:8px 0">' + (BH_NOART[it.s] ? '<div style="aspect-ratio:16/9;border-radius:14px;background:linear-gradient(135deg,#ffe8c7,#ffd8a8);display:flex;align-items:center;justify-content:center;font-size:90px">' + it.ic + '</div>' : BH_SC[it.s]) + '</div>' +
       '<div style="font-size:22px;line-height:2;font-weight:700;margin:10px 0">' + it.t + '</div>';
     b.appendChild(card);
     var row = E('div', 'row', ''); row.style.cssText = 'justify-content:center;margin-top:12px;flex-wrap:wrap';
@@ -7078,6 +7111,163 @@ var BEHAV = [
   window.show = function(id){ if(id === 'behav') renderBehav(); return sh0.apply(this, arguments); };
   document.addEventListener('DOMContentLoaded', function(){});
   window.__bh = {BULLY: BULLY, BEHAV: BEHAV};
+})();
+
+/* ===== v59: per-letter activities (board, position in word, match to first picture) + English sound hint ===== */
+(function(){
+  var AR_STRIP = /[\u064B-\u0652\u0670\u0640]/g;
+  function base(ch){ ch = ch.replace(AR_STRIP, ''); return ch.replace(/[آأإٱ]/g, 'ا').replace(/ى/g, 'ي').toLowerCase(); }
+  function units(w){
+    var out = [], cur = '';
+    Array.from(w).forEach(function(c){
+      if(/[\u064B-\u0652\u0670\u0640]/.test(c)){ cur += c; } else { if(cur) out.push(cur); cur = c; }
+    });
+    if(cur) out.push(cur);
+    return out;
+  }
+  function isEnL(){ return lesson.sub === 'en'; }
+  function ui(a, e){ return isEnL() ? e : a; }
+  function say2(t){ try{ say(null, t, SUBJECTS[lesson.sub].lang); }catch(e){} }
+  function title(box, a, e){
+    var h = el('h2', '', ui(a, e)); h.style.textAlign = 'center'; if(isEnL()) h.setAttribute('dir', 'ltr'); box.appendChild(h); return h;
+  }
+  var oldSteps = window.lessonSteps;
+  window.lessonSteps = function(){
+    if(isMathSub(lesson.sub)) return ['learn','trace','count'];
+    return ['learn','word','board','pos','match','trace','quiz'];
+  };
+  var oldRender = window.renderLessonStep;
+  window.renderLessonStep = function(){
+    var steps = lessonSteps(), nm = steps[lesson.step];
+    if(nm === 'board' || nm === 'pos' || nm === 'match'){
+      var it = currentItem(), sub = SUBJECTS[lesson.sub];
+      var bar = $('letterSteps'); bar.innerHTML = '';
+      for(var i = 0; i < steps.length; i++) bar.appendChild(el('i', i <= lesson.step ? 'on' : ''));
+      var box = $('letterBody'); box.innerHTML = '';
+      $('hdrTitle').textContent = sub.title + ' · ' + (it.name || it.glyph);
+      if(nm === 'board') return stepBoard(box, it, sub);
+      if(nm === 'pos') return stepPos(box, it, sub);
+      return stepMatch(box, it, sub);
+    }
+    var r = oldRender.apply(this, arguments);
+    if(nm === 'learn' && lesson.sub === 'en') addSoundHint(currentItem());
+    return r;
+  };
+  var HINT = {A:'أَ',B:'بْ',C:'كْ',D:'دْ',E:'إِ',F:'فْ',G:'جْ',H:'هْ',I:'إِ',J:'جْ',K:'كْ',L:'لْ',M:'مْ',N:'نْ',O:'أُو',P:'بْ',Q:'كْ',R:'رْ',S:'سْ',T:'تْ',U:'أَ',V:'فْ',W:'وْ',X:'كْس',Y:'يْ',Z:'زْ'};
+  function addSoundHint(it){
+    var h = HINT[it.id]; if(!h) return;
+    var d = el('div', '', 'الحرف <b style="direction:ltr;display:inline-block">' + it.glyph + '</b> بينطق «' + h + '» زي <b style="direction:ltr;display:inline-block">' + it.word + '</b>');
+    d.style.cssText = 'text-align:center;font-size:20px;font-weight:700;margin:8px 0;background:#fff3bf;border-radius:14px;padding:8px';
+    var box = $('letterBody'); var hint = box.querySelector('.tap-hint'); if(hint) hint.parentNode.insertBefore(d, hint.nextSibling); else box.appendChild(d);
+  }
+  function doneNext(box){
+    var okb = el('div', '', '⭐'); okb.style.cssText = 'text-align:center;font-size:44px';
+    box.appendChild(okb);
+    sfxWin(); if(!isEnL()) say('ui_praise', 'برافو', 'ar-EG');
+    setTimeout(nextStep, 1100);
+  }
+  /* 1) board: colour the target letter among a group */
+  function stepBoard(box, it, sub){
+    title(box, 'لوّن حرف ' + it.glyph + ' كل ما تلاقيه', 'Color every letter ' + it.glyph);
+    box.appendChild(el('p', 'tap-hint', ui('المس الحرف عشان يتلوّن', 'Touch the letter to color it')));
+    var others = shuffle(sub.items.filter(function(x){ return x.id !== it.id; })).slice(0, 8);
+    var tiles = []; for(var i = 0; i < 4; i++) tiles.push({g: it.glyph, ok: true});
+    others.forEach(function(o){ tiles.push({g: o.glyph, ok: false}); });
+    tiles = shuffle(tiles);
+    var grid = el('div', ''); grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;background:#2b4a3b;border-radius:18px;padding:12px';
+    var got = 0, colors = ['#ff6b6b', '#fcc419', '#4dabf7', '#69db7c'];
+    tiles.forEach(function(t){
+      var b = el('button', '', t.g); b.style.cssText = 'font-size:40px;font-weight:900;padding:10px 0;border-radius:14px;border:3px solid transparent;background:#f8f9fa;color:#343a40' + (isEnL() ? ';direction:ltr' : '');
+      b.onclick = function(){
+        if(b.dataset.d) return;
+        if(t.ok){ b.dataset.d = 1; b.style.background = colors[got % 4]; b.style.color = '#fff'; got++; sfxGood(); if(got === 4) doneNext(box); }
+        else { b.style.background = '#ffe3e3'; sfxBad(); setTimeout(function(){ b.style.background = '#f8f9fa'; }, 500); }
+      };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    say2(ui('لوّن حرف ' + it.name, 'Color the letter ' + it.glyph));
+  }
+  /* 2) position: circle the letter in a word, then say first / middle / last */
+  function stepPos(box, it, sub){
+    var bt = base(it.glyph);
+    var cands = (it.words || []).filter(function(w){ return units(w.w).some(function(u){ return base(u) === bt; }); });
+    if(!cands.length){ nextStep(); return; }
+    var rounds = shuffle(cands).slice(0, 2), ri = 0;
+    function round(){
+      box.innerHTML = '';
+      var wd = rounds[ri], us = units(wd.w);
+      var idx = -1; us.forEach(function(u, i){ if(idx < 0 && base(u) === bt) idx = i; });
+      var pos = idx === 0 ? 'first' : (idx === us.length - 1 ? 'last' : 'mid');
+      title(box, 'حوّط حرف ' + it.glyph + ' في الكلمة', 'Circle the letter ' + it.glyph + ' in the word');
+      var pic = el('div', '', wd.e); pic.style.cssText = 'text-align:center;font-size:64px';
+      box.appendChild(pic);
+      var wbox = el('div', ''); wbox.style.cssText = 'text-align:center;font-size:48px;font-weight:900;margin:6px 0 12px;background:#fff;border-radius:18px;padding:12px;box-shadow:var(--shadow)' + (isEnL() ? ';direction:ltr' : '');
+      var stage = 1;
+      us.forEach(function(u, i){
+        var sp = el('span', '', u); sp.style.cssText = 'cursor:pointer;border-radius:50%';
+        sp.onclick = function(){
+          if(stage !== 1) return;
+          if(base(u) === bt){ stage = 2; sp.style.background = '#ffe066'; sp.style.boxShadow = '0 0 0 4px #f08c00'; sfxGood(); ask(); }
+          else { sp.style.background = '#ffe3e3'; sfxBad(); setTimeout(function(){ sp.style.background = ''; }, 500); }
+        };
+        wbox.appendChild(sp);
+      });
+      box.appendChild(wbox);
+      var area = el('div', ''); box.appendChild(area);
+      box.appendChild(el('p', 'tap-hint', ui('المس الحرف في الكلمة', 'Touch the letter in the word')));
+      try{ say(vkey('w', it, (it.words || []).indexOf(wd)), wd.w, sub.lang); }catch(e){}
+      function ask(){
+        area.innerHTML = '';
+        var q = el('h3', '', ui('الحرف ده في أول الكلمة ولا وسطها ولا آخرها؟', 'Is the letter at the start, middle or end?')); q.style.textAlign = 'center'; if(isEnL()) q.setAttribute('dir', 'ltr');
+        area.appendChild(q);
+        var g = el('div', 'opt-grid');
+        [['first', ui('أول الكلمة', 'Start')], ['mid', ui('وسط الكلمة', 'Middle')], ['last', ui('آخر الكلمة', 'End')]].forEach(function(o){
+          var b = el('button', 'opt', o[1]); b.style.fontSize = '20px';
+          b.onclick = function(){
+            if(b.dataset.d) return;
+            if(o[0] === pos){
+              g.querySelectorAll('button').forEach(function(x){ x.dataset.d = 1; });
+              b.classList.add('good'); sfxGood();
+              ri++;
+              setTimeout(function(){ if(ri >= rounds.length){ box.innerHTML = ''; title(box, 'برافو', 'Well done'); doneNext(box); } else round(); }, 900);
+            } else { b.classList.add('bad'); sfxBad(); setTimeout(function(){ b.classList.remove('bad'); }, 600); }
+          };
+          g.appendChild(b);
+        });
+        area.appendChild(g);
+      }
+    }
+    round();
+  }
+  /* 3) match the letter to the first picture (draws a line) */
+  function stepMatch(box, it, sub){
+    title(box, 'وصّل حرف ' + it.glyph + ' بالصورة اللي بتبدأ بيه', 'Connect the letter ' + it.glyph + ' to the picture that starts with it');
+    var first = (it.words && it.words[0]) || {w: it.word, e: it.e};
+    var others = shuffle(sub.items.filter(function(x){ return x.id !== it.id && x.words && x.words.length; })).slice(0, 2).map(function(x){ return x.words[0]; });
+    var pics = shuffle([first].concat(others));
+    var wrap = el('div', ''); wrap.style.cssText = 'position:relative;margin:10px 0 16px';
+    var L = el('div', '', it.glyph); L.style.cssText = 'margin:0 auto 90px;width:96px;height:96px;border-radius:50%;background:#ffe066;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;box-shadow:0 0 0 4px #f08c00' + (isEnL() ? ';direction:ltr' : '');
+    wrap.appendChild(L);
+    var row = el('div', ''); row.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+    var line = el('div', ''); line.style.cssText = 'position:absolute;height:6px;background:#f08c00;border-radius:3px;transform-origin:0 50%;display:none;pointer-events:none';
+    var done = false;
+    pics.forEach(function(p){
+      var b = el('button', 'wcard'); b.innerHTML = '<span class="we">' + p.e + '</span><span class="wt">' + p.w + '</span>';
+      b.onclick = function(){
+        if(done) return;
+        var wr = wrap.getBoundingClientRect(), a = L.getBoundingClientRect(), c = b.getBoundingClientRect();
+        var x1 = a.left + a.width / 2 - wr.left, y1 = a.top + a.height - wr.top, x2 = c.left + c.width / 2 - wr.left, y2 = c.top - wr.top;
+        var len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+        line.style.cssText += ';display:block;left:' + x1 + 'px;top:' + y1 + 'px;width:' + len + 'px;transform:rotate(' + ang + 'deg)';
+        if(p === first){ done = true; line.style.background = '#2f9e44'; sfxGood(); try{ say(vkey('w', it, 0), first.w, sub.lang); }catch(e){} setTimeout(function(){ doneNext(box); }, 900); }
+        else { line.style.background = '#e03131'; sfxBad(); setTimeout(function(){ line.style.display = 'none'; }, 700); }
+      };
+      row.appendChild(b);
+    });
+    wrap.appendChild(line); wrap.appendChild(row); box.appendChild(wrap);
+    say2(ui('وصّل حرف ' + it.name + ' بالصورة', 'Connect the letter ' + it.glyph + ' to its picture'));
+  }
 })();
 
 </script>
