@@ -2264,15 +2264,27 @@ function gateBoot(){
   var act = actGet();
   if(act && act.code){ privateKey(); gateRecheck(act); return; }
   var pk = privateKey();
-  if(pk && navigator.onLine !== false){
+  if(pk){
+    var fin = false;
+    function failGate(err){
+      if(fin) return; fin = true;
+      showGate(); installDemoLocks();
+      try{
+        var ge = document.getElementById('gateErr'), gi = document.getElementById('gateCode');
+        if(gi) gi.value = pk.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if(ge) ge.textContent = actErrorMsg(err) + ' (دوس «فتح التطبيق» تجرّب تاني)';
+      }catch(e){}
+    }
+    var tmo = setTimeout(function(){ failGate('net'); }, 9000);
     fetch(ACT_WORKER + '/activate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: pk, device: deviceId() })
     }).then(function(r){ return r.json(); }).then(function(d){
-      if(d && d.ok){ actSet({ code: pk.toUpperCase().replace(/[^A-Z0-9]/g, ''), ts: Date.now() }); location.reload(); }
-      else { showGate(); installDemoLocks(); }
-    }).catch(function(){ showGate(); installDemoLocks(); });
+      if(fin) return; clearTimeout(tmo);
+      if(d && d.ok){ fin = true; actSet({ code: pk.toUpperCase().replace(/[^A-Z0-9]/g, ''), ts: Date.now() }); location.reload(); }
+      else failGate(d && d.err);
+    }).catch(function(){ clearTimeout(tmo); failGate('net'); });
     return;
   }
   try{ if(sessionStorage.getItem('rawdati_demo') === '1'){ GATE.demo = true; showDemoBadge(); installDemoLocks(); return; } }catch(e){}
