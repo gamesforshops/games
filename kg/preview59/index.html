@@ -5061,11 +5061,11 @@ window.kgSoundTest = kgSoundTest;
         var t = document.createElement('canvas'); t.width = im.width; t.height = im.height;
         var tx = t.getContext('2d'); try{ tx.filter = 'blur(1.6px)'; }catch(e){} tx.drawImage(im, 0, 0);
         CH.orig = tx.getImageData(0, 0, t.width, t.height);
-        var cl = document.createElement('canvas'); cl.width = im.width; cl.height = im.height; cl.getContext('2d').drawImage(im, 0, 0); CH.clean = cl;
         px.drawImage(im, 0, 0);
         var id = px.getImageData(0, 0, cv.width, cv.height), d = id.data;
         for(var i = 0; i < d.length; i += 4){ var l = d[i]*.3 + d[i+1]*.59 + d[i+2]*.11; var v = Math.min(255, 235 - (255-l)*.55); d[i] = d[i+1] = d[i+2] = v; }
         px.putImageData(id, 0, 0);
+        var cl = document.createElement('canvas'); cl.width = cv.width; cl.height = cv.height; cl.getContext('2d').drawImage(cv, 0, 0); CH.clean = cl;
       };
       im.src = KGCHARS[k];
     }
