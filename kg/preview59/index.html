@@ -2965,7 +2965,7 @@ function stepCountQ(box, it, sub){
   });
   box.appendChild(grid);
   if(lesson.sub==='emath') say('ui_count_en', 'How many?', 'en-US'); else say('ui_count', 'كام واحدة؟', 'ar-EG');
-                           }
+      }
 
 /* ---------- words: listen and pick a picture ---------- */
 var wordsRun = {set:'ar', order:[], idx:0, correct:0, recent:[]};
@@ -7434,6 +7434,163 @@ var BEHAV = [
     box.appendChild(grid);
     try{ say(isEnL() ? 'ui_pick_en' : 'ui_pick_ar', ui('اختار الكلمات اللي فيها حرف', 'Choose the words that have the letter'), sub.lang); sayNext(vkey('n', it), it.name, sub.lang); }catch(e){}
   };
+})();
+
+/* ===== v59: number activities per number: bond tree, match number to group, add/subtract examples ===== */
+(function(){
+  function isEnM(){ return lesson.sub === 'emath'; }
+  function ui(a, e){ return isEnM() ? e : a; }
+  function nf(n){ return isEnM() ? String(n) : arNum(n); }
+  function lr(t){ return String(t).replace(/ /g, '\u200E \u200E'); }
+  function say2(t){ try{ say(null, t, SUBJECTS[lesson.sub].lang); }catch(e){} }
+  var prevSteps = window.lessonSteps;
+  window.lessonSteps = function(){
+    var s = prevSteps.apply(this, arguments).slice();
+    if(!isMathSub(lesson.sub)) return s;
+    var n = currentItem().count, add = [];
+    if(n >= 2) add.push('bond');
+    add.push('nmatch', 'calc');
+    var i = s.indexOf('trace');
+    if(i < 0) i = s.length;
+    s.splice.apply(s, [i, 0].concat(add));
+    return s;
+  };
+  var prevRender = window.renderLessonStep;
+  window.renderLessonStep = function(){
+    if(!isMathSub(lesson.sub)) return prevRender.apply(this, arguments);
+    var steps = lessonSteps(), nm = steps[lesson.step];
+    if(nm !== 'bond' && nm !== 'nmatch' && nm !== 'calc') return prevRender.apply(this, arguments);
+    var it = currentItem(), sub = SUBJECTS[lesson.sub];
+    var bar = $('letterSteps'); bar.innerHTML = '';
+    for(var i = 0; i < steps.length; i++) bar.appendChild(el('i', i <= lesson.step ? 'on' : ''));
+    var box = $('letterBody'); box.innerHTML = '';
+    $('hdrTitle').textContent = sub.title + ' · ' + (it.name || it.glyph);
+    if(nm === 'bond') return stepBond(box, it);
+    if(nm === 'nmatch') return stepNMatch(box, it);
+    return stepCalc(box, it);
+  };
+  function title(box, a, e){ var h = el('h2', '', ui(a, e)); h.style.textAlign = 'center'; if(isEnM()) h.setAttribute('dir', 'ltr'); box.appendChild(h); }
+  function done(box){
+    var okb = el('div', '', '⭐'); okb.style.cssText = 'text-align:center;font-size:44px'; box.appendChild(okb);
+    sfxWin(); if(!isEnM()) say('ui_praise', 'برافو', 'ar-EG');
+    setTimeout(nextStep, 1200);
+  }
+  function circle(txt, bg){
+    var c = el('div', '', txt);
+    c.style.cssText = 'width:76px;height:76px;border-radius:50%;border:4px solid #1c7ed6;background:' + (bg || '#fff') + ';display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#1c7ed6;box-shadow:var(--shadow)';
+    return c;
+  }
+  function options(n, correct){
+    var set = [correct], tries = 0;
+    var hi = Math.max(n, correct + 2);
+    while(set.length < 3 && tries++ < 60){
+      var v = Math.floor(Math.random() * (hi + 1));
+      if(set.indexOf(v) < 0) set.push(v);
+    }
+    for(var k = 0; set.length < 3; k++){ if(set.indexOf(hi + 1 + k) < 0) set.push(hi + 1 + k); }
+    return shuffle(set);
+  }
+  /* 1) number bond tree */
+  function stepBond(box, it){
+    var n = it.count, a1 = Math.ceil(n / 2), a2 = 1;
+    var rounds = [{a: a1, blankRight: true}];
+    if(a2 !== a1 && n - a2 !== a1) rounds.push({a: a2, blankRight: false});
+    else if(n > 2) rounds.push({a: n - 1, blankRight: false});
+    var ri = 0;
+    function round(){
+      box.innerHTML = '';
+      title(box, 'كمّل الشجرة', 'Complete the number tree');
+      var r = rounds[ri], other = n - r.a;
+      var tree = el('div', ''); tree.style.cssText = 'display:flex;flex-direction:column;align-items:center;margin:10px 0';
+      tree.appendChild(circle(nf(n), '#fff3bf'));
+      var svg = '<svg width="220" height="50" viewBox="0 0 220 50" style="display:block"><line x1="110" y1="0" x2="45" y2="50" stroke="#1c7ed6" stroke-width="4"/><line x1="110" y1="0" x2="175" y2="50" stroke="#1c7ed6" stroke-width="4"/></svg>';
+      var lines = el('div', ''); lines.innerHTML = svg; tree.appendChild(lines);
+      var row = el('div', ''); row.style.cssText = 'display:flex;gap:80px;direction:ltr';
+      var shown = circle(nf(r.a)), blank = circle('?'); if(isEnM()) blank.textContent = '?';
+      blank.style.borderStyle = 'dashed'; blank.style.background = '#f1f3f5';
+      if(r.blankRight){ row.appendChild(shown); row.appendChild(blank); } else { row.appendChild(blank); row.appendChild(shown); }
+      tree.appendChild(row); box.appendChild(tree);
+      var eq = el('p', 'tap-hint', lr(nf(n) + ' = ' + nf(r.a) + ' + ?')); if(isEnM()) eq.textContent = n + ' = ' + r.a + ' + ?';
+      eq.style.direction = 'ltr'; eq.style.unicodeBidi = 'isolate'; eq.style.textAlign = 'center'; box.appendChild(eq);
+      var grid = el('div', 'opt-grid'), ok = false;
+      options(n, other).forEach(function(v){
+        var b = el('button', 'opt', nf(v));
+        b.onclick = function(){
+          if(ok) return;
+          if(v === other){ ok = true; b.classList.add('good'); blank.textContent = nf(v); blank.style.background = '#b2f2bb'; blank.style.borderStyle = 'solid'; sfxGood();
+            ri++; setTimeout(function(){ if(ri >= rounds.length){ box.innerHTML = ''; title(box, 'برافو', 'Well done'); done(box); } else round(); }, 1000); }
+          else { b.classList.add('bad'); sfxBad(); setTimeout(function(){ b.classList.remove('bad'); }, 600); }
+        };
+        grid.appendChild(b);
+      });
+      box.appendChild(grid);
+      say2(ui('كمّل الشجرة. ' + it.name + ' بتتقسم لإيه؟', 'Complete the number tree'));
+    }
+    round();
+  }
+  /* 2) match the number to the group of objects */
+  var SH = ['😊', '🔺', '⭐', '⬜', '❤️', '🔵'];
+  function stepNMatch(box, it){
+    var n = it.count, nums = [n], tries = 0, top = Math.min(20, Math.max(5, n + 3));
+    while(nums.length < 3 && tries++ < 80){ var v = 1 + Math.floor(Math.random() * top); if(nums.indexOf(v) < 0) nums.push(v); }
+    var shapes = shuffle(SH.slice()).slice(0, 3);
+    var groups = nums.map(function(v, i){ return {v: v, s: shapes[i]}; });
+    title(box, 'وصّل الرقم بالمجموعة', 'Match the number to the group');
+    box.appendChild(el('p', 'tap-hint', ui('المس الرقم وبعدين المجموعة اللي عددها زيّه', 'Touch a number, then the group with that many')));
+    var wrap = el('div', ''); wrap.style.cssText = 'display:grid;grid-template-columns:90px 1fr;gap:10px;margin:10px 0;direction:ltr';
+    var left = el('div', ''); left.style.cssText = 'display:flex;flex-direction:column;gap:10px;justify-content:space-around';
+    var right = el('div', ''); right.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+    var sel = null, matched = 0, colors = ['#b2f2bb', '#a5d8ff', '#ffec99'];
+    var lb = {}, rb = {};
+    shuffle(nums.slice()).forEach(function(v){
+      var b = el('button', 'opt', nf(v)); b.style.cssText = 'font-size:34px;font-weight:900;padding:14px 0';
+      b.onclick = function(){ if(b.dataset.d) return; if(sel) sel.style.outline = ''; sel = b; b.style.outline = '4px solid #f08c00'; sel.__v = v; };
+      lb[v] = b; left.appendChild(b);
+    });
+    shuffle(groups.slice()).forEach(function(g){
+      var b = el('button', 'wcard');
+      b.style.cssText = 'font-size:' + (g.v > 12 ? 18 : 26) + 'px;min-height:64px;padding:8px';
+      ['display:flex','flex-direction:row','flex-wrap:wrap','justify-content:center','align-items:center','gap:4px'].forEach(function(d){ var p = d.split(':'); b.style.setProperty(p[0], p[1], 'important'); });
+      for(var i = 0; i < g.v; i++) b.appendChild(el('span', '', g.s));
+      b.onclick = function(){
+        if(b.dataset.d || !sel) return;
+        if(sel.__v === g.v){ var c = colors[matched % 3]; b.dataset.d = 1; sel.dataset.d = 1; b.style.background = c; sel.style.background = c; sel.style.outline = ''; sel = null; matched++; sfxGood();
+          if(matched === 3) done(box); }
+        else { b.style.background = '#ffc9c9'; sfxBad(); setTimeout(function(){ b.style.background = ''; }, 600); }
+      };
+      rb[g.v] = b; right.appendChild(b);
+    });
+    wrap.appendChild(left); wrap.appendChild(right); box.appendChild(wrap);
+    say2(ui('وصّل الرقم بالمجموعة', 'Match the number to the group'));
+  }
+  /* 3) subtract from the number, add to the number */
+  function stepCalc(box, it){
+    var n = it.count, rows = [];
+    for(var k = 1; k <= 3; k++){ if(n - k >= 0) rows.push({t: n + ' − ' + k, ans: n - k}); }
+    for(var k2 = 1; k2 <= 3; k2++) rows.push({t: n + ' + ' + k2, ans: n + k2});
+    title(box, 'احسب', 'Work it out');
+    var left = rows.length, area = el('div', ''); area.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin:8px 0';
+    rows.forEach(function(r, idx){
+      var row = el('div', ''); row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:8px 12px;direction:ltr';
+      var lab = el('div', '', lr(r.t.replace(/\d+/g, function(d){ return nf(+d); }) + ' = ?')); if(isEnM()) lab.textContent = r.t + ' = ?';
+      lab.style.cssText = 'font-size:26px;font-weight:900;min-width:110px;direction:ltr;unicode-bidi:isolate;text-align:left';
+      row.appendChild(lab);
+      var g = el('div', ''); g.style.cssText = 'display:flex;gap:6px';
+      var ok = false;
+      options(n + 3, r.ans).forEach(function(v){
+        var b = el('button', 'opt', nf(v)); b.style.cssText = 'font-size:24px;padding:8px 14px;min-width:48px';
+        b.onclick = function(){
+          if(ok) return;
+          if(v === r.ans){ ok = true; b.classList.add('good'); lab.textContent = lr(r.t.replace(/\d+/g, function(d){ return nf(+d); }) + ' = ' + nf(v)); if(isEnM()) lab.textContent = r.t + ' = ' + v; row.style.background = '#d3f9d8'; sfxGood(); left--; if(left === 0) done(box); }
+          else { b.classList.add('bad'); sfxBad(); setTimeout(function(){ b.classList.remove('bad'); }, 600); }
+        };
+        g.appendChild(b);
+      });
+      row.appendChild(g); area.appendChild(row);
+    });
+    box.appendChild(area);
+    say2(ui('احسب', 'Work it out'));
+  }
 })();
 
 </script>
