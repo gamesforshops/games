@@ -65,11 +65,11 @@ nav button span{display:block;font-size:22px}nav button.on{color:var(--sun);font
 <div class="tiles">
 <div class="tile" onclick="go('trips','luxor')"><div class="e">🏛️</div><b>الأقصر</b><small>معابد ووادي الملوك</small></div>
 <div class="tile" onclick="go('trips','hurghada')"><div class="e">🤿</div><b>الغردقة</b><small>بحر وجزر وصحراء</small></div>
-<div class="tile" onclick="go('hajj')"><div class="e">🕋</div><b>الحج والعمرة</b><small>برامج الأراضي المقدسة</small></div>
-<div class="tile" onclick="go('book')"><div class="e">📝</div><b>اطلب رحلتك</b><small>سجّل طلبك في دقيقة</small></div>
+<div class="tile" onclick="go('hajj')"><div class="e">🕋</div><b>الحج والعمرة</b><small>برامج نموذجية للعرض</small></div>
+<div class="tile" onclick="go('book')"><div class="e">📝</div><b>جهّز طلبك</b><small>جهّز الطلب وابعته بنفسك</small></div>
 </div>
 <h2>ليه صن رايز؟</h2>
-<div class="card"><div class="bd"><ul class="l"><li>رحلات في مدينتين: الأقصر والغردقة</li><li>سياحة وحج وعمرة في مكان واحد</li><li>تسجيل الطلب من الموبايل بسهولة</li></ul></div></div>
+<div class="card"><div class="bd"><ul class="l"><li>رحلات في مدينتين: الأقصر والغردقة</li><li>سياحة وحج وعمرة في مكان واحد</li><li>تجهيز الطلب من الموبايل بسهولة</li></ul></div></div>
 </section>
 
 <section id="s-trips">
@@ -81,13 +81,14 @@ nav button span{display:block;font-size:22px}nav button.on{color:var(--sun);font
 
 <section id="s-hajj">
 <h2 style="margin-top:0">الحج والعمرة</h2>
-<div class="hajj"><h3>🕋 العمرة</h3><p>برامج عمرة بتنظيم الشركة. المواعيد والأسعار وتفاصيل الإقامة تتحدد وتتعلن من الشركة.</p><button class="btn sm" onclick="reqType('umrah')">اطلب برنامج عمرة</button></div>
-<div class="hajj" style="background:linear-gradient(135deg,#5a3b0a,#a16d12)"><h3>🕌 الحج</h3><p>برامج حج بتنظيم الشركة. شروط التسجيل والمواعيد والأسعار تتحدد وتتعلن من الشركة.</p><button class="btn sm" onclick="reqType('hajj')">اطلب برنامج حج</button></div>
-<div class="card"><div class="bd"><h3>تقدر تسجّل اهتمامك الأول</h3><p>سجّل طلبك دلوقتي، والشركة تكمل معاك التفاصيل.</p></div></div>
+<div class="hajj"><h3>🕋 العمرة <span class="tag o">برنامج نموذجي</span></h3><p>نموذج لشكل برنامج العمرة فقط. لا توجد هنا مواعيد أو أسعار أو بيانات ترخيص.</p><button class="btn sm" onclick="reqType('umrah')">جهّز طلب عمرة</button></div>
+<div class="hajj" style="background:linear-gradient(135deg,#5a3b0a,#a16d12)"><h3>🕌 الحج <span class="tag o">برنامج نموذجي</span></h3><p>نموذج لشكل برنامج الحج فقط. لا توجد هنا مواعيد أو أسعار أو بيانات ترخيص.</p><button class="btn sm" onclick="reqType('hajj')">جهّز طلب حج</button></div>
+<div class="card"><div class="bd"><h3>برامج نموذجية</h3><p>البرامج الحقيقية للحج والعمرة (مواعيد، أسعار، بيانات الشركة المرخّصة) غير معروضة هنا ولم تُعتمد بعد.</p></div></div>
 </section>
 
 <section id="s-book">
-<h2 style="margin-top:0">اطلب رحلتك</h2>
+<h2 style="margin-top:0">جهّز طلبك</h2>
+<div class="note">الطلب بيتحفظ على جهازك بس، ومش بيتبعت لأي حد. بعد ما تجهّزه، انت اللي تبعته للشركة بنفسك.</div>
 <form id="f" onsubmit="return send(event)">
 <label>الاسم</label><input id="n" required placeholder="اسمك بالكامل">
 <label>نوع الخدمة</label>
@@ -97,28 +98,28 @@ nav button span{display:block;font-size:22px}nav button.on{color:var(--sun);font
 <div class="row"><div><label>التاريخ المفضل</label><input id="d" type="date"></div><div><label>عدد الأفراد</label><input id="p" type="number" min="1" value="1"></div></div>
 <label>رقم للتواصل (اختياري)</label><input id="ph" inputmode="tel" placeholder="رقمك أنت">
 <label>ملاحظات</label><textarea id="m" placeholder="أي تفاصيل تحب تضيفها"></textarea>
-<p></p><button class="btn full" type="submit">سجّل الطلب</button>
+<p></p><button class="btn full" type="submit">جهّز الطلب</button>
 </form>
 <div id="res" style="display:none">
-<div class="ok" style="margin-top:14px">✅ تم تسجيل طلبك</div>
+<div class="ok" style="margin-top:14px">✅ الطلب جاهز (محفوظ على جهازك ولم يُرسل)</div>
 <div class="sum" id="sum"></div>
-<button class="btn full" onclick="share()">مشاركة الطلب مع الشركة</button>
-<p style="font-size:13px;color:var(--ink2)">وسيلة التواصل المباشر مع الشركة هتتضاف هنا قريبًا. لحد ذلك، شارك الطلب بالزر ده.</p>
+<button class="btn full" onclick="share()">ابعت الطلب بنفسك</button>
+<p style="font-size:13px;color:var(--ink2)">الصفحة لا ترسل الطلب للشركة. انسخه أو شاركه وابعته بنفسك.</p>
 </div>
-<h2 id="mh" style="display:none">طلباتك على هذا الجهاز</h2><div id="mine"></div>
+<h2 id="mh" style="display:none">طلبات جهّزتها على هذا الجهاز</h2><div id="mine"></div>
 </section>
 
 <section id="s-about">
 <h2 style="margin-top:0">عن صن رايز</h2>
 <div class="card"><div class="bd"><h3>صن رايز للسياحة والحج والعمرة</h3><p>صاحب الشركة: أ. أحمد عبد الباسط أبو المجد</p><p><span class="tag o">الأقصر</span><span class="tag o">الغردقة</span></p><p>نظّم رحلات سياحية وبرامج حج وعمرة.</p></div></div>
-<div class="card"><div class="bd"><h3>التواصل</h3><p id="contact">بيانات التواصل هتتضاف قريبًا.</p></div></div>
+<div class="card"><div class="bd"><h3>التواصل</h3><p id="contact">لم تُضف بيانات تواصل بعد.</p></div></div>
 </section>
 
 <nav>
 <button class="on" data-s="home" onclick="go('home')"><span>🏠</span>الرئيسية</button>
 <button data-s="trips" onclick="go('trips')"><span>🗺️</span>الرحلات</button>
 <button data-s="hajj" onclick="go('hajj')"><span>🕋</span>حج وعمرة</button>
-<button data-s="book" onclick="go('book')"><span>📝</span>اطلب</button>
+<button data-s="book" onclick="go('book')"><span>📝</span>جهّز</button>
 <button data-s="about" onclick="go('about')"><span>ℹ️</span>عنّا</button>
 </nav>
 
@@ -141,7 +142,7 @@ function $(i){return document.getElementById(i)}
 function go(s,c){document.querySelectorAll('section').forEach(function(x){x.classList.toggle('on',x.id==='s-'+s)});document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.s===s)});if(c){cur=c;drawTrips()}window.scrollTo(0,0);if(s==='book')mine()}
 function drawTrips(){
  var h='';[['all','الكل'],['luxor','الأقصر'],['hurghada','الغردقة']].forEach(function(a){h+='<button class="chip'+(cur===a[0]?' on':'')+'" onclick="cur=\''+a[0]+'\';drawTrips()">'+a[1]+'</button>'});$('chips').innerHTML=h;
- $('tlist').innerHTML=TRIPS.filter(function(x){return cur==='all'||x.city===cur}).map(function(x){return '<div class="card"><div class="pic" style="background:linear-gradient(135deg,'+x.g+')">'+x.e+'</div><div class="bd"><h3>'+x.t+'</h3><p>'+x.d+'</p><span class="tag">'+CITY[x.city]+'</span><div class="price">السعر والموعد: عند الطلب</div><button class="btn sm" onclick="pick(\''+x.id+'\')">اطلب الرحلة</button></div></div>'}).join('');
+ $('tlist').innerHTML=TRIPS.filter(function(x){return cur==='all'||x.city===cur}).map(function(x){return '<div class="card"><div class="pic" style="background:linear-gradient(135deg,'+x.g+')">'+x.e+'</div><div class="bd"><h3>'+x.t+'</h3><p>'+x.d+'</p><span class="tag">'+CITY[x.city]+'</span><div class="price">السعر والموعد: عند الطلب</div><button class="btn sm" onclick="pick(\''+x.id+'\')">جهّز طلب الرحلة</button></div></div>'}).join('');
 }
 function fill(){var k=$('k').value;$('cityw').style.display=$('tripw').style.display=(k==='trip'?'block':'none');var c=$('c').value;$('t').innerHTML=TRIPS.filter(function(x){return x.city===c}).map(function(x){return '<option value="'+x.id+'">'+x.t+'</option>'}).join('')}
 function pick(id){var x=TRIPS.filter(function(a){return a.id===id})[0];go('book');$('k').value='trip';$('c').value=x.city;fill();$('t').value=id}
