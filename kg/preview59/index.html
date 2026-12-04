@@ -6997,9 +6997,15 @@ var BEHAV = [
 ];
 (function(){
   function E(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+  function bhScreen(id, title, inner){
+    var s = document.getElementById(id);
+    if(!s){ s = document.createElement('section'); s.id = id; s.className = 'screen'; s.innerHTML = inner; document.querySelector('main').appendChild(s); }
+    if(window.TITLES) TITLES[id.slice(2)] = title;
+    return s;
+  }
   function hear(k, t){ try{ say(k, t, 'ar-EG'); }catch(e){} }
   window.renderBehav = function(){
-    var s = ensureScreen('s-behav', 'سلوكيات', '<div id="behBody"></div>');
+    var s = bhScreen('s-behav', 'سلوكيات', '<div id="behBody"></div>');
     var b = $('behBody'); b.innerHTML = '';
     b.appendChild(E('h2', '', '🌟 سلوكيات حلوة'));
     b.appendChild(E('p', 'sub', 'دوس على أي سلوك: تشوف الصورة وتسمع الجملة.'));
@@ -7022,7 +7028,7 @@ var BEHAV = [
   };
   window.openBully = function(idx){
     var pg = BULLY.pages[idx];
-    ensureScreen('s-behavitem', 'عدم التنمر', '<div id="behItem"></div>');
+    bhScreen('s-behavitem', 'عدم التنمر', '<div id="behItem"></div>');
     var b = $('behItem'); b.innerHTML = '';
     var card = E('div', 'note', ''); card.style.cssText = 'text-align:center;padding:18px 14px;border:3px solid #fa5252;background:#fff';
     card.innerHTML = '<div style="font-size:24px;font-weight:900;color:#c92a2a;margin-bottom:6px">🚫 عدم التنمر</div><div style="font-size:15px;font-weight:800;color:#868e96">' + pg.h + '</div>' +
@@ -7042,7 +7048,7 @@ var BEHAV = [
   };
   window.openBehav = function(i){
     var it = BEHAV[i];
-    ensureScreen('s-behavitem', it.n, '<div id="behItem"></div>');
+    bhScreen('s-behavitem', it.n, '<div id="behItem"></div>');
     var b = $('behItem'); b.innerHTML = '';
     var card = E('div', 'note', ''); card.style.cssText = 'text-align:center;padding:18px 14px;background:#fff';
     card.innerHTML = '<div style="font-size:24px;font-weight:900;color:var(--orange)">' + it.ic + ' ' + it.n + '</div>' +
