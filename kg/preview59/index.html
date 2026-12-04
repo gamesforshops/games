@@ -5071,7 +5071,7 @@ window.kgSoundTest = kgSoundTest;
     }
     if(CH.bundles[cid]) return draw();
     msg('بنحمّل الشخصيات…');
-    loadScript('chars/cat_' + cid + '.js', function(){ CH.bundles[cid] = true; msg(''); draw(); }, function(){ msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
+    loadScript('../chars/cat_' + cid + '.js', function(){ CH.bundles[cid] = true; msg(''); draw(); }, function(){ msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
   }
   window.openChar = function(k){
     CH.want = k; show('chars');
@@ -5081,7 +5081,7 @@ window.kgSoundTest = kgSoundTest;
     if(!CH.meta){
       if(CH.loading) return;
       CH.loading = true; msg('بنحمّل الشخصيات…');
-      loadScript('chars/meta.js', function(){ CH.meta = true; CH.loading = false; msg(''); build(); if(CH.want){ var w = CH.want; CH.want = null; showCat(catOf(w), false); loadChar(w, catOf(w)); } else showCat('kids', true); },
+      loadScript('../chars/meta.js', function(){ CH.meta = true; CH.loading = false; msg(''); build(); if(CH.want){ var w = CH.want; CH.want = null; showCat(catOf(w), false); loadChar(w, catOf(w)); } else showCat('kids', true); },
         function(){ CH.loading = false; msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
       return;
     }
