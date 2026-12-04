@@ -5913,9 +5913,9 @@ window.renderQuran = function(){
 };
 function renderSurahList(){
   var s = sc('quran'); s.innerHTML = '';
-  s.appendChild(el('div','qnote','السور الـ١٥ الأولى مرتّبة من الأسهل للأصعب، وبعدها باقي جزء عم من الأقصر للأطول. كل سورة: اقرأ، كمّل الكلمة، رتّب الآيات، وبعدين «حفظتها».'));
+  s.appendChild(el('div','qnote','كل سورة: اقرأ، كمّل الكلمة، رتّب الآيات، وبعدين «حفظتها».'));
   var g = el('div','tiles'), q = qs();
-  SURAHS15.forEach(function(x){
+  SURAHS15.slice().sort(function(a, b){ return a.n - b.n; }).forEach(function(x){
     var p = q[x.n] || {};
     var b = el('button','tile t-sent','<span class="ico">' + (p.done ? '✅' : '📖') + '</span><span class="tl">' + x.name + '</span><span class="ts">' + arNum(x.ayat.length) + ' آيات</span>');
     b.onclick = function(){ openSurah(x.n); };
