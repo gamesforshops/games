@@ -61,7 +61,8 @@ self.addEventListener('fetch', function(e){
         return (await c.match(req, {ignoreSearch:true})) || (await c.match('index.html', {ignoreSearch:true}));
       };
       const net = (async function(){
-        const res = await fetch(req);
+        /* revalidate with the server: GitHub Pages sends max-age=600, and a plain fetch would reuse a stale copy for up to 10 minutes */
+        const res = await fetch(req.mode === 'navigate' ? req.url : req, {cache:'no-cache'});
         if(res && res.ok){ try{ c.put(req, res.clone()); }catch(err){} }
         return res;
       })();
