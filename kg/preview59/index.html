@@ -2965,7 +2965,7 @@ function stepCountQ(box, it, sub){
   });
   box.appendChild(grid);
   if(lesson.sub==='emath') say('ui_count_en', 'How many?', 'en-US'); else say('ui_count', 'كام واحدة؟', 'ar-EG');
-      }
+    }
 
 /* ---------- words: listen and pick a picture ---------- */
 var wordsRun = {set:'ar', order:[], idx:0, correct:0, recent:[]};
@@ -7494,8 +7494,7 @@ var BEHAV = [
   function stepBond(box, it){
     var n = it.count, a1 = Math.ceil(n / 2), a2 = 1;
     var rounds = [{a: a1, blankRight: true}];
-    if(a2 !== a1 && n - a2 !== a1) rounds.push({a: a2, blankRight: false});
-    else if(n > 2) rounds.push({a: n - 1, blankRight: false});
+    if(a2 !== a1) rounds.push({a: a2, blankRight: false});
     var ri = 0;
     function round(){
       box.innerHTML = '';
