@@ -104,25 +104,26 @@
     tap: true
   }).setView([CAIRO.lat, CAIRO.lng], 13);
 
-  var ATTRIB = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+  var ATTRIB = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
-  var cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  var baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    subdomains: 'abcd',
     attribution: ATTRIB,
     crossOrigin: true
   }).addTo(map);
 
-  var osmLayer = null;
+  /* spare tile source, swapped in only if the main one starts failing */
+  var spareLayer = null;
   var tileErrors = 0;
-  cartoLayer.on('tileerror', function () {
+  baseLayer.on('tileerror', function () {
     tileErrors += 1;
-    if (tileErrors === 5 && !osmLayer) {
-      osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    if (tileErrors === 6 && !spareLayer) {
+      spareLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
         maxZoom: 19,
+        subdomains: 'abc',
         attribution: ATTRIB
       }).addTo(map);
-      map.removeLayer(cartoLayer);
+      map.removeLayer(baseLayer);
     }
   });
 
