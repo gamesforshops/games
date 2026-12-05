@@ -2453,7 +2453,7 @@ function say(k, text, lang){
     // pack not loaded yet: hold the queue, fetch it, then play the clip;
     // fall back to device TTS only if the pack cannot be fetched
     speakingNow = true;
-    var _nowL = Date.now(); if(_nowL - (window.__audLoadToastAt || 0) > 15000){ window.__audLoadToastAt = _nowL; try{ toast('الصوت بيتحمّل ⏳'); }catch(x){} }
+    setTimeout(function(){ if(_tokL !== sayTok || !speakingNow) return; var _nowL = Date.now(); if(_nowL - (window.__audLoadToastAt || 0) > 15000){ window.__audLoadToastAt = _nowL; try{ toast('الصوت بيتحمّل ⏳'); }catch(x){} } }, 2500);
     ensureClip(k, function(src){
       if(tok !== sayTok) return; // a newer say() took over
       /* v60: a clip that did not arrive is not something the child should see a warning for.
