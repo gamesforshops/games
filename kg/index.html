@@ -2567,12 +2567,15 @@ function exStar(){
   var old = document.getElementById('exBadge'); if(old) old.remove();
   var b = document.createElement('div'); b.id = 'exBadge';
   b.style.cssText = 'position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:9999;pointer-events:none;text-align:center;opacity:0;transition:all .28s ease;background:#fff;border-radius:28px;padding:14px 26px;box-shadow:0 8px 28px rgba(0,0,0,.25)';
-  b.innerHTML = '<div style="font-size:64px;line-height:1">⭐</div><div style="font-size:28px;font-weight:900;color:#f08c00;direction:ltr">Excellent!</div>' + (curSub === 'en' || curSub === 'emath' ? '' : '<div style="font-size:22px;font-weight:900;color:#2f9e44">برافو</div>');
+  var _enBadge = (curSub === 'en' || curSub === 'emath');
+  b.innerHTML = '<div style="font-size:64px;line-height:1">⭐</div>' + (_enBadge
+    ? '<div style="font-size:28px;font-weight:900;color:#f08c00;direction:ltr">Excellent!</div>'
+    : '<div style="font-size:28px;font-weight:900;color:#f08c00">ممتاز!</div><div style="font-size:22px;font-weight:900;color:#2f9e44">برافو</div>');
   document.body.appendChild(b);
   setTimeout(function(){ b.style.opacity = 1; b.style.transform = 'translate(-50%,-50%) scale(1)'; }, 20);
   setTimeout(function(){ b.style.opacity = 0; }, 1100);
   setTimeout(function(){ if(b.parentNode) b.remove(); }, 1450);
-  if(state.sound){ setTimeout(function(){ try{ sayNext('ui_excellent', 'Excellent', 'en-US'); }catch(e){} }, 500); }
+  if(state.sound){ setTimeout(function(){ try{ if(_enBadge){ sayNext('ui_excellent', 'Excellent', 'en-US'); } }catch(e){} }, 500); }
 }
 function sfxBad(){ tone(230,.2,'sine',.10,0); }
 function sfxWin(){ [523,659,784,1046].forEach(function(f,i){ tone(f,.18,'triangle',.12,i*.11); }); }
@@ -2603,7 +2606,7 @@ var MEN = false;
 function T(a,e){ return MEN ? e : a; }
 function mnum(n){ return MEN ? String(n) : arNum(n); }
 function MS(){ return SUBJECTS[MEN ? 'emath' : 'math']; }
-function mathScreen(id, h2sel, ar, en){ var h = document.querySelector('#s-'+id+' '+h2sel); if(h) h.textContent = MEN ? en : ar; var sc = $('s-'+id); if(sc) sc.setAttribute('dir', MEN ? 'ltr' : 'rtl'); $('hdrTitle').textContent = MEN ? ({count:'Counting',cmp:'Which is bigger?\u200E',addsub:'Add & Subtract'}[id]) : (TITLES[id]||''); }
+function mathScreen(id, h2sel, ar, en){ var h = document.querySelector('#s-'+id+' '+h2sel); var txt = MEN ? en : ar; if(h) h.textContent = txt; var sc = $('s-'+id); if(sc) sc.setAttribute('dir', MEN ? 'ltr' : 'rtl'); $('hdrTitle').textContent = String(txt).replace(/[\u200E\u200F]/g, '').replace(/[\u2600-\u27BF]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/\s+/g, ' ').trim(); }
 function isMathSub(k){ return k === 'math' || k === 'emath'; }
 function isEn(k){ return k === 'en' || k === 'emath'; }
 function lbl(){ return LBL[curSub] || LBL.ar; }
@@ -2617,6 +2620,7 @@ function show(id, push){
   var s = $('s-'+id); if(s) s.classList.add('active');
   if(push !== false){ if(stack[stack.length-1] !== id) stack.push(id); }
   $('hdrTitle').textContent = TITLES[id] || '';
+  if(curSub === 'en' || curSub === 'emath'){ var _enT = {sing:'Sing', words:'Listen & pick'}; if(_enT[id]) $('hdrTitle').textContent = _enT[id]; }
   if(id === 'letters'){ $('hdrTitle').textContent = (GRIDHEAD[curSub] || GRIDHEAD.ar).t; }
   $('hdrBack').classList.toggle('on', id !== 'name' && id !== 'home');
   window.scrollTo(0,0);
@@ -3043,6 +3047,11 @@ function pickWordOptions(pool, it, avoid){
 function startWords(setKey){
   wordsRun.set = setKey; wordsRun.idx = 0; wordsRun.correct = 0; wordsRun.recent = [];
   wordsRun.order = pickWordRounds(setKey, WORDS_ROUNDS);
+  var _enW = setKey === 'en';
+  var _hW = document.querySelector('#s-words h2'); if(_hW) _hW.textContent = _enW ? 'Listen & pick' : 'الكلمات';
+  var _sW = document.querySelector('#s-words .sub'); if(_sW) _sW.textContent = _enW ? 'Hear a word… tap the right picture.' : 'هسمّعك كلمة… دوس على الصورة الصح.';
+  var _hbW = $('wordHear'); if(_hbW) _hbW.textContent = _enW ? '🔊 Hear again' : '🔊 اسمع تاني';
+  var _scW = $('s-words'); if(_scW) _scW.setAttribute('dir', _enW ? 'ltr' : 'rtl');
   show('words');
   renderWordRound();
 }
@@ -3051,7 +3060,7 @@ function renderWordRound(){
   var wk = it._key || vkey('w',it,0);
   warmKey(wk); warmKey('ui_praise');
   $('hdrTitle').textContent = wordsRun.set === 'en' ? 'Listen & pick' : 'الكلمات';
-  $('wordProg').textContent = arNum(wordsRun.idx+1) + ' من ' + arNum(wordsRun.order.length);
+  $('wordProg').textContent = wordsRun.set === 'en' ? ((wordsRun.idx+1) + ' of ' + wordsRun.order.length) : (arNum(wordsRun.idx+1) + ' من ' + arNum(wordsRun.order.length));
   $('wordFb').textContent = '';
   if(!wordsRun.recent) wordsRun.recent = [];
   var avoid = {}; wordsRun.recent.forEach(function(id){ avoid[id] = 1; });
@@ -3069,7 +3078,7 @@ function renderWordRound(){
         answered = true; b.classList.add('good'); sfxGood();
         wordsRun.correct++;
         if(window.missionDone) missionDone('words');
-        $('wordFb').textContent = 'برافو! ' + (it.word || it.name);
+        $('wordFb').textContent = wordsRun.set === 'en' ? ('Great! ' + (it.word || it.name)) : ('برافو! ' + (it.word || it.name));
         if(wordsRun.set === 'en'){ say(wk, 'Yes! ' + it.word, sub.lang); } else { say('ui_praise', 'برافو', sub.lang); }
         var advW = ++wordAdvToken;
         var advanceW = function(){ if(advW !== wordAdvToken) return;
@@ -3079,7 +3088,7 @@ function renderWordRound(){
         kgNextBtn($('wordFb').parentNode, advanceW);
       } else {
         b.classList.add('bad'); sfxBad();
-        $('wordFb').textContent = 'مش دي… جرّب تاني';
+        $('wordFb').textContent = wordsRun.set === 'en' ? 'Not that one… try again' : 'مش دي… جرّب تاني';
         setTimeout(function(){ b.classList.remove('bad'); }, 600);
       }
     };
@@ -3091,7 +3100,7 @@ function renderWordRound(){
 function finishWords(){
   if(wordsRun.correct > state.words) state.words = wordsRun.correct;
   save(); sfxWin();
-  toast('خلّصت الكلمات: ' + arNum(wordsRun.correct) + ' صح 🎉');
+  toast(wordsRun.set === 'en' ? ('Words done: ' + wordsRun.correct + ' correct 🎉') : ('خلّصت الكلمات: ' + arNum(wordsRun.correct) + ' صح 🎉'));
   show('menu', false); renderMenu();
   if(window.missionDone) missionDone('words');
 }
@@ -5647,11 +5656,9 @@ window.launchLetterGame = function(set){
   show('game');
   $('hdrTitle').textContent = TITLES.game;
   var h2 = document.querySelector('#s-game h2'); if(h2) h2.textContent = TITLES.game;
-  var tt = document.querySelector('#s-game .game-target .tt'); if(tt) tt.textContent = game.set === 'en' ? 'Pop the letter' : 'دوس على حرف';
-  $('gOverlay').innerHTML = game.set === 'en'
-    ? '<div class="big">Ready?</div><p class="sub" style="margin:0">50 letters… pop the letter you hear. Fast!</p>'
-    : '<div class="big">جاهز؟</div><p class="sub" style="margin:0">٥٠ حرف… دوس على الحرف اللي بتسمعه. بسرعة!</p>';
-  var sb = el('button','btn', game.set === 'en' ? 'Start' : 'ابدأ اللعب'); sb.style.maxWidth = '220px'; sb.onclick = startGame;
+  var tt = document.querySelector('#s-game .game-target .tt'); if(tt) tt.textContent = 'دوس على الحرف';
+  $('gOverlay').innerHTML = '<div class="big">جاهز؟</div><p class="sub" style="margin:0">٥٠ حرف… دوس على الحرف اللي بتسمعه. بسرعة!</p>';
+  var sb = el('button','btn','ابدأ اللعب'); sb.style.maxWidth = '220px'; sb.onclick = startGame;
   $('gOverlay').appendChild(sb); $('gOverlay').classList.add('on');
   game.run = false;
 };
@@ -5767,7 +5774,7 @@ function laneGame(kind){
           var o = {}; o[s] = 1; while(Object.keys(o).length < 3){ var v = Math.max(1, s + rnd(5) - 2); if(v <= 20 && v <= MI.length) o[v] = 1; } opts = Object.keys(o).filter(function(v){ return +v !== s; }).map(function(v){ return MI[v - 1].glyph; }); }
       } else {
         var en = qn % 2 === 0, list = en ? ENI : ARI, it2 = list[rnd(list.length)];
-        ans = it2.glyph; label = '<button id="xgRep">🔊</button><span>' + (en ? 'Which letter?' : 'الحرف اللي سمعته؟') + '</span>';
+        ans = it2.glyph; label = '<button id="xgRep">🔊</button><span>الحرف اللي سمعته؟</span>';
         key = vkey('n', it2); say1 = function(){ say(vkey('n', it2), it2.name, en ? 'en-US' : 'ar-EG'); };
         opts = shuffle(list.filter(function(x){ return x !== it2; })).slice(0, 2).map(function(x){ return x.glyph; });
       }
@@ -5782,7 +5789,7 @@ function laneGame(kind){
         row = {node:node, y:-70, cells:cells, ans:all.indexOf(ans), done:false};
       }
       /* the question is a sound: hold the lane row until the clip can actually play */
-      if(key && window.packWant && typeof clipSrc === 'function' && typeof ensureClip === 'function' && !clipSrc(key)){
+      if(state.sound && key && window.packWant && typeof clipSrc === 'function' && typeof ensureClip === 'function' && !clipSrc(key)){
         banner(label + ' <span style="font-size:15px;color:#868e96">\u23f3</span>');
         ensureClip(key, function(){
           if(qn !== myQ || !X.run) return;
