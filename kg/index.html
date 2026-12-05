@@ -2456,7 +2456,9 @@ function say(k, text, lang){
     var _nowL = Date.now(); if(_nowL - (window.__audLoadToastAt || 0) > 15000){ window.__audLoadToastAt = _nowL; try{ toast('الصوت بيتحمّل ⏳'); }catch(x){} }
     ensureClip(k, function(src){
       if(tok !== sayTok) return; // a newer say() took over
-      if(!src){ try{ toast('الصوت مش متاح 🔇'); }catch(x){} }
+      /* v60: a clip that did not arrive is not something the child should see a warning for.
+         Fall back to device speech; keep trying the pack quietly in the background. */
+      if(!src){ try{ warmKey(k); }catch(x){} }
       speakingNow = false;
       if(src && startClip(k)) return;
       if(text){ speakText(text, lang); return; }
@@ -5836,7 +5838,7 @@ function camelGame(){
       area.innerHTML = '<div class="xg-ov" id="xgOv"></div>';
       var camel = el('div','camel','🐪'); camel.style.left = '8px'; area.appendChild(camel);
       var load = el('div',''); load.style.cssText = 'position:absolute;left:16px;bottom:170px;width:150px;text-align:center;font-size:0;direction:ltr;line-height:1'; area.appendChild(load);
-      var pile = el('button','xcard','📦<span style="font-size:15px;display:block">دوس تحمّل</span>'); pile.style.cssText = 'position:absolute;right:14px;bottom:70px;width:120px;height:110px;font-size:54px'; area.appendChild(pile);
+      var pile = el('button','xcard','📦<span style="font-size:15px;line-height:1.25;display:block">دوس تحمّل</span>'); pile.style.cssText = 'position:absolute;right:14px;bottom:70px;width:120px;height:118px;font-size:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1;overflow:hidden'; area.appendChild(pile);
       var go = el('button','btn teal','يلّا 🚀'); go.style.cssText = 'position:absolute;right:14px;top:14px;width:120px'; area.appendChild(go);
       var cnt = el('div','',''); cnt.style.cssText = 'position:absolute;left:14px;top:12px;font-size:34px;font-weight:800'; area.appendChild(cnt);
       pile.onclick = function(){
@@ -7644,7 +7646,19 @@ var BEHAV = [
   var run = {on:false, tok:0, i:0, sub:'ar'};
   var ICO = {ar:'🎵', en:'🎵', math:'🎵', emath:'🎵'};
   function T2(a, e){ return isEn(run.sub) ? e : a; }
-  function items(){ return SUBJECTS[run.sub].items; }
+  var AR_ORDER = ['alef','ba','ta','tha','gim','ha','kha','dal','dhal','ra','zay','sin','shin','sad','dad','taa','zaa','ain','ghain','fa','qaf','kaf','lam','mim','nun','haa','waw','ya'];
+  function ordered(list, sub){
+    if(sub === 'ar'){
+      var idx = {}; for(var i = 0; i < AR_ORDER.length; i++) idx[AR_ORDER[i]] = i;
+      return list.slice().sort(function(a, b){ var ia = idx[a.id] == null ? 999 : idx[a.id], ib = idx[b.id] == null ? 999 : idx[b.id]; return ia - ib; });
+    }
+    if(sub === 'en'){
+      return list.slice().sort(function(a, b){ return String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0; });
+    }
+    return list.slice(); /* numbers already run 1..20 */
+  }
+  /* v60: the song always walks the alphabet in order, whatever order the data is in */
+  function items(){ return ordered(SUBJECTS[run.sub].items, run.sub); }
   function stop(){ run.on = false; run.tok++; try{ if(window.clipEl) clipEl.pause(); }catch(e){} try{ speechQ = []; speakingNow = false; }catch(e){} var b = document.getElementById('singBtn'); if(b) b.textContent = T2('▶ شغّل الغنوة', '▶ Play the song'); }
   function mark(i){
     var cells = document.querySelectorAll('#singGrid .sg');
@@ -7666,7 +7680,10 @@ var BEHAV = [
     var f = SC[i % SC.length];
     tone(f, .35, 'triangle', .10, 0); tone(f * 1.5, .25, 'sine', .05, .02);
     say(vkey('n', it), it.name, SUBJECTS[run.sub].lang);
-    afterSpeech(function(){ if(tok !== run.tok) return; run.i++; setTimeout(function(){ step(tok); }, 220); }, 1500);
+    var adv = false;
+    var go = function(){ if(adv || tok !== run.tok) return; adv = true; run.i++; setTimeout(function(){ step(tok); }, 220); };
+    afterSpeech(go, 1500);
+    setTimeout(go, 2600); /* never stall on a clip that never arrives */
   }
   function play(){
     if(run.on){ stop(); return; }
@@ -7683,17 +7700,19 @@ var BEHAV = [
     sc.innerHTML = '';
     var h = el('h2', '', T2('غنّي معانا: ' + nm, 'Sing along: ' + nm)); h.style.textAlign = 'center'; sc.appendChild(h);
     sc.appendChild(el('p', 'sub', T2('اسمع كلهم ورا بعض، وتابع الحرف وهو بينوّر.', 'Listen to all of them in a row and follow the glowing one.')));
-    var big = el('div', 'bigletter', ''); big.id = 'singBig'; big.style.cssText = 'font-size:88px;line-height:1.7;height:150px;margin:4px 0'; big.textContent = items()[0].glyph; sc.appendChild(big);
+    var big = el('div', 'bigletter', ''); big.id = 'singBig'; big.style.cssText = 'font-size:64px;line-height:1.1;height:96px;margin:2px 0;display:flex;align-items:center;justify-content:center'; big.textContent = items()[0].glyph; sc.appendChild(big);
     var btn = el('button', 'btn', T2('▶ شغّل الغنوة', '▶ Play the song')); btn.id = 'singBtn'; btn.onclick = play; sc.appendChild(btn);
-    var g = el('div', ''); g.id = 'singGrid'; g.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0';
+    var _cols = (run.sub === 'ar' || run.sub === 'en') ? 7 : 5;
+    var g = el('div', ''); g.id = 'singGrid'; g.style.cssText = 'display:grid;grid-template-columns:repeat(' + _cols + ',1fr);gap:5px;margin:8px 0 6px';
     items().forEach(function(it, i){
-      var c = el('button', 'sg', it.glyph); c.style.cssText = 'font-size:26px;font-weight:900;padding:8px 0;border-radius:12px;border:2px solid #ffd8a8;background:#fff';
+      var c = el('button', 'sg', it.glyph); c.style.cssText = 'font-size:22px;font-weight:900;padding:4px 0;border-radius:10px;border:2px solid #ffd8a8;background:#fff;min-height:40px';
       if(isEn(run.sub)) c.style.direction = 'ltr';
       c.onclick = function(){ stop(); run.i = i; mark(i); say(vkey('n', it), it.name, SUBJECTS[run.sub].lang); };
       g.appendChild(c);
     });
     sc.appendChild(g);
-    var st = document.createElement('style'); st.textContent = '#singGrid .sg.on{background:#ffe066;border-color:#f08c00;transform:scale(1.12)}'; sc.appendChild(st);
+    try{ sc.style.overflowY = 'auto'; sc.style.webkitOverflowScrolling = 'touch'; }catch(e){}
+    try{ items().forEach(function(it){ warmKey(vkey('n', it)); }); }catch(e){}    var st = document.createElement('style'); st.textContent = '#singGrid .sg.on{background:#ffe066;border-color:#f08c00;transform:scale(1.12)}'; sc.appendChild(st);
     $('hdrTitle').textContent = T2('غنّي', 'Sing');
     show('sing');
   };
