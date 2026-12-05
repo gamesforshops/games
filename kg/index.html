@@ -252,7 +252,8 @@ h2{font-size:22px;font-weight:800}
 .lgrid{grid-template-columns:repeat(4,1fr)}
 </style>
 <style>
-#s-pad.padfull{display:flex;flex-direction:column;height:auto}
+#s-pad.padfull{display:none;flex-direction:column;height:auto}
+#s-pad.padfull.active{display:flex}
 #s-pad .padbar{display:flex;gap:6px;margin:2px 0 6px;flex-wrap:nowrap}
 #s-pad .padbar .btn{flex:1;padding:7px 4px;font-size:13px;white-space:nowrap}
 #padWrap{flex:1;min-height:240px;position:relative;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}
@@ -2364,7 +2365,7 @@ function ensureClip(k, cb){
   var done = false;
   var to = setTimeout(function(){ fin(false); }, 60000);
   var tries = 0;
-  function ask(){ tries++; try{ window.packWant(pk, function(ok){ if(ok || tries >= 3){ fin(ok); } else { setTimeout(ask, 1200 * tries); } }); }catch(e){ fin(false); } }
+  function ask(){ tries++; try{ window.packWant(pk, function(ok){ if(ok || tries >= 10){ fin(ok); } else { setTimeout(ask, Math.min(3000, 700 * tries)); } }); }catch(e){ fin(false); } }
   ask();
   function fin(ok){
     if(done) return; done = true; clearTimeout(to);
@@ -5750,27 +5751,40 @@ function laneGame(kind){
     function mk(){
       if(qn >= Q){ finish(); return; }
       qn++; $('xgN').textContent = arNum(qn);
-      var ans, label, opts = [], say1;
+      var ans, label, opts = [], say1, key = null;
       if(isTuk){
         var maxN = Math.min(MI.length, qn <= 15 ? 10 : qn <= 30 ? 15 : 20);
-        if(qn % 5 === 0 || qn % 5 === 3){ var it = MI[rnd(maxN)]; ans = it.glyph; label = 'هات رقم <span class="big">' + it.glyph + '</span>'; say1 = function(){ say(vkey('n', it), it.name, 'ar-EG'); };
+        if(qn % 5 === 0 || qn % 5 === 3){ var it = MI[rnd(maxN)]; ans = it.glyph; label = 'هات رقم <span class="big">' + it.glyph + '</span>'; key = vkey('n', it); say1 = function(){ say(vkey('n', it), it.name, 'ar-EG'); };
           opts = shuffle(MI.slice(0, maxN).filter(function(x){ return x !== it; })).slice(0, 2).map(function(x){ return x.glyph; }); }
-        else { var m = qn <= 20 ? 5 : qn <= 35 ? 8 : 12; var a = 1 + rnd(m), b = 1 + rnd(m); if(a + b > 20){ b = Math.max(1, 20 - a); } var s = a + b; var ii = MI[s - 1]; ans = ii.glyph; label = '<span class="big">' + arNum(a) + ' + ' + arNum(b) + ' = ؟</span>'; say1 = function(){ say('ui_addq', 'المجموع كام؟', 'ar-EG'); };
+        else { var m = qn <= 20 ? 5 : qn <= 35 ? 8 : 12; var a = 1 + rnd(m), b = 1 + rnd(m); if(a + b > 20){ b = Math.max(1, 20 - a); } var s = a + b; var ii = MI[s - 1]; ans = ii.glyph; label = '<span class="big">' + arNum(a) + ' + ' + arNum(b) + ' = ؟</span>'; key = 'ui_addq'; say1 = function(){ say('ui_addq', 'المجموع كام؟', 'ar-EG'); };
           var o = {}; o[s] = 1; while(Object.keys(o).length < 3){ var v = Math.max(1, s + rnd(5) - 2); if(v <= 20 && v <= MI.length) o[v] = 1; } opts = Object.keys(o).filter(function(v){ return +v !== s; }).map(function(v){ return MI[v - 1].glyph; }); }
       } else {
         var en = qn % 2 === 0, list = en ? ENI : ARI, it2 = list[rnd(list.length)];
         ans = it2.glyph; label = '<button id="xgRep">🔊</button><span>' + (en ? 'Which letter?' : 'الحرف اللي سمعته؟') + '</span>';
-        say1 = function(){ say(vkey('n', it2), it2.name, en ? 'en-US' : 'ar-EG'); };
+        key = vkey('n', it2); say1 = function(){ say(vkey('n', it2), it2.name, en ? 'en-US' : 'ar-EG'); };
         opts = shuffle(list.filter(function(x){ return x !== it2; })).slice(0, 2).map(function(x){ return x.glyph; });
       }
       banner(label);
       if($('xgRep')) $('xgRep').onclick = say1;
-      say1();
-      var all = shuffle([ans].concat(opts.slice(0, 2)));
-      var node = el('div',''); node.style.cssText = 'position:absolute;left:0;right:0;top:-70px;height:64px';
-      var cells = all.map(function(g, i){ var c = el('div','lane-it', g); c.style.left = (i * 33.333) + '%'; node.appendChild(c); return c; });
-      area.appendChild(node);
-      row = {node:node, y:-70, cells:cells, ans:all.indexOf(ans), done:false};
+      var myQ = qn;
+      function drop(){
+        var all = shuffle([ans].concat(opts.slice(0, 2)));
+        var node = el('div',''); node.style.cssText = 'position:absolute;left:0;right:0;top:-70px;height:64px';
+        var cells = all.map(function(g, i){ var c = el('div','lane-it', g); c.style.left = (i * 33.333) + '%'; node.appendChild(c); return c; });
+        area.appendChild(node);
+        row = {node:node, y:-70, cells:cells, ans:all.indexOf(ans), done:false};
+      }
+      /* the question is a sound: hold the lane row until the clip can actually play */
+      if(key && window.packWant && typeof clipSrc === 'function' && typeof ensureClip === 'function' && !clipSrc(key)){
+        banner(label + ' <span style="font-size:15px;color:#868e96">\u23f3</span>');
+        ensureClip(key, function(){
+          if(qn !== myQ || !X.run) return;
+          banner(label); if($('xgRep')) $('xgRep').onclick = say1;
+          say1(); drop();
+        });
+        return;
+      }
+      say1(); drop();
     }
     function resolve(){
       row.done = true;
