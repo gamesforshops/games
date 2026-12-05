@@ -5812,6 +5812,7 @@ function laneGame(kind){
 }
 
 /* ---------- camel ---------- */
+function boxesWord(n){ if(n === 1) return 'صندوق'; if(n === 2) return 'صندوقين'; if(n >= 3 && n <= 10) return 'صناديق'; return 'صندوق'; }
 function camelGame(){
   xgOpen('camel', '🐪 الجمل شيّال', 'الجمل عايز عدد صناديق. دوس على الصناديق تحمّلها، ولما تخلص دوس «يلّا». ٥٠ جولة!', function(){
     var area = $('xgArea'); area.classList.add('desert');
@@ -5829,7 +5830,7 @@ function camelGame(){
       var it = SUBJECTS.math.items[Math.min(N - 1, SUBJECTS.math.items.length - 1)];
       var askGlyph = (N <= SUBJECTS.math.items.length) ? it.glyph : arNum(N);
       var askName = (N <= SUBJECTS.math.items.length) ? it.name : arNum(N);
-      banner('<span>حمّل</span><span class="big">' + askGlyph + '</span><span>صناديق</span><button id="xgRep">🔊</button>');
+      banner('<span>حمّل</span><span class="big">' + askGlyph + '</span><span>' + boxesWord(N) + '</span><button id="xgRep">🔊</button>');
       var say1 = function(){ say(N <= SUBJECTS.math.items.length ? vkey('n', it) : ('n_n' + N), askName, 'ar-EG'); };
       $('xgRep').onclick = say1; say1();
       area.innerHTML = '<div class="xg-ov" id="xgOv"></div>';
@@ -5856,8 +5857,8 @@ function camelGame(){
             later(function(){ if(r >= ROUNDS) xgEnd(starsFor(err, ROUNDS), 'وصّلت ' + arNum(ROUNDS) + ' حمولة! بطل!', camelGame); else round(); }, 2700);
           } else {
             err++; wob(camel); sfxBad(); tryAgain();
-            banner('<span>' + (loaded > N ? 'كتير! الجمل عايز' : 'ناقص! الجمل عايز') + '</span><span class="big">' + askGlyph + '</span>');
-            later(function(){ going = false; loaded = 0; load.innerHTML = ''; cnt.textContent = ''; banner('<span>حمّل</span><span class="big">' + askGlyph + '</span><span>صناديق</span><button id="xgRep">🔊</button>'); $('xgRep').onclick = say1; }, 1500);
+            banner('<span>' + (loaded > N ? 'كتير! الجمل عايز' : 'ناقص! الجمل عايز') + '</span><span class="big">' + askGlyph + '</span><span>' + boxesWord(N) + '</span>');
+            later(function(){ going = false; loaded = 0; load.innerHTML = ''; cnt.textContent = ''; banner('<span>حمّل</span><span class="big">' + askGlyph + '</span><span>' + boxesWord(N) + '</span><button id="xgRep">🔊</button>'); $('xgRep').onclick = say1; }, 1500);
           }
         }catch(e){ going = false; }
       };
