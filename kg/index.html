@@ -87,6 +87,7 @@ h2{font-size:22px;font-weight:800}
 .hello{font-size:19px;font-weight:800}
 .stars-line{font-size:15px;color:var(--ink2);font-weight:600}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gamesBody .tiles>.tile:last-child:nth-child(odd){grid-column:1 / -1;justify-self:center;width:calc(50% - 6px)}
 .tile{
   border:0;border-radius:22px;background:var(--card);box-shadow:var(--shadow);
   padding:16px 12px 14px;font-family:inherit;text-align:center;cursor:pointer;
@@ -5612,6 +5613,11 @@ var GAMES = [
   {t:'الجمل شيّال', d:'حمّل الجمل بالعدد المطلوب', icon:'🐪', cls:'t-sent', run:camelGame},
   {t:'قطر الأرقام', d:'رتّب العربات بالترتيب', icon:'🚂', cls:'t-words', run:trainGame},
   {t:'ألعاب الورق', d:'اقلب الورق وطابق الحرف والصورة', icon:'🧩', cls:'t-letters', run:memGame},
+  {t:'تتبّع الحرف', d:'ارسم الحرف بصباعك', icon:'✍️', cls:'t-game', run:traceGame},
+  {t:'وصّل الحرف بالصورة', d:'اسحب الحرف للصورة', icon:'🔗', cls:'t-letters', run:matchGame},
+  {t:'بيوت الحركات', d:'الأحمر فتحة، الأزرق ضمة، الأخضر كسرة', icon:'🏠', cls:'t-colors', run:housesGame},
+  {t:'حرف بأول الكلمة', d:'أَرنب، أُخطبوط، إِبرة', icon:'🗣️', cls:'t-words', run:startWordGame},
+  {t:'الفصول الأربعة', d:'قصة الحرف وحركاته', icon:'🌦️', cls:'t-sent', run:seasonsHome}
 ];
 window.GAMES = GAMES;
 window.renderGames = function(){
