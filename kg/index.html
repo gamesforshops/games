@@ -2749,8 +2749,11 @@ function renderLetters(){
 
 /* ---------- lesson ---------- */
 var lesson = {sub:'ar', idx:0, step:0};
+var lessonStartStep = '';
 function openLesson(idx){
   lesson.sub = curSub; lesson.idx = idx; lesson.step = 0;
+  var _ss = window.lessonStartStep;
+  if(_ss){ var _st = lessonSteps(), _si = _st.indexOf(_ss); if(_si >= 0) lesson.step = _si; window.lessonStartStep = ''; }
   show('letter');
   renderLessonStep();
 }
@@ -5615,6 +5618,7 @@ var GAMES = [
   {t:'ألعاب الورق', d:'اقلب الورق وطابق الحرف والصورة', icon:'🧩', cls:'t-letters', run:memGame},
 ];
 window.GAMES = GAMES;
+window.KGGAMES = {startWordGame: startWordGame, housesGame: housesGame, seasonsHome: seasonsHome, X: X, makeDrag: makeDrag, hGlyph: hGlyph, sayH: sayH, wsKey: wsKey, get WSTART(){ return WSTART; }, wob: wob, later: later, tryAgain: tryAgain};
 window.renderGames = function(){
   var body = $('gamesBody'); if(!body) return;
   body.innerHTML = '';
@@ -7929,5 +7933,107 @@ afterLoad(function(){
   setTimeout(start,12000);
 });
 })();</script>
+<script>
+/* ===== v59b: the five letter activities get their home in the Arabic section ===== */
+(function(){
+  var K = window.KGGAMES || {};
+  function wstartData(it){
+    var A = K.WSTART || [];
+    for(var i = 0; i < A.length; i++){ if(A[i].id === it.id) return A[i]; }
+    return null;
+  }
+
+  /* entry points: pick a letter, then open that step of its lesson (same step, no copy) */
+  window.openArabicStep = function(stepName, hint){
+    window.lessonStartStep = stepName;
+    window.curSub = 'ar';
+    renderLetters();
+    if($('lettersSub')){ $('lettersSub').textContent = hint; $('lettersSub').setAttribute('dir','rtl'); }
+    show('letters');
+  };
+
+  /* one drag round of the حرف بأول الكلمة game inside the letter lesson */
+  function stepWStart(box, it){
+    var ws = wstartData(it);
+    if(!ws || !K.makeDrag || !K.X){ nextStep(); return; }
+    K.X.run = true;
+    var h = el('h2','','حرف ' + it.glyph + ' بأول الكلمة'); h.style.textAlign = 'center'; box.appendChild(h);
+    box.appendChild(el('p','tap-hint','دوس على الصورة تسمع الكلمة، واسحب الحرف على صورته'));
+    var row = el('div','pairrow');
+    var cP = el('div','pcol'), cL = el('div','pcol');
+    row.appendChild(cP); row.appendChild(cL);
+    box.appendChild(row);
+    var pics = [], placed = 0;
+    shuffle(ws.w).forEach(function(w){
+      var p = el('div','pic dz', w[2] + '<small>' + w[1] + '</small>'); p.dataset.h = w[0];
+      p.onclick = function(){ say(K.wsKey(ws.id, w[0]), w[1], 'ar-EG'); };
+      cP.appendChild(p); pics.push(p);
+    });
+    shuffle(ws.w).forEach(function(w){
+      var b = el('div','xcard lt', K.hGlyph(it, w[0])); b.dataset.h = w[0];
+      K.makeDrag(b, function(){ return pics.filter(function(p){ return !p.classList.contains('ok'); }); },
+        function(){ K.sayH(it, w[0]); },
+        function(node, tgt){
+          if(!tgt) return;
+          if(tgt.dataset.h === w[0]){
+            tgt.classList.add('ok'); node.classList.add('used'); sfxGood(); say(K.wsKey(ws.id, w[0]), w[1], 'ar-EG'); placed++;
+            if(placed === ws.w.length){
+              K.X.run = false;
+              var ok = el('div','','⭐'); ok.style.cssText = 'text-align:center;font-size:44px'; box.appendChild(ok);
+              sfxWin(); say('ui_praise','برافو','ar-EG'); setTimeout(nextStep, 1400);
+            }
+          } else { if(K.wob) K.wob(tgt); sfxBad(); if(K.tryAgain) K.tryAgain(); }
+        });
+      cL.appendChild(b);
+    });
+    if(K.later) K.later(function(){ say(K.wsKey(ws.id, ws.w[0][0]), ws.w[0][1], 'ar-EG'); }, 400);
+  }
+
+  var prevSteps = window.lessonSteps;
+  window.lessonSteps = function(){
+    var s = prevSteps.apply(this, arguments).slice();
+    if(isMathSub(lesson.sub) || lesson.sub === 'en') return s;
+    if(s.indexOf('wstart') >= 0) return s;
+    if(!wstartData(currentItem())) return s;
+    var i = s.indexOf('pick'); if(i < 0) i = s.indexOf('match');
+    if(i < 0) return s;
+    s.splice(i + 1, 0, 'wstart');
+    return s;
+  };
+
+  var prevRender = window.renderLessonStep;
+  window.renderLessonStep = function(){
+    var steps = lessonSteps(), nm = steps[lesson.step];
+    if(nm !== 'wstart'){ if(K.X) K.X.run = false; return prevRender.apply(this, arguments); }
+    var it = currentItem(), sub = SUBJECTS[lesson.sub];
+    var bar = $('letterSteps'); bar.innerHTML = '';
+    for(var i = 0; i < steps.length; i++) bar.appendChild(el('i', i <= lesson.step ? 'on' : ''));
+    var box = $('letterBody'); box.innerHTML = '';
+    $('hdrTitle').textContent = sub.title + ' · ' + (it.name || it.glyph);
+    stepWStart(box, it);
+  };
+
+  var oldOpen = window.openMenuTarget;
+  window.openMenuTarget = function(target){
+    if(target === 'ar_trace') return openArabicStep('trace', 'اختار حرف واتبع شكله بصباعك من النقطة الخضرا');
+    if(target === 'ar_match') return openArabicStep('match', 'اختار حرف ووصّله بالصورة اللي كلمتها بتبدأ بيه');
+    if(target === 'ar_wstart' && K.startWordGame) return K.startWordGame();
+    if(target === 'ar_houses' && K.housesGame) return K.housesGame();
+    if(target === 'ar_seasons' && K.seasonsHome) return K.seasonsHome();
+    return oldOpen.apply(this, arguments);
+  };
+
+  if(window.MENUS && MENUS.ar && MENUS.ar.items){
+    MENUS.ar.items.splice(1, 0,
+      {t:'تتبّع الحرف', d:'اختار حرف واتبع شكله بصباعك', go:'ar_trace', icon:'✍️', cls:'t-letters'},
+      {t:'وصّل الحرف بالصورة', d:'اسحب الحرف على الصورة اللي بتبدأ بيه', go:'ar_match', icon:'🔗', cls:'t-words'},
+      {t:'حرف بأول الكلمة', d:'اسحب الحرف بحركته على صورته', go:'ar_wstart', icon:'🗣️', cls:'t-sent'},
+      {t:'بيوت الحركات', d:'اسحب كل حرف لبيته: فتحة، ضمة، كسرة', go:'ar_houses', icon:'🏠', cls:'t-sit'}
+    );
+    MENUS.ar.items.push({t:'الفصول الأربعة', d:'قصة الحرف مع الفصول والحركات', go:'ar_seasons', icon:'🌦️', cls:'t-colors'});
+    MENUS.ar.sub = 'حروف، حركات، كلمات، مواقف، وجُمل بسيطة.';
+  }
+})();
+</script>
 </body>
 </html>
