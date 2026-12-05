@@ -6035,7 +6035,7 @@ function matchGame(){
             if(!tgt) return;
             if(tgt.dataset.id === it.id){
               tgt.classList.add('ok'); tgt.insertAdjacentHTML('beforeend', '<b style="font-size:30px;color:var(--green)">' + it.glyph + '</b>'); node.classList.add('used'); sfxGood(); say(wordKey(it, 0), it.words[0].w, 'ar-EG'); placed++;
-              if(placed === 3) later(function(){ if(r >= R) xgEnd(starsFor(err, R * 3), 'وصّلت ' + arNum(R * 3) + ' حرف بصورهم! بطل!', matchGame); else round(); }, 1600);
+              if(placed === ws.w.length) later(function(){ if(r >= R) xgEnd(starsFor(err, R * 3), 'وصّلت ' + arNum(R * 3) + ' حرف بصورهم! بطل!', matchGame); else round(); }, 1600);
             } else { err++; wob(tgt); sfxBad(); tryAgain(); }
           });
         $('cL').appendChild(b);
@@ -6090,8 +6090,9 @@ function wsKey(id, h){ return 'xw_' + id + '_' + h; }
 function startWordGame(){
   xgOpen('wstart', '🗣️ حرف بأول الكلمة', 'دوس على الصورة تسمع الكلمة، واسحب الحرف بحركته الصح على صورته. ٥٠ جولة.', function(){
     var area = $('xgArea'); area.classList.add('tall'); area.style.touchAction = 'pan-y';
-    var WR = 50, rounds = [];
-    while(rounds.length < WR) rounds = rounds.concat(shuffle(WSTART));
+    var WR = 50, rounds = [], SRC = [];
+    WSTART.forEach(function(e){ var seen = {}; var w = e.w.filter(function(x){ if(seen[x[0]]) return false; seen[x[0]] = 1; return true; }); if(w.length >= 2) SRC.push({id: e.id, w: w}); });
+    while(rounds.length < WR) rounds = rounds.concat(shuffle(SRC));
     var r = 0, err = 0;
     hud('', 'جولة <b id="xgN">١</b>/' + arNum(WR));
     function round(){
@@ -7956,6 +7957,9 @@ afterLoad(function(){
   function stepWStart(box, it){
     var ws = wstartData(it);
     if(!ws || !K.makeDrag || !K.X){ nextStep(); return; }
+    var seenH = {};
+    ws = {id: ws.id, w: ws.w.filter(function(x){ if(seenH[x[0]]) return false; seenH[x[0]] = 1; return true; })};
+    if(ws.w.length < 2){ nextStep(); return; }
     K.X.run = true;
     var h = el('h2','','حرف ' + it.glyph + ' بأول الكلمة'); h.style.textAlign = 'center'; box.appendChild(h);
     box.appendChild(el('p','tap-hint','دوس على الصورة تسمع الكلمة، واسحب الحرف على صورته'));
