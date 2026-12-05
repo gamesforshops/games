@@ -321,7 +321,7 @@
    * ------------------------------------------------------------------ */
 
   var STAGES = ['searching', 'toPickup', 'arrived', 'onTrip', 'done'];
-  var STAGE_LABELS = ['جاري البحث', 'السواق في الطريق', 'وصل', 'المشوار شغال', 'خلص'];
+  var STAGE_LABELS = ['البحث', 'في الطريق', 'وصل', 'المشوار', 'خلص'];
 
   var pickupMarker = null;
   var destMarker = null;
