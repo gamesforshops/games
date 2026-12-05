@@ -2453,7 +2453,7 @@ function say(k, text, lang){
     // pack not loaded yet: hold the queue, fetch it, then play the clip;
     // fall back to device TTS only if the pack cannot be fetched
     speakingNow = true;
-    try{ toast('الصوت بيتحمّل ⏳'); }catch(x){}
+    var _nowL = Date.now(); if(_nowL - (window.__audLoadToastAt || 0) > 15000){ window.__audLoadToastAt = _nowL; try{ toast('الصوت بيتحمّل ⏳'); }catch(x){} }
     ensureClip(k, function(src){
       if(tok !== sayTok) return; // a newer say() took over
       if(!src){ try{ toast('الصوت مش متاح 🔇'); }catch(x){} }
@@ -5643,8 +5643,10 @@ window.launchLetterGame = function(set){
   $('hdrTitle').textContent = TITLES.game;
   var h2 = document.querySelector('#s-game h2'); if(h2) h2.textContent = TITLES.game;
   var tt = document.querySelector('#s-game .game-target .tt'); if(tt) tt.textContent = game.set === 'en' ? 'Pop the letter' : 'دوس على حرف';
-  $('gOverlay').innerHTML = '<div class="big">جاهز؟</div><p class="sub" style="margin:0">' + (game.set === 'en' ? '٥٠ حرف… فقّع الحرف اللي بتسمعه. بسرعة!' : '٥٠ حرف… دوس على الحرف اللي بتسمعه. بسرعة!') + '</p>';
-  var sb = el('button','btn','ابدأ اللعب'); sb.style.maxWidth = '220px'; sb.onclick = startGame;
+  $('gOverlay').innerHTML = game.set === 'en'
+    ? '<div class="big">Ready?</div><p class="sub" style="margin:0">50 letters… pop the letter you hear. Fast!</p>'
+    : '<div class="big">جاهز؟</div><p class="sub" style="margin:0">٥٠ حرف… دوس على الحرف اللي بتسمعه. بسرعة!</p>';
+  var sb = el('button','btn', game.set === 'en' ? 'Start' : 'ابدأ اللعب'); sb.style.maxWidth = '220px'; sb.onclick = startGame;
   $('gOverlay').appendChild(sb); $('gOverlay').classList.add('on');
   game.run = false;
 };
