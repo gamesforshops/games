@@ -5657,6 +5657,7 @@ window.launchLetterGame = function(set){
   $('hdrTitle').textContent = TITLES.game;
   var h2 = document.querySelector('#s-game h2'); if(h2) h2.textContent = TITLES.game;
   var tt = document.querySelector('#s-game .game-target .tt'); if(tt) tt.textContent = 'دوس على الحرف';
+  var _gt = $('gTarget'); if(_gt) _gt.textContent = game.set === 'en' ? '?' : '؟';
   $('gOverlay').innerHTML = '<div class="big">جاهز؟</div><p class="sub" style="margin:0">٥٠ حرف… دوس على الحرف اللي بتسمعه. بسرعة!</p>';
   var sb = el('button','btn','ابدأ اللعب'); sb.style.maxWidth = '220px'; sb.onclick = startGame;
   $('gOverlay').appendChild(sb); $('gOverlay').classList.add('on');
