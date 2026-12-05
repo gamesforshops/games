@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ff8a3d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -249,6 +249,15 @@ h2{font-size:22px;font-weight:800}
 .wcard .wt{font-weight:800;font-size:17px;color:var(--ink)}
 .emoji-pic{font-size:64px;line-height:1.1;display:block;text-align:center}
 .lgrid{grid-template-columns:repeat(4,1fr)}
+</style>
+<style>
+#s-pad.padfull{display:flex;flex-direction:column;height:auto}
+#s-pad .padbar{display:flex;gap:6px;margin:2px 0 6px;flex-wrap:nowrap}
+#s-pad .padbar .btn{flex:1;padding:7px 4px;font-size:13px;white-space:nowrap}
+#padWrap{flex:1;min-height:240px;position:relative;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+#padCanvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+#s-pad .palette{margin-top:6px;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+#s-pad .palette .pal{width:30px;height:30px;flex:0 0 auto}
 </style>
 </head>
 
@@ -520,18 +529,16 @@ h2{font-size:22px;font-weight:800}
     </div>
   </section>
 
-  <section id="s-pad" class="screen">
-    <h2>ارسم بحرية</h2>
-    <p class="sub">اختار لون وارسم اللي يعجبك.</p>
-    <canvas id="padCanvas" width="800" height="600"></canvas>
-    <div class="palette" id="padPalette"></div>
-    <div class="row" style="margin-top:4px;flex-wrap:wrap;justify-content:center">
-      <button class="btn ghost sm on" id="padBrushS">قلم رفيع</button>
-      <button class="btn ghost sm" id="padBrushL">قلم تخين</button>
-      <button class="btn ghost sm" id="padEraser">🧽 ممحاة</button>
-      <button class="btn ghost sm" id="padClear">امسح الكل</button>
-      <button class="btn teal sm" id="padSave">احفظ الرسمة</button>
+  <section id="s-pad" class="screen padfull">
+    <div class="padbar" id="padBar">
+      <button class="btn ghost sm on" id="padBrushS">✏️ رفيع</button>
+      <button class="btn ghost sm" id="padBrushL">🖌️ تخين</button>
+      <button class="btn ghost sm" id="padEraser">🧽</button>
+      <button class="btn ghost sm" id="padClear">🗑️</button>
+      <button class="btn teal sm" id="padSave">💾</button>
     </div>
+    <div id="padWrap"><canvas id="padCanvas" width="800" height="600"></canvas></div>
+    <div class="palette" id="padPalette"></div>
   </section>
 
   <section id="s-sit" class="screen">
@@ -3388,9 +3395,32 @@ function saveColoring(){
 
 /* ---------- free drawing pad ---------- */
 var padState = {color:'#e03131', size:10, built:false};
+window.addEventListener('resize', function(){ setTimeout(fitPad, 120); });
+function fitPad(){
+  var cv = $('padCanvas'), wrap = $('padWrap'), sec = $('s-pad');
+  if(!cv || !wrap || !sec) return;
+  var r0 = sec.getBoundingClientRect();
+  var avail = Math.round(window.innerHeight - r0.top - 36);
+  if(avail > 260 && Math.abs(sec.offsetHeight - avail) > 4) sec.style.height = avail + 'px';
+  var r = wrap.getBoundingClientRect();
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var nw = Math.max(200, Math.round(r.width*dpr)), nh = Math.max(200, Math.round(r.height*dpr));
+  if(cv.width === nw && cv.height === nh) return;
+  var keep = null;
+  try{ keep = cv.toDataURL(); }catch(e){}
+  cv.width = nw; cv.height = nh;
+  var ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, nw, nh);
+  if(keep && keep.length > 2000){
+    var im = new Image();
+    im.onload = function(){ try{ ctx.drawImage(im, 0, 0, nw, nh); }catch(e){} };
+    im.src = keep;
+  }
+}
 function renderPad(){
   var cv = $('padCanvas');
   var ctx = cv.getContext('2d');
+  setTimeout(fitPad, 40);
   if(!padState.built){
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
     var drawing = false, lx = 0, ly = 0;
@@ -5125,7 +5155,9 @@ window.kgSoundTest = kgSoundTest;
       }
       for(j = 0; j < K; j++) if(cn[j]) cen[j] = [sr[j]/cn[j], sg[j]/cn[j], sb[j]/cn[j]];
     }
+    var natVals = [];
     cen.forEach(function(c){
+      natVals.push(c);
       var hx = toHex(c), b2 = el('button', 'pal');
       b2.style.background = hx; b2.style.width = '36px'; b2.style.height = '36px';
       b2.onclick = function(){
@@ -5137,6 +5169,17 @@ window.kgSoundTest = kgSoundTest;
       };
       box.appendChild(b2);
     });
+    if(!CH.colorSet && natVals.length){
+      CH.colorSet = true;
+      var bi = 0, bs = -1;
+      for(var q5 = 0; q5 < natVals.length; q5++){
+        var mx5 = Math.max(natVals[q5][0], natVals[q5][1], natVals[q5][2]), mn5 = Math.min(natVals[q5][0], natVals[q5][1], natVals[q5][2]);
+        var sat5 = mx5 > 0 ? (mx5 - mn5)/mx5 : 0;
+        if(sat5 > bs){ bs = sat5; bi = q5; }
+      }
+      var sw5 = box.children[bi];
+      if(sw5) sw5.click();
+    }
   }
 
   function pos(e){
@@ -5164,9 +5207,20 @@ window.kgSoundTest = kgSoundTest;
     px.putImageData(im, 0, 0);
   }
 
+  var PT = {};
+  function pcount(){ var n = 0; for(var k in PT) n++; return n; }
+  function pdist(){ var a = null, b = null; for(var k in PT){ if(!a) a = PT[k]; else b = PT[k]; } if(!a || !b) return 0; var dx = a.x-b.x, dy = a.y-b.y; return Math.sqrt(dx*dx + dy*dy); }
+  function pmid(){ var a = null, b = null; for(var k in PT){ if(!a) a = PT[k]; else b = PT[k]; } if(!a || !b) return null; return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
   function onDown(e){
     if(!SRC) return;
     if(e.cancelable) e.preventDefault();
+    PT[e.pointerId] = {x:e.clientX, y:e.clientY};
+    if(pcount() >= 2){
+      Z.pinch = {d:pdist()};
+      CH.drawing = false; CH.last = null;
+      if(CH.lastFill && Date.now() - CH.lastFill < 400){ var u = CH.undo.pop(); if(u) px.putImageData(u, 0, 0); CH.lastFill = 0; }
+      return;
+    }
     var pt = pos(e);
     if(CH.tool === 'brush' || CH.tool === 'erase'){
       snap(); CH.drawing = true; CH.last = pt;
@@ -5180,10 +5234,21 @@ window.kgSoundTest = kgSoundTest;
     if(!reg){ try{ toast('دوس جوه الرسمة 🖍️'); }catch(e2){} return; }
     snap();
     var nat = paintRegion(reg, CH.color, CH.tool === 'nat');
+    CH.lastFill = Date.now();
     try{ tone(680, .1, 'sine', .09, 0); }catch(e3){}
     if(nat) try{ toast('ده اللون الطبيعي ✨'); }catch(e4){}
   }
   function onMove(e){
+    if(PT[e.pointerId]){ PT[e.pointerId].x = e.clientX; PT[e.pointerId].y = e.clientY; }
+    if(Z.pinch && pcount() >= 2){
+      var d2 = pdist(), wp2 = $('chWrap');
+      if(Z.pinch.d > 10 && d2 > 10 && wp2){
+        var f2 = d2/Z.pinch.d, m2 = pmid(), r2 = wp2.getBoundingClientRect();
+        zoomBy(f2, m2.x - r2.left, m2.y - r2.top);
+        Z.pinch.d = d2;
+      }
+      return;
+    }
     if(!CH.drawing || !CH.last) return;
     if(e.cancelable) e.preventDefault();
     var pt = pos(e), dx = pt.x - CH.last.x, dy = pt.y - CH.last.y, dist = Math.sqrt(dx*dx + dy*dy);
@@ -5194,7 +5259,11 @@ window.kgSoundTest = kgSoundTest;
     }
     CH.last = pt;
   }
-  function onUp(){ CH.drawing = false; CH.last = null; }
+  function onUp(e){
+    if(e && e.pointerId != null) delete PT[e.pointerId];
+    if(pcount() < 2) Z.pinch = null;
+    CH.drawing = false; CH.last = null;
+  }
 
   function setTool(t){
     CH.tool = t;
@@ -5203,6 +5272,54 @@ window.kgSoundTest = kgSoundTest;
     });
   }
 
+  var Z = {z:1, fit:1, x:0, y:0, pinch:null};
+  function fitBase(){
+    var wp = $('chWrap'); if(!wp || !W) return;
+    var vw = wp.clientWidth, vh = wp.clientHeight;
+    if(!vw || !vh) return;
+    Z.fit = Math.min(vw/W, vh/H);
+    clampPan(); apply();
+  }
+  function apply(){
+    if(!cv || !Z.fit) return;
+    var s = Z.fit*Z.z;
+    cv.style.width = Math.round(W*s) + 'px';
+    cv.style.height = Math.round(H*s) + 'px';
+    cv.style.left = Math.round(Z.x) + 'px';
+    cv.style.top = Math.round(Z.y) + 'px';
+  }
+  function clampPan(){
+    var wp = $('chWrap'); if(!wp) return;
+    var s = Z.fit*Z.z, w = W*s, h = H*s, vw = wp.clientWidth, vh = wp.clientHeight;
+    Z.x = (w <= vw) ? (vw - w)/2 : Math.min(0, Math.max(vw - w, Z.x));
+    Z.y = (h <= vh) ? (vh - h)/2 : Math.min(0, Math.max(vh - h, Z.y));
+  }
+  function zoomBy(f, cx, cy){
+    var wp = $('chWrap'); if(!wp) return;
+    var old = Z.z;
+    Z.z = Math.max(1, Math.min(5, Z.z*f));
+    if(Z.z === old) return;
+    if(cx == null){ cx = wp.clientWidth/2; cy = wp.clientHeight/2; }
+    Z.x = cx - (cx - Z.x)*(Z.z/old);
+    Z.y = cy - (cy - Z.y)*(Z.z/old);
+    clampPan(); apply();
+  }
+  function setupZoom(){
+    if($('chWrap') || !cv) return;
+    var wp = document.createElement('div'); wp.id = 'chWrap';
+    wp.style.cssText = 'position:relative;width:100%;height:46vh;overflow:hidden;background:#fff;border-radius:16px;touch-action:none;margin:6px 0';
+    cv.parentNode.insertBefore(wp, cv);
+    wp.appendChild(cv);
+    cv.style.cssText = 'position:absolute;left:0;top:0;max-width:none;display:block;touch-action:none';
+    var bar = document.createElement('div'); bar.className = 'row'; bar.style.margin = '0 0 8px';
+    bar.innerHTML = '<button class="btn ghost sm" id="chZOut" style="flex:1">\u2796 \u062a\u0635\u063a\u064a\u0631</button><button class="btn ghost sm" id="chZFit" style="flex:1">\u2922 \u062d\u062c\u0645 \u0627\u0644\u0635\u0641\u062d\u0629</button><button class="btn ghost sm" id="chZIn" style="flex:1">\u2795 \u062a\u0643\u0628\u064a\u0631</button>';
+    wp.parentNode.insertBefore(bar, wp.nextSibling);
+    $('chZIn').onclick = function(){ zoomBy(1.35); };
+    $('chZOut').onclick = function(){ zoomBy(1/1.35); };
+    $('chZFit').onclick = function(){ Z.z = 1; Z.x = 0; Z.y = 0; clampPan(); apply(); };
+    window.addEventListener('resize', function(){ setTimeout(fitBase, 150); });
+    window.addEventListener('orientationchange', function(){ setTimeout(fitBase, 300); });
+  }
   function build(){
     CH.built = true;
     cv = $('chCv'); px = cv.getContext('2d', {willReadFrequently:true});
@@ -5215,7 +5332,6 @@ window.kgSoundTest = kgSoundTest;
     var pal = $('chPal'); pal.innerHTML = '';
     PALETTE.forEach(function(c){
       var b = el('button', 'pal'); b.style.background = c;
-      if(c === CH.color) b.classList.add('on');
       b.onclick = function(){
         CH.color = c;
         var all = document.querySelectorAll('#chPal .pal, #chNat .pal');
@@ -5245,6 +5361,14 @@ window.kgSoundTest = kgSoundTest;
     cv.addEventListener('pointerup', onUp);
     cv.addEventListener('pointercancel', onUp);
     cv.style.touchAction = 'none';
+    setupZoom();
+    reorderPalettes();
+  }
+  function reorderPalettes(){
+    var pal = $('chPal'), nat = $('chNat'), lbl = $('chNatLbl');
+    if(!pal || !nat || !lbl) return;
+    nat.parentNode.insertBefore(lbl, nat);
+    if(pal.previousElementSibling !== nat) nat.parentNode.insertBefore(pal, nat.nextSibling);
   }
 
   function showCat(cid, first){
@@ -5287,6 +5411,7 @@ window.kgSoundTest = kgSoundTest;
         prep();
         buildNat();
         msg('');
+        setTimeout(fitBase, 60);
       };
       im.onerror = function(){ msg('مش عارفين نحمّل الصورة، جرّب تاني'); };
       im.src = KGCHARS[k];
