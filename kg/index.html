@@ -495,13 +495,16 @@ h2{font-size:22px;font-weight:800}
 
   <section id="s-chars" class="screen">
     <h2>شخصيات للتلوين</h2>
-    <p class="sub">اختار شخصية، اختار لون، ودوس على أي جزء يتلون.</p>
+    <p class="sub">دوس على أي جزء ياخد لون لوحده — ولو اخترت لونه الطبيعي هيطلع زي الأصل ✨</p>
     <div class="chcats" id="chCats"></div>
     <div class="chgrid" id="chGrid"></div>
     <div id="chMsg"></div>
     <canvas id="chCv"></canvas>
     <div class="palette" id="chPal"></div>
-    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm tool on" id="chTFill" style="flex:1">🪣 املا منطقة</button><button class="btn ghost sm tool" id="chTBrush" style="flex:1">🖌️ فرشاة</button><button class="btn ghost sm tool" id="chTErase" style="flex:1">🧽 ممحاة</button></div>
+    <p class="tap-hint" id="chNatLbl" style="margin:2px 0">🎨 ألوان الشخصية الطبيعية</p>
+    <div class="palette" id="chNat" style="margin-bottom:6px"></div>
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm tool on" id="chTFill" style="flex:1">🪣 املا منطقة</button><button class="btn ghost sm tool" id="chTBrush" style="flex:1">🖌️ فرشاة</button><button class="btn ghost sm tool" id="chTErase" style="flex:1">🧽 ممحاة</button><button class="btn ghost sm tool" id="chTNat" style="flex:1">✨ طبيعي</button></div>
+    <div class="row" style="margin-bottom:8px"><button class="btn teal sm" id="chTAll" style="flex:1">✨ لوّن كله بالألوان الطبيعية</button></div>
     <div class="row"><button class="btn ghost sm" id="chUndo" style="flex:1">↩️ رجوع</button><button class="btn ghost sm" id="chReset" style="flex:1">♻️ من الأول</button><button class="btn teal sm" id="chSave" style="flex:1">💾 احفظ</button></div>
   </section>
 
@@ -2965,7 +2968,7 @@ function stepCountQ(box, it, sub){
   });
   box.appendChild(grid);
   if(lesson.sub==='emath') say('ui_count_en', 'How many?', 'en-US'); else say('ui_count', 'كام واحدة؟', 'ar-EG');
-                       }
+}
 
 /* ---------- words: listen and pick a picture ---------- */
 var wordsRun = {set:'ar', order:[], idx:0, correct:0, recent:[]};
@@ -4960,170 +4963,338 @@ window.kgSoundTest = kgSoundTest;
 })();
 
 
-/* ---------- coloring characters (3D-style pictures, lazy per category) ---------- */
+/* ---------- coloring characters (tap a part, it takes its own colour; its own colour = the real artwork) ---------- */
 (function(){
-  var CH = {meta:false, loading:false, cat:null, key:null, orig:null, undo:[], color:'#e03131', tool:'fill', drawing:false, last:null, bundles:{}, built:false};
-  var cv, px;
+  var CH = {meta:false, loading:false, cat:null, key:null, undo:[], color:'#e03131', tool:'fill', drawing:false, last:null, bundles:{}, built:false};
+  var cv, px, W = 0, H = 0, SRC = null, PALE = null, HSV = null;
   function msg(t){ var m = $('chMsg'); if(m) m.textContent = t || ''; }
   function loadScript(src, ok, bad){
-    var s = document.createElement('script'); s.src = src + '?v=55'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = src + '?v=56'; s.onload = ok; s.onerror = bad || function(){}; document.head.appendChild(s);
   }
   function hex(c){ return [parseInt(c.substr(1,2),16), parseInt(c.substr(3,2),16), parseInt(c.substr(5,2),16)]; }
-  function catById(id){ for(var i=0;i<KGMETA.length;i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
-  function catOf(k){ for(var i=0;i<KGMETA.length;i++) for(var j=0;j<KGMETA[i].items.length;j++) if(KGMETA[i].items[j].k === k) return KGMETA[i].id; return KGMETA[0].id; }
+  function toHex(c){ return '#' + c.map(function(v){ v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function catById(id){ for(var i = 0; i < KGMETA.length; i++) if(KGMETA[i].id === id) return KGMETA[i]; return KGMETA[0]; }
+  function catOf(k){ for(var i = 0; i < KGMETA.length; i++) for(var j = 0; j < KGMETA[i].items.length; j++) if(KGMETA[i].items[j].k === k) return KGMETA[i].id; return KGMETA[0].id; }
+
+  /* hue/sat/value of every pixel of the real artwork, used to stop a fill at the edges of a part */
+  function prep(){
+    var d = SRC.data, n = W*H, i, p, r, g, b, mx, mn, df, h, s, v;
+    HSV = new Float32Array(n*3);
+    for(i = 0; i < n; i++){
+      p = i*4; r = d[p]/255; g = d[p+1]/255; b = d[p+2]/255;
+      mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      df = mx - mn;
+      if(df < 1e-6) h = 0;
+      else if(mx === r) h = ((g - b)/df) % 6;
+      else if(mx === g) h = (b - r)/df + 2;
+      else h = (r - g)/df + 4;
+      h *= 60; if(h < 0) h += 360;
+      s = mx > 1e-6 ? df/mx : 0;
+      HSV[i*3] = h; HSV[i*3+1] = s; HSV[i*3+2] = mx;
+    }
+  }
+  function hd(a, b){ var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+
+  /* the part under the finger: a tight colour flood, then its own shading */
+  function pickRegion(sx, sy){
+    var n = W*H, d = SRC.data, i = sy*W + sx, p = i*4;
+    var sr = d[p], sg = d[p+1], sb = d[p+2];
+    var white = (sr > 232 && sg > 232 && sb > 232), tol = white ? 18 : 26;
+    var mark = new Uint8Array(n), q = new Int32Array(n), qh = 0, qt = 0;
+    var cap = Math.floor(n*(white ? 0.2 : 0.5)), cnt = 0, sumR = 0, sumG = 0, sumB = 0, border = false;
+    mark[i] = 1; q[qt++] = i;
+    while(qh < qt && cnt < cap){
+      var k = q[qh++], x = k % W, y = (k - x)/W, z;
+      cnt++; p = k*4; sumR += d[p]; sumG += d[p+1]; sumB += d[p+2];
+      if(x === 0 || y === 0 || x === W-1 || y === H-1) border = true;
+      if(x > 0   && !mark[z = k-1] && Math.abs(d[z*4]-sr) <= tol && Math.abs(d[z*4+1]-sg) <= tol && Math.abs(d[z*4+2]-sb) <= tol){ mark[z] = 1; q[qt++] = z; }
+      if(x < W-1 && !mark[z = k+1] && Math.abs(d[z*4]-sr) <= tol && Math.abs(d[z*4+1]-sg) <= tol && Math.abs(d[z*4+2]-sb) <= tol){ mark[z] = 1; q[qt++] = z; }
+      if(y > 0   && !mark[z = k-W] && Math.abs(d[z*4]-sr) <= tol && Math.abs(d[z*4+1]-sg) <= tol && Math.abs(d[z*4+2]-sb) <= tol){ mark[z] = 1; q[qt++] = z; }
+      if(y < H-1 && !mark[z = k+W] && Math.abs(d[z*4]-sr) <= tol && Math.abs(d[z*4+1]-sg) <= tol && Math.abs(d[z*4+2]-sb) <= tol){ mark[z] = 1; q[qt++] = z; }
+    }
+    if(cnt < 6) return null;
+    if(white && (border || cnt >= cap)) return null;   /* that is the paper, not a part */
+    var meanR = sumR/cnt, meanG = sumG/cnt, meanB = sumB/cnt;
+    if(!white){
+      var mh = 0, ms = 0, mv = 0, m = 0;
+      for(i = 0; i < n; i++) if(mark[i]){ mh += HSV[i*3]; ms += HSV[i*3+1]; mv += HSV[i*3+2]; m++; }
+      mh /= m; ms /= m; mv /= m;
+      for(var round = 0; round < 14; round++){
+        var add = [], x2, y2, z2;
+        for(var k2 = 0; k2 < n; k2++){
+          if(!mark[k2]) continue;
+          x2 = k2 % W; y2 = (k2 - x2)/W;
+          if(x2 > 0   && !mark[z2 = k2-1]) add.push(z2);
+          if(x2 < W-1 && !mark[z2 = k2+1]) add.push(z2);
+          if(y2 > 0   && !mark[z2 = k2-W]) add.push(z2);
+          if(y2 < H-1 && !mark[z2 = k2+W]) add.push(z2);
+        }
+        var grew = 0;
+        for(var a2 = 0; a2 < add.length; a2++){
+          var z3 = add[a2];
+          if(mark[z3]) continue;
+          var h3 = HSV[z3*3], s3 = HSV[z3*3+1], v3 = HSV[z3*3+2];
+          if(v3 > 0.92 && s3 < 0.10) continue;
+          if(hd(h3, mh) > 15 || Math.abs(s3 - ms) > 0.22) continue;
+          if(v3 < mv*0.45 || v3 > mv*1.45) continue;
+          mark[z3] = 1; grew++;
+        }
+        if(!grew) break;
+      }
+      var soft = [], x4, y4, z4;
+      for(var k4 = 0; k4 < n; k4++){
+        if(!mark[k4]) continue;
+        x4 = k4 % W; y4 = (k4 - x4)/W;
+        if(x4 > 0   && !mark[z4 = k4-1]) soft.push(z4);
+        if(x4 < W-1 && !mark[z4 = k4+1]) soft.push(z4);
+        if(y4 > 0   && !mark[z4 = k4-W]) soft.push(z4);
+        if(y4 < H-1 && !mark[z4 = k4+W]) soft.push(z4);
+      }
+      for(var s4 = 0; s4 < soft.length; s4++){
+        var q4 = soft[s4];
+        if(mark[q4]) continue;
+        if(HSV[q4*3+2] > 0.93 && HSV[q4*3+1] < 0.09) continue;
+        mark[q4] = 1;
+      }
+    }
+    return {mark:mark, r:meanR, g:meanG, b:meanB};
+  }
+
+  function paintRegion(reg, col, force){
+    var f = hex(col), nat = !!force;
+    if(!nat){
+      var dr = reg.r - f[0], dg = reg.g - f[1], db = reg.b - f[2];
+      if(Math.sqrt(dr*dr + dg*dg + db*db) < 72) nat = true;
+    }
+    var img = px.getImageData(0, 0, W, H), d = img.data, s = SRC.data, n = W*H, i, p;
+    var meanL = reg.r*.3 + reg.g*.59 + reg.b*.11; if(meanL < 30) meanL = 30;
+    for(i = 0; i < n; i++){
+      if(!reg.mark[i]) continue;
+      p = i*4;
+      if(nat){
+        d[p] = s[p]; d[p+1] = s[p+1]; d[p+2] = s[p+2]; d[p+3] = 255;
+      } else {
+        var L = s[p]*.3 + s[p+1]*.59 + s[p+2]*.11;
+        var r2 = L/meanL; if(r2 < .6) r2 = .6; if(r2 > 1.5) r2 = 1.5;
+        for(var c = 0; c < 3; c++){
+          var base = f[c], v = r2 <= 1 ? base*(0.55 + 0.45*r2) : base + (255 - base)*(r2 - 1)*0.6;
+          d[p+c] = v < 0 ? 0 : v > 255 ? 255 : v;
+        }
+        d[p+3] = 255;
+      }
+    }
+    px.putImageData(img, 0, 0);
+    return nat;
+  }
+
+  function fillAll(){
+    snap();
+    var img = px.createImageData(W, H);
+    img.data.set(SRC.data);
+    px.putImageData(img, 0, 0);
+    try{ toast('بقت زي الأصل بالظبط ✨'); }catch(e){}
+    try{ tone(720, .18, 'sine', .1, 0); }catch(e){}
+  }
+  function reset(){
+    snap();
+    var img = px.createImageData(W, H);
+    img.data.set(PALE.data);
+    px.putImageData(img, 0, 0);
+  }
+
+  function buildNat(){
+    var box = $('chNat'); if(!box) return; box.innerHTML = '';
+    var d = SRC.data, n = W*H, pts = [], step = Math.max(1, Math.floor(n/7000)), i;
+    for(i = 0; i < n; i += step){
+      var p = i*4;
+      if(d[p] > 232 && d[p+1] > 232 && d[p+2] > 232) continue;
+      pts.push([d[p], d[p+1], d[p+2]]);
+    }
+    if(pts.length < 30) return;
+    var K = 9, cen = [], j, it;
+    pts.sort(function(A, B){ return (A[0]*.3+A[1]*.59+A[2]*.11) - (B[0]*.3+B[1]*.59+B[2]*.11); });
+    for(j = 0; j < K; j++) cen.push(pts[Math.floor((j + .5)*pts.length/K)].slice());
+    for(it = 0; it < 9; it++){
+      var sr = [], sg = [], sb = [], cn = [];
+      for(j = 0; j < K; j++){ sr.push(0); sg.push(0); sb.push(0); cn.push(0); }
+      for(var m = 0; m < pts.length; m++){
+        var pt = pts[m], best = 0, bd = 1e18;
+        for(j = 0; j < K; j++){ var dr = pt[0]-cen[j][0], dg = pt[1]-cen[j][1], db = pt[2]-cen[j][2], dd = dr*dr+dg*dg+db*db; if(dd < bd){ bd = dd; best = j; } }
+        sr[best] += pt[0]; sg[best] += pt[1]; sb[best] += pt[2]; cn[best]++;
+      }
+      for(j = 0; j < K; j++) if(cn[j]) cen[j] = [sr[j]/cn[j], sg[j]/cn[j], sb[j]/cn[j]];
+    }
+    cen.forEach(function(c){
+      var hx = toHex(c), b2 = el('button', 'pal');
+      b2.style.background = hx; b2.style.width = '36px'; b2.style.height = '36px';
+      b2.onclick = function(){
+        CH.color = hx;
+        var all = document.querySelectorAll('#chPal .pal, #chNat .pal');
+        for(var q3 = 0; q3 < all.length; q3++) all[q3].classList.remove('on');
+        b2.classList.add('on');
+        try{ tone(700, .08, 'sine', .08, 0); }catch(e){}
+      };
+      box.appendChild(b2);
+    });
+  }
+
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    return {x:(e.clientX - r.left) * (W / r.width), y:(e.clientY - r.top) * (H / r.height)};
+  }
+  function snap(){
+    try{ CH.undo.push(px.getImageData(0, 0, W, H)); if(CH.undo.length > 12) CH.undo.shift(); }catch(e){}
+  }
+  function dot(x, y, rad){
+    px.save(); px.fillStyle = CH.color; px.beginPath(); px.arc(x, y, rad, 0, 6.2832); px.fill(); px.restore();
+  }
+  function eraseAt(x, y, rad){
+    px.save(); px.globalCompositeOperation = 'source-over';
+    px.beginPath(); px.arc(x, y, rad, 0, 6.2832); px.clip();
+    var im = px.getImageData(0, 0, W, H), d = im.data, s = PALE.data;
+    var x0 = Math.max(0, Math.floor(x-rad)), x1 = Math.min(W-1, Math.ceil(x+rad));
+    var y0 = Math.max(0, Math.floor(y-rad)), y1 = Math.min(H-1, Math.ceil(y+rad));
+    for(var yy = y0; yy <= y1; yy++) for(var xx = x0; xx <= x1; xx++){
+      var dx = xx - x, dy = yy - y, p = (yy*W + xx)*4;
+      if(dx*dx + dy*dy > rad*rad) continue;
+      d[p] = s[p]; d[p+1] = s[p+1]; d[p+2] = s[p+2]; d[p+3] = 255;
+    }
+    px.restore();
+    px.putImageData(im, 0, 0);
+  }
+
+  function onDown(e){
+    if(!SRC) return;
+    if(e.cancelable) e.preventDefault();
+    var pt = pos(e);
+    if(CH.tool === 'brush' || CH.tool === 'erase'){
+      snap(); CH.drawing = true; CH.last = pt;
+      try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+      if(CH.tool === 'brush') dot(pt.x, pt.y, 9); else eraseAt(pt.x, pt.y, 12);
+      return;
+    }
+    var x = Math.floor(pt.x), y = Math.floor(pt.y);
+    if(x < 0 || y < 0 || x >= W || y >= H) return;
+    var reg = pickRegion(x, y);
+    if(!reg){ try{ toast('دوس جوه الرسمة 🖍️'); }catch(e2){} return; }
+    snap();
+    var nat = paintRegion(reg, CH.color, CH.tool === 'nat');
+    try{ tone(680, .1, 'sine', .09, 0); }catch(e3){}
+    if(nat) try{ toast('ده اللون الطبيعي ✨'); }catch(e4){}
+  }
+  function onMove(e){
+    if(!CH.drawing || !CH.last) return;
+    if(e.cancelable) e.preventDefault();
+    var pt = pos(e), dx = pt.x - CH.last.x, dy = pt.y - CH.last.y, dist = Math.sqrt(dx*dx + dy*dy);
+    var steps = Math.max(1, Math.ceil(dist/3));
+    for(var s = 0; s <= steps; s++){
+      var x = CH.last.x + dx*s/steps, y = CH.last.y + dy*s/steps;
+      if(CH.tool === 'brush') dot(x, y, 9); else eraseAt(x, y, 12);
+    }
+    CH.last = pt;
+  }
+  function onUp(){ CH.drawing = false; CH.last = null; }
+
+  function setTool(t){
+    CH.tool = t;
+    [['chTFill','fill'],['chTBrush','brush'],['chTErase','erase'],['chTNat','nat']].forEach(function(pair){
+      var b = $(pair[0]); if(b) b.classList.toggle('on', pair[1] === t);
+    });
+  }
+
   function build(){
     CH.built = true;
     cv = $('chCv'); px = cv.getContext('2d', {willReadFrequently:true});
     var cats = $('chCats'); cats.innerHTML = '';
     KGMETA.forEach(function(c){
-      var b = el('button', ''); b.textContent = c.name; b.setAttribute('data-c', c.id);
-      b.onclick = function(){ showCat(c.id, false); };
+      var b = el('button', 'chip'); b.textContent = c.name; b.setAttribute('data-c', c.id);
+      b.onclick = function(){ tone(660, .07, 'sine', .07, 0); showCat(c.id, true); };
       cats.appendChild(b);
     });
-    var p = $('chPal'); p.innerHTML = '';
-    PALETTE.forEach(function(h){
-      var b = el('button', 'pal' + (h === CH.color ? ' on' : '')); b.style.background = h;
-      b.onclick = function(){ CH.color = h; var all = p.querySelectorAll('.pal'); for(var i=0;i<all.length;i++) all[i].classList.remove('on'); b.classList.add('on'); tone(700,.08,'sine',.08,0); };
-      p.appendChild(b);
+    var pal = $('chPal'); pal.innerHTML = '';
+    PALETTE.forEach(function(c){
+      var b = el('button', 'pal'); b.style.background = c;
+      if(c === CH.color) b.classList.add('on');
+      b.onclick = function(){
+        CH.color = c;
+        var all = document.querySelectorAll('#chPal .pal, #chNat .pal');
+        for(var i = 0; i < all.length; i++) all[i].classList.remove('on');
+        b.classList.add('on');
+        tone(700, .08, 'sine', .08, 0);
+      };
+      pal.appendChild(b);
     });
-    function setTool(t){ CH.tool = t; $('chTFill').classList.toggle('on', t === 'fill'); $('chTBrush').classList.toggle('on', t === 'brush'); $('chTErase').classList.toggle('on', t === 'erase'); }
-    $('chTFill').onclick = function(){ setTool('fill'); };
-    $('chTBrush').onclick = function(){ setTool('brush'); };
-    $('chTErase').onclick = function(){ setTool('erase'); };
-    $('chUndo').onclick = function(){ var s = CH.undo.pop(); if(s) px.putImageData(s, 0, 0); };
-    $('chReset').onclick = function(){ if(CH.key) loadChar(CH.key, CH.cat); };
-    $('chSave').onclick = function(){
+    if($('chTFill')) $('chTFill').onclick = function(){ setTool('fill'); };
+    if($('chTBrush')) $('chTBrush').onclick = function(){ setTool('brush'); };
+    if($('chTErase')) $('chTErase').onclick = function(){ setTool('erase'); };
+    if($('chTNat')) $('chTNat').onclick = function(){ setTool('nat'); };
+    if($('chTAll')) $('chTAll').onclick = function(){ if(SRC) fillAll(); };
+    if($('chUndo')) $('chUndo').onclick = function(){ var u = CH.undo.pop(); if(u){ px.putImageData(u, 0, 0); tone(600, .08, 'sine', .08, 0); } };
+    if($('chReset')) $('chReset').onclick = function(){ if(SRC) reset(); };
+    if($('chSave')) $('chSave').onclick = function(){
       try{
-        cv.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'rawdaty-character.png'; document.body.appendChild(a); a.click(); a.remove(); toast('الصورة اتحفظت 🎨'); }, 'image/png');
-      }catch(e){ toast('لو التحميل مشتغلش، دوس مطوّل على الصورة واحفظها'); }
+        var out = document.createElement('canvas'); out.width = W; out.height = H;
+        var ox = out.getContext('2d'); ox.fillStyle = '#fff'; ox.fillRect(0, 0, W, H); ox.drawImage(cv, 0, 0);
+        var a = document.createElement('a'); a.download = 'rawdaty-' + (CH.key || 'drawing') + '.png'; a.href = out.toDataURL('image/png');
+        document.body.appendChild(a); a.click(); a.remove(); toast('اتحفظت 🎉');
+      }catch(e){ toast('مش عارف أحفظ الصورة هنا'); }
     };
-    function pos(e){ var r = cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height}; }
-    function snap(){ CH.undo.push(px.getImageData(0,0,cv.width,cv.height)); if(CH.undo.length > 8) CH.undo.shift(); }
-    cv.addEventListener('pointerdown', function(e){
-      if(!CH.orig) return; e.preventDefault(); var p = pos(e); snap();
-      if(CH.tool === 'fill'){ flood(Math.round(p.x), Math.round(p.y), CH.color); tone(520+Math.random()*180,.09,'sine',.07,0); return; }
-      CH.drawing = true; CH.last = p; try{ cv.setPointerCapture(e.pointerId); }catch(x){}
-      if(CH.tool === 'erase'){ eraseAt(p.x, p.y, p.x, p.y); return; }
-      px.fillStyle = CH.color; px.beginPath(); px.arc(p.x, p.y, 8, 0, 7); px.fill();
-    });
-    cv.addEventListener('pointermove', function(e){
-      if(!CH.drawing) return; e.preventDefault(); var p = pos(e);
-      if(CH.tool === 'erase'){ eraseAt(CH.last.x, CH.last.y, p.x, p.y); CH.last = p; return; }
-      px.strokeStyle = CH.color; px.lineWidth = 16; px.lineCap = 'round'; px.beginPath(); px.moveTo(CH.last.x, CH.last.y); px.lineTo(p.x, p.y); px.stroke(); CH.last = p;
-    });
-    ['pointerup','pointercancel'].forEach(function(n){ cv.addEventListener(n, function(){ CH.drawing = false; }); });
+    cv.addEventListener('pointerdown', onDown);
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerup', onUp);
+    cv.addEventListener('pointercancel', onUp);
+    cv.style.touchAction = 'none';
   }
-  function eraseAt(x0, y0, x1, y1){
-    /* part-by-part eraser: brings the original picture back only under the finger */
-    px.save(); px.beginPath();
-    var n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6));
-    for(var i = 0; i <= n; i++){ var x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; px.moveTo(x + 18, y); px.arc(x, y, 18, 0, 7); }
-    px.clip();
-    if(CH.clean) px.drawImage(CH.clean, 0, 0);
-    px.restore();
-  }
-  function flood(sx, sy, col){
-    var w = cv.width, h = cv.height; if(sx < 0 || sy < 0 || sx >= w || sy >= h) return;
-    var src = CH.orig.data, id = px.getImageData(0,0,w,h), d = id.data, f = hex(col);
-    var n = w*h, i0 = (sy*w+sx)*4;
-    function Y(p){ return src[p]*.3 + src[p+1]*.59 + src[p+2]*.11; }
-    var sY = Y(i0), sU = src[i0+2]-sY, sV = src[i0]-sY;
-    // distance to the seed (chroma matters most, shading is allowed to vary a lot)
-    var LL = sY > 238 ? 16 : 85;
-    function dSeed(p){ var y = Y(p), a = y - sY, u = src[p+2]-y-sU, v = src[p]-y-sV; if(a > LL || a < -LL) return 1e9; return .06*a*a + u*u + v*v; }
-    // step between two neighbours (follows smooth shading, stops at real edges)
-    function dStep(p, q){ var a = Y(p)-Y(q), u = (src[p+2]-Y(p))-(src[q+2]-Y(q)), v = (src[p]-Y(p))-(src[q]-Y(q)); return .5*a*a + 2*(u*u + v*v); }
-    var TS = 46*46, TN = 11*11;
-    var mark = new Uint8Array(n), q = new Int32Array(n), qh = 0, qt = 0;
-    mark[sy*w+sx] = 1; q[qt++] = sy*w+sx;
-    while(qh < qt){
-      var i = q[qh++], x = i % w, y = (i - x) / w, p = i*4;
-      for(var k = 0; k < 4; k++){
-        var nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0), ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
-        if(nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-        var j = ny*w + nx; if(mark[j]) continue;
-        var pj = j*4;
-        if(dSeed(pj) <= TS && dStep(p, pj) <= TN){ mark[j] = 1; q[qt++] = j; }
-      }
-    }
-    // close tiny holes: an unmarked pixel with 3+ marked neighbours belongs to the region
-    for(var hp = 0; hp < 2; hp++){
-      var add = [];
-      for(var yy = 1; yy < h-1; yy++) for(var xx = 1; xx < w-1; xx++){
-        var ii = yy*w + xx; if(mark[ii]) continue;
-        var c4 = (mark[ii+1]?1:0) + (mark[ii-1]?1:0) + (mark[ii+w]?1:0) + (mark[ii-w]?1:0);
-        if(c4 >= 3) add.push(ii);
-      }
-      for(var ai = 0; ai < add.length; ai++){ mark[add[ai]] = 1; q[qt++] = add[ai]; }
-    }
-    // reach into the soft edge pixels around the region so no light specks are left behind
-    var cnt = qt;
-    for(var pass = 0; pass < 2; pass++){
-      var e = qt, start = (pass === 0 ? 0 : cnt);
-      for(var a2 = start; a2 < e; a2++){
-        var i2 = q[a2], x2 = i2 % w, y2 = (i2 - x2) / w;
-        for(var k2 = 0; k2 < 4; k2++){
-          var mx = x2 + (k2 === 0 ? 1 : k2 === 1 ? -1 : 0), my = y2 + (k2 === 2 ? 1 : k2 === 3 ? -1 : 0);
-          if(mx < 0 || my < 0 || mx >= w || my >= h) continue;
-          var j2 = my*w + mx; if(mark[j2]) continue;
-          if(dSeed(j2*4) <= TS*3.2){ mark[j2] = 2; q[qt++] = j2; }
-        }
-      }
-      cnt = qt;
-    }
-    // mean brightness of the region = the "true color" level
-    var sum = 0, m = 0;
-    for(var t = 0; t < qt; t++){ if(mark[q[t]] === 1){ sum += Y(q[t]*4); m++; } }
-    var mean = m ? sum/m : sY; if(mean < 40) mean = 40;
-    for(var t2 = 0; t2 < qt; t2++){
-      var pp = q[t2]*4, r = Y(pp)/mean; if(r < .55) r = .55; if(r > 1.7) r = 1.7;
-      for(var c = 0; c < 3; c++){
-        var base = f[c], v = r <= 1 ? base*(0.35 + 0.65*r) : base + (255-base)*(r-1)*.55;
-        if(mark[q[t2]] === 2){ v = v*.8 + d[pp+c]*.2; }
-        d[pp+c] = v < 0 ? 0 : v > 255 ? 255 : v;
-      }
-      d[pp+3] = 255;
-    }
-    px.putImageData(id, 0, 0);
-  }
+
   function showCat(cid, first){
     CH.cat = cid;
-    var bs = $('chCats').children; for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-c') === cid);
+    var bs = $('chCats').children; for(var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-c') === cid);
     var g = $('chGrid'); g.innerHTML = '';
     var c = catById(cid);
     c.items.forEach(function(it){
       var b = el('button', 'pickbtn'); b.id = 'chp_' + it.k;
       b.innerHTML = '<img alt="" src="' + KGTHUMBS[it.k] + '"><span>' + it.n + '</span>';
-      b.onclick = function(){ loadChar(it.k, cid); tone(700,.08,'sine',.08,0); };
+      b.onclick = function(){ loadChar(it.k, cid); tone(700, .08, 'sine', .08, 0); };
       g.appendChild(b);
     });
     if(first) loadChar(c.items[0].k, cid);
   }
+
   function loadChar(k, cid){
     cid = cid || catOf(k);
     if(CH.cat !== cid) showCat(cid, false);
-    CH.key = k; CH.undo = [];
-    var g = $('chGrid').children; for(var i=0;i<g.length;i++) g[i].classList.toggle('on', g[i].id === 'chp_' + k);
+    CH.key = k; CH.undo = []; SRC = null;
+    var g = $('chGrid').children; for(var i = 0; i < g.length; i++) g[i].classList.toggle('on', g[i].id === 'chp_' + k);
+    var box = $('chNat'); if(box) box.innerHTML = '';
+    msg('بنجهّز الرسمة…');
     function draw(){
       if(CH.key !== k) return;
       var im = new Image();
       im.onload = function(){
-        cv.width = im.width; cv.height = im.height;
-        var t = document.createElement('canvas'); t.width = im.width; t.height = im.height;
-        var tx = t.getContext('2d'); try{ tx.filter = 'blur(1.6px)'; }catch(e){} tx.drawImage(im, 0, 0);
-        CH.orig = tx.getImageData(0, 0, t.width, t.height);
+        if(CH.key !== k) return;
+        W = im.width; H = im.height;
+        cv.width = W; cv.height = H;
         px.drawImage(im, 0, 0);
-        var id = px.getImageData(0, 0, cv.width, cv.height), d = id.data;
-        for(var i = 0; i < d.length; i += 4){ var l = d[i]*.3 + d[i+1]*.59 + d[i+2]*.11; var v = Math.min(255, 235 - (255-l)*.55); d[i] = d[i+1] = d[i+2] = v; }
-        px.putImageData(id, 0, 0);
-        var cl = document.createElement('canvas'); cl.width = cv.width; cl.height = cv.height; cl.getContext('2d').drawImage(cv, 0, 0); CH.clean = cl;
+        SRC = px.getImageData(0, 0, W, H);
+        PALE = px.createImageData(W, H);
+        var d = SRC.data, o = PALE.data;
+        for(var i = 0; i < d.length; i += 4){
+          var l = d[i]*.3 + d[i+1]*.59 + d[i+2]*.11, v = Math.min(255, 249 - (255 - l)*.30);
+          o[i] = o[i+1] = o[i+2] = v; o[i+3] = 255;
+        }
+        px.putImageData(PALE, 0, 0);
+        prep();
+        buildNat();
+        msg('');
       };
+      im.onerror = function(){ msg('مش عارفين نحمّل الصورة، جرّب تاني'); };
       im.src = KGCHARS[k];
     }
     if(CH.bundles[cid]) return draw();
-    msg('بنحمّل الشخصيات…');
-    loadScript('chars/cat_' + cid + '.js', function(){ CH.bundles[cid] = true; msg(''); draw(); }, function(){ msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
+    loadScript('chars/cat_' + cid + '.js', function(){ CH.bundles[cid] = true; draw(); }, function(){ msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
   }
+
   window.openChar = function(k){
     CH.want = k; show('chars');
     if(CH.meta){ CH.want = null; loadChar(k, catOf(k)); }
@@ -5132,8 +5303,10 @@ window.kgSoundTest = kgSoundTest;
     if(!CH.meta){
       if(CH.loading) return;
       CH.loading = true; msg('بنحمّل الشخصيات…');
-      loadScript('chars/meta.js', function(){ CH.meta = true; CH.loading = false; msg(''); build(); if(CH.want){ var w = CH.want; CH.want = null; showCat(catOf(w), false); loadChar(w, catOf(w)); } else showCat('kids', true); },
-        function(){ CH.loading = false; msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
+      loadScript('chars/meta.js', function(){
+        CH.meta = true; CH.loading = false; msg(''); build();
+        if(CH.want){ var w = CH.want; CH.want = null; showCat(catOf(w), false); loadChar(w, catOf(w)); } else showCat('kids', true);
+      }, function(){ CH.loading = false; msg('محتاجين نت عشان نحمّل الشخصيات، جرّب تاني'); });
       return;
     }
     if(!CH.key) showCat('kids', true);
