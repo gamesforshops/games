@@ -655,7 +655,7 @@ h2{font-size:22px;font-weight:800}
 
   </main>
   <div class="toast" id="toast"></div>
-  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار 59</div>
+  <div id="verTag" style="position:fixed;bottom:4px;left:8px;font-size:11px;color:#b99;opacity:.7;z-index:5">إصدار ٦٠</div>
 </div>
 
 <script>/* data.js */
@@ -3721,6 +3721,7 @@ function init(){
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') swCheckUpdate(); });
   } }catch(e){}
   refreshVoices();
+  try{ var _vt=$('verTag'); if(_vt) _vt.textContent='إصدار ' + arNum(APP_VERSION); }catch(e){}
   try{ renderCredit(); }catch(e){}
   $('hdrSound').textContent = state.sound ? '🔊' : '🔇';
   $('hdrSound').onclick = function(){
