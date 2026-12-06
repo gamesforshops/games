@@ -4269,7 +4269,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 60;
+var APP_VERSION = 61;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -8094,6 +8094,16 @@ afterLoad(function(){
     MENUS.ar.items.push({t:'الفصول الأربعة', d:'قصة الحرف مع الفصول والحركات', go:'ar_seasons', icon:'🌦️', cls:'t-colors'});
     MENUS.ar.sub = 'حروف، حركات، كلمات، مواقف، وجُمل بسيطة.';
   }
+})();
+</script>
+<script>
+/* interim tile: 10 games */
+(function(){
+  function set10(){ var t=document.getElementById("tGame"); if(!t) return; var w="١٠ ألعاب"; if(t.textContent.trim()!==w) t.textContent=w; }
+  set10(); setTimeout(set10,800); setTimeout(set10,2500);
+  var prev=window.renderHome;
+  window.renderHome=function(){ try{ if(prev) prev.apply(this,arguments); }catch(e){} set10(); };
+  try{ var h=document.getElementById("s-home"); if(h&&window.MutationObserver) new MutationObserver(set10).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]}); }catch(e){}
 })();
 </script>
 </body>
