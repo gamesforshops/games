@@ -4269,7 +4269,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 61;
+var APP_VERSION = 62;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -5635,6 +5635,231 @@ var GAMES = [
   {t:'ألعاب الورق', d:'اقلب الورق وطابق الحرف والصورة', icon:'🧩', cls:'t-letters', run:memGame},
 ];
 window.GAMES = GAMES;
+
+/* ===== build 61: three new games ===== */
+/* ===== build 61: three new games + honest game count ===== */
+(function(){
+  var G = GAMES;
+  var $ = function(id){ return document.getElementById(id); };
+  var EN_SAY = 'en-US', AR_SAY = 'ar-EG';
+
+  /* ---------- A) ذاكرة الحروف: capital <-> small ---------- */
+  function memABC(){
+    xgOpen('memabc', '🃏 ذاكرة الحروف',
+      'اقلب كرتين: الحرف الكبير (A) والحرف الصغير (a) بتاعه. ٣ لوحات، وكل لوحة بتكبر شوية.', function(){
+      var area = $('xgArea'); area.classList.add('tall');
+      var BOARDS = [6, 6, 8], bi = 0, err = 0, total = 0;
+      var EN = SUBJECTS.en.items;
+      hud('غلطات: <b id="xgS">٠</b>', 'لوحة <b id="xgN">١</b>/' + arNum(BOARDS.length));
+      function build(){
+        $('xgN').textContent = arNum(bi + 1);
+        total += BOARDS[bi];
+        var old = area.querySelector('.mem'); if(old) old.remove();
+        var picks = shuffle(EN).slice(0, BOARDS[bi]);
+        var cards = [];
+        picks.forEach(function(it){
+          cards.push({id: it.id, k: 'u', t: it.id, it: it});
+          cards.push({id: it.id, k: 'l', t: String(it.id).toLowerCase(), it: it});
+        });
+        cards = shuffle(cards);
+        var grid = el('div', 'mem'); grid.style.gridTemplateColumns = 'repeat(4,1fr)';
+        area.insertBefore(grid, area.firstChild);
+        var open = [], left = picks.length, busy = false;
+        cards.forEach(function(c){
+          var b = el('button', 'mcard', '؟'); c.b = b;
+          b.onclick = function(){
+            if(busy || b.classList.contains('up') || b.classList.contains('done')) return;
+            b.classList.add('up'); b.textContent = c.t;
+            try{ tone(620, .05, 'sine', .06, 0); }catch(e){}
+            try{ say(vkey('n', c.it), c.it.id, EN_SAY); }catch(e){}
+            open.push(c);
+            if(open.length === 2){
+              busy = true;
+              var a = open[0], d = open[1]; open = [];
+              if(a.id === d.id && a.k !== d.k){
+                later(function(){
+                  a.b.classList.add('done'); d.b.classList.add('done');
+                  try{ sfxGood(); }catch(e){}
+                  try{ say(vkey('s', a.it), a.it.id, EN_SAY); }catch(e){}
+                  left--; busy = false;
+                  if(left === 0){
+                    later(function(){
+                      bi++;
+                      if(bi >= BOARDS.length){
+                        xgEnd(starsFor(err, total), 'خلّصت اللوحات كلها — ' + arNum(total) + ' حرف!', memABC);
+                      } else build();
+                    }, 1000);
+                  }
+                }, 420);
+              } else {
+                err++; $('xgS').textContent = arNum(err);
+                later(function(){
+                  [a, d].forEach(function(x){ x.b.classList.remove('up'); x.b.textContent = '؟'; });
+                  try{ sfxBad(); }catch(e){}
+                  busy = false;
+                }, 850);
+              }
+            }
+          };
+          grid.appendChild(b);
+        });
+      }
+      build();
+    }, {tall: true});
+  }
+
+  /* ---------- B) صيد الحروف: tap the letter that is called ---------- */
+  function huntGame(){
+    var ROUNDS = 10;
+    xgOpen('hunt', '🎯 صيد الحروف',
+      'الحروف بتلفّ في الشاشة… دوس على الحرف اللي تسمعه. ' + arNum(ROUNDS) + ' حروف.', function(){
+      var area = $('xgArea');
+      var chips = [], round = 0, good = 0, err = 0, target = null, busy = false, last = 0;
+      hud('صيد: <b id="xgS">٠</b>', 'حرف <b id="xgN">٠</b>/' + arNum(ROUNDS));
+      function clearChips(){ chips.forEach(function(c){ if(c.parentNode) c.parentNode.removeChild(c); }); chips = []; }
+      function spawn(){
+        if(!X.run) return;
+        clearChips();
+        round++; $('xgN').textContent = arNum(round);
+        var W = area.clientWidth, H = area.clientHeight;
+        var en = (round % 3 === 0);
+        var list = en ? SUBJECTS.en.items : arItems();
+        var pick = list[rnd(list.length)];
+        target = pick;
+        var opts = shuffle([pick].concat(shuffle(list.filter(function(x){ return x.id !== pick.id; })).slice(0, 3)));
+        var sayTarget = function(){ try{ say(vkey('n', pick), pick.name, en ? EN_SAY : AR_SAY); }catch(e){} };
+        opts.forEach(function(it, i){
+          var c = el('div', 'hchip', it.glyph);
+          c.style.cssText = 'position:absolute;width:72px;height:72px;display:grid;place-items:center;font-size:32px;font-weight:800;color:var(--ink);background:#fff;border:3px solid #ffe0c2;border-radius:50%;box-shadow:var(--shadow2)';
+          c.style.left = (12 + i * Math.max(60, (W - 96) / 3)) + 'px';
+          c.style.top = (8 + i * (Math.max(60, H - 120) / 4) + rnd(14)) + 'px';
+          c._vx = (rnd(2) ? 1 : -1) * (0.05 + rnd(5) / 100);
+          c._vy = (rnd(2) ? 1 : -1) * (0.04 + rnd(4) / 100);
+          c.onclick = function(){ tap(it, c); };
+          area.appendChild(c); chips.push(c);
+        });
+        banner('<button id="xgRep" style="font-size:28px;border:0;background:transparent">🔊</button> <span>دوس على الحرف اللي سمعته</span>');
+        var rp = $('xgRep'); if(rp) rp.onclick = sayTarget;
+        sayTarget();
+      }
+      function tap(it, c){
+        if(busy || !X.run) return;
+        if(it.id === target.id){
+          busy = true; good++; $('xgS').textContent = arNum(good);
+          c.style.background = '#d3f9d8'; c.style.borderColor = '#40c057';
+          try{ sfxGood(); praise(); }catch(e){}
+          later(function(){
+            busy = false;
+            if(round >= ROUNDS){
+              xgEnd(good >= 9 ? 3 : good >= 7 ? 2 : 1, 'صطدت ' + arNum(good) + ' من ' + arNum(ROUNDS) + ' حرف', huntGame);
+            } else spawn();
+          }, 800);
+        } else {
+          err++; try{ sfxBad(); tryAgain(); }catch(e){}
+          wob(c);
+        }
+      }
+      function loop(t){
+        if(!X.run){ return; }
+        if(!last) last = t;
+        var dt = Math.min(0.05, (t - last) / 1000); last = t;
+        var W = area.clientWidth, H = area.clientHeight;
+        chips.forEach(function(c){
+          var x = parseFloat(c.style.left) || 0, y = parseFloat(c.style.top) || 0;
+          x += c._vx * dt * 60; y += c._vy * dt * 60;
+          if(x < 0){ x = 0; c._vx = Math.abs(c._vx); }
+          if(x > W - 76){ x = W - 76; c._vx = -Math.abs(c._vx); }
+          if(y < 0){ y = 0; c._vy = Math.abs(c._vy); }
+          if(y > H - 76){ y = H - 76; c._vy = -Math.abs(c._vy); }
+          c.style.left = x + 'px'; c.style.top = y + 'px';
+        });
+        X.raf = requestAnimationFrame(loop);
+      }
+      spawn();
+      X.raf = requestAnimationFrame(loop);
+    });
+  }
+
+  /* ---------- C) ركّب الكلمة بالقطار ---------- */
+  function wordTrain(){
+    var WORDS = 10;
+    function strip(s){ return String(s).replace(/[\u0610-\u061A\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '').replace(/\s+/g, ''); }
+    xgOpen('wtrain', '🚃 ركّب الكلمة',
+      'دوس على عربيات الحروف بالترتيب عشان تكوّن الكلمة. ' + arNum(WORDS) + ' كلمات.', function(){
+      var area = $('xgArea');
+      var pool = shuffle(arItems().filter(function(it){ return it.words && it.words[0] && it.words[0].w; }));
+      var wi = 0, err = 0, idx = 0, cur = null;
+      hud('غلطات: <b id="xgS">٠</b>', 'كلمة <b id="xgN">١</b>/' + arNum(WORDS));
+      function round(){
+        if(wi >= WORDS){
+          xgEnd(starsFor(err, WORDS), 'كوّنت ' + arNum(WORDS) + ' كلمة بالقطار!', wordTrain);
+          return;
+        }
+        var it = pool[wi % pool.length]; wi++;
+        var wd = it.words[0];
+        var letters = strip(wd.w).split('');
+        cur = {it: it, wd: wd, letters: letters}; idx = 0;
+        $('xgN').textContent = arNum(wi);
+        area.innerHTML = '<div class="xg-ov" id="xgOv"></div><div class="rail" id="rail"><span style="font-size:46px">🚂</span></div><div id="wtPool" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px"></div>';
+        banner('ركّب كلمة: <span class="big">' + (wd.e || '') + '</span> <button id="xgRep" style="font-size:26px;border:0;background:transparent">🔊</button>');
+        var rp = $('xgRep');
+        if(rp) rp.onclick = function(){ try{ say(vkey('w', it, 0), wd.w, AR_SAY); }catch(e){} };
+        try{ say(vkey('w', it, 0), wd.w, AR_SAY); }catch(e){}
+        var poolEl = $('wtPool');
+        shuffle(letters.map(function(ch){ return ch; })).forEach(function(ch){
+          var b = el('button', 'wag', ch); b.style.fontSize = '28px';
+          b.onclick = function(){
+            if(!X.run || b.classList.contains('in')) return;
+            if(ch === cur.letters[idx]){
+              b.classList.add('in'); try{ sfxGood(); }catch(e){}
+              var c = el('span', 'wag in', ch); c.style.cssText = 'width:52px;height:52px;font-size:24px;flex:none';
+              var rail = $('rail'); if(rail) rail.appendChild(c);
+              b.style.visibility = 'hidden'; idx++;
+              if(idx === cur.letters.length){
+                later(function(){ try{ say(vkey('w', cur.it, 0), cur.wd.w, AR_SAY); praise(); }catch(e){} }, 250);
+                later(round, 1600);
+              }
+            } else {
+              err++; $('xgS').textContent = arNum(err);
+              wob(b); try{ sfxBad(); tryAgain(); }catch(e){}
+            }
+          };
+          poolEl.appendChild(b);
+        });
+      }
+      round();
+    });
+  }
+
+  /* ---------- register ---------- */
+  G.push({t: 'ذاكرة الحروف', d: 'اقلب كرتين: كابيتال وسمول لنفس الحرف', icon: '🃏', cls: 't-colors', run: memABC});
+  G.push({t: 'صيد الحروف', d: 'حروف بتلفّ في الشاشة… دوس على اللي تسمعه', icon: '🎯', cls: 't-game', run: huntGame});
+  G.push({t: 'ركّب الكلمة', d: 'ركّب عربيات الحروف بالترتيب', icon: '🚃', cls: 't-words', run: wordTrain});
+
+  /* ---------- the home tile must say how many games the hub really has ---------- */
+  function syncCount(){
+    var t = $('tGame'); if(!t) return;
+    var n = G.length;
+    var want = arNum(n) + ((n >= 3 && n <= 10) ? ' ألعاب' : ' لعبة');
+    if(t.textContent.trim() !== want) t.textContent = want;
+  }
+  var prev = window.renderHome;
+  window.renderHome = function(){
+    try{ if(prev) prev.apply(this, arguments); }catch(e){}
+    syncCount();
+  };
+  syncCount();
+  setTimeout(syncCount, 900);
+  setTimeout(syncCount, 3000);
+  try{
+    var h = $('s-home');
+    if(h && window.MutationObserver){
+      new MutationObserver(syncCount).observe(h, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
+    }
+  }catch(e){}
+  try{ if(window.renderGames) window.renderGames(); }catch(e){}
+})();
+
 window.KGGAMES = {startWordGame: startWordGame, housesGame: housesGame, seasonsHome: seasonsHome, X: X, makeDrag: makeDrag, hGlyph: hGlyph, sayH: sayH, wsKey: wsKey, get WSTART(){ return WSTART; }, wob: wob, later: later, tryAgain: tryAgain};
 window.renderGames = function(){
   var body = $('gamesBody'); if(!body) return;
@@ -8096,15 +8321,5 @@ afterLoad(function(){
   }
 })();
 </script>
-<script>
-/* interim tile: 10 games */
-(function(){
-  function set10(){ var t=document.getElementById("tGame"); if(!t) return; var w="١٠ ألعاب"; if(t.textContent.trim()!==w) t.textContent=w; }
-  set10(); setTimeout(set10,800); setTimeout(set10,2500);
-  var prev=window.renderHome;
-  window.renderHome=function(){ try{ if(prev) prev.apply(this,arguments); }catch(e){} set10(); };
-  try{ var h=document.getElementById("s-home"); if(h&&window.MutationObserver) new MutationObserver(set10).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]}); }catch(e){}
-})();
-</script>
-</body>
+/body>
 </html>
