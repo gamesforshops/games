@@ -2456,6 +2456,7 @@ function say(k, text, lang){
     // pack not loaded yet: hold the queue, fetch it, then play the clip;
     // fall back to device TTS only if the pack cannot be fetched
     speakingNow = true;
+    var _tokL = tok;
     setTimeout(function(){ if(_tokL !== sayTok || !speakingNow) return; var _nowL = Date.now(); if(_nowL - (window.__audLoadToastAt || 0) > 15000){ window.__audLoadToastAt = _nowL; try{ toast('الصوت بيتحمّل ⏳'); }catch(x){} } }, 2500);
     ensureClip(k, function(src){
       if(tok !== sayTok) return; // a newer say() took over
@@ -6065,7 +6066,7 @@ function matchGame(){
             if(!tgt) return;
             if(tgt.dataset.id === it.id){
               tgt.classList.add('ok'); tgt.insertAdjacentHTML('beforeend', '<b style="font-size:30px;color:var(--green)">' + it.glyph + '</b>'); node.classList.add('used'); sfxGood(); say(wordKey(it, 0), it.words[0].w, 'ar-EG'); placed++;
-              if(placed === ws.w.length) later(function(){ if(r >= R) xgEnd(starsFor(err, R * 3), 'وصّلت ' + arNum(R * 3) + ' حرف بصورهم! بطل!', matchGame); else round(); }, 1600);
+              if(placed === 3) later(function(){ if(r >= R) xgEnd(starsFor(err, R * 3), 'وصّلت ' + arNum(R * 3) + ' حرف بصورهم! بطل!', matchGame); else round(); }, 1600);
             } else { err++; wob(tgt); sfxBad(); tryAgain(); }
           });
         $('cL').appendChild(b);
@@ -6142,7 +6143,7 @@ function startWordGame(){
           if(!tgt) return;
           if(tgt.dataset.h === w[0]){
             tgt.classList.add('ok'); node.classList.add('used'); sfxGood(); say(wsKey(ws.id, w[0]), w[1], 'ar-EG'); placed++;
-            if(placed === 3) later(function(){ if(r >= rounds.length) xgEnd(starsFor(err, rounds.length * 3), 'ركّبت ' + arNum(WR * 3) + ' كلمة بحروفها! بطل!', startWordGame); else round(); }, 1700);
+            if(placed === ws.w.length) later(function(){ if(r >= rounds.length) xgEnd(starsFor(err, rounds.length * 3), 'ركّبت ' + arNum(WR * 3) + ' كلمة بحروفها! بطل!', startWordGame); else round(); }, 1700);
           } else { err++; wob(tgt); sfxBad(); tryAgain(); }
         });
         $('cL').appendChild(b);
@@ -6349,7 +6350,7 @@ function renderSurahList(){
 }
 var qView = 'hub';
 window.setQView = function(v){ qView = v; };
-window.scQuran = sc;
+window.scQuran = function(id){ try{ stopAllAudio(); }catch(e){} return sc(id); };
 var curAudio = null, curN = 0;
 function stopAudio(){ curN = 0; if(curAudio){ try{ curAudio.pause(); }catch(e){} } curAudio = null; var b = $('qPlay'); if(b) b.textContent = '🔊 استمع للسورة'; }
 window.stopQuranAudio = stopAudio;
@@ -6506,6 +6507,7 @@ window.show = function(id, push){
 };
 var pb = window.back;
 window.back = function(){
+  try{ stopAllAudio(); }catch(e){}   /* leaving a Quran/Islam view: no sound may follow the child */
   var cur = stack[stack.length - 1];
   if(cur === 'surah'){ stack.pop(); show('quran', false); qView = 'list'; renderSurahList(); if(stack[stack.length - 1] !== 'quran') stack.push('quran'); return; }
   if(cur === 'hadith'){ stack.pop(); show('quran', false); if(stack[stack.length - 1] !== 'quran') stack.push('quran'); return; }
