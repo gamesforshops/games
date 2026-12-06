@@ -4268,7 +4268,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 59;
+var APP_VERSION = 60;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -6597,7 +6597,14 @@ function card(ic, t, x, s, playK, playTxt, art){
   c.appendChild(el('div','itt',t));
   c.appendChild(el('div','itx',x));
   if(s) c.appendChild(el('div','isx',s));
-  if(playK){ var b = el('button','btn ghost sm','🔊 اسمع'); b.onclick = function(){ say(playK, playTxt || x, 'ar-EG'); }; c.appendChild(b); }
+  if(playK){
+    var playCard = function(){ try{ say(playK, playTxt || x, 'ar-EG'); }catch(e){} };
+    var b = el('button','btn ghost sm','🔊 اسمع');
+    b.onclick = function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); playCard(); };
+    c.appendChild(b);
+    c.style.cursor = 'pointer';
+    c.onclick = function(ev){ if(ev && ev.target && ev.target.closest && ev.target.closest('button')) return; playCard(); };
+  }
   return c;
 }
 
