@@ -123,7 +123,7 @@ footer{max-width:560px;margin:0 auto;padding:0 16px 30px;font-size:12.5px;color:
 (function(){
 "use strict";
 var CUR={SAR:{n:"الريال",code:"SAR",flag:"السعودية",chips:[500,1000,2000,3000]},AED:{n:"الدرهم",code:"AED",flag:"الإمارات",chips:[300,500,1000,2000,3000,5000,10000]},KWD:{n:"الدينار",code:"KWD",flag:"الكويت",chips:[50,100,200,300]}};
-var NAMES={wise:{name:"Wise",url:"https://wise.com/ae/currency-converter/aed-to-egp-rate",pay:"تحويل بنكي لحساب في مصر"},remitly:{name:"Remitly",url:"https://www.remitly.com/ae/en/egypt",pay:"حسب خيار الاستلام اللي تختاره في التطبيق"}};
+var NAMES={wise:{name:"Wise",url:"https://wise.com/ae/currency-converter/aed-to-egp-rate",pay:"الدفع بتحويل بنكي، والاستلام في حساب بنكي في مصر. الرسوم بتتغير حسب طريقة الدفع"},remitly:{name:"Remitly",url:"https://www.remitly.com/ae/en/egypt",pay:"حسب خيار الاستلام اللي تختاره في التطبيق"}};
 var CHECK={
  AED:[{name:"الأنصاري للصرافة (Al Ansari Exchange)",url:"https://alansariexchange.com/send-money-to-egypt-from-the-uae/",why:"عندهم تحويل لمصر، بس حاسبة الأسعار عندهم مش بتتسحب منها أرقام بشكل آلي. شيّك على الرقم في تطبيقهم قبل ما تقارن."}],
  SAR:[{name:"تحويل الراجحي (Tahweel Al Rajhi)",url:"https://www.alrajhibank.com.sa/en/Personal/Offers/CardsOffers/Tahweel/Egypt",why:"صفحتهم الرسمية بتقول: مفيش رسوم تحويل لمصر (حساب، كاش، محافظ). سعر الصرف مش منشور، بيظهر جوه التطبيق قبل ما تأكد. قارنه بسعر السوق اللي فوق."}],
@@ -159,7 +159,7 @@ function quote(p,T,isNew){
   }
   var minutes=null;for(var k=0;k<p.grid.length;k++){if(p.grid[k].minutes){minutes=p.grid[k].minutes;break}}
   return {id:p.id,get:get,fee:fee,rate:rate,exact:q.exact,promoUsed:promoUsed,promoNote:promoNote,minutes:minutes,
-          at:(p.grid[0]&&p.grid[0].at)||data.updated,carried:p.carried_from||null,hasPromo:!!r.promo,stdGet:stdGet};
+          at:p.carried_from||(p.grid[0]&&p.grid[0].at)||data.updated,carried:p.carried_from||null,hasPromo:!!r.promo,stdGet:stdGet};
 }
 
 function parseAmt(){var v=$("amt").value.replace(/[^\d.٠-٩]/g,function(c){return c});
@@ -172,7 +172,7 @@ function render(){
   var ch=$("chips");ch.innerHTML="";
   c.chips.forEach(function(v){var b=document.createElement("button");b.type="button";b.textContent=fmt(v);if(v===amount)b.className="on";
     b.onclick=function(){amount=v;$("amt").value=String(v);render()};ch.appendChild(b)});
-  var res=$("results"),chk=$("check");res.innerHTML="";chk.innerHTML="";
+  var res=$("results"),chk=$("check"),extra=[];res.innerHTML="";chk.innerHTML="";
   var mid=cd&&cd.mid,age=data?(Date.now()-new Date(data.updated).getTime())/3600000:0;
   $("mid").innerHTML=mid?("سعر السوق (مرجع): <b>١ "+c.n+" = "+fmt(mid.rate,cur==="KWD"?2:2)+" جنيه</b>، "+clock(mid.at)+". بتحسبه Wise، ومفيش شركة بتبيع بيه بالظبط."):"سعر السوق مش متاح دلوقتي.";
   var st=$("stale");
@@ -189,7 +189,10 @@ function render(){
     var lo=Math.max.apply(null,provs.map(function(p){return Math.min.apply(null,p.grid.map(function(r){return r.amount}))}));
     var hi=Math.min.apply(null,provs.map(function(p){return Math.max.apply(null,p.grid.map(function(r){return r.amount}))}));
     if(!(T>=lo&&T<=hi)){err.textContent="اكتب مبلغ من "+fmt(lo)+" لـ "+fmt(hi)+" "+c.n+". برّه الرقم ده مش عندنا أسعار فعلية.";err.className="err";return}
-    var qs=provs.map(function(p){return quote(p,T,$("newcust").checked)}).filter(Boolean).sort(function(a,b){return b.get-a.get});
+    var all=provs.map(function(p){return quote(p,T,$("newcust").checked)}).filter(Boolean);
+    var qs=all.filter(function(q){return (Date.now()-new Date(q.at).getTime())/3600000<=6}).sort(function(a,b){return b.get-a.get});
+    all.filter(function(q){return qs.indexOf(q)<0}).forEach(function(q){var m=NAMES[q.id]||{name:q.id,url:"#"};
+      extra.push({id:q.id,name:m.name,url:m.url,why:"آخر سعر وصلنا لـ"+m.name+" كان "+clock(q.at)+" وده قديم. شيّك على الرقم في موقعهم قبل ما تقارن."})});
     if(qs.length){
       var best=qs[0],worst=qs[qs.length-1];
       var s=document.createElement("div");s.className="sum";
@@ -202,7 +205,7 @@ function render(){
     b.innerHTML="<b>مفيش مقارنة لحظية للـ"+c.n+" دلوقتي.</b> مصادر الأسعار اللي اتأكدنا منها مش بتغطي "+c.flag+". بسعر السوق، "+fmt(T)+" "+c.n+" = <b>"+fmt(T*mid.rate)+" جنيه</b> (مرجع بس: اللي هيوصلك فعليًا أقل بعد الرسوم وهامش الشركة).";
     res.appendChild(b);
   }
-  var list=CHECK[cur]||[];
+  var list=extra.concat(CHECK[cur]||[]);
   if(list.length){var h=document.createElement("h2");h.textContent="محتاجة مراجعة منك";chk.appendChild(h);
     list.forEach(function(x){var d=document.createElement("div");d.className="card";
       d.innerHTML='<div class="rh"><div class="nm"></div><span class="pill chk">محتاجة مراجعة</span></div><p class="note"></p><a class="go alt" target="_blank" rel="noopener"></a>';
