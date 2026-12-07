@@ -70,7 +70,7 @@ def remitly_aed(amounts):
     rows = []
     t0 = time.time()
     for total in amounts:
-        if time.time() - t0 > 14 * 60: break
+        if time.time() - t0 > 17 * 60: break
         s = round(total - REMITLY_FEE_GUESS, 2)
         try:
             e = est(s)
@@ -120,9 +120,13 @@ def main():
         try: out["corridors"][c]["mid"] = mid(c)
         except Exception as e: out["errors"].append(f"mid {c}: {e}")
     old_provs = {p.get("id"): p for p in old.get("corridors", {}).get("AED", {}).get("providers", []) if isinstance(p, dict)}
-    for name, fn in (("wise", wise_aed), ("remitly", remitly_aed)):
+    # refresh the stalest Remitly amounts first, so a run that hits the time cap still updates what the page shows oldest
+    def age_key(a):
+        return next((r.get("at") or "" for r in old_provs.get("remitly", {}).get("grid", []) if r.get("amount") == a), "")
+    remitly_order = sorted(GRID["AED"], key=age_key)
+    for name, fn, amts in (("wise", wise_aed, GRID["AED"]), ("remitly", remitly_aed, remitly_order)):
         try:
-            rows = fn(GRID["AED"])
+            rows = fn(amts)
             prov = {"id": name, "grid": rows}
             # an amount that failed this run must not vanish: keep the previous figure and flag it as carried
             for a in GRID["AED"]:
