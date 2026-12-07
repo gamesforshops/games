@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-07T06:21:15Z",
+ "updated": "2026-12-07T06:27:29Z",
  "corridors": {
   "AED": {
    "mid": {
-    "rate": 14.6803,
-    "at": "2026-12-07T06:21:02Z",
+    "rate": 14.6855,
+    "at": "2026-12-07T06:27:02Z",
     "source": "wise.com/rates/live"
    },
    "providers": [
@@ -14,58 +14,58 @@
       {
        "amount": 300,
        "fee": 35.74,
-       "rate": 14.6803,
-       "receive": 3879.42,
+       "rate": 14.6855,
+       "receive": 3880.79,
        "minutes": 190,
-       "at": "2026-12-07T06:21:15Z"
+       "at": "2026-12-07T06:27:29Z"
       },
       {
        "amount": 500,
        "fee": 37.61,
-       "rate": 14.6803,
-       "receive": 6788.02,
+       "rate": 14.6855,
+       "receive": 6790.43,
        "minutes": 190,
-       "at": "2026-12-07T06:21:16Z"
+       "at": "2026-12-07T06:27:30Z"
       },
       {
        "amount": 1000,
        "fee": 42.26,
-       "rate": 14.6803,
-       "receive": 14059.91,
+       "rate": 14.6855,
+       "receive": 14064.89,
        "minutes": 190,
-       "at": "2026-12-07T06:21:17Z"
+       "at": "2026-12-07T06:27:31Z"
       },
       {
        "amount": 2000,
        "fee": 51.56,
-       "rate": 14.6803,
-       "receive": 28603.68,
+       "rate": 14.6855,
+       "receive": 28613.82,
        "minutes": 190,
-       "at": "2026-12-07T06:21:17Z"
+       "at": "2026-12-07T06:27:31Z"
       },
       {
        "amount": 3000,
        "fee": 60.88,
-       "rate": 14.6803,
-       "receive": 43147.16,
+       "rate": 14.6855,
+       "receive": 43162.45,
        "minutes": 190,
-       "at": "2026-12-07T06:21:18Z"
+       "at": "2026-12-07T06:27:32Z"
       },
       {
        "amount": 5000,
        "fee": 79.51,
-       "rate": 14.6803,
-       "receive": 72234.27,
+       "rate": 14.6855,
+       "receive": 72259.86,
        "minutes": 190,
-       "at": "2026-12-07T06:21:19Z"
+       "at": "2026-12-07T06:27:33Z"
       },
       {
        "amount": 10000,
        "fee": 126.08,
-       "rate": 14.6803,
-       "receive": 144952.11,
+       "rate": 14.6855,
+       "receive": 145003.45,
        "minutes": 190,
-       "at": "2026-12-07T06:21:19Z"
+       "at": "2026-12-07T06:27:34Z"
       }
      ]
     },
@@ -76,13 +76,14 @@
        "amount": 300,
        "send": 294.0,
        "fee": 6.0,
-       "rate": 14.62,
-       "receive": 4298.28,
+       "rate": 14.6,
+       "receive": 4292.4,
        "disc_fee": 6.0,
+       "at": "2026-12-07T06:27:34Z",
        "promo": {
-        "rate": 14.77,
+        "rate": 14.75,
         "cap": 4000.0,
-        "receive": 4342.38,
+        "receive": 4336.5,
         "fee": 0.0
        }
       },
@@ -93,6 +94,7 @@
        "rate": 14.62,
        "receive": 7222.28,
        "disc_fee": 6.0,
+       "at": "2026-12-07T06:29:18Z",
        "promo": {
         "rate": 14.77,
         "cap": 4000.0,
@@ -107,6 +109,7 @@
        "rate": 14.62,
        "receive": 14532.28,
        "disc_fee": 6.0,
+       "at": "2026-12-07T06:30:03Z",
        "promo": {
         "rate": 14.77,
         "cap": 4000.0,
@@ -118,13 +121,14 @@
        "amount": 2000,
        "send": 1994.0,
        "fee": 6.0,
-       "rate": 14.62,
-       "receive": 29152.28,
+       "rate": 14.59,
+       "receive": 29092.46,
        "disc_fee": 6.0,
+       "at": "2026-12-07T06:33:43Z",
        "promo": {
-        "rate": 14.77,
+        "rate": 14.74,
         "cap": 4000.0,
-        "receive": 29451.38,
+        "receive": 29391.56,
         "fee": 0.0
        }
       },
@@ -132,13 +136,14 @@
        "amount": 3000,
        "send": 2994.0,
        "fee": 6.0,
-       "rate": 14.62,
-       "receive": 43772.28,
+       "rate": 14.59,
+       "receive": 43682.46,
        "disc_fee": 6.0,
+       "at": "2026-12-07T06:34:28Z",
        "promo": {
-        "rate": 14.77,
+        "rate": 14.74,
         "cap": 4000.0,
-        "receive": 44221.38,
+        "receive": 44131.56,
         "fee": 0.0
        }
       },
@@ -149,6 +154,7 @@
        "rate": 14.62,
        "receive": 73012.28,
        "disc_fee": 6.0,
+       "at": "2026-12-07T06:37:10Z",
        "promo": {
         "rate": 14.77,
         "cap": 4000.0,
@@ -163,6 +169,7 @@
        "rate": 14.62,
        "receive": 146112.28,
        "disc_fee": 6.0,
+       "at": "2026-12-07T06:37:55Z",
        "promo": {
         "rate": 14.77,
         "cap": 4000.0,
@@ -170,29 +177,26 @@
         "fee": 0.0
        }
       }
-     ],
-     "carried_from": "2026-12-07T06:05:00Z"
+     ]
     }
    ]
   },
   "SAR": {
    "mid": {
-    "rate": 14.3651,
-    "at": "2026-12-07T06:21:02Z",
+    "rate": 14.3704,
+    "at": "2026-12-07T06:27:02Z",
     "source": "wise.com/rates/live"
    },
    "providers": []
   },
   "KWD": {
    "mid": {
-    "rate": 174.216,
-    "at": "2026-12-07T06:21:02Z",
+    "rate": 174.281,
+    "at": "2026-12-07T06:27:02Z",
     "source": "wise.com/rates/live"
    },
    "providers": []
   }
  },
- "errors": [
-  "remitly AED: HTTP 429 '[{\"error_key\":\"NOT_ALLOWED\",\"message\":\"We\\'re sorry, we encountered an error processing your request. Please try again in a couple of minutes.\",\"text_markdown\":n'"
- ]
+ "errors": []
 }
