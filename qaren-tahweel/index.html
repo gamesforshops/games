@@ -64,6 +64,8 @@ label.lbl{font-size:13px;color:var(--muted);font-weight:600}
 .det div span{display:block;font-size:12px;color:var(--muted)}
 .det div b{font-weight:700}
 .note{font-size:12.5px;color:var(--muted);margin:6px 0}
+.stamp{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.confirm{font-size:12.5px;color:var(--ink);background:#f2f7f5;border:1px solid #d9e8e2;border-radius:10px;padding:8px 10px;margin:10px 0 0}
 .go{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--brand);color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:12px;min-height:46px;margin-top:8px}
 .go.alt{background:#fff;color:var(--brand);border:2px solid var(--brand)}
 h2{font-size:16px;margin:18px 4px 8px}
@@ -79,7 +81,7 @@ footer{max-width:560px;margin:0 auto;padding:0 16px 30px;font-size:12.5px;color:
 <body>
 <header>
   <div class="top"><div class="logo" aria-hidden="true">ق</div><h1>قارن تحويلك</h1></div>
-  <p class="tag">اكتب المبلغ وشوف هيوصل لأهلك في مصر كام جنيه بالظبط، من كل شركة.</p>
+  <p class="tag">اكتب المبلغ وشوف هيوصل لأهلك في مصر كام جنيه، من الأسعار المتاحة عندنا دلوقتي. مش كل الشركات عندها سعر لحظي.</p>
 </header>
 <main>
   <div class="tabs" role="tablist" id="tabs">
@@ -225,7 +227,7 @@ function card(q,i,mid,T,c){
   var live=q.exact;
   var tm=dur(q.minutes);
   d.innerHTML='<div class="rh"><div class="rk">'+(st?"!":fmt(i+1))+'</div><div class="nm"></div><span class="pill '+(st?"old":(live&&ageH<=3?"live":"est"))+'">'+(st?"سعر قديم":(live&&ageH<=3?"سعر فعلي":(live?"من "+fmt(Math.round(ageH))+" ساعات":"تقديري")))+'</span></div>'+
-   '<div class="get">هيوصل مصر</div><div class="big">'+fmt(q.get)+' <small>جنيه</small></div>'+
+   '<div class="get">هيوصل مصر</div><div class="big">'+fmt(q.get)+' <small>جنيه</small></div>'+'<div class="stamp">سعر '+clock(q.at)+'</div>'+
    '<div class="det"><div><span>سعر التحويل</span><b>١ '+c.n+' = '+fmt(q.rate,2)+' جنيه</b></div>'+
    '<div><span>الرسوم</span><b>'+(q.fee<0.005?"من غير رسوم":fmt(q.fee,2)+" "+c.n)+'</b></div>'+
    '<div><span>المدة</span><b>'+(tm?"حوالي "+tm:"بتظهر في التطبيق")+'</b></div>'+
@@ -238,8 +240,8 @@ function card(q,i,mid,T,c){
   if(!q.exact)notes.push("الرسوم محسوبة بالتقريب لأن المبلغ مش من المبالغ الجاهزة. اضغط على مبلغ جاهز علشان الرقم يبقى فعلي.");
   if(st)notes.unshift("السعر ده قديم (من "+clock(q.at)+"، يعني من حوالي "+fmt(Math.round(ageH))+" ساعة) ومش محسوب في الترتيب. السعر الحالي ممكن يكون مختلف. شيّك عليه في موقع الشركة.");
   else if(ageH>3)notes.unshift("السعر ده من "+fmt(Math.round(ageH))+" ساعات. ممكن يكون اتغير، شيّك عليه في موقع الشركة قبل ما تحوّل.");
-  notes.push("تاريخ السعر: "+clock(q.at)+".");
   var n=document.createElement("p");n.className="note";n.textContent=notes.join(" ");d.appendChild(n);
+  var cf=document.createElement("p");cf.className="confirm";cf.textContent="اتأكد من المبلغ النهائي في موقع الشركة قبل ما تدفع.";d.appendChild(cf);
   var a=document.createElement("a");a.className="go";a.target="_blank";a.rel="noopener";a.href=meta.url;a.textContent="كمّل على موقع "+meta.name+" ←";d.appendChild(a);
   return d;
 }
