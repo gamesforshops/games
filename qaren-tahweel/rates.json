@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-07T06:15:01Z",
+ "updated": "2026-12-07T06:21:15Z",
  "corridors": {
   "AED": {
    "mid": {
     "rate": 14.6803,
-    "at": "2026-12-07T06:14:02Z",
+    "at": "2026-12-07T06:21:02Z",
     "source": "wise.com/rates/live"
    },
    "providers": [
@@ -17,7 +17,7 @@
        "rate": 14.6803,
        "receive": 3879.42,
        "minutes": 190,
-       "at": "2026-12-07T06:15:02Z"
+       "at": "2026-12-07T06:21:15Z"
       },
       {
        "amount": 500,
@@ -25,7 +25,7 @@
        "rate": 14.6803,
        "receive": 6788.02,
        "minutes": 190,
-       "at": "2026-12-07T06:15:02Z"
+       "at": "2026-12-07T06:21:16Z"
       },
       {
        "amount": 1000,
@@ -33,7 +33,7 @@
        "rate": 14.6803,
        "receive": 14059.91,
        "minutes": 190,
-       "at": "2026-12-07T06:15:03Z"
+       "at": "2026-12-07T06:21:17Z"
       },
       {
        "amount": 2000,
@@ -41,7 +41,7 @@
        "rate": 14.6803,
        "receive": 28603.68,
        "minutes": 190,
-       "at": "2026-12-07T06:15:04Z"
+       "at": "2026-12-07T06:21:17Z"
       },
       {
        "amount": 3000,
@@ -49,7 +49,7 @@
        "rate": 14.6803,
        "receive": 43147.16,
        "minutes": 190,
-       "at": "2026-12-07T06:15:05Z"
+       "at": "2026-12-07T06:21:18Z"
       },
       {
        "amount": 5000,
@@ -57,7 +57,7 @@
        "rate": 14.6803,
        "receive": 72234.27,
        "minutes": 190,
-       "at": "2026-12-07T06:15:05Z"
+       "at": "2026-12-07T06:21:19Z"
       },
       {
        "amount": 10000,
@@ -65,7 +65,7 @@
        "rate": 14.6803,
        "receive": 144952.11,
        "minutes": 190,
-       "at": "2026-12-07T06:15:06Z"
+       "at": "2026-12-07T06:21:19Z"
       }
      ]
     },
@@ -178,7 +178,7 @@
   "SAR": {
    "mid": {
     "rate": 14.3651,
-    "at": "2026-12-07T06:14:02Z",
+    "at": "2026-12-07T06:21:02Z",
     "source": "wise.com/rates/live"
    },
    "providers": []
@@ -186,13 +186,13 @@
   "KWD": {
    "mid": {
     "rate": 174.216,
-    "at": "2026-12-07T06:14:02Z",
+    "at": "2026-12-07T06:21:02Z",
     "source": "wise.com/rates/live"
    },
    "providers": []
   }
  },
  "errors": [
-  "remitly AED: HTTP Error 429: Too Many Requests"
+  "remitly AED: HTTP 429 '[{\"error_key\":\"NOT_ALLOWED\",\"message\":\"We\\'re sorry, we encountered an error processing your request. Please try again in a couple of minutes.\",\"text_markdown\":n'"
  ]
 }
