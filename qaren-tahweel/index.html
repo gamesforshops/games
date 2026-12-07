@@ -140,6 +140,7 @@ function fmt(n,d){return new Intl.NumberFormat("ar-EG",{minimumFractionDigits:d|
 function fmtEn(n,d){return new Intl.NumberFormat("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).format(n)}
 function ago(iso){var m=Math.round((Date.now()-new Date(iso).getTime())/60000);if(m<1)return "دلوقتي";if(m<60)return "من "+fmt(m)+" دقيقة";var h=Math.round(m/60);if(h<24)return "من "+fmt(h)+" ساعة";return "من "+fmt(Math.round(h/24))+" يوم"}
 function clock(iso){try{return new Date(iso).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit",day:"numeric",month:"long"})}catch(e){return iso}}
+function hrs(h){h=Math.round(h);if(h<=1)return "من ساعة";if(h==2)return "من ساعتين";return "من "+fmt(h)+" ساعات"}
 function dur(min){if(!min)return null;var h=Math.floor(min/60),m=min%60;if(!h)return fmt(m)+" دقيقة";return fmt(h)+" ساعة"+(m?" و"+fmt(m)+" دقيقة":"")}
 
 /* fee at amount T: exact on grid, linear between grid points. Never outside the grid. */
@@ -195,16 +196,18 @@ function render(){
     if(!(T>=lo&&T<=hi)){err.textContent="اكتب مبلغ من "+fmt(lo)+" لـ "+fmt(hi)+" "+c.n+". برّه الرقم ده مش عندنا أسعار فعلية.";err.className="err";return}
     var all=provs.map(function(p){return quote(p,T,$("newcust").checked)}).filter(Boolean);
     var HRS=function(q){return (Date.now()-new Date(q.at).getTime())/3600000};
-    var qs=all.filter(function(q){return HRS(q)<=6}).sort(function(a,b){return b.get-a.get});
+    var fresh=all.filter(function(q){return HRS(q)<=1}).sort(function(a,b){return b.get-a.get});
+    var aged=all.filter(function(q){return HRS(q)>1&&HRS(q)<=6}).sort(function(a,b){return b.get-a.get});
     var stale=all.filter(function(q){return HRS(q)>6}).sort(function(a,b){return b.get-a.get});
-    if(!qs.length&&stale.length){var sb=document.createElement("div");sb.className="banner bad";sb.textContent="مفيش سعر محدّث دلوقتي. الأرقام اللي تحت قديمة، شيّك على موقع الشركة.";res.appendChild(sb)}
-    if(qs.length){
-      var best=qs[0],worst=qs[qs.length-1];
+    if(!fresh.length&&aged.length){var ab=document.createElement("div");ab.className="banner warn";ab.textContent="مفيش سعر اتأكدنا منه في آخر ساعة. الأرقام اللي تحت أقدم من كده، وشيّك على موقع الشركة قبل ما تحوّل.";res.appendChild(ab)}
+    if(!fresh.length&&!aged.length&&stale.length){var sb=document.createElement("div");sb.className="banner bad";sb.textContent="مفيش سعر محدّث دلوقتي. الأرقام اللي تحت قديمة، شيّك على موقع الشركة.";res.appendChild(sb)}
+    if(fresh.length){
+      var best=fresh[0],worst=fresh[fresh.length-1];
       var s=document.createElement("div");s.className="sum";
-      s.innerHTML=qs.length>1?("الأعلى بيوصل <b>"+fmt(best.get-worst.get)+" جنيه زيادة</b> عن الأقل لنفس المبلغ."):"شركة واحدة بس عندها سعر لحظي للمبلغ ده دلوقتي.";
+      s.innerHTML=fresh.length>1?("الأعلى بيوصل <b>"+fmt(best.get-worst.get)+" جنيه زيادة</b> عن الأقل لنفس المبلغ."):"شركة واحدة بس عندها سعر اتأكدنا منه في آخر ساعة للمبلغ ده.";
       res.appendChild(s);
-      qs.forEach(function(q,i){res.appendChild(card(q,i,mid,T,c))});
     }
+    fresh.concat(aged).forEach(function(q,i){res.appendChild(card(q,i,mid,T,c))});
     if(stale.length){var sh=document.createElement("h2");sh.textContent="أسعار قديمة (مش داخلة في الترتيب)";res.appendChild(sh);
       stale.forEach(function(q){res.appendChild(card(q,-1,mid,T,c))})}
   } else if(mid){
@@ -226,7 +229,7 @@ function card(q,i,mid,T,c){
   var mm=mid?Math.max(0,T*mid.rate-q.get):null;
   var live=q.exact;
   var tm=dur(q.minutes);
-  d.innerHTML='<div class="rh"><div class="rk">'+(st?"!":fmt(i+1))+'</div><div class="nm"></div><span class="pill '+(st?"old":(live&&ageH<=3?"live":"est"))+'">'+(st?"سعر قديم":(live&&ageH<=3?"سعر فعلي":(live?"من "+fmt(Math.round(ageH))+" ساعات":"تقديري")))+'</span></div>'+
+  d.innerHTML='<div class="rh"><div class="rk">'+(st?"!":fmt(i+1))+'</div><div class="nm"></div><span class="pill '+(st?"old":(live&&ageH<=1?"live":"est"))+'">'+(st?"سعر قديم":(live&&ageH<=1?"آخر سعر اتأكدنا منه":(live?hrs(ageH):"تقديري")))+'</span></div>'+
    '<div class="get">هيوصل مصر</div><div class="big">'+fmt(q.get)+' <small>جنيه</small></div>'+'<div class="stamp">سعر '+clock(q.at)+'</div>'+
    '<div class="det"><div><span>سعر التحويل</span><b>١ '+c.n+' = '+fmt(q.rate,2)+' جنيه</b></div>'+
    '<div><span>الرسوم</span><b>'+(q.fee<0.005?"من غير رسوم":fmt(q.fee,2)+" "+c.n)+'</b></div>'+
@@ -239,7 +242,7 @@ function card(q,i,mid,T,c){
   else if(q.hasPromo&&!$("newcust").checked)notes.push("لو أول مرة تتعامل معاهم، فيه سعر أحسن: علّم على \"أنا عميل جديد\" فوق.");
   if(!q.exact)notes.push("الرسوم محسوبة بالتقريب لأن المبلغ مش من المبالغ الجاهزة. اضغط على مبلغ جاهز علشان الرقم يبقى فعلي.");
   if(st)notes.unshift("السعر ده قديم (من "+clock(q.at)+"، يعني من حوالي "+fmt(Math.round(ageH))+" ساعة) ومش محسوب في الترتيب. السعر الحالي ممكن يكون مختلف. شيّك عليه في موقع الشركة.");
-  else if(ageH>3)notes.unshift("السعر ده من "+fmt(Math.round(ageH))+" ساعات. ممكن يكون اتغير، شيّك عليه في موقع الشركة قبل ما تحوّل.");
+  else if(ageH>1)notes.unshift("السعر ده "+hrs(ageH)+". ممكن يكون اتغير، شيّك عليه في موقع الشركة قبل ما تحوّل.");
   var n=document.createElement("p");n.className="note";n.textContent=notes.join(" ");d.appendChild(n);
   var cf=document.createElement("p");cf.className="confirm";cf.textContent="اتأكد من المبلغ النهائي في موقع الشركة قبل ما تدفع.";d.appendChild(cf);
   var a=document.createElement("a");a.className="go";a.target="_blank";a.rel="noopener";a.href=meta.url;a.textContent="كمّل على موقع "+meta.name+" ←";d.appendChild(a);
