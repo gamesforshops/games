@@ -167,6 +167,25 @@ function quote(p,T,isNew){
           at:(r.carried_from||r.at)||p.carried_from||(p.grid[0]&&p.grid[0].at)||data.updated,carried:r.carried_from||p.carried_from||null,hasPromo:!!r.promo,stdGet:stdGet};
 }
 
+var LIVE={},livePending={},liveT=null;
+function isoMin(s){var m=/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/.exec(s||"");if(!m)return null;return (+(m[1]||0))*1440+(+(m[2]||0))*60+(+(m[3]||0))}
+function fetchLive(T){
+  if(cur!=="AED"||!(T>=300&&T<=10000))return;
+  var k=cur+":"+T;if(LIVE[k]||livePending[k])return;
+  livePending[k]=true;
+  fetch("https://api.wise.com/v4/comparisons?sourceCurrency=AED&targetCurrency=EGP&sendAmount="+encodeURIComponent(T)+"&sourceCountry=AE&targetCountry=EG",{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(j){
+      var p=(j.providers||[]).filter(function(x){return x.alias==="wise"})[0];
+      var q=p&&p.quotes&&p.quotes[0];if(!q)throw 0;
+      var est=(q.deliveryEstimation||{}).duration||{};
+      LIVE[k]={amount:T,fee:q.fee,rate:q.rate,receive:q.receivedAmount,minutes:isoMin(est.max),
+               at:q.dateCollected||new Date().toISOString().replace(/\.\d+Z$/,"Z")};
+      delete livePending[k];
+      if(cur==="AED"&&amount===T)render();
+    })
+    .catch(function(){delete livePending[k]});
+}
 function parseAmt(){var v=$("amt").value.replace(/[^\d.٠-٩]/g,function(c){return c});
   v=v.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[^\d.]/g,"");
   var n=parseFloat(v);return isNaN(n)?0:n}
@@ -190,6 +209,8 @@ function render(){
   var hasPromoProv=provs.some(function(p){return p.grid.some(function(r){return r.promo})});
   $("newc").classList.toggle("hide",!hasPromoProv);
   var err=$("amt-err"),T=amount;err.className="err hide";
+  var lk=LIVE[cur+":"+T];
+  if(lk){provs=provs.map(function(p){return p.id==="wise"?{id:"wise",grid:[lk]}:p})}
   if(provs.length){
     var lo=Math.max.apply(null,provs.map(function(p){return Math.min.apply(null,p.grid.map(function(r){return r.amount}))}));
     var hi=Math.min.apply(null,provs.map(function(p){return Math.max.apply(null,p.grid.map(function(r){return r.amount}))}));
@@ -208,6 +229,7 @@ function render(){
       res.appendChild(s);
     }
     fresh.concat(aged).forEach(function(q,i){res.appendChild(card(q,i,mid,T,c))});
+    clearTimeout(liveT);liveT=setTimeout(function(){fetchLive(amount)},450);
     if(stale.length){var sh=document.createElement("h2");sh.textContent="أسعار قديمة (مش داخلة في الترتيب)";res.appendChild(sh);
       stale.forEach(function(q){res.appendChild(card(q,-1,mid,T,c))})}
   } else if(mid){
