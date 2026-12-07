@@ -21,4 +21,4 @@ jobs:
           git config user.name "rates-bot"
           git config user.email "rates-bot@users.noreply.github.com"
           git add qaren-tahweel/rates.json
-          git diff --cached --quiet || (git commit -m "rates: refresh" && git push)
+          git diff --cached --quiet || (git commit -m "rates: refresh" && git pull --rebase --autostash && git push)
