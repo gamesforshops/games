@@ -54,6 +54,8 @@ label.lbl{font-size:13px;color:var(--muted);font-weight:600}
 .pill{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .pill.live{background:#dcf5e8;color:#0a5c3a}
 .pill.est{background:#fff0d6;color:#8a5200}
+.pill.old{background:#fde4e1;color:#8a1a10}
+.card.stale{opacity:.78;border:1px dashed #d9a29c;background:#fffafa}
 .pill.chk{background:#eceff1;color:#44525a}
 .get{margin:10px 0 2px;font-size:13px;color:var(--muted)}
 .big{font-size:30px;font-weight:800;color:var(--ink);line-height:1.15}
@@ -81,9 +83,9 @@ footer{max-width:560px;margin:0 auto;padding:0 16px 30px;font-size:12.5px;color:
 </header>
 <main>
   <div class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-c="SAR" aria-selected="false">🇸🇦 السعودية</button>
-    <button role="tab" data-c="AED" aria-selected="true">🇦🇪 الإمارات</button>
-    <button role="tab" data-c="KWD" aria-selected="false">🇰🇼 الكويت</button>
+    <button role="tab" data-c="SAR" aria-selected="false">السعودية</button>
+    <button role="tab" data-c="AED" aria-selected="true">الإمارات</button>
+    <button role="tab" data-c="KWD" aria-selected="false">الكويت</button>
   </div>
 
   <section class="card">
@@ -190,9 +192,10 @@ function render(){
     var hi=Math.min.apply(null,provs.map(function(p){return Math.max.apply(null,p.grid.map(function(r){return r.amount}))}));
     if(!(T>=lo&&T<=hi)){err.textContent="اكتب مبلغ من "+fmt(lo)+" لـ "+fmt(hi)+" "+c.n+". برّه الرقم ده مش عندنا أسعار فعلية.";err.className="err";return}
     var all=provs.map(function(p){return quote(p,T,$("newcust").checked)}).filter(Boolean);
-    var qs=all.filter(function(q){return (Date.now()-new Date(q.at).getTime())/3600000<=6}).sort(function(a,b){return b.get-a.get});
-    all.filter(function(q){return qs.indexOf(q)<0}).forEach(function(q){var m=NAMES[q.id]||{name:q.id,url:"#"};
-      extra.push({id:q.id,name:m.name,url:m.url,why:"آخر سعر وصلنا لـ"+m.name+" كان "+clock(q.at)+" وده قديم. شيّك على الرقم في موقعهم قبل ما تقارن."})});
+    var HRS=function(q){return (Date.now()-new Date(q.at).getTime())/3600000};
+    var qs=all.filter(function(q){return HRS(q)<=6}).sort(function(a,b){return b.get-a.get});
+    var stale=all.filter(function(q){return HRS(q)>6}).sort(function(a,b){return b.get-a.get});
+    if(!qs.length&&stale.length){var sb=document.createElement("div");sb.className="banner bad";sb.textContent="مفيش سعر محدّث دلوقتي. الأرقام اللي تحت قديمة، شيّك على موقع الشركة.";res.appendChild(sb)}
     if(qs.length){
       var best=qs[0],worst=qs[qs.length-1];
       var s=document.createElement("div");s.className="sum";
@@ -200,6 +203,8 @@ function render(){
       res.appendChild(s);
       qs.forEach(function(q,i){res.appendChild(card(q,i,mid,T,c))});
     }
+    if(stale.length){var sh=document.createElement("h2");sh.textContent="أسعار قديمة (مش داخلة في الترتيب)";res.appendChild(sh);
+      stale.forEach(function(q){res.appendChild(card(q,-1,mid,T,c))})}
   } else if(mid){
     var b=document.createElement("div");b.className="banner info";
     b.innerHTML="<b>مفيش مقارنة لحظية للـ"+c.n+" دلوقتي.</b> مصادر الأسعار اللي اتأكدنا منها مش بتغطي "+c.flag+". بسعر السوق، "+fmt(T)+" "+c.n+" = <b>"+fmt(T*mid.rate)+" جنيه</b> (مرجع بس: اللي هيوصلك فعليًا أقل بعد الرسوم وهامش الشركة).";
@@ -215,11 +220,11 @@ function render(){
 
 function card(q,i,mid,T,c){
   var meta=NAMES[q.id]||{name:q.id,url:"#"};
-  var d=document.createElement("div");d.className="card row"+(i===0?" best":"");
+  var d=document.createElement("div");var st=i<0,ageH=(Date.now()-new Date(q.at).getTime())/3600000;d.className="card row"+(i===0?" best":"")+(st?" stale":"");
   var mm=mid?Math.max(0,T*mid.rate-q.get):null;
-  var live=q.exact&&!q.carried;
+  var live=q.exact;
   var tm=dur(q.minutes);
-  d.innerHTML='<div class="rh"><div class="rk">'+fmt(i+1)+'</div><div class="nm"></div><span class="pill '+(live?"live":"est")+'">'+(live?"سعر فعلي":"تقديري")+'</span></div>'+
+  d.innerHTML='<div class="rh"><div class="rk">'+(st?"!":fmt(i+1))+'</div><div class="nm"></div><span class="pill '+(st?"old":(live&&ageH<=3?"live":"est"))+'">'+(st?"سعر قديم":(live&&ageH<=3?"سعر فعلي":(live?"من "+fmt(Math.round(ageH))+" ساعات":"تقديري")))+'</span></div>'+
    '<div class="get">هيوصل مصر</div><div class="big">'+fmt(q.get)+' <small>جنيه</small></div>'+
    '<div class="det"><div><span>سعر التحويل</span><b>١ '+c.n+' = '+fmt(q.rate,2)+' جنيه</b></div>'+
    '<div><span>الرسوم</span><b>'+(q.fee<0.005?"من غير رسوم":fmt(q.fee,2)+" "+c.n)+'</b></div>'+
@@ -231,7 +236,8 @@ function card(q,i,mid,T,c){
   if(q.promoNote)notes.push(q.promoNote);
   else if(q.hasPromo&&!$("newcust").checked)notes.push("لو أول مرة تتعامل معاهم، فيه سعر أحسن: علّم على \"أنا عميل جديد\" فوق.");
   if(!q.exact)notes.push("الرسوم محسوبة بالتقريب لأن المبلغ مش من المبالغ الجاهزة. اضغط على مبلغ جاهز علشان الرقم يبقى فعلي.");
-  if(q.carried)notes.push("الرقم ده مش اتحدّث في آخر مرة. تاريخه: "+clock(q.carried)+".");
+  if(st)notes.unshift("السعر ده قديم (من "+clock(q.at)+"، يعني من حوالي "+fmt(Math.round(ageH))+" ساعة) ومش محسوب في الترتيب. السعر الحالي ممكن يكون مختلف. شيّك عليه في موقع الشركة.");
+  else if(ageH>3)notes.unshift("السعر ده من "+fmt(Math.round(ageH))+" ساعات. ممكن يكون اتغير، شيّك عليه في موقع الشركة قبل ما تحوّل.");
   notes.push("تاريخ السعر: "+clock(q.at)+".");
   var n=document.createElement("p");n.className="note";n.textContent=notes.join(" ");d.appendChild(n);
   var a=document.createElement("a");a.className="go";a.target="_blank";a.rel="noopener";a.href=meta.url;a.textContent="كمّل على موقع "+meta.name+" ←";d.appendChild(a);
