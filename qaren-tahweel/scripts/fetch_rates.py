@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch live remittance quotes (UAE->Egypt) and mid-market reference rates, write rates.json.
 Only values returned by the providers' own public endpoints are written. Failures leave a provider out."""
-import json, sys, time, datetime, urllib.request, urllib.parse
+import json, sys, time, datetime, urllib.request, urllib.error, urllib.parse
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 GRID = {"AED": [300, 500, 1000, 2000, 3000, 5000, 10000]}
@@ -13,9 +13,16 @@ def get(url, tries=5):
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=25) as r:
                 return json.load(r)
+        except urllib.error.HTTPError as e:
+            body = ""
+            try: body = e.read()[:160].decode("utf-8", "replace")
+            except Exception: pass
+            last = RuntimeError(f"HTTP {e.code} {body!r}")
+            if e.code == 429 and i >= 1: break  # blocked or throttled for this IP: stop early, report it
+            time.sleep(8 * (i + 1) if e.code == 429 else 2 + i * 2)
         except Exception as e:
             last = e
-            time.sleep(6 * (i + 1) if '429' in str(e) else 2 + i * 2)
+            time.sleep(2 + i * 2)
     raise last
 
 def dur_minutes(iso):
@@ -60,7 +67,7 @@ def remitly_aed(amounts):
         promo = er.get("promotional_exchange_rate")
         cap = er.get("capped_promotional_exchange_rate_amount")
         row = {"amount": total, "send": s, "fee": fee, "rate": base, "receive": round(s * base, 2),
-               "disc_fee": float(e.get("discount", {}).get("fee_discount_amount", 0) or 0)}
+               "disc_fee": float(e.get("discount", {}).get("fee_discount_amount", 0) or 0), "at": now_iso()}
         if promo and cap:
             promo = float(promo); cap = float(cap)
             sp = min(s, cap)
@@ -97,7 +104,7 @@ def main():
         have = {p["id"] for p in out["corridors"]["AED"]["providers"]}
         for p in old.get("corridors", {}).get("AED", {}).get("providers", []):
             if p["id"] not in have:
-                p["carried_from"] = old.get("updated")
+                p.setdefault("carried_from", (p["grid"][0].get("at") if p.get("grid") else None) or old.get("updated"))
                 out["corridors"]["AED"]["providers"].append(p)
     except Exception:
         pass
