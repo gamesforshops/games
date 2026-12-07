@@ -6,11 +6,13 @@ import json, sys, time, datetime, urllib.request, urllib.error, urllib.parse
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 GRID = {"AED": [300, 500, 1000, 2000, 3000, 5000, 10000]}
 
-def get(url, tries=5):
+def get(url, tries=5, headers=None):
     last = None
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+            h = {"User-Agent": UA, "Accept": "application/json"}
+            h.update(headers or {})
+            req = urllib.request.Request(url, headers=h)
             with urllib.request.urlopen(req, timeout=25) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
@@ -49,35 +51,48 @@ def wise_aed(amounts):
         time.sleep(0.5)
     return rows
 
+RH = {"Origin": "https://www.remitly.com", "Referer": "https://www.remitly.com/ae/en/egypt", "Accept-Language": "en-US,en;q=0.9", "Sec-Fetch-Site": "same-site", "Sec-Fetch-Mode": "cors"}
+
+REMITLY_FEE_GUESS = 6.0  # only used to pick the send amount; the fee returned by Remitly is what gets stored
+
 def remitly_aed(amounts):
+    # Remitly throttles bursts (HTTP 429 NOT_ALLOWED), so go slowly: one call per amount, long waits on 429.
     def est(send):
         u = ("https://api.remitly.io/v3/calculator/estimate?conduit=ARE:AED-EGY:EGP&anchor=SEND"
              f"&amount={send}&purpose=OTHER&customer_segment=UNREGISTERED&strict_promo=false")
-        return get(u)["estimate"]
+        for i in range(5):
+            try:
+                return get(u, tries=1, headers=RH)["estimate"]
+            except RuntimeError as e:
+                if "429" not in str(e): raise
+                time.sleep(50)
+        raise RuntimeError("remitly: throttled (429)")
     rows = []
+    t0 = time.time()
     for total in amounts:
-        e0 = est(total)
-        fee0 = float(e0["fee"]["total_fee_amount"])
-        s = round(total - fee0, 2)
-        time.sleep(2)
-        e = est(s)
+        if time.time() - t0 > 14 * 60: break
+        s = round(total - REMITLY_FEE_GUESS, 2)
+        try:
+            e = est(s)
+        except Exception:
+            continue
         fee = float(e["fee"]["total_fee_amount"])
+        if abs(fee - REMITLY_FEE_GUESS) > 0.005:
+            continue  # fee differs from the assumption used to pick the amount: skip rather than guess
         er = e["exchange_rate"]
         base = float(er["base_rate"])
-        promo = er.get("promotional_exchange_rate")
-        cap = er.get("capped_promotional_exchange_rate_amount")
+        disc = float(e.get("discount", {}).get("fee_discount_amount", 0) or 0)
         row = {"amount": total, "send": s, "fee": fee, "rate": base, "receive": round(s * base, 2),
-               "disc_fee": float(e.get("discount", {}).get("fee_discount_amount", 0) or 0), "at": now_iso()}
+               "disc_fee": disc, "at": now_iso()}
+        promo, cap = er.get("promotional_exchange_rate"), er.get("capped_promotional_exchange_rate_amount")
         if promo and cap:
             promo = float(promo); cap = float(cap)
             sp = min(s, cap)
-            row["promo"] = {"rate": promo, "cap": cap,
-                            "receive": round(sp * promo + (s - sp) * base, 2),
-                            "fee": round(fee - row["disc_fee"], 2)}
-        if abs(fee - fee0) > 0.005:
-            continue  # fee moved with the amount; skip this grid point instead of guessing
+            row["promo"] = {"rate": promo, "cap": cap, "receive": round(sp * promo + (s - sp) * base, 2),
+                            "fee": round(fee - disc, 2)}
         rows.append(row)
-        time.sleep(2)
+        time.sleep(45)
+    if not rows: raise RuntimeError("remitly: no quote could be fetched")
     return rows
 
 def mid(c):
