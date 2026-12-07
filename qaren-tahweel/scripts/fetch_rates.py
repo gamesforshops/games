@@ -60,7 +60,7 @@ def remitly_aed(amounts):
     def est(send):
         u = ("https://api.remitly.io/v3/calculator/estimate?conduit=ARE:AED-EGY:EGP&anchor=SEND"
              f"&amount={send}&purpose=OTHER&customer_segment=UNREGISTERED&strict_promo=false")
-        for i in range(5):
+        for i in range(3):
             try:
                 return get(u, tries=1, headers=RH)["estimate"]
             except RuntimeError as e:
@@ -77,8 +77,16 @@ def remitly_aed(amounts):
         except Exception:
             continue
         fee = float(e["fee"]["total_fee_amount"])
-        if abs(fee - REMITLY_FEE_GUESS) > 0.005:
-            continue  # fee differs from the assumption used to pick the amount: skip rather than guess
+        if abs(s + fee - total) > 0.01:
+            # the fee for the assumed send amount is different: recompute the amount he would actually send, once
+            s = round(total - fee, 2)
+            try:
+                e = est(s)
+            except Exception:
+                continue
+            fee = float(e["fee"]["total_fee_amount"])
+            if abs(s + fee - total) > 0.01:
+                continue  # still does not add up to the amount he types: skip rather than guess
         er = e["exchange_rate"]
         base = float(er["base_rate"])
         disc = float(e.get("discount", {}).get("fee_discount_amount", 0) or 0)
@@ -101,21 +109,34 @@ def mid(c):
             "source": "wise.com/rates/live"}
 
 def main():
+    path = sys.argv[1] if len(sys.argv) > 1 else "rates.json"
+    try:
+        old = json.load(open(path))
+    except Exception:
+        old = {}
     out = {"updated": now_iso(), "corridors": {}, "errors": []}
     for c in ("AED", "SAR", "KWD"):
         out["corridors"][c] = {"mid": None, "providers": []}
         try: out["corridors"][c]["mid"] = mid(c)
         except Exception as e: out["errors"].append(f"mid {c}: {e}")
+    old_provs = {p.get("id"): p for p in old.get("corridors", {}).get("AED", {}).get("providers", []) if isinstance(p, dict)}
     for name, fn in (("wise", wise_aed), ("remitly", remitly_aed)):
         try:
             rows = fn(GRID["AED"])
-            out["corridors"]["AED"]["providers"].append({"id": name, "grid": rows})
+            prov = {"id": name, "grid": rows}
+            # an amount that failed this run must not vanish: keep the previous figure and flag it as carried
+            for a in GRID["AED"]:
+                if not any(r.get("amount") == a for r in rows):
+                    o = next((dict(r) for r in old_provs.get(name, {}).get("grid", []) if r.get("amount") == a), None)
+                    if o:
+                        o["carried_from"] = o.get("carried_from") or o.get("at")
+                        prov["grid"].append(o)
+            prov["grid"].sort(key=lambda r: r.get("amount") or 0)
+            out["corridors"]["AED"]["providers"].append(prov)
         except Exception as e:
             out["errors"].append(f"{name} AED: {e}")
     # keep previous good data for a provider that failed this run (marked with its own timestamps; the app flags stale)
-    path = sys.argv[1] if len(sys.argv) > 1 else "rates.json"
     try:
-        old = json.load(open(path))
         have = {p["id"] for p in out["corridors"]["AED"]["providers"]}
         for p in old.get("corridors", {}).get("AED", {}).get("providers", []):
             if p["id"] not in have:
