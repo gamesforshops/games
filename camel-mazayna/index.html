@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لعبة مزينة الهجن — ديمو تفاعلي</title>
+<meta name="description" content="لعبة تفاعلية يحكم فيها الزائر على جمال الإبل بمعايير المزاينة الحقيقية. ديمو من صانع مستقل.">
+<style>
+:root{
+  --sand:#F2E4C9; --sand2:#E4CEA4; --cream:#FFFCF5; --ink:#2B2018; --muted:#7C6852;
+  --gold:#BE8A2C; --gold2:#E4B863; --terra:#96482B; --good:#2C6A4A; --bad:#A23A2A;
+  --card:0 10px 30px rgba(70,45,20,.13);
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  color:var(--ink); background:var(--sand); min-height:100vh;
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, #FFF6E4 0%, rgba(255,246,228,0) 60%),
+    radial-gradient(80% 40% at 50% 100%, #E2C99B 0%, rgba(226,201,155,0) 70%);
+  display:flex; justify-content:center; align-items:flex-start;
+  padding:14px 12px 22px;
+}
+.wrap{width:100%; max-width:620px; display:flex; flex-direction:column; gap:12px}
+@media(min-width:900px){ .wrap{max-width:1040px} body{padding:22px 24px 30px} }
+
+/* ---------- header ---------- */
+.top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.brand{display:flex; align-items:center; gap:9px; min-width:0}
+.mark{width:46px;height:36px;flex:0 0 auto;display:flex;align-items:center}
+.mark svg{width:100%;height:auto;display:block}
+.brand b{font-size:clamp(15px,2.2vw,19px); letter-spacing:0; display:block; line-height:1.2}
+.brand span{display:block; font-size:clamp(11px,1.5vw,13px); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud{display:flex; gap:8px; align-items:center; flex:0 0 auto}
+.pill{background:rgba(255,252,245,.85); border:1px solid rgba(150,115,70,.25); border-radius:999px;
+  padding:7px 13px; font-size:clamp(12px,1.6vw,14px); font-weight:700; white-space:nowrap}
+.pill.score{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2A1D0B; border-color:rgba(120,85,20,.35)}
+
+/* ---------- cards ---------- */
+.card{background:var(--cream); border-radius:var(--r); box-shadow:var(--card);
+  border:1px solid rgba(150,115,70,.18); padding:clamp(16px,2.6vw,26px)}
+
+/* ---------- start ---------- */
+.title{font-size:clamp(26px,4.4vw,40px); line-height:1.18; margin:0 0 6px; font-weight:800}
+.sub{font-size:clamp(14px,2vw,17px); line-height:1.7; color:var(--muted); margin:0 0 14px}
+.steps{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 16px; padding:0; list-style:none}
+.steps li{background:#F6EBD5; border:1px solid rgba(150,115,70,.18); border-radius:999px;
+  padding:7px 12px; font-size:clamp(12px,1.7vw,14px); color:#5E4A34}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:0; cursor:pointer; font-family:inherit; font-weight:800;
+  background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2A1D0B;
+  border-radius:16px; padding:16px 24px; min-height:58px; font-size:clamp(16px,2.3vw,19px);
+  box-shadow:0 6px 0 #8E6520, 0 12px 22px rgba(120,85,20,.22); width:100%;
+  transition:transform .08s ease, box-shadow .08s ease}
+.btn:active{transform:translateY(3px); box-shadow:0 3px 0 #8E6520, 0 8px 14px rgba(120,85,20,.2)}
+.btn.ghost{background:transparent; color:var(--ink); border:2px solid rgba(150,115,70,.35);
+  box-shadow:none; font-weight:700; min-height:50px; font-size:clamp(14px,2vw,16px)}
+.btn.ghost:active{transform:translateY(1px)}
+.row{display:flex; gap:10px; flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+
+.startGrid{display:grid; grid-template-columns:1fr; gap:14px}
+@media(min-width:900px){ .startGrid{grid-template-columns:1.35fr .65fr; align-items:start} }
+.qrCard{background:#FBF1DD; border:1px dashed rgba(150,115,70,.45); border-radius:var(--r);
+  padding:14px; text-align:center}
+.qrCard .qr{width:100%; max-width:190px; margin:0 auto 8px; background:#fff; border-radius:12px; padding:8px}
+.qrCard .qr svg{display:block; width:100%; height:auto}
+.qrCard p{margin:0; font-size:clamp(12px,1.7vw,14px); color:#5E4A34; line-height:1.6}
+@media(max-width:719px){ .qrCard{display:none} }
+
+/* ---------- play ---------- */
+.qbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+.dots{display:flex; gap:6px}
+.dot{width:9px; height:9px; border-radius:50%; background:rgba(150,115,70,.25)}
+.dot.on{background:var(--gold); transform:scale(1.25)}
+.dot.ok{background:var(--good)}
+.dot.no{background:var(--bad)}
+.chip{display:inline-flex; align-items:center; gap:6px; background:#F6EBD5; color:#6B4E22;
+  border:1px solid rgba(150,115,70,.22); border-radius:999px; padding:6px 12px; font-weight:700;
+  font-size:clamp(12px,1.7vw,14px)}
+.q{font-size:clamp(17px,2.6vw,24px); font-weight:800; line-height:1.5; margin:10px 0 14px}
+.camels{display:grid; grid-template-columns:1fr; gap:12px}
+@media(min-width:720px){ .camels{grid-template-columns:1fr 1fr} }
+.camel{border:3px solid transparent; background:#FBF3E3; border-radius:18px; padding:8px;
+  cursor:pointer; font-family:inherit; display:flex; flex-direction:column; align-items:center; gap:4px;
+  transition:border-color .15s, background .15s, transform .08s; position:relative}
+.camel:active{transform:scale(.985)}
+.camel svg{display:block; width:100%; height:auto; max-height:min(30vh,270px)}
+.camel .pick{font-size:clamp(12px,1.7vw,14px); color:var(--muted); font-weight:700}
+.camel:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+.camel.right{border-color:var(--good); background:#EAF3EA}
+.camel.wrong{border-color:var(--bad); background:#FBEBE7}
+.camel.dim{opacity:.55}
+.badge{position:absolute; top:8px; inset-inline-start:8px; border-radius:999px; padding:4px 10px;
+  font-size:12px; font-weight:800; color:#fff; opacity:0; transition:opacity .15s}
+.camel.right .badge{background:var(--good); opacity:1}
+.camel.wrong .badge{background:var(--bad); opacity:1}
+.camel.right .badge::before{content:"الأقرب للمعيار"}
+.camel.wrong .badge::before{content:"اختيارك"}
+
+/* ---------- feedback sheet ---------- */
+.sheet{position:fixed; inset-inline:0; bottom:0; z-index:30; display:none;
+  background:var(--cream); border-radius:24px 24px 0 0; box-shadow:0 -12px 40px rgba(60,40,20,.22);
+  padding:16px clamp(14px,3vw,26px) calc(20px + env(safe-area-inset-bottom));
+  background-color:var(--cream);
+  max-height:74vh; overflow:auto}
+.sheet.on{display:block; animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px); opacity:.4} to{transform:none; opacity:1}}
+.sheet .inner{max-width:620px; margin:0 auto}
+.verdict{display:flex; align-items:center; gap:8px; font-weight:800; font-size:clamp(16px,2.3vw,20px); margin-bottom:6px}
+.verdict.y{color:var(--good)} .verdict.n{color:var(--bad)}
+.why{font-size:clamp(14px,2vw,17px); line-height:1.75; color:#4B3A29; margin:0 0 14px}
+
+/* ---------- result ---------- */
+.scoreBig{font-size:clamp(52px,9vw,86px); font-weight:900; line-height:1; color:var(--terra); margin:0}
+.rank{font-size:clamp(18px,2.8vw,26px); font-weight:800; margin:6px 0 4px}
+.prize{background:linear-gradient(180deg,#FDF3DC,#F7E7C4); border:1px solid rgba(150,115,70,.28);
+  border-radius:14px; padding:12px 14px; font-size:clamp(13px,1.9vw,16px); color:#6B4E22; margin:14px 0}
+.prize b{display:block; font-size:12px; color:#8A6B33; letter-spacing:.2px; margin-bottom:3px}
+input[type=text]{width:100%; font-family:inherit; font-size:16px; padding:14px 14px; border-radius:14px;
+  border:2px solid rgba(150,115,70,.3); background:#fff; color:var(--ink)}
+input[type=text]:focus{outline:none; border-color:var(--gold)}
+.lb{list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:6px}
+.lb li{display:flex; align-items:center; gap:10px; background:#FBF3E3; border-radius:12px; padding:10px 12px;
+  font-size:clamp(14px,2vw,16px)}
+.lb .n{flex:1; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb .s{font-weight:800; color:var(--terra)}
+.lb .m{width:26px; text-align:center; font-weight:800; color:var(--gold)}
+.lb .me{background:#F3E3BC}
+.lbEmpty{color:var(--muted); font-size:14px; margin:10px 0 0}
+h2.sect{font-size:clamp(15px,2.1vw,18px); margin:18px 0 6px}
+
+/* ---------- footer ---------- */
+.foot{text-align:center; font-size:12px; color:var(--muted); line-height:1.7; padding:4px 6px 0}
+.foot a{color:var(--terra); font-weight:700; text-decoration:none; border-bottom:1px solid rgba(150,72,43,.35)}
+.hide{display:none !important}
+
+
+/* ---------- large event screen (55" touchscreen) ---------- */
+@media(min-width:1200px){
+  .wrap{max-width:1520px; gap:16px}
+  body{padding:26px 34px 30px}
+  .card{padding:30px 38px; border-radius:26px}
+  .brand b{font-size:26px}
+  .brand span{font-size:16px}
+  .mark{width:64px;height:48px}
+  .pill{font-size:17px; padding:9px 16px}
+  .title{font-size:48px}
+  .sub{font-size:19px; line-height:1.8}
+  .steps li{font-size:16px; padding:9px 15px}
+  .btn{min-height:66px; font-size:22px}
+  .chip{font-size:17px; padding:8px 16px}
+  .q{font-size:32px; margin:14px 0 18px}
+  .camel svg{max-height:min(46vh,520px)}
+  .camel .pick{font-size:16px}
+  .dot{width:12px;height:12px}
+  .sheet .inner{max-width:1100px}
+  .verdict{font-size:26px}
+  .why{font-size:21px}
+  .scoreBig{font-size:104px}
+  .rank{font-size:32px}
+  .prize{font-size:19px}
+  .lb li{font-size:19px; padding:13px 16px}
+  h2.sect{font-size:22px}
+  .foot{font-size:14px}
+}
+@media(min-width:1200px) and (min-height:780px){ body{align-items:center} }
+
+/* ---------- settings ---------- */
+.modal{position:fixed; inset:0; background:rgba(43,32,24,.45); z-index:50; display:none; align-items:center; justify-content:center; padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--cream); border-radius:20px; padding:18px; width:100%; max-width:420px}
+.modal label{display:block; font-size:13px; font-weight:700; color:#5E4A34; margin:10px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark" id="mark" aria-hidden="true"></div>
+      <div>
+        <b>لعبة مزينة الهجن</b>
+        <span id="venueLabel">مهرجان التراث</span>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="pill hide" id="roundPill">الجولة 1 / 5</div>
+      <div class="pill score hide" id="scorePill">0 نقطة</div>
+    </div>
+  </header>
+
+  <!-- ============ START ============ -->
+  <section id="screen-start" class="startGrid">
+    <div class="card">
+      <h1 class="title">كن حكم المزينة</h1>
+      <p class="sub">قدامك ناقتين في كل جولة، وكل جولة على معيار من معايير جمال الإبل عند أهل الهجن. اختر الأقرب لمعيار المزينة، وشوف تفسير الحكم ودرجتك.</p>
+      <ul class="steps">
+        <li>5 جولات</li>
+        <li>دقيقة واحدة</li>
+        <li>درجة من 100</li>
+      </ul>
+      <button class="btn" id="btnStart">ابدأ التحكيم</button>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="btnSettings">تخصيص الجناح</button>
+        <a class="btn ghost" href="pitch.html" style="text-decoration:none">عن اللعبة</a>
+      </div>
+    </div>
+    <aside class="qrCard">
+      <div class="qr"><svg viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="كود QR يفتح اللعبة على الجوال"><rect width="100%" height="100%" fill="#ffffff"/><g fill="#2B2018"><path d="M4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM7,4H8V5H7zM8,4H9V5H8zM9,4H10V5H9zM10,4H11V5H10zM15,4H16V5H15zM18,4H19V5H18zM22,4H23V5H22zM24,4H25V5H24zM26,4H27V5H26zM30,4H31V5H30zM31,4H32V5H31zM32,4H33V5H32zM33,4H34V5H33zM34,4H35V5H34zM35,4H36V5H35zM36,4H37V5H36zM4,5H5V6H4zM10,5H11V6H10zM12,5H13V6H12zM13,5H14V6H13zM16,5H17V6H16zM17,5H18V6H17zM18,5H19V6H18zM21,5H22V6H21zM24,5H25V6H24zM26,5H27V6H26zM30,5H31V6H30zM36,5H37V6H36zM4,6H5V7H4zM6,6H7V7H6zM7,6H8V7H7zM8,6H9V7H8zM10,6H11V7H10zM12,6H13V7H12zM13,6H14V7H13zM15,6H16V7H15zM17,6H18V7H17zM20,6H21V7H20zM21,6H22V7H21zM22,6H23V7H22zM23,6H24V7H23zM25,6H26V7H25zM26,6H27V7H26zM27,6H28V7H27zM28,6H29V7H28zM30,6H31V7H30zM32,6H33V7H32zM33,6H34V7H33zM34,6H35V7H34zM36,6H37V7H36zM4,7H5V8H4zM6,7H7V8H6zM7,7H8V8H7zM8,7H9V8H8zM10,7H11V8H10zM12,7H13V8H12zM14,7H15V8H14zM19,7H20V8H19zM24,7H25V8H24zM25,7H26V8H25zM28,7H29V8H28zM30,7H31V8H30zM32,7H33V8H32zM33,7H34V8H33zM34,7H35V8H34zM36,7H37V8H36zM4,8H5V9H4zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM13,8H14V9H13zM14,8H15V9H14zM15,8H16V9H15zM16,8H17V9H16zM17,8H18V9H17zM19,8H20V9H19zM21,8H22V9H21zM22,8H23V9H22zM25,8H26V9H25zM27,8H28V9H27zM30,8H31V9H30zM32,8H33V9H32zM33,8H34V9H33zM34,8H35V9H34zM36,8H37V9H36zM4,9H5V10H4zM10,9H11V10H10zM20,9H21V10H20zM21,9H22V10H21zM24,9H25V10H24zM25,9H26V10H25zM26,9H27V10H26zM30,9H31V10H30zM36,9H37V10H36zM4,10H5V11H4zM5,10H6V11H5zM6,10H7V11H6zM7,10H8V11H7zM8,10H9V11H8zM9,10H10V11H9zM10,10H11V11H10zM12,10H13V11H12zM14,10H15V11H14zM16,10H17V11H16zM18,10H19V11H18zM20,10H21V11H20zM22,10H23V11H22zM24,10H25V11H24zM26,10H27V11H26zM28,10H29V11H28zM30,10H31V11H30zM31,10H32V11H31zM32,10H33V11H32zM33,10H34V11H33zM34,10H35V11H34zM35,10H36V11H35zM36,10H37V11H36zM12,11H13V12H12zM15,11H16V12H15zM18,11H19V12H18zM22,11H23V12H22zM23,11H24V12H23zM24,11H25V12H24zM4,12H5V13H4zM10,12H11V13H10zM12,12H13V13H12zM15,12H16V13H15zM17,12H18V13H17zM18,12H19V13H18zM19,12H20V13H19zM21,12H22V13H21zM23,12H24V13H23zM24,12H25V13H24zM26,12H27V13H26zM27,12H28V13H27zM29,12H30V13H29zM30,12H31V13H30zM33,12H34V13H33zM34,12H35V13H34zM35,12H36V13H35zM4,13H5V14H4zM5,13H6V14H5zM7,13H8V14H7zM12,13H13V14H12zM13,13H14V14H13zM14,13H15V14H14zM18,13H19V14H18zM19,13H20V14H19zM20,13H21V14H20zM22,13H23V14H22zM23,13H24V14H23zM26,13H27V14H26zM27,13H28V14H27zM32,13H33V14H32zM33,13H34V14H33zM34,13H35V14H34zM6,14H7V15H6zM7,14H8V15H7zM8,14H9V15H8zM10,14H11V15H10zM12,14H13V15H12zM14,14H15V15H14zM15,14H16V15H15zM16,14H17V15H16zM19,14H20V15H19zM22,14H23V15H22zM25,14H26V15H25zM32,14H33V15H32zM34,14H35V15H34zM35,14H36V15H35zM4,15H5V16H4zM5,15H6V16H5zM7,15H8V16H7zM8,15H9V16H8zM18,15H19V16H18zM19,15H20V16H19zM26,15H27V16H26zM29,15H30V16H29zM30,15H31V16H30zM31,15H32V16H31zM32,15H33V16H32zM33,15H34V16H33zM34,15H35V16H34zM35,15H36V16H35zM36,15H37V16H36zM4,16H5V17H4zM5,16H6V17H5zM6,16H7V17H6zM10,16H11V17H10zM15,16H16V17H15zM17,16H18V17H17zM18,16H19V17H18zM19,16H20V17H19zM20,16H21V17H20zM21,16H22V17H21zM22,16H23V17H22zM23,16H24V17H23zM24,16H25V17H24zM27,16H28V17H27zM28,16H29V17H28zM30,16H31V17H30zM31,16H32V17H31zM36,16H37V17H36zM4,17H5V18H4zM5,17H6V18H5zM6,17H7V18H6zM8,17H9V18H8zM11,17H12V18H11zM12,17H13V18H12zM15,17H16V18H15zM16,17H17V18H16zM18,17H19V18H18zM20,17H21V18H20zM23,17H24V18H23zM25,17H26V18H25zM26,17H27V18H26zM27,17H28V18H27zM28,17H29V18H28zM30,17H31V18H30zM31,17H32V18H31zM34,17H35V18H34zM35,17H36V18H35zM36,17H37V18H36zM4,18H5V19H4zM6,18H7V19H6zM7,18H8V19H7zM10,18H11V19H10zM15,18H16V19H15zM16,18H17V19H16zM17,18H18V19H17zM21,18H22V19H21zM24,18H25V19H24zM26,18H27V19H26zM28,18H29V19H28zM29,18H30V19H29zM30,18H31V19H30zM32,18H33V19H32zM33,18H34V19H33zM34,18H35V19H34zM35,18H36V19H35zM4,19H5V20H4zM5,19H6V20H5zM7,19H8V20H7zM9,19H10V20H9zM11,19H12V20H11zM12,19H13V20H12zM13,19H14V20H13zM16,19H17V20H16zM17,19H18V20H17zM19,19H20V20H19zM24,19H25V20H24zM29,19H30V20H29zM31,19H32V20H31zM33,19H34V20H33zM34,19H35V20H34zM36,19H37V20H36zM6,20H7V21H6zM7,20H8V21H7zM9,20H10V21H9zM10,20H11V21H10zM13,20H14V21H13zM15,20H16V21H15zM16,20H17V21H16zM18,20H19V21H18zM21,20H22V21H21zM24,20H25V21H24zM26,20H27V21H26zM27,20H28V21H27zM28,20H29V21H28zM29,20H30V21H29zM31,20H32V21H31zM32,20H33V21H32zM36,20H37V21H36zM6,21H7V22H6zM8,21H9V22H8zM12,21H13V22H12zM14,21H15V22H14zM16,21H17V22H16zM17,21H18V22H17zM18,21H19V22H18zM19,21H20V22H19zM20,21H21V22H20zM21,21H22V22H21zM22,21H23V22H22zM23,21H24V22H23zM24,21H25V22H24zM25,21H26V22H25zM26,21H27V22H26zM27,21H28V22H27zM30,21H31V22H30zM33,21H34V22H33zM34,21H35V22H34zM36,21H37V22H36zM4,22H5V23H4zM5,22H6V23H5zM6,22H7V23H6zM7,22H8V23H7zM9,22H10V23H9zM10,22H11V23H10zM12,22H13V23H12zM13,22H14V23H13zM14,22H15V23H14zM15,22H16V23H15zM18,22H19V23H18zM19,22H20V23H19zM23,22H24V23H23zM26,22H27V23H26zM27,22H28V23H27zM29,22H30V23H29zM30,22H31V23H30zM31,22H32V23H31zM33,22H34V23H33zM34,22H35V23H34zM36,22H37V23H36zM4,23H5V24H4zM5,23H6V24H5zM6,23H7V24H6zM8,23H9V24H8zM9,23H10V24H9zM11,23H12V24H11zM13,23H14V24H13zM15,23H16V24H15zM16,23H17V24H16zM17,23H18V24H17zM18,23H19V24H18zM20,23H21V24H20zM21,23H22V24H21zM22,23H23V24H22zM23,23H24V24H23zM24,23H25V24H24zM29,23H30V24H29zM32,23H33V24H32zM33,23H34V24H33zM34,23H35V24H34zM35,23H36V24H35zM36,23H37V24H36zM4,24H5V25H4zM5,24H6V25H5zM8,24H9V25H8zM9,24H10V25H9zM10,24H11V25H10zM12,24H13V25H12zM14,24H15V25H14zM15,24H16V25H15zM16,24H17V25H16zM17,24H18V25H17zM19,24H20V25H19zM20,24H21V25H20zM23,24H24V25H23zM26,24H27V25H26zM27,24H28V25H27zM28,24H29V25H28zM29,24H30V25H29zM31,24H32V25H31zM32,24H33V25H32zM33,24H34V25H33zM35,24H36V25H35zM36,24H37V25H36zM4,25H5V26H4zM5,25H6V26H5zM7,25H8V26H7zM8,25H9V26H8zM13,25H14V26H13zM18,25H19V26H18zM20,25H21V26H20zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM26,25H27V26H26zM27,25H28V26H27zM32,25H33V26H32zM33,25H34V26H33zM4,26H5V27H4zM7,26H8V27H7zM10,26H11V27H10zM11,26H12V27H11zM12,26H13V27H12zM13,26H14V27H13zM15,26H16V27H15zM16,26H17V27H16zM18,26H19V27H18zM19,26H20V27H19zM20,26H21V27H20zM22,26H23V27H22zM29,26H30V27H29zM32,26H33V27H32zM33,26H34V27H33zM34,26H35V27H34zM35,26H36V27H35zM4,27H5V28H4zM7,27H8V28H7zM9,27H10V28H9zM11,27H12V28H11zM12,27H13V28H12zM13,27H14V28H13zM16,27H17V28H16zM17,27H18V28H17zM18,27H19V28H18zM23,27H24V28H23zM24,27H25V28H24zM29,27H30V28H29zM30,27H31V28H30zM33,27H34V28H33zM34,27H35V28H34zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM9,28H10V29H9zM10,28H11V29H10zM11,28H12V29H11zM13,28H14V29H13zM17,28H18V29H17zM19,28H20V29H19zM24,28H25V29H24zM27,28H28V29H27zM28,28H29V29H28zM29,28H30V29H29zM30,28H31V29H30zM31,28H32V29H31zM32,28H33V29H32zM33,28H34V29H33zM36,28H37V29H36zM12,29H13V30H12zM14,29H15V30H14zM15,29H16V30H15zM19,29H20V30H19zM20,29H21V30H20zM23,29H24V30H23zM24,29H25V30H24zM26,29H27V30H26zM28,29H29V30H28zM32,29H33V30H32zM34,29H35V30H34zM36,29H37V30H36zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM7,30H8V31H7zM8,30H9V31H8zM9,30H10V31H9zM10,30H11V31H10zM13,30H14V31H13zM19,30H20V31H19zM22,30H23V31H22zM25,30H26V31H25zM27,30H28V31H27zM28,30H29V31H28zM30,30H31V31H30zM32,30H33V31H32zM34,30H35V31H34zM4,31H5V32H4zM10,31H11V32H10zM14,31H15V32H14zM20,31H21V32H20zM24,31H25V32H24zM27,31H28V32H27zM28,31H29V32H28zM32,31H33V32H32zM33,31H34V32H33zM34,31H35V32H34zM35,31H36V32H35zM4,32H5V33H4zM6,32H7V33H6zM7,32H8V33H7zM8,32H9V33H8zM10,32H11V33H10zM14,32H15V33H14zM17,32H18V33H17zM18,32H19V33H18zM22,32H23V33H22zM23,32H24V33H23zM26,32H27V33H26zM28,32H29V33H28zM29,32H30V33H29zM30,32H31V33H30zM31,32H32V33H31zM32,32H33V33H32zM33,32H34V33H33zM35,32H36V33H35zM36,32H37V33H36zM4,33H5V34H4zM6,33H7V34H6zM7,33H8V34H7zM8,33H9V34H8zM10,33H11V34H10zM13,33H14V34H13zM15,33H16V34H15zM18,33H19V34H18zM20,33H21V34H20zM23,33H24V34H23zM24,33H25V34H24zM26,33H27V34H26zM27,33H28V34H27zM28,33H29V34H28zM29,33H30V34H29zM31,33H32V34H31zM32,33H33V34H32zM33,33H34V34H33zM34,33H35V34H34zM35,33H36V34H35zM36,33H37V34H36zM4,34H5V35H4zM6,34H7V35H6zM7,34H8V35H7zM8,34H9V35H8zM10,34H11V35H10zM14,34H15V35H14zM18,34H19V35H18zM20,34H21V35H20zM21,34H22V35H21zM23,34H24V35H23zM26,34H27V35H26zM27,34H28V35H27zM28,34H29V35H28zM29,34H30V35H29zM31,34H32V35H31zM32,34H33V35H32zM34,34H35V35H34zM35,34H36V35H35zM36,34H37V35H36zM4,35H5V36H4zM10,35H11V36H10zM18,35H19V36H18zM19,35H20V36H19zM20,35H21V36H20zM22,35H23V36H22zM26,35H27V36H26zM29,35H30V36H29zM30,35H31V36H30zM31,35H32V36H31zM32,35H33V36H32zM33,35H34V36H33zM34,35H35V36H34zM4,36H5V37H4zM5,36H6V37H5zM6,36H7V37H6zM7,36H8V37H7zM8,36H9V37H8zM9,36H10V37H9zM10,36H11V37H10zM12,36H13V37H12zM14,36H15V37H14zM15,36H16V37H15zM16,36H17V37H16zM17,36H18V37H17zM21,36H22V37H21zM23,36H24V37H23zM26,36H27V37H26zM27,36H28V37H27zM28,36H29V37H28zM29,36H30V37H29zM31,36H32V37H31zM33,36H34V37H33zM35,36H36V37H35z" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></g></svg></div>
+      <p>امسح الكود والعب على جوالك<br><span style="font-size:11px;opacity:.8">نفس اللعبة تفتح على الشاشة وعلى الجوال</span></p>
+    </aside>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="card hide">
+    <div class="qbar">
+      <div class="chip" id="critChip">المعيار</div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="q" id="question">…</p>
+    <div class="camels" id="camels"></div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="card hide">
+    <p class="scoreBig" id="finalScore">0</p>
+    <div class="rank" id="finalRank">—</div>
+    <p class="sub" id="finalLine" style="margin-bottom:0"></p>
+
+    <div class="prize" id="prizeBox"><b>جايزة اليوم</b><span id="prizeText">—</span></div>
+
+    <div id="saveBox">
+      <label for="nameInput" style="font-size:13px;font-weight:700;color:#5E4A34">اسمك على لوحة المتصدرين</label>
+      <div class="row" style="margin-top:6px">
+        <input type="text" id="nameInput" maxlength="12" placeholder="اسمك أو كنيتك" autocomplete="off">
+        <button class="btn" id="btnSave" style="flex:0 0 auto;width:auto">سجّل</button>
+      </div>
+    </div>
+
+    <h2 class="sect">متصدرو اليوم</h2>
+    <ol class="lb" id="lbList"></ol>
+    <p class="lbEmpty hide" id="lbEmpty">ما في نتائج لسه — كن أول حكم اليوم.</p>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="btnAgain">العب مرة ثانية</button>
+      <a class="btn ghost" href="pitch.html" style="text-decoration:none">عن اللعبة والعرض</a>
+    </div>
+  </section>
+
+  <p class="foot">
+    ديمو تجريبي من صانع مستقل — غير تابع لأي جهة أو مهرجان. المعايير مبنية على ورقة تحكيم مزاينة الظفرة (100 درجة).
+    <br><a href="pitch.html">صفحة العرض</a>
+  </p>
+</div>
+
+<!-- feedback sheet -->
+<div class="sheet" id="sheet">
+  <div class="inner">
+    <div class="verdict" id="verdict">—</div>
+    <p class="why" id="why">—</p>
+    <button class="btn" id="btnNext">الجولة اللي بعدها</button>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="modal" id="modal">
+  <div class="box">
+    <h2 class="sect" style="margin-top:0">تخصيص الجناح</h2>
+    <label for="inVenue">اسم المهرجان أو الجناح</label>
+    <input type="text" id="inVenue" maxlength="40" placeholder="مهرجان التراث">
+    <label for="inPrize">جايزة اليوم</label>
+    <input type="text" id="inPrize" maxlength="90" placeholder="هدية من الجناح لفايز اليوم">
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="btnSaveCfg">حفظ</button>
+      <button class="btn ghost" id="btnCloseCfg">إغلاق</button>
+    </div>
+    <p class="foot" style="text-align:start;margin-top:10px">التغيير ينحفظ على هذا الجهاز فقط، ويطلع على الشاشة والجوال.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   لعبة مزينة الهجن — ديمو مستقل
+   ملف واحد، بلا أي طلب خارجي، يعمل أوفلاين بعد التحميل.
+   ========================================================= */
+
+var CONFIG = {
+  venue: "مهرجان التراث",
+  prize: "هدية من الجناح لفايز اليوم"
+};
+try {
+  var saved = JSON.parse(localStorage.getItem("mz_cfg") || "null");
+  if (saved && saved.venue) CONFIG.venue = saved.venue;
+  if (saved && saved.prize) CONFIG.prize = saved.prize;
+} catch (e) {}
+try {
+  var qs = new URLSearchParams(location.search);
+  if (qs.get("venue")) CONFIG.venue = qs.get("venue").slice(0, 40);
+  if (qs.get("prize")) CONFIG.prize = qs.get("prize").slice(0, 90);
+} catch (e) {}
+
+/* ---------------- camel illustration ---------------- */
+function camelSVG(o) {
+  var c = Object.assign({
+    ear: 0.35, hump: 1, humpX: 0, neck: 1, head: 1, lift: 1, walk: 0,
+    color: "#8B5A3C", dark: "#6A4126"
+  }, o);
+  var fill = c.color, dark = c.dark, ink = "#402619";
+  var h = c.hump, n = c.neck, w = c.walk, hs = c.head;
+  var L = 26 + (c.lift - 1) * 55;            // body height above the ground
+  var ay = 96 + (1 - h) * 44;                // hump apex y
+  var hf = 140 + (1 - h) * 10;               // hump front base
+  var hb = 142 + (1 - h) * 10;               // hump back base
+  var ax = 238 + (c.humpX || 0);
+
+  var bodyPath = "M 150 154 C 162 142 180 137 196 " + hf +
+    " C 206 " + (ay + 18) + " 220 " + ay + " " + ax + " " + ay +
+    " C " + (ax + 22) + " " + ay + " 264 " + (ay + 20) + " 278 " + hb +
+    " C 292 " + hb + " 304 152 308 170 C 312 190 300 204 284 206 L 176 204 C 160 200 148 182 150 154 Z";
+
+  var hx = 104 + 26 * (1 - n), hy = 96 + 45 * (1 - n);
+  var neckPath = "M 168 146 C 146 126 124 106 116 " + (hy - 4) +
+    " L " + (hx - 14) + " " + (hy + 16) + " C 108 136 132 164 152 186 Z";
+
+  function leg(x, wd, bend, yTop) {
+    var d = "M " + x + " " + yTop + " C " + (x - bend) + " " + (yTop + 30) + " " + (x - bend * 0.8) + " 250 " + (x - bend * 0.55) + " 284" +
+      " L " + (x - bend * 0.55 + wd) + " 284 C " + (x - bend * 0.8 + wd) + " 250 " + (x - bend + wd) + " " + (yTop + 30) + " " + (x + wd) + " " + yTop + " Z";
+    return '<path d="' + d + '"/>';
+  }
+  var yT = 198 - L;
+  var backLegs = leg(268 - w * 16, 13, -9, yT + 2) + leg(292 + w * 13, 12, 7, yT + 4);
+  var frontLegs = leg(192 + w * 14, 12, -8, yT + 2) + leg(170 - w * 8, 12, 6, yT - 4);
+
+  var es = c.ear;
+  var ears = '<path d="M ' + (hx + 6) + ' ' + (hy - 11) + ' q ' + (4 + 6 * es) + ' ' + (-8 - 6 * es) + ' ' + (9 + 5 * es) + ' ' + (-4 - 3 * es) +
+    ' q ' + (-2 - 2 * es) + ' ' + (6 + 5 * es) + ' ' + (-7 - 4 * es) + ' ' + (7 + 3 * es) + ' z" fill="' + dark + '"/>';
+
+  var headGrp =
+    '<g transform="rotate(-12 ' + hx + ' ' + hy + ')">' +
+      '<ellipse cx="' + hx + '" cy="' + hy + '" rx="' + (15 * hs) + '" ry="' + (11 * hs) + '" fill="' + fill + '"/>' +
+      '<path d="M ' + (hx - 4) + ' ' + (hy - 9 * hs) + ' C ' + (hx - 20 * hs) + ' ' + (hy - 8 * hs) + ' ' + (hx - 30 * hs) + ' ' + (hy - 2 * hs) + ' ' + (hx - 34 * hs) + ' ' + (hy + 7) +
+      ' C ' + (hx - 36 * hs) + ' ' + (hy + 13) + ' ' + (hx - 30 * hs) + ' ' + (hy + 17) + ' ' + (hx - 25 * hs) + ' ' + (hy + 13) +
+      ' C ' + (hx - 19 * hs) + ' ' + (hy + 7) + ' ' + (hx - 10) + ' ' + (hy + 7) + ' ' + (hx - 2) + ' ' + (hy + 8) + ' Z" fill="' + fill + '"/>' +
+      '<circle cx="' + (hx - 27 * hs) + '" cy="' + (hy + 9) + '" r="1.9" fill="' + ink + '" opacity="0.75"/>' +
+      '<circle cx="' + (hx - 1) + '" cy="' + (hy - 3) + '" r="2.5" fill="' + ink + '"/>' +
+    '</g>';
+
+  return '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="رسم توضيحي لناقة">' +
+    '<ellipse cx="232" cy="289" rx="100" ry="8" fill="#000" opacity="0.08"/>' +
+    '<g fill="' + dark + '">' + backLegs + '</g>' +
+    '<g transform="translate(0,' + (-L) + ')">' +
+      '<path d="' + bodyPath + '" fill="' + fill + '"/>' +
+      '<path d="' + neckPath + '" fill="' + fill + '"/>' +
+      '<path d="M 300 176 C 309 186 311 202 307 214" stroke="' + dark + '" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="306" cy="219" rx="4.5" ry="7" fill="' + dark + '"/>' +
+      headGrp + ears +
+    '</g>' +
+    '<g fill="' + fill + '">' + frontLegs + '</g>' +
+  '</svg>';
+}
+
+/* ---------------- rounds ---------------- */
+var BASE = { ear: 0.35, hump: 1, neck: 1, head: 1, lift: 1, color: "#8B5A3C", dark: "#6A4126" };
+function mix(o) { return Object.assign({}, BASE, o); }
+
+var ROUNDS = [
+  {
+    crit: "الرقبة",
+    weight: "25 درجة مع الرأس",
+    q: "الناقتين قدامك… أي وحدة تختار في معيار الرقبة؟",
+    A: mix({ neck: 1.12 }),
+    B: mix({ neck: 0.25 }),
+    right: "A",
+    why: "الرقبة الطويلة الرفيعة من أوضح علامات الجمال، وعليها مع تفاصيل الرأس 25 درجة من 100 في ورقة تحكيم المزاينة."
+  },
+  {
+    crit: "السنام",
+    weight: "20 درجة",
+    q: "السنام وين موقعه وكم ارتفاعه… أي وحدة أقرب للمعيار؟",
+    A: mix({ hump: 1.0, humpX: 0 }),
+    B: mix({ hump: 0.30, humpX: -26 }),
+    right: "A",
+    why: "السنام المرتفع المنتصب في وسط الظهر هو المطلوب. الغارب والسنام والظهر عليهم 20 درجة، والسنام المنخفض أو المايل ينقص الدرجة."
+  },
+  {
+    crit: "اللون",
+    weight: "فئة المجاهيم",
+    q: "الناقتين من المجاهيم… أي لون هو المطلوب في فئتها؟",
+    A: mix({ color: "#C9A066", dark: "#A87F45" }),
+    B: mix({ color: "#2F2723", dark: "#1D1815" }),
+    right: "B",
+    why: "المجاهيم داكنة تقرب من الأسود، والأصايل (المحليات) رملي فاتح. اللون يحدد الفئة، وكل فئة تُحكم لحالها."
+  },
+  {
+    crit: "الشكل العام",
+    weight: "30 درجة",
+    q: "أي وقفة تعطي درجة أعلى في الشكل العام والرشاقة؟",
+    A: mix({ lift: 1.30 }),
+    B: mix({ lift: 0.78 }),
+    right: "A",
+    why: "الشكل العام والرشاقة عليهم 30 درجة، أكبر نصيب في ورقة التحكيم: علو القامة وطول السيقان وتناسق الجسم."
+  },
+  {
+    crit: "الرأس والأنف",
+    weight: "من تفاصيل الرأس",
+    q: "أي رأس أقرب لمواصفات الجمال؟",
+    A: mix({ head: 0.66 }),
+    B: mix({ head: 1.34 }),
+    right: "B",
+    why: "رأس كبير، وأنف طويل عريض، وشفة تغطي الأسنان. تفاصيل الرأس أول ما ينظر له الحكام في المزينة."
+  }
+];
+
+var RANKS = [
+  { min: 100, t: "حكم مزينة", d: "كل الجولات صح. لو كنت في الميدان كانوا عطوك الكرسي." },
+  { min: 80, t: "خبير هجن", d: "عينك قوية، وباقي تفصيلة صغيرة." },
+  { min: 60, t: "متذوق", d: "تعرف الأساسيات، وباقي تفاصيل الحكم." },
+  { min: 40, t: "زائر مهتم", d: "بداية حلوة — جرّب مرة ثانية وشوف الفرق." },
+  { min: 0, t: "جولة تعارف", d: "الحكم خبرة، واللعبة تعلّمك المعايير في دقيقة." }
+];
+
+/* ---------------- state ---------------- */
+var state = { i: 0, score: 0, picks: [], locked: false, lastEntry: null };
+var $ = function (id) { return document.getElementById(id); };
+
+function show(which) {
+  ["start", "play", "result"].forEach(function (s) {
+    $("screen-" + s).classList.toggle("hide", s !== which);
+  });
+  $("roundPill").classList.toggle("hide", which !== "play");
+  $("scorePill").classList.toggle("hide", which !== "play");
+}
+
+function paintConfig() {
+  $("venueLabel").textContent = CONFIG.venue;
+  $("prizeText").textContent = CONFIG.prize;
+  document.title = "لعبة مزينة الهجن — " + CONFIG.venue;
+}
+
+function updateHud() {
+  $("roundPill").textContent = "الجولة " + (state.i + 1) + " / " + ROUNDS.length;
+  $("scorePill").textContent = state.score + " نقطة";
+  var d = "";
+  for (var k = 0; k < ROUNDS.length; k++) {
+    var cls = "dot";
+    if (state.picks[k] === true) cls += " ok";
+    else if (state.picks[k] === false) cls += " no";
+    else if (k === state.i) cls += " on";
+    d += '<span class="' + cls + '"></span>';
+  }
+  $("dots").innerHTML = d;
+}
+
+function renderRound() {
+  var r = ROUNDS[state.i];
+  state.locked = false;
+  $("critChip").textContent = "المعيار: " + r.crit + " · " + r.weight;
+  $("question").textContent = r.q;
+  $("camels").innerHTML =
+    '<button class="camel" data-side="A" aria-label="الناقة الأولى">' +
+      '<span class="badge"></span>' + camelSVG(r.A) + '<span class="pick">الناقة الأولى</span></button>' +
+    '<button class="camel" data-side="B" aria-label="الناقة الثانية">' +
+      '<span class="badge"></span>' + camelSVG(r.B) + '<span class="pick">الناقة الثانية</span></button>';
+  Array.prototype.forEach.call($("camels").querySelectorAll(".camel"), function (b) {
+    b.addEventListener("click", function () { pick(b.getAttribute("data-side")); });
+  });
+  updateHud();
+}
+
+function pick(side) {
+  if (state.locked) return;
+  state.locked = true;
+  var r = ROUNDS[state.i];
+  var ok = side === r.right;
+  state.picks[state.i] = ok;
+  if (ok) state.score += 20;
+
+  Array.prototype.forEach.call($("camels").querySelectorAll(".camel"), function (b) {
+    var s = b.getAttribute("data-side");
+    if (s === r.right) b.classList.add("right");
+    else if (s === side) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+
+  var v = $("verdict");
+  v.className = "verdict " + (ok ? "y" : "n");
+  v.textContent = ok ? "حكم صحيح +20" : "الحكم ما طابق — الناقة " + (r.right === "A" ? "الأولى" : "الثانية") + " هي الأقرب";
+  $("why").textContent = r.why;
+  $("btnNext").textContent = state.i === ROUNDS.length - 1 ? "شوف نتيجتك" : "الجولة اللي بعدها";
+  $("sheet").classList.add("on");
+  var good = $("camels").querySelector('.camel[data-side="' + r.right + '"]');
+  if (good && window.innerWidth < 720) {
+    setTimeout(function () { good.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60);
+  }
+  updateHud();
+}
+
+function nextRound() {
+  $("sheet").classList.remove("on");
+  if (state.i === ROUNDS.length - 1) { finish(); return; }
+  state.i++;
+  renderRound();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function finish() {
+  show("result");
+  $("finalScore").textContent = state.score;
+  var rk = RANKS.filter(function (r) { return state.score >= r.min; })[0];
+  $("finalRank").textContent = rk.t;
+  $("finalLine").textContent = rk.d;
+  $("saveBox").classList.toggle("hide", !!state.lastEntry);
+  $("nameInput").value = "";
+  renderLB();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------------- leaderboard (per device, per day) ---------------- */
+function dayKey() {
+  var d = new Date();
+  return "mz_lb_" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function getLB() {
+  try { return JSON.parse(localStorage.getItem(dayKey()) || "[]"); } catch (e) { return []; }
+}
+function setLB(list) {
+  try { localStorage.setItem(dayKey(), JSON.stringify(list.slice(0, 30))); } catch (e) {}
+}
+function saveScore() {
+  var name = ($("nameInput").value || "").trim().slice(0, 12);
+  if (!name) { $("nameInput").focus(); return; }
+  var list = getLB();
+  var entry = { n: name, s: state.score, t: Date.now() };
+  list.push(entry);
+  list.sort(function (a, b) { return b.s - a.s || a.t - b.t; });
+  setLB(list);
+  state.lastEntry = entry;
+  $("saveBox").classList.add("hide");
+  renderLB();
+}
+function renderLB() {
+  var list = getLB().slice(0, 5);
+  var ol = $("lbList");
+  $("lbEmpty").classList.toggle("hide", list.length > 0);
+  ol.innerHTML = list.map(function (e, k) {
+    var me = state.lastEntry && e.t === state.lastEntry.t ? " me" : "";
+    return '<li class="' + me.trim() + '"><span class="m">' + (k + 1) + '</span>' +
+      '<span class="n">' + escapeHtml(e.n) + '</span><span class="s">' + e.s + '</span></li>';
+  }).join("");
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+/* ---------------- wiring ---------------- */
+function startGame() {
+  state = { i: 0, score: 0, picks: [], locked: false, lastEntry: null };
+  show("play");
+  renderRound();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("btnStart").addEventListener("click", startGame);
+$("btnAgain").addEventListener("click", startGame);
+$("btnNext").addEventListener("click", nextRound);
+$("btnSave").addEventListener("click", saveScore);
+$("nameInput").addEventListener("keydown", function (e) { if (e.key === "Enter") saveScore(); });
+
+$("btnSettings").addEventListener("click", function () {
+  $("inVenue").value = CONFIG.venue;
+  $("inPrize").value = CONFIG.prize;
+  $("modal").classList.add("on");
+});
+$("btnCloseCfg").addEventListener("click", function () { $("modal").classList.remove("on"); });
+$("btnSaveCfg").addEventListener("click", function () {
+  CONFIG.venue = ($("inVenue").value || "مهرجان التراث").trim().slice(0, 40);
+  CONFIG.prize = ($("inPrize").value || "هدية من الجناح لفايز اليوم").trim().slice(0, 90);
+  try { localStorage.setItem("mz_cfg", JSON.stringify({ venue: CONFIG.venue, prize: CONFIG.prize })); } catch (e) {}
+  paintConfig();
+  $("modal").classList.remove("on");
+});
+
+$("mark").innerHTML = camelSVG({ color: "#8E5A34", dark: "#5E3820" });
+paintConfig();
+show("start");
+</script>
+</body>
+</html>
