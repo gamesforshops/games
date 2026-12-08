@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2E4C9">
+<title>الغوص على اللؤلؤ — ديمو تفاعلي</title>
+<style>
+:root{
+  --sand:#F2E4C9; --sand2:#E4CEA4; --cream:#FFFCF5; --ink:#2B2018; --muted:#7C6852;
+  --gold:#BE8A2C; --gold2:#E4B863; --terra:#96482B; --good:#2C6A4A; --bad:#A23A2A;
+  --sea:#1F4A5C; --sea2:#2E6E86;
+  --card:0 10px 30px rgba(70,45,20,.13);
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  color:var(--ink); background:var(--sand); min-height:100vh;
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, #FFF6E4 0%, rgba(255,246,228,0) 60%),
+    radial-gradient(80% 40% at 50% 100%, #E2C99B 0%, rgba(226,201,155,0) 70%);
+  display:flex; justify-content:center; align-items:flex-start;
+  padding:12px 12px 20px;
+}
+.wrap{width:100%; max-width:620px; display:flex; flex-direction:column; gap:11px}
+@media(min-width:900px){ .wrap{max-width:1040px} body{padding:20px 24px 28px} }
+
+/* header */
+.top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.brand{display:flex; align-items:center; gap:9px; min-width:0}
+.mark{width:44px;height:34px;flex:0 0 auto;display:flex;align-items:center}
+.mark svg{width:100%;height:auto;display:block}
+.brand b{font-size:clamp(15px,2.2vw,19px); display:block; line-height:1.2}
+.brand span{display:block; font-size:clamp(11px,1.5vw,13px); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud{display:flex; gap:8px; align-items:center; flex:0 0 auto}
+.pill{background:rgba(255,252,245,.9); border:1px solid rgba(150,115,70,.25); border-radius:999px;
+  padding:7px 13px; font-size:clamp(12px,1.6vw,14px); font-weight:700; white-space:nowrap}
+.pill.score{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2A1D0B; border-color:rgba(120,85,20,.35)}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(150,115,70,.25);
+  background:rgba(255,252,245,.9); font-size:16px; cursor:pointer; line-height:1; display:grid; place-items:center}
+.icon-btn:active{transform:scale(.96)}
+
+/* cards */
+.card{background:var(--cream); border-radius:var(--r); box-shadow:var(--card);
+  border:1px solid rgba(150,115,70,.18); padding:clamp(16px,2.6vw,26px)}
+.title{font-size:clamp(23px,3.6vw,34px); line-height:1.25; margin:0 0 8px; font-weight:800}
+.sub{font-size:clamp(14px,1.9vw,17px); line-height:1.75; color:var(--muted); margin:0 0 14px}
+.steps{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 16px; padding:0; list-style:none}
+.steps li{background:#F6EBD5; border:1px solid rgba(150,115,70,.18); border-radius:999px;
+  padding:7px 12px; font-size:clamp(12px,1.7vw,14px); color:#5E4A34}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:0; cursor:pointer; font-family:inherit; font-weight:800;
+  background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2A1D0B;
+  border-radius:16px; padding:16px 26px; min-height:58px; font-size:clamp(16px,2.2vw,19px);
+  box-shadow:0 6px 0 #8E6520; width:100%}
+.btn:active{transform:translateY(3px); box-shadow:0 3px 0 #8E6520}
+.btn.ghost{background:#F6EBD5; color:#5E4A34; box-shadow:0 6px 0 #DCC7A2; border:1px solid rgba(150,115,70,.2)}
+
+/* stage */
+.stage{position:relative; width:100%; aspect-ratio:4/5; max-height:76vh; border-radius:var(--r);
+  overflow:hidden; box-shadow:var(--card); border:1px solid rgba(150,115,70,.2);
+  background:#2E6E86; touch-action:none; user-select:none}
+@media(min-width:900px){ .stage{aspect-ratio:16/10; max-height:74vh} }
+.stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.hudbar{position:absolute; inset:8px 8px auto 8px; display:flex; align-items:center; gap:8px; pointer-events:none}
+.meter{display:flex; align-items:center; gap:7px; background:rgba(255,252,245,.86);
+  border:1px solid rgba(150,115,70,.28); border-radius:999px; padding:5px 11px; font-size:clamp(11px,1.6vw,13px); font-weight:800}
+.meter .bar{width:clamp(74px,16vw,140px); height:9px; border-radius:999px; background:#E2D3B4; overflow:hidden}
+.meter .bar i{display:block; height:100%; width:100%; border-radius:999px;
+  background:linear-gradient(90deg,#3E8FA8,#7EC9C9); transition:width .08s linear, background .3s}
+.meter.low .bar i{background:linear-gradient(90deg,#A23A2A,#E08A5A)}
+.chips{margin-inline-start:auto; display:flex; gap:6px}
+.chip{background:rgba(255,252,245,.86); border:1px solid rgba(150,115,70,.28); border-radius:999px;
+  padding:5px 11px; font-size:clamp(11px,1.6vw,13px); font-weight:800; white-space:nowrap}
+.banner{position:absolute; left:50%; top:22%; transform:translate(-50%,-6px); opacity:0;
+  background:rgba(43,32,24,.86); color:#FFF3DA; padding:9px 16px; border-radius:999px;
+  font-weight:800; font-size:clamp(13px,2vw,17px); pointer-events:none; transition:opacity .18s, transform .18s; white-space:nowrap}
+.banner.show{opacity:1; transform:translate(-50%,0)}
+.flash{position:absolute; inset:0; pointer-events:none; background:rgba(162,58,42,.28); opacity:0; transition:opacity .16s}
+.flash.on{opacity:1}
+
+/* end */
+.grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:9px; margin:14px 0 16px}
+.stat{background:#F6EBD5; border:1px solid rgba(150,115,70,.18); border-radius:14px; padding:11px 13px}
+.stat span{display:block; font-size:clamp(11px,1.5vw,13px); color:var(--muted)}
+.stat b{display:block; font-size:clamp(18px,2.6vw,24px); margin-top:2px}
+.row{display:flex; gap:9px}
+.row .btn{margin:0}
+
+.foot{color:var(--muted); font-size:clamp(11px,1.5vw,13px); line-height:1.8; text-align:center; padding:2px 6px 0}
+.foot a{color:var(--terra); font-weight:700; text-decoration:none; border-bottom:1px solid rgba(150,72,43,.35)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 44 34">
+          <path d="M2 9c7-4 13-4 20 0s13 4 20 0v5c-7 4-13 4-20 0S9 10 2 14z" fill="#2E6E86" opacity=".5"/>
+          <circle cx="22" cy="23" r="7.4" fill="#FFFCF5" stroke="#BE8A2C" stroke-width="2"/>
+          <circle cx="19.6" cy="21" r="1.9" fill="#E4B863"/>
+        </svg>
+      </span>
+      <span><b>الغوص على اللؤلؤ</b><span>ديمو تفاعلي</span></span>
+    </div>
+    <div class="hud">
+      <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="الصوت">🔊</button>
+      <span class="pill score"><span id="scoreTop">0</span> نقطة</span>
+    </div>
+  </header>
+
+  <section class="card" id="startCard">
+    <h1 class="title">اغطس، اجمع المحار، واطلع بنفسك</h1>
+    <p class="sub">حرّك إيدك على الشاشة والغوّاص يتبعك. المس المحار يجمعه في سلته، واطلع للسطح قبل ما النفس يخلص عشان تفتح المحار ويطلع اللؤلؤ.</p>
+    <ul class="steps"><li>٦٠ ثانية</li><li>النفس يخلص أسرع في العمق</li><li>الدُّرّة نادرة</li></ul>
+    <button class="btn" id="startBtn">ابدأ الغوص</button>
+  </section>
+
+  <div class="stage hide" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hudbar">
+      <div class="meter" id="airMeter"><span>النفس</span><div class="bar"><i id="airFill"></i></div></div>
+      <div class="chips">
+        <span class="chip" id="timeChip">0:60</span>
+        <span class="chip" id="basketChip">السلة 0</span>
+      </div>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+
+  <section class="card hide" id="endCard">
+    <h1 class="title" id="endTitle">انتهى اليوم</h1>
+    <p class="sub" id="endSub">بعت اللؤلؤ في السوق.</p>
+    <div class="grid2">
+      <div class="stat"><span>نقاط اليوم</span><b id="endScore">0</b></div>
+      <div class="stat"><span>أفضل نتيجة على الجهاز</span><b id="endBest">0</b></div>
+      <div class="stat"><span>غوصات</span><b id="endDives">0</b></div>
+      <div class="stat"><span>محار مفتوح</span><b id="endOysters">0</b></div>
+      <div class="stat"><span>أكبر لؤلؤة</span><b id="endPearl">—</b></div>
+      <div class="stat"><span>آخر مرة</span><b id="endLast">—</b></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="againBtn">اغوص تاني</button>
+      <a class="btn ghost" href="../" style="text-decoration:none">كل الديموات</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>ديمو تجريبي من صانع مستقل — غير تابع لأي جهة أو مهرجان أو هيئة. الرسم والصوت من إنتاج الديمو نفسه، ومفيش أي صور أو ملفات خارجية.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+var $=function(id){return document.getElementById(id);};
+var clamp=function(v,a,b){return v<a?a:(v>b?b:v);};
+var lerp=function(a,b,t){return a+(b-a)*t;};
+var rnd=function(a,b){return a+Math.random()*(b-a);};
+
+/* ---------- sound (generated, no files) ---------- */
+var AC=null, muted=false;
+function tone(freq,dur,type,vol,slideTo){
+  if(muted) return;
+  try{
+    if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return; AC=new C(); }
+    if(AC.state==="suspended"){ AC.resume(); }
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, AC.currentTime+dur);
+    g.gain.value=0.0001;
+    o.connect(g); g.connect(AC.destination);
+    var t0=AC.currentTime;
+    g.gain.exponentialRampToValueAtTime(vol||0.05, t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.start(t0); o.stop(t0+dur+0.03);
+  }catch(e){}
+}
+var sfx={
+  collect:function(){ tone(520,0.09,"sine",0.05); },
+  pearl:function(){ tone(760,0.12,"triangle",0.06,980); },
+  big:function(){ tone(660,0.10,"triangle",0.07); setTimeout(function(){tone(990,0.16,"triangle",0.07);},90); },
+  empty:function(){ tone(180,0.28,"sawtooth",0.05,90); },
+  end:function(){ tone(520,0.14,"triangle",0.06); setTimeout(function(){tone(660,0.16,"triangle",0.06);},130); setTimeout(function(){tone(880,0.24,"triangle",0.06);},280); }
+};
+
+/* ---------- state ---------- */
+var cv=$("cv"), ctx=cv.getContext("2d");
+var W=360,H=450,DPR=1,U=1, waterY=0, bedY=0;
+var state="idle";
+var timeLeft=60, score=0, basket=0, dives=0, oystersOpened=0, biggest=0;
+var air=100, recovering=0, harvestLock=0;
+var diver={x:0,y:0,vx:0,vy:0,tx:0,ty:0};
+var oysters=[], floats=[], bubbles=[], bits=[];
+var best=0;
+try{ best=parseInt(localStorage.getItem("pearl_best")||"0",10)||0; }catch(e){}
+
+/* ---------- layout ---------- */
+function resize(){
+  var r=cv.parentElement.getBoundingClientRect();
+  W=Math.max(240,Math.round(r.width)); H=Math.max(300,Math.round(r.height));
+  DPR=Math.min(2, window.devicePixelRatio||1);
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  waterY=Math.round(H*0.135); bedY=Math.round(H*0.93);
+  U=clamp(Math.min(W,H*0.95)/430, 0.72, 2.0);
+  if(diver.x===0){ diver.x=diver.tx=W/2; diver.y=diver.ty=waterY+34; }
+  diver.tx=clamp(diver.tx,16,W-16); diver.ty=clamp(diver.ty,waterY+12,H-14);
+}
+window.addEventListener("resize", resize);
+
+/* ---------- oysters ---------- */
+function spawnBed(){
+  oysters=[];
+  var n=11, tries=0;
+  while(oysters.length<n && tries<400){
+    tries++;
+    var nx=rnd(0.06,0.94), ny=rnd(0.30,0.94);
+    var x=nx*W, y=waterY+(bedY-waterY)*ny;
+    var ok=true;
+    for(var i=0;i<oysters.length;i++){
+      var o=oysters[i];
+      if(Math.hypot(o.x-x,o.y-y) < 62*U){ ok=false; break; }
+    }
+    if(!ok) continue;
+    oysters.push({x:x,y:y,r:13*U,taken:false,ph:rnd(0,6.28)});
+  }
+}
+
+/* ---------- fx ---------- */
+function banner(txt,ms){
+  var b=$("banner"); b.textContent=txt; b.classList.add("show");
+  clearTimeout(banner._t); banner._t=setTimeout(function(){ b.classList.remove("show"); }, ms||1100);
+}
+function flash(){
+  var f=$("flash"); f.classList.add("on");
+  clearTimeout(flash._t); flash._t=setTimeout(function(){ f.classList.remove("on"); }, 220);
+}
+function floatText(x,y,txt,color){
+  floats.push({x:x,y:y,txt:txt,c:color||"#FFF3DA",life:1.05,vy:-34});
+}
+
+/* ---------- gameplay ---------- */
+function startGame(){
+  state="play"; timeLeft=60; score=0; basket=0; dives=0; oystersOpened=0; biggest=0;
+  air=100; recovering=0; harvestLock=0; floats=[]; bubbles=[]; bits=[];
+  diver.x=diver.tx=W/2; diver.y=diver.ty=waterY+40; diver.vx=diver.vy=0;
+  spawnBed();
+  $("startCard").classList.add("hide");
+  $("endCard").classList.add("hide");
+  $("stage").classList.remove("hide");
+  resize(); spawnBed();
+  updateHud();
+  banner("يلا نغوص",900);
+  tone(440,0.1,"sine",0.05);
+}
+
+function updateHud(){
+  var pct=clamp(air,0,100);
+  $("airFill").style.width=pct+"%";
+  $("airMeter").classList.toggle("low", pct<28);
+  var s=Math.ceil(timeLeft);
+  $("timeChip").textContent="0:"+(s<10?"0"+s:s);
+  $("basketChip").textContent="السلة "+basket;
+  $("scoreTop").textContent=score;
+}
+
+function pearlRoll(){
+  var r=Math.random();
+  if(r<0.07) return {v:100,label:"دُرّة!",big:true};
+  if(r<0.30) return {v:50,label:"لؤلؤة كبيرة"};
+  if(r<0.66) return {v:25,label:"لؤلؤة وسط"};
+  return {v:10,label:"لؤلؤة صغيرة"};
+}
+
+function harvest(){
+  if(basket<=0) return;
+  dives++;
+  var total=0, n=basket, bestOne=0;
+  for(var i=0;i<n;i++){
+    var p=pearlRoll();
+    total+=p.v; oystersOpened++;
+    if(p.v>bestOne) bestOne=p.v;
+    if(p.v>biggest) biggest=p.v;
+    (function(idx,pv,isBig){
+      setTimeout(function(){
+        var x=W*0.5+rnd(-W*0.22,W*0.22);
+        floatText(x, waterY+16*U, "+"+pv, isBig?"#FFE9A8":"#FFF3DA");
+        bits.push({x:x,y:waterY+10,r:2.4*U,life:0.9,vx:rnd(-20,20),vy:rnd(-46,-20),pearl:true});
+        if(isBig){ sfx.big(); } else { sfx.pearl(); }
+      }, idx*130);
+    })(i,p.v,p.big);
+  }
+  score+=total;
+  basket=0;
+  harvestLock=1.0;
+  setTimeout(function(){
+    spawnBed();
+    banner("طلع اللؤلؤ: +"+total+(bestOne>=100?" · دُرّة!":""),1500);
+  }, Math.min(1100, n*140+260));
+  updateHud();
+}
+
+function loseAir(){
+  recovering=1.6;
+  var lost=Math.min(basket,2);
+  basket=Math.max(0,basket-lost);
+  flash(); sfx.empty();
+  banner(lost>0?("النفس خلص! ضاع منك "+lost+" محار"):"النفس خلص! اطلع للسطح",1500);
+  updateHud();
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  if(state!=="play") return;
+  timeLeft-=dt;
+  if(timeLeft<=0){ timeLeft=0; endGame(); return; }
+
+  var depth=(diver.y-waterY)/Math.max(1,(bedY-waterY));
+  depth=clamp(depth,0,1);
+
+  // movement
+  var dx=diver.tx-diver.x, dy=diver.ty-diver.y, d=Math.hypot(dx,dy);
+  var maxSp=330*U;
+  var want=Math.min(maxSp, d*7);
+  var ax=(dx/(d||1))*want, ay=(dy/(d||1))*want;
+  var k=Math.min(1, dt*8);
+  diver.vx+=(ax-diver.vx)*k; diver.vy+=(ay-diver.vy)*k;
+  diver.x=clamp(diver.x+diver.vx*dt, 12, W-12);
+  diver.y=clamp(diver.y+diver.vy*dt, waterY+8, H-12);
+
+  // air
+  var atSurface=diver.y < waterY+16*U;
+  if(recovering>0){
+    recovering-=dt;
+    air=Math.min(100, air + 90*dt);
+    diver.ty=waterY+10;
+    if(recovering<=0){ air=100; banner("نفس جديد",800); }
+  } else if(atSurface){
+    air=Math.min(100, air + 62*dt);
+    if(basket>0 && harvestLock<=0){ harvest(); }
+  } else {
+    var drain=(3.0 + depth*5.2) * (1 + (60-timeLeft)/170);
+    air-=drain*dt;
+    if(air<=0){ air=0; loseAir(); }
+  }
+  if(harvestLock>0) harvestLock-=dt;
+
+  // collect oysters
+  if(recovering<=0){
+    for(var i=0;i<oysters.length;i++){
+      var o=oysters[i];
+      if(o.taken) continue;
+      if(Math.hypot(o.x-diver.x,o.y-diver.y) < o.r+15*U){
+        o.taken=true; basket++; air-=2.6; sfx.collect();
+        bits.push({x:o.x,y:o.y,r:3*U,life:0.7,vx:rnd(-30,30),vy:rnd(-40,-10),pearl:false});
+        updateHud();
+      }
+    }
+  }
+
+  // bubbles
+  if(Math.random()<dt*9 && diver.y>waterY+10){
+    bubbles.push({x:diver.x+rnd(-8,8),y:diver.y-6,r:rnd(1.4,3.4)*U,vy:rnd(-58,-30),life:1.4,ph:rnd(0,6.28)});
+  }
+  for(var b=bubbles.length-1;b>=0;b--){
+    var bb=bubbles[b]; bb.y+=bb.vy*dt; bb.x+=Math.sin(bb.y*0.05+bb.ph)*10*dt; bb.life-=dt;
+    if(bb.life<=0 || bb.y<waterY+2) bubbles.splice(b,1);
+  }
+  for(var f=floats.length-1;f>=0;f--){
+    var fl=floats[f]; fl.y+=fl.vy*dt; fl.life-=dt; if(fl.life<=0) floats.splice(f,1);
+  }
+  for(var p=bits.length-1;p>=0;p--){
+    var bt=bits[p]; bt.x+=bt.vx*dt; bt.y+=bt.vy*dt; bt.vy+=60*dt; bt.life-=dt;
+    if(bt.life<=0) bits.splice(p,1);
+  }
+  updateHud();
+}
+
+/* ---------- drawing ---------- */
+function drawSea(){
+  var g=ctx.createLinearGradient(0,waterY,0,H);
+  g.addColorStop(0,"#5FA8BC"); g.addColorStop(0.42,"#2E6E86"); g.addColorStop(1,"#143746");
+  ctx.fillStyle=g; ctx.fillRect(0,waterY,W,H-waterY);
+
+  // sun rays
+  ctx.save();
+  ctx.globalCompositeOperation="lighter";
+  for(var i=0;i<5;i++){
+    var x=W*(0.12+i*0.19)+Math.sin(perf/2600+i)*10*U;
+    var w=34*U;
+    var rg=ctx.createLinearGradient(x,waterY,x+60*U,H*0.85);
+    rg.addColorStop(0,"rgba(255,244,205,.20)");
+    rg.addColorStop(1,"rgba(255,244,205,0)");
+    ctx.fillStyle=rg;
+    ctx.beginPath();
+    ctx.moveTo(x,waterY); ctx.lineTo(x+w,waterY); ctx.lineTo(x+w+70*U,H*0.9); ctx.lineTo(x+40*U,H*0.9);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+
+  // seabed
+  var sb=ctx.createLinearGradient(0,bedY-16,0,H);
+  sb.addColorStop(0,"#D9BE8A"); sb.addColorStop(1,"#B79259");
+  ctx.fillStyle=sb;
+  ctx.beginPath();
+  ctx.moveTo(0,H); ctx.lineTo(0,bedY+6*U);
+  for(var x2=0;x2<=W;x2+=24*U){
+    ctx.lineTo(x2, bedY+6*U + Math.sin(x2*0.02+1.2)*6*U);
+  }
+  ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+
+  // rocks / coral
+  ctx.fillStyle="#8C6E45";
+  for(var r=0;r<5;r++){
+    var rx=W*(0.08+r*0.21), rr=(10+r%3*5)*U;
+    ctx.beginPath(); ctx.ellipse(rx,bedY+2*U,rr*1.5,rr*0.85,0,Math.PI,0); ctx.fill();
+  }
+  ctx.strokeStyle="#5C7A50"; ctx.lineWidth=2.4*U; ctx.lineCap="round";
+  for(var c=0;c<7;c++){
+    var cx=W*(0.05+c*0.145)+((c%2)?8*U:-6*U);
+    ctx.beginPath();
+    ctx.moveTo(cx,bedY+3*U);
+    ctx.quadraticCurveTo(cx+8*U,bedY-14*U,cx+2*U,bedY-26*U);
+    ctx.stroke();
+  }
+}
+
+function drawSurface(){
+  var g=ctx.createLinearGradient(0,0,0,waterY);
+  g.addColorStop(0,"#FFF6E4"); g.addColorStop(1,"#CFE6EA");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,waterY);
+  // water line
+  ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineWidth=2*U;
+  ctx.beginPath();
+  for(var x=0;x<=W;x+=10*U){
+    var y=waterY+Math.sin(x*0.05+perf/420)*2.4*U;
+    if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  // boat (sambuk)
+  var bx=W*0.5, by=waterY-13*U, bw=Math.min(W*0.38,230*U), bh=20*U;
+  ctx.fillStyle="#6B4A2C";
+  ctx.beginPath();
+  ctx.moveTo(bx-bw/2,by);
+  ctx.quadraticCurveTo(bx,by+bh*1.05,bx+bw/2,by);
+  ctx.lineTo(bx+bw/2-5*U,by-6*U);
+  ctx.lineTo(bx-bw/2+5*U,by-6*U);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="#4C3319"; ctx.lineWidth=2*U; ctx.stroke();
+  ctx.fillStyle="#8A6A3F";
+  ctx.fillRect(bx-bw/2+7*U, by-8*U, bw-14*U, 4.5*U);
+  // mast + sail
+  ctx.strokeStyle="#6B4A2C"; ctx.lineWidth=3*U;
+  ctx.beginPath(); ctx.moveTo(bx,by-6*U); ctx.lineTo(bx,by-34*U); ctx.stroke();
+  ctx.fillStyle="#FFF3DA";
+  ctx.beginPath(); ctx.moveTo(bx,by-34*U); ctx.lineTo(bx+bw*0.24,by-24*U); ctx.lineTo(bx,by-16*U); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="rgba(150,115,70,.5)"; ctx.lineWidth=1.2*U; ctx.stroke();
+}
+
+function drawRope(){
+  ctx.strokeStyle="rgba(255,252,245,.6)"; ctx.lineWidth=1.8*U;
+  ctx.beginPath();
+  ctx.moveTo(W*0.5, waterY-6*U);
+  var mx=(W*0.5+diver.x)/2 + Math.sin(perf/700)*4*U;
+  var my=(waterY+diver.y)/2;
+  ctx.quadraticCurveTo(mx,my,diver.x,diver.y-6*U);
+  ctx.stroke();
+}
+
+function drawOysters(){
+  for(var i=0;i<oysters.length;i++){
+    var o=oysters[i]; if(o.taken) continue;
+    var pulse=1+Math.sin(perf/380+o.ph)*0.05;
+    ctx.save(); ctx.translate(o.x,o.y); ctx.scale(pulse,pulse);
+    ctx.fillStyle="#EFE4CE";
+    ctx.beginPath(); ctx.ellipse(0,0,o.r,o.r*0.78,0.2,0,6.3); ctx.fill();
+    ctx.strokeStyle="#B9A483"; ctx.lineWidth=1.6*U; ctx.stroke();
+    ctx.strokeStyle="rgba(150,125,90,.55)"; ctx.lineWidth=1.1*U;
+    for(var l=-1;l<=1;l++){
+      ctx.beginPath(); ctx.arc(0,0,o.r*0.62,Math.PI*0.15+l*0.5,Math.PI*0.85+l*0.5); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawDiver(){
+  var x=diver.x, y=diver.y, s=U*1.0;
+  ctx.save(); ctx.translate(x,y);
+  var tilt=clamp(diver.vx/700,-0.3,0.3);
+  ctx.rotate(tilt);
+  // stone (the weight that pulls the diver down)
+  ctx.strokeStyle="rgba(255,252,245,.75)"; ctx.lineWidth=1.4*s;
+  ctx.beginPath(); ctx.moveTo(7*s,6*s); ctx.lineTo(11*s,17*s); ctx.stroke();
+  ctx.fillStyle="#5C4A34";
+  ctx.beginPath(); ctx.ellipse(11*s,19*s,4*s,3.4*s,0.2,0,6.3); ctx.fill();
+  // basket
+  ctx.fillStyle="#8A6A3F";
+  ctx.beginPath(); ctx.ellipse(-12*s,5*s,7.5*s,8.5*s,0,0,6.3); ctx.fill();
+  ctx.strokeStyle="#5E4626"; ctx.lineWidth=1.3*s; ctx.stroke();
+  ctx.strokeStyle="rgba(94,70,38,.8)"; ctx.lineWidth=1*s;
+  ctx.beginPath(); ctx.moveTo(-18*s,2*s); ctx.lineTo(-6*s,2*s); ctx.stroke();
+  // legs
+  ctx.strokeStyle="#C98C5B"; ctx.lineWidth=3.2*s; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(2*s,10*s); ctx.lineTo(6*s,20*s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2*s,10*s); ctx.lineTo(-5*s,20*s); ctx.stroke();
+  // body (waist cloth)
+  ctx.fillStyle="#FFFCF5";
+  ctx.beginPath(); ctx.ellipse(0,-1*s,7.6*s,11.5*s,0,0,6.3); ctx.fill();
+  ctx.strokeStyle="rgba(150,115,70,.55)"; ctx.lineWidth=1.1*s; ctx.stroke();
+  ctx.fillStyle="#96482B";
+  ctx.beginPath(); ctx.ellipse(0,5*s,7.5*s,4.4*s,0,0,Math.PI); ctx.fill();
+  // arms
+  ctx.strokeStyle="#C98C5B"; ctx.lineWidth=3*s;
+  ctx.beginPath(); ctx.moveTo(5*s,-5*s); ctx.lineTo(11*s,-11*s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-5*s,-5*s); ctx.lineTo(-11*s,-9*s); ctx.stroke();
+  // head + hair wrap
+  ctx.fillStyle="#C98C5B";
+  ctx.beginPath(); ctx.arc(0,-12.5*s,6.2*s,0,6.3); ctx.fill();
+  ctx.fillStyle="#96482B";
+  ctx.beginPath(); ctx.arc(0,-13.5*s,6.3*s,Math.PI*1.06,Math.PI*1.94); ctx.fill();
+  ctx.restore();
+}
+
+function drawFx(){
+  for(var i=0;i<bubbles.length;i++){
+    var b=bubbles[i];
+    ctx.strokeStyle="rgba(255,255,255,"+clamp(b.life/1.4,0,1)*0.6+")";
+    ctx.lineWidth=1.2*U;
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.3); ctx.stroke();
+  }
+  for(var j=0;j<bits.length;j++){
+    var p=bits[j];
+    if(p.pearl){
+      ctx.fillStyle="rgba(255,252,245,"+clamp(p.life/0.9,0,1)+")";
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.3); ctx.fill();
+      ctx.strokeStyle="rgba(190,138,44,"+clamp(p.life/0.9,0,1)+")"; ctx.lineWidth=1*U; ctx.stroke();
+    }else{
+      ctx.fillStyle="rgba(239,228,206,"+clamp(p.life/0.7,0,1)+")";
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.3); ctx.fill();
+    }
+  }
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  for(var f=0;f<floats.length;f++){
+    var fl=floats[f];
+    ctx.globalAlpha=clamp(fl.life,0,1);
+    ctx.fillStyle=fl.c;
+    ctx.font="800 "+(16*U)+"px 'Segoe UI',Tahoma,Arial,sans-serif";
+    ctx.fillText(fl.txt, fl.x, fl.y);
+    ctx.globalAlpha=1;
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawSurface();
+  drawSea();
+  drawOysters();
+  drawRope();
+  drawDiver();
+  drawFx();
+  // depth hint
+  if(state==="play" && basket>0){
+    ctx.textAlign="center"; ctx.textBaseline="bottom";
+    ctx.fillStyle="rgba(255,243,218,.9)";
+    ctx.font="700 "+(13*U)+"px 'Segoe UI',Tahoma,Arial,sans-serif";
+    ctx.fillText("اطلع للسطح عشان تفتح المحار", W/2, H-8*U);
+  }
+}
+
+/* ---------- loop ---------- */
+var last=0, perf=0;
+function loop(ts){
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts; perf=ts;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- input ---------- */
+function setTarget(e){
+  if(state!=="play") return;
+  var r=cv.getBoundingClientRect();
+  diver.tx=clamp(e.clientX-r.left, 14, W-14);
+  diver.ty=clamp(e.clientY-r.top, waterY+10, H-12);
+}
+var stage=$("stage");
+stage.addEventListener("pointerdown",function(e){ stage.setPointerCapture&&stage.setPointerCapture(e.pointerId); setTarget(e); e.preventDefault(); },{passive:false});
+stage.addEventListener("pointermove",function(e){ if(e.pointerType==="mouse" || e.buttons || e.pressure>0) setTarget(e); });
+window.addEventListener("keydown",function(e){
+  if(state!=="play") return;
+  var step=42*U;
+  if(e.key==="ArrowUp"){ diver.ty=clamp(diver.ty-step,waterY+10,H-12); e.preventDefault(); }
+  if(e.key==="ArrowDown"){ diver.ty=clamp(diver.ty+step,waterY+10,H-12); e.preventDefault(); }
+  if(e.key==="ArrowRight"){ diver.tx=clamp(diver.tx+step,14,W-14); e.preventDefault(); }
+  if(e.key==="ArrowLeft"){ diver.tx=clamp(diver.tx-step,14,W-14); e.preventDefault(); }
+});
+
+/* ---------- end ---------- */
+function endGame(){
+  state="over";
+  sfx.end();
+  var isBest=score>best;
+  if(isBest){ best=score; try{ localStorage.setItem("pearl_best",String(best)); }catch(e){} }
+  try{ localStorage.setItem("pearl_last",String(score)); }catch(e){}
+  var lastScore=0;
+  try{ lastScore=parseInt(localStorage.getItem("pearl_last_prev")||"0",10)||0; }catch(e){}
+  try{ localStorage.setItem("pearl_last_prev",String(score)); }catch(e){}
+
+  $("endScore").textContent=score;
+  $("endBest").textContent=best;
+  $("endDives").textContent=dives;
+  $("endOysters").textContent=oystersOpened;
+  $("endPearl").textContent = biggest>=100?"دُرّة":(biggest>=50?"كبيرة":(biggest>=25?"وسط":"صغيرة"));
+  $("endLast").textContent = lastScore? lastScore : "—";
+  $("endTitle").textContent = isBest? "أفضل يوم ليك!" : "انتهى اليوم";
+  $("endSub").textContent = isBest
+    ? "سجّلت أفضل نتيجة على هذا الجهاز: "+score+" نقطة."
+    : "بعت اللؤلؤ في السوق وجبت "+score+" نقطة. أفضل نتيجة على الجهاز "+best+".";
+  $("stage").classList.add("hide");
+  $("endCard").classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- wiring ---------- */
+$("startBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+$("soundBtn").addEventListener("click", function(){
+  muted=!muted; this.textContent=muted?"🔇":"🔊";
+  if(!muted) tone(620,0.08,"sine",0.05);
+});
+
+resize();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
