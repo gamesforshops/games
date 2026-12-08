@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2E4C9">
+<title>القهوة العربية — ديمو تفاعلي</title>
+<style>
+:root{
+  --sand:#F2E4C9; --sand2:#E4CEA4; --cream:#FFFCF5; --ink:#2B2018; --muted:#7C6852;
+  --gold:#BE8A2C; --gold2:#E4B863; --terra:#96482B; --good:#2C6A4A; --bad:#A23A2A;
+  --card:0 10px 30px rgba(70,45,20,.13); --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  color:var(--ink); background:var(--sand); min-height:100vh;
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, #FFF6E4 0%, rgba(255,246,228,0) 60%),
+    radial-gradient(80% 40% at 50% 100%, #E2C99B 0%, rgba(226,201,155,0) 70%);
+  display:flex; justify-content:center; align-items:flex-start;
+  padding:12px 12px 20px;
+}
+.wrap{width:100%; max-width:620px; display:flex; flex-direction:column; gap:11px}
+@media(min-width:900px){ .wrap{max-width:1040px} body{padding:20px 24px 28px} }
+
+.top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.brand{display:flex; align-items:center; gap:9px; min-width:0}
+.mark{width:44px;height:34px;flex:0 0 auto;display:flex;align-items:center}
+.mark svg{width:100%;height:auto;display:block}
+.brand b{font-size:clamp(15px,2.2vw,19px); display:block; line-height:1.2}
+.brand span{display:block; font-size:clamp(11px,1.5vw,13px); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud{display:flex; gap:8px; align-items:center; flex:0 0 auto}
+.pill{background:rgba(255,252,245,.9); border:1px solid rgba(150,115,70,.25); border-radius:999px;
+  padding:7px 13px; font-size:clamp(12px,1.6vw,14px); font-weight:700; white-space:nowrap}
+.pill.score{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2A1D0B; border-color:rgba(120,85,20,.35)}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(150,115,70,.25);
+  background:rgba(255,252,245,.9); font-size:16px; cursor:pointer; line-height:1; display:grid; place-items:center}
+.icon-btn:active{transform:scale(.96)}
+
+.card{background:var(--cream); border-radius:var(--r); box-shadow:var(--card);
+  border:1px solid rgba(150,115,70,.18); padding:clamp(16px,2.6vw,26px)}
+.title{font-size:clamp(23px,3.6vw,34px); line-height:1.25; margin:0 0 8px; font-weight:800}
+.sub{font-size:clamp(14px,1.9vw,17px); line-height:1.75; color:var(--muted); margin:0 0 14px}
+.steps{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 16px; padding:0; list-style:none}
+.steps li{background:#F6EBD5; border:1px solid rgba(150,115,70,.18); border-radius:999px;
+  padding:7px 12px; font-size:clamp(12px,1.7vw,14px); color:#5E4A34}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:0; cursor:pointer; font-family:inherit; font-weight:800;
+  background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2A1D0B;
+  border-radius:16px; padding:16px 26px; min-height:58px; font-size:clamp(16px,2.2vw,19px);
+  box-shadow:0 6px 0 #8E6520; width:100%}
+.btn:active{transform:translateY(3px); box-shadow:0 3px 0 #8E6520}
+.btn.ghost{background:#F6EBD5; color:#5E4A34; box-shadow:0 6px 0 #DCC7A2; border:1px solid rgba(150,115,70,.2)}
+
+/* stage */
+.stage{position:relative; width:100%; aspect-ratio:4/5; max-height:76vh; border-radius:var(--r);
+  overflow:hidden; box-shadow:var(--card); border:1px solid rgba(150,115,70,.2);
+  background:linear-gradient(180deg,#F7ECD8,#EADCC0); touch-action:manipulation; user-select:none;
+  display:flex; flex-direction:column}
+@media(min-width:900px){ .stage{aspect-ratio:16/10; max-height:74vh} }
+.scenewrap{position:relative; flex:1 1 auto; min-height:0}
+#scene{position:absolute; inset:0; width:100%; height:100%; display:block}
+.hudbar{position:absolute; inset:8px 8px auto 8px; display:flex; align-items:center; gap:7px; pointer-events:none}
+.chip{background:rgba(255,252,245,.9); border:1px solid rgba(150,115,70,.28); border-radius:999px;
+  padding:5px 11px; font-size:clamp(11px,1.6vw,13px); font-weight:800; white-space:nowrap}
+.hearts{margin-inline-start:auto; display:flex; gap:3px; font-size:clamp(15px,2.4vw,20px); line-height:1}
+.hearts i{font-style:normal; color:#A23A2A; transition:transform .2s, opacity .2s}
+.hearts i.gone{opacity:.22; transform:scale(.8)}
+.banner{position:absolute; left:50%; top:12%; transform:translate(-50%,-6px); opacity:0;
+  background:rgba(43,32,24,.88); color:#FFF3DA; padding:9px 16px; border-radius:999px;
+  font-weight:800; font-size:clamp(13px,2vw,17px); pointer-events:none; transition:opacity .18s, transform .18s; white-space:nowrap}
+.banner.show{opacity:1; transform:translate(-50%,0)}
+
+.controls{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0}
+.act{border:0; cursor:pointer; font-family:inherit; font-weight:800; color:#2A1D0B;
+  border-radius:15px; padding:10px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-size:clamp(14px,2vw,18px); min-height:clamp(54px,9vh,74px); touch-action:none;
+  background:linear-gradient(180deg,var(--gold2),var(--gold)); box-shadow:0 5px 0 #8E6520}
+.act .sub2{font-size:clamp(9px,1.3vw,11px); font-weight:700; opacity:.75}
+.act:active{transform:translateY(3px); box-shadow:0 2px 0 #8E6520}
+.act.pour{grid-column:1 / 3; background:linear-gradient(180deg,#D9763F,#B4541F); color:#FFF6E4; box-shadow:0 5px 0 #7E3A12}
+.act.pour:active{box-shadow:0 2px 0 #7E3A12}
+.act.brew{background:linear-gradient(180deg,#E0C078,#C39B44)}
+.act.take{background:linear-gradient(180deg,#9CC6AE,#5E9C7C); color:#0E2A1C; box-shadow:0 5px 0 #3E6E55}
+.act.take:active{box-shadow:0 2px 0 #3E6E55}
+.act.off{opacity:.62}
+.act.hot{animation:pulse .7s infinite alternate}
+@keyframes pulse{from{filter:brightness(1)} to{filter:brightness(1.12)}}
+
+.flame{animation:flick 1s infinite alternate; transform-origin:center bottom}
+.flame.b{animation-duration:.7s; animation-delay:.15s}
+@keyframes flick{from{transform:scaleY(.86) scaleX(1.04); opacity:.85} to{transform:scaleY(1.1) scaleX(.95); opacity:1}}
+#steam{animation:steamup 2.4s linear infinite; opacity:.5}
+@keyframes steamup{0%{transform:translateY(4px); opacity:0} 30%{opacity:.55} 100%{transform:translateY(-14px); opacity:0}}
+.guestIn{animation:gin .3s ease-out}
+@keyframes gin{from{transform:translateX(14px); opacity:0} to{transform:none; opacity:1}}
+
+.grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:9px; margin:14px 0 16px}
+.stat{background:#F6EBD5; border:1px solid rgba(150,115,70,.18); border-radius:14px; padding:11px 13px}
+.stat span{display:block; font-size:clamp(11px,1.5vw,13px); color:var(--muted)}
+.stat b{display:block; font-size:clamp(18px,2.6vw,24px); margin-top:2px}
+.row{display:flex; gap:9px}
+.row .btn{margin:0}
+
+.foot{color:var(--muted); font-size:clamp(11px,1.5vw,13px); line-height:1.8; text-align:center; padding:2px 6px 0}
+.foot a{color:var(--terra); font-weight:700; text-decoration:none; border-bottom:1px solid rgba(150,72,43,.35)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 44 34">
+          <path d="M22 6c-7 0-11 5-11 11 0 7 5 11 11 11s11-4 11-11c0-6-4-11-11-11z" fill="#C79A4B" stroke="#8E6520" stroke-width="1.6"/>
+          <path d="M22 3c-2 0-3 1.6-3 3.4h6C25 4.6 24 3 22 3z" fill="#BE8A2C"/>
+          <path d="M33 12c3 2 4 6 3 9" stroke="#8E6520" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M11 12c-3 2-4 6-3 9" stroke="#8E6520" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="22" cy="18" rx="6" ry="5" fill="#7A4A21" opacity=".55"/>
+        </svg>
+      </span>
+      <span><b>القهوة العربية</b><span>ديمو تفاعلي</span></span>
+    </div>
+    <div class="hud">
+      <button class="icon-btn" id="soundBtn" aria-label="الصوت" title="الصوت">🔊</button>
+      <span class="pill score"><span id="scoreTop">0</span> نقطة</span>
+    </div>
+  </header>
+
+  <section class="card" id="startCard">
+    <h1 class="title">صب القهوة للضيف صح</h1>
+    <p class="sub">اضغط على «اصب القهوة» واستمر، وسيب إيدك عند الثلث. لو زادت عن النص تبقى غلطة. لما الضيف يرعش الفنجان يبقى خلاص — اشيله. والدلة لو فضيت لازم تغلّي.</p>
+    <ul class="steps"><li>٦٠ ثانية</li><li>٣ أرواح</li><li>الثُّلث هو الصح</li></ul>
+    <button class="btn" id="startBtn">ابدأ التقديم</button>
+  </section>
+
+  <div class="stage hide" id="stage">
+    <div class="scenewrap">
+      <svg id="scene" viewBox="0 0 320 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F6E8CB"/><stop offset="1" stop-color="#E9D4AC"/>
+          </linearGradient>
+          <linearGradient id="coffeeG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6B3A17"/><stop offset="1" stop-color="#40200B"/>
+          </linearGradient>
+          <clipPath id="cupClip"><path d="M180 206 h44 l-6 34 h-32 z"/></clipPath>
+          <pattern id="carpetP" width="40" height="46" patternUnits="userSpaceOnUse">
+            <rect width="40" height="46" fill="#96482B"/>
+            <path d="M0 20 h40 M0 44 h40" stroke="#FFF3DA" stroke-width="2" opacity=".22"/>
+            <path d="M0 2 l10 10 l10-10 l10 10 l10-10" stroke="#FFF3DA" stroke-width="1.6" opacity=".16" fill="none"/>
+          </pattern>
+          <clipPath id="dallahClip"><path d="M86 252 C62 252 56 216 61 190 C64 172 75 164 86 164 C97 164 108 172 111 190 C116 216 110 252 86 252 Z"/></clipPath>
+        </defs>
+
+        <!-- background -->
+        <rect x="-600" y="-300" width="1520" height="700" fill="url(#wallG)"/>
+        <path d="M28 400 V150 a132 132 0 0 1 264 0 V400 z" fill="#E7CFA6" opacity=".75"/>
+        <path d="M52 400 V158 a108 108 0 0 1 216 0 V400 z" fill="none" stroke="#C9A46A" stroke-width="2" opacity=".7"/>
+        <!-- carpet -->
+        <rect x="-600" y="300" width="1520" height="200" fill="url(#carpetP)"/>
+        <!-- cushion -->
+        <ellipse cx="243" cy="318" rx="62" ry="18" fill="#BE8A2C" opacity=".45"/>
+
+        <!-- dallah -->
+        <g id="dallah">
+          <path d="M86 252 C62 252 56 216 61 190 C64 172 75 164 86 164 C97 164 108 172 111 190 C116 216 110 252 86 252 Z" fill="#C79A4B" stroke="#8E6520" stroke-width="2"/>
+          <g clip-path="url(#dallahClip)">
+            <rect id="dallahFill" x="50" y="164" width="72" height="88" fill="#4A2610" opacity=".82"/>
+          </g>
+          <path d="M76 164 h20 v-22 q0-6-10-6 q-10 0-10 6 z" fill="#C79A4B" stroke="#8E6520" stroke-width="2"/>
+          <path d="M74 142 q12-12 24 0 z" fill="#BE8A2C" stroke="#8E6520" stroke-width="2"/>
+          <circle cx="86" cy="136" r="4" fill="#BE8A2C" stroke="#8E6520" stroke-width="1.6"/>
+          <path d="M108 186 q22-10 26-34 q1-5-4-4 q-8 22-24 30 z" fill="#C79A4B" stroke="#8E6520" stroke-width="2"/>
+          <path d="M63 186 q-18 10-16 28 q2 14 16 18" fill="none" stroke="#8E6520" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="86" cy="252" rx="25" ry="5" fill="#8E6520" opacity=".5"/>
+        </g>
+
+        <g fill="none" stroke="#8E6520" stroke-width="2">
+          <path d="M-70 -60 v100"/><path d="M390 -60 v100"/>
+        </g>
+        <g opacity=".92">
+          <path d="M-92 40 h44 l-8 12 v30 q0 10-14 10 q-14 0-14-10 v-30 z" fill="#C79A4B" stroke="#8E6520" stroke-width="2"/>
+          <rect x="-84" y="60" width="28" height="24" rx="5" fill="#F2B44B" opacity=".85"/>
+          <path d="M368 40 h44 l-8 12 v30 q0 10-14 10 q-14 0-14-10 v-30 z" fill="#C79A4B" stroke="#8E6520" stroke-width="2"/>
+          <rect x="376" y="60" width="28" height="24" rx="5" fill="#F2B44B" opacity=".85"/>
+        </g>
+        <!-- fire -->
+        <g id="fire">
+          <ellipse cx="86" cy="272" rx="40" ry="10" fill="#3A2A1C" opacity=".28"/>
+          <path class="flame" d="M70 272 q-6-20 4-30 q2 12 8 15 q2-15 10-20 q-3 17 5 22 q5 7-3 14 q-12 7-24-1 z" fill="#E4772A" opacity=".95"/>
+          <path class="flame b" d="M80 271 q-3-12 4-19 q1 10 6 12 q4-10 8-13 q0 15-5 20 q-7 5-13 0 z" fill="#F2B44B"/>
+          <path class="flame" d="M100 272 q-2-9 3-14 q1 7 5 9 q2-8 5-10 q0 11-4 15 q-5 3-9 0 z" fill="#F2B44B" opacity=".85"/>
+        </g>
+
+        <!-- guest -->
+        <g id="guest" class="guestIn">
+          <path id="gBody" d="M204 306 q0-64 34-64 q34 0 34 64 z" fill="#FFFCF5" stroke="#DCC9A8" stroke-width="2"/>
+          <path id="gArm" d="M216 254 q-14 0-17-9" fill="none" stroke="#FFFCF5" stroke-width="13" stroke-linecap="round"/>
+          <circle id="gHand" cx="197" cy="244" r="7.5" fill="#C98C5B"/>
+          <circle cx="238" cy="214" r="19" fill="#C98C5B"/>
+          <path id="gGhutra" d="M216 210 q22-30 44 0 q-6-6-22-6 q-16 0-22 6 z" fill="#FFFCF5" stroke="#DCC9A8" stroke-width="2"/>
+          <path id="gGhutraSide" d="M216 210 q-6 18 2 30 q6-4 4-16" fill="#FFFCF5" stroke="#DCC9A8" stroke-width="2"/>
+          <path d="M219 205 q19-12 38 0" fill="none" stroke="#2B2018" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="232" cy="214" r="1.8" fill="#3A2A1C"/>
+          <circle cx="245" cy="214" r="1.8" fill="#3A2A1C"/>
+        </g>
+
+        <!-- cup -->
+        <g id="cup">
+          <path d="M180 206 h44 l-6 34 h-32 z" fill="#FFFCF5" stroke="#C9A46A" stroke-width="2"/>
+          <rect x="180" y="222.3" width="44" height="7.5" fill="#5E9C7C" opacity=".28" clip-path="url(#cupClip)"/>
+          <g clip-path="url(#cupClip)">
+            <rect id="cupFill" x="180" y="240" width="44" height="0" fill="url(#coffeeG)"/>
+          </g>
+          <g stroke="#C9A46A" stroke-width="1.2" opacity=".85">
+            <path d="M183 229.8 h6"/><path d="M215 229.8 h6"/>
+            <path d="M183 222.3 h6"/><path d="M215 222.3 h6"/>
+          </g>
+          <path d="M224 214 q9 5 0 13" fill="none" stroke="#C9A46A" stroke-width="2.6"/>
+          <g id="steam" opacity="0">
+            <path d="M192 198 q4-8 0-14" stroke="#FFFCF5" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M204 196 q4-8 0-14" stroke="#FFFCF5" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- pour stream -->
+        <path id="stream" d="M132 142 q26 34 66 62" fill="none" stroke="#6B3A17" stroke-width="5" stroke-linecap="round" opacity="0"/>
+        <g id="brewSteam" opacity="0">
+          <path d="M86 132 q6-14 0-24" stroke="#FFFCF5" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+          <path d="M96 134 q6-12 0-20" stroke="#FFFCF5" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+        </g>
+      </svg>
+      <div class="hudbar">
+        <span class="chip" id="timeChip">0:60</span>
+        <span class="chip" id="dallahChip">الدلة 100</span>
+        <span class="hearts" id="hearts"><i>♥</i><i>♥</i><i>♥</i></span>
+      </div>
+      <div class="banner" id="banner"></div>
+    </div>
+  </div>
+
+  <div class="controls hide" id="controls">
+    <button class="act pour" id="pourBtn">اصب القهوة<span class="sub2">اضغط واستمر · سيب عند الثلث</span></button>
+    <button class="act brew" id="brewBtn">غلّي<span class="sub2">اضغط واستمر</span></button>
+    <button class="act take" id="takeBtn">أشيل الفنجان<span class="sub2">لما الضيف يرعش</span></button>
+  </div>
+
+  <section class="card hide" id="endCard">
+    <h1 class="title" id="endTitle">خلص اليوم</h1>
+    <p class="sub" id="endSub"></p>
+    <div class="grid2">
+      <div class="stat"><span>النقاط</span><b id="endScore">0</b></div>
+      <div class="stat"><span>أفضل نتيجة على الجهاز</span><b id="endBest">0</b></div>
+      <div class="stat"><span>ضيوف اكتملوا</span><b id="endServed">0</b></div>
+      <div class="stat"><span>صب صح</span><b id="endPerfect">0</b></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="againBtn">قدّم تاني</button>
+      <a class="btn ghost" href="../" style="text-decoration:none">كل الديموات</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>ديمو تجريبي من صانع مستقل — غير تابع لأي جهة أو مهرجان أو هيئة. الرسم والصوت من إنتاج الديمو نفسه، ومفيش أي صور أو ملفات خارجية.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var clamp=function(v,a,b){return v<a?a:(v>b?b:v);};
+var rnd=function(a,b){return a+Math.random()*(b-a);};
+
+/* sound */
+var AC=null, muted=false;
+function tone(freq,dur,type,vol,slideTo){
+  if(muted) return;
+  try{
+    if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return; AC=new C(); }
+    if(AC.state==="suspended"){ AC.resume(); }
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, AC.currentTime+dur);
+    o.connect(g); g.connect(AC.destination);
+    var t0=AC.currentTime; g.gain.value=0.0001;
+    g.gain.exponentialRampToValueAtTime(vol||0.05, t0+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.start(t0); o.stop(t0+dur+0.03);
+  }catch(e){}
+}
+var sfx={
+  pour:function(){ tone(300,0.06,"sine",0.03); },
+  good:function(){ tone(680,0.09,"triangle",0.055,820); },
+  bad:function(){ tone(150,0.2,"sawtooth",0.045,100); },
+  serve:function(){ tone(560,0.09,"triangle",0.05); setTimeout(function(){tone(760,0.12,"triangle",0.05);},95); },
+  brew:function(){ tone(240,0.3,"sine",0.04,420); },
+  end:function(){ tone(520,0.13,"triangle",0.055); setTimeout(function(){tone(620,0.15,"triangle",0.055);},140); setTimeout(function(){tone(400,0.26,"triangle",0.05);},300); }
+};
+
+/* game state */
+var G={phase:"idle", phaseT:0, timeLeft:60, score:0, hearts:3, cup:0, dallah:100,
+       combo:0, served:0, perfect:0, pours:0, pouring:false, brewing:0, guests:0, best:0};
+try{ G.best=parseInt(localStorage.getItem("qahwa_best")||"0",10)||0; }catch(e){}
+
+var RATE=42;           /* cup fill % per second */
+var BAND_LO=30, BAND_HI=52;
+var CUP_TOP=206, CUP_BOT=240;
+
+var scene=$("scene"), cupFill=$("cupFill"), dallahFill=$("dallahFill"),
+    stream=$("stream"), steam=$("steam"), brewSteam=$("brewSteam"), fire=$("fire"),
+    gBody=$("gBody"), gGhutra=$("gGhutra"), gGhutraSide=$("gGhutraSide"), gArm=$("gArm"), guestG=$("guest");
+
+function banner(txt,ms){
+  var b=$("banner"); b.textContent=txt; b.classList.add("show");
+  clearTimeout(banner._t); banner._t=setTimeout(function(){ b.classList.remove("show"); }, ms||900);
+}
+
+function render(){
+  var h=clamp(G.cup,0,100)/100*(CUP_BOT-CUP_TOP);
+  cupFill.setAttribute("height", h.toFixed(1));
+  cupFill.setAttribute("y", (CUP_BOT-h).toFixed(1));
+  dallahFill.setAttribute("height", (88*clamp(G.dallah,0,100)/100).toFixed(1));
+  dallahFill.setAttribute("y", (252-88*clamp(G.dallah,0,100)/100).toFixed(1));
+  stream.setAttribute("opacity", G.pouring? "1":"0");
+  steam.setAttribute("opacity", (G.cup>10 || G.phase==="sip")? ".55":"0");
+  brewSteam.setAttribute("opacity", G.brewing>0? ".85":"0");
+  fire.style.transform = G.brewing>0? "scale(1.12)" : "none";
+  fire.style.transformOrigin = "86px 268px";
+  var hs=$("hearts").children;
+  for(var i=0;i<hs.length;i++) hs[i].classList.toggle("gone", i>=G.hearts);
+  var s=Math.ceil(G.timeLeft);
+  $("timeChip").textContent="0:"+(s<10?"0"+s:s);
+  $("dallahChip").textContent="الدلة "+Math.round(clamp(G.dallah,0,100));
+  $("scoreTop").textContent=G.score;
+  $("pourBtn").classList.toggle("off", !(G.phase==="pour"||G.phase==="more"));
+  $("brewBtn").classList.toggle("hot", G.dallah<20);
+  $("takeBtn").classList.toggle("hot", G.phase==="shake");
+}
+
+var KANDURA=["#FFFCF5","#F4E6C8","#E8E2D2"];
+var GHUTRA=["#FFFCF5","#EFE7D6","#D9D2C2"];
+
+function nextGuest(){
+  if(G.hearts<=0){ endGame(); return; }
+  G.guests++;
+  G.cup=0; G.phase="pour"; G.phaseT=0;
+  G.patience=9.5+rnd(0,2.5);
+  var k=KANDURA[Math.floor(Math.random()*KANDURA.length)];
+  var g=GHUTRA[Math.floor(Math.random()*GHUTRA.length)];
+  gBody.setAttribute("fill",k); gArm.setAttribute("stroke",k);
+  gGhutra.setAttribute("fill",g); gGhutraSide.setAttribute("fill",g);
+  guestG.classList.remove("guestIn"); void guestG.offsetWidth; guestG.classList.add("guestIn");
+}
+
+function loseHeart(msg){
+  G.hearts--; G.combo=0; sfx.bad();
+  banner(msg,1200);
+  if(G.hearts<=0){ setTimeout(function(){ endGame(); }, 500); }
+}
+
+function serveDone(){
+  G.served++;
+  G.score+=25;
+  sfx.serve();
+  G.phase="leave"; G.phaseT=0.45;
+}
+
+function evaluatePour(){
+  if(!(G.phase==="pour"||G.phase==="more")) return;
+  if(G.cup<=0) return;
+  G.pours++;
+  if(G.cup < BAND_LO){
+    banner("الفنجان ناقص — كمّل",700);
+    G.patience-=0.7;
+    return;
+  }
+  if(G.cup <= BAND_HI){
+    G.perfect++;
+    var gain=40+Math.min(50,G.combo*10);
+    G.score+=gain; G.combo++;
+    sfx.good();
+    banner("صب صح +"+gain+(G.combo>1?(" · متتالية "+G.combo):""),900);
+    G.phase="sip"; G.phaseT=1.0;
+    return;
+  }
+  /* overfilled */
+  G.cup=0;
+  loseHeart("فايض! زادت عن النص");
+  G.patience-=1.2;
+  render();
+}
+
+function takeCup(){
+  if(G.phase==="shake"){
+    G.score+=25; G.served++;
+    sfx.serve();
+    banner("تمام، شلت الفنجان",800);
+    G.phase="leave"; G.phaseT=0.4;
+  }else if(G.phase==="more"){
+    G.score=Math.max(0,G.score-10);
+    G.patience-=1.2;
+    banner("الضيف عايز كمان!",800);
+  }
+}
+
+function startPour(){
+  if(G.phase!=="pour" && G.phase!=="more"){
+    if(G.phase==="shake"){ loseHeart("الضيف قال كفى وسكبت!"); G.phase="leave"; G.phaseT=0.4; }
+    return;
+  }
+  if(G.dallah<8){ banner("الدلة فاضية — غلّي الأول",900); return; }
+  G.pouring=true;
+}
+function endPour(){
+  if(!G.pouring) return;
+  G.pouring=false;
+  evaluatePour();
+}
+
+/* loop */
+var last=0;
+function loop(ts){
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(G.phase!=="idle" && G.phase!=="over"){
+    G.timeLeft-=dt;
+    if(G.timeLeft<=0){ G.timeLeft=0; endGame(); }
+    else{
+      if(G.brewing>0){
+        G.brewing-=dt;
+        if(G.brewing<=0){ G.dallah=100; G.brewing=0; sfx.brew(); banner("الدلة اتغلت",800); }
+      }
+      if(G.pouring && (G.phase==="pour"||G.phase==="more")){
+        if(G.dallah>0){
+          G.cup=Math.min(100, G.cup+RATE*dt);
+          G.dallah=Math.max(0, G.dallah-RATE*0.62*dt);
+          if(Math.random()<dt*6) sfx.pour();
+          if(G.cup>=100){ G.pouring=false; evaluatePour(); }
+        }else{
+          G.pouring=false; banner("الدلة فاضية — غلّي الأول",900);
+        }
+      }
+      if(G.phase==="pour"||G.phase==="more"||G.phase==="shake"){
+        G.patience-=dt;
+        if(G.patience<=0){
+          G.pouring=false;
+          loseHeart("الضيف مشي — استنى كتير");
+          G.phase="leave"; G.phaseT=0.35;
+        }
+      }
+      if(G.phase==="sip"){
+        G.phaseT-=dt;
+        if(G.phaseT<=0){
+          if(Math.random()<0.55){ G.phase="shake"; banner("الضيف بيرعش الفنجان — اشيله",1400); }
+          else { G.phase="more"; G.cup=0; banner("الضيف عايز كمان — اصب تاني",1400); }
+        }
+      }else if(G.phase==="leave"){
+        G.phaseT-=dt;
+        if(G.phaseT<=0) nextGuest();
+      }
+    }
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+
+function startGame(){
+  G.phase="pour"; G.timeLeft=60; G.score=0; G.hearts=3; G.cup=0; G.dallah=100;
+  G.combo=0; G.served=0; G.perfect=0; G.pours=0; G.pouring=false; G.brewing=0; G.guests=0;
+  $("startCard").classList.add("hide");
+  $("endCard").classList.add("hide");
+  $("stage").classList.remove("hide");
+  $("controls").classList.remove("hide");
+  nextGuest(); render();
+  banner("أول ضيف",800);
+  tone(440,0.09,"sine",0.05);
+}
+
+function endGame(){
+  if(G.phase==="over") return;
+  G.phase="over"; G.pouring=false;
+  sfx.end();
+  var isBest=G.score>G.best;
+  if(isBest){ G.best=G.score; try{ localStorage.setItem("qahwa_best",String(G.best)); }catch(e){} }
+  $("endScore").textContent=G.score;
+  $("endBest").textContent=G.best;
+  $("endServed").textContent=G.served;
+  $("endPerfect").textContent=G.perfect;
+  $("endTitle").textContent=isBest?"أحسن مضيف ليك!":"خلص اليوم";
+  $("endSub").textContent=isBest
+    ? "قدّمت لـ"+G.served+" ضيف و"+G.perfect+" صب صح. أحسن نتيجة على هذا الجهاز."
+    : "قدّمت لـ"+G.served+" ضيف و"+G.perfect+" صب صح. أفضل نتيجة على الجهاز "+G.best+".";
+  $("stage").classList.add("hide");
+  $("controls").classList.add("hide");
+  $("endCard").classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* input */
+var pourBtn=$("pourBtn");
+pourBtn.addEventListener("pointerdown", function(e){ e.preventDefault(); startPour(); }, {passive:false});
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  pourBtn.addEventListener(ev, function(e){ e.preventDefault(); endPour(); }, {passive:false});
+});
+window.addEventListener("pointerup", function(){ endPour(); });
+
+var brewBtn=$("brewBtn"), brewHeld=false;
+function brewStart(e){
+  if(e) e.preventDefault();
+  if(G.phase==="idle"||G.phase==="over") return;
+  if(G.brewing>0) return;
+  brewHeld=true; G.brewing=1.5;
+  banner("الدلة على النار…",700);
+}
+function brewEnd(){ brewHeld=false; }
+brewBtn.addEventListener("pointerdown", brewStart, {passive:false});
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){ brewBtn.addEventListener(ev, brewEnd); });
+
+$("takeBtn").addEventListener("click", function(e){ e.preventDefault(); takeCup(); });
+
+window.addEventListener("keydown", function(e){
+  if(e.code==="Space"){ e.preventDefault(); startPour(); }
+  if(e.key==="b"||e.key==="B"){ brewStart(); }
+  if(e.key==="t"||e.key==="T"){ takeCup(); }
+});
+window.addEventListener("keyup", function(e){ if(e.code==="Space") endPour(); });
+
+$("startBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+$("soundBtn").addEventListener("click", function(){
+  muted=!muted; this.textContent=muted?"🔇":"🔊";
+  if(!muted) tone(620,0.08,"sine",0.05);
+});
+
+render();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
