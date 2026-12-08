@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أفراحنا — قاعات الأفراح في محافظات مصر</title>
+<meta name="description" content="أفراحنا: اختار المحافظة والمركز وشوف قاعات الأفراح بسعاتها وأسعارها وخدماتها، وابعت طلب حجز على واتساب. نسخة تجريبية.">
+<meta name="theme-color" content="#2c1633">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أفراحنا">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+/* أفراحنا — styles */
+:root{
+  --ivory:#fdf8f1;
+  --card:#ffffff;
+  --ink:#2b1a30;
+  --muted:#7d6d7c;
+  --gold:#b3842f;
+  --gold-2:#e8c98a;
+  --plum:#2c1633;
+  --plum-2:#4a2350;
+  --line:rgba(44,22,51,.10);
+  --green:#1f6b4f;
+  --r:16px;
+  --shadow:0 8px 24px rgba(44,22,51,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  background:var(--ivory);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}
+
+/* header */
+.top{
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(135deg,var(--plum) 0%,var(--plum-2) 100%);
+  color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+  box-shadow:0 6px 18px rgba(44,22,51,.22);
+}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand-name{font-family:"Aref Ruqaa","Cairo",serif;font-size:27px;color:#fff;letter-spacing:.5px}
+.brand-name::after{content:"";display:block;width:44px;height:2px;margin-top:4px;background:linear-gradient(90deg,var(--gold-2),transparent);border-radius:2px}
+.brand-sub{font-size:11.5px;color:rgba(255,255,255,.66);margin-top:5px}
+.install{
+  border:1px solid rgba(232,201,138,.55);color:var(--gold-2);
+  border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;white-space:nowrap;
+  background:rgba(232,201,138,.10);
+}
+.demo-bar{
+  background:#fbf1d9;color:#6b4a13;font-size:12.5px;line-height:1.5;
+  padding:8px 16px;border-bottom:1px solid rgba(179,132,47,.18);
+}
+.demo-bar b{color:#8a5c0d}
+
+main{min-height:60vh}
+.wrap{padding:16px 16px 8px;max-width:720px;margin:0 auto}
+
+/* screen head */
+.crumbs{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.crumbs a{color:var(--gold);font-weight:700}
+.screen-title{font-size:23px;font-weight:800;margin:0 0 4px;letter-spacing:-.2px}
+.screen-sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.back{
+  display:inline-flex;align-items:center;gap:6px;color:var(--plum-2);font-weight:700;
+  font-size:13.5px;padding:6px 0;margin-bottom:2px;
+}
+.back span{font-size:17px;line-height:1}
+
+/* search */
+.search{position:relative;margin:0 0 16px}
+.search input{
+  width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;
+  padding:13px 44px 13px 14px;font-family:inherit;font-size:15px;color:var(--ink);
+  box-shadow:var(--shadow);
+}
+.search input::placeholder{color:#a898a6}
+.search .ico{position:absolute;top:50%;right:14px;transform:translateY(-50%);font-size:16px;color:var(--gold);pointer-events:none}
+
+/* governorate grid */
+.gov-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:10px}
+.gov{
+  display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.gov::before{
+  content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--gold-2),rgba(232,201,138,0));
+}
+.gov-name{display:block;font-weight:800;font-size:15.5px;margin-bottom:3px}
+.gov-meta{display:block;font-size:11.5px;color:var(--muted)}
+.gov-meta b{color:var(--gold);font-weight:700}
+
+/* centre list */
+.centres{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
+.centre{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;box-shadow:0 2px 10px rgba(44,22,51,.05);
+}
+.centre-name{font-weight:700;font-size:15px}
+.centre-count{font-size:11.5px;color:var(--muted);font-weight:600}
+.centre-count.has{color:var(--green)}
+.centre-arrow{color:var(--gold);font-size:16px}
+
+/* filter chips */
+.filters{margin:0 0 14px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;
+  padding:7px 13px;font-size:12.5px;font-weight:700;color:#5d4b5c;white-space:nowrap;
+}
+.chip[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:#fff}
+.chip-label{font-size:11.5px;color:var(--muted);font-weight:700;margin:2px 2px 0}
+.result-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.result-count{font-size:13px;color:var(--muted);font-weight:700}
+.reset{font-size:12.5px;color:var(--gold);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* hall cards */
+.halls{display:flex;flex-direction:column;gap:14px;padding-bottom:14px}
+.hall{
+  display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  overflow:hidden;box-shadow:var(--shadow);
+}
+.hall-img{position:relative;aspect-ratio:4/3;background:#efe6db}
+.hall-img img{width:100%;height:100%;object-fit:cover}
+.hall-img .cap{
+  position:absolute;bottom:8px;inset-inline-start:8px;background:rgba(20,10,24,.72);
+  color:#fff;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;backdrop-filter:blur(4px);
+}
+.hall-body{padding:12px 14px 14px}
+.hall-name{font-size:16.5px;font-weight:800;margin:0 0 2px}
+.hall-where{font-size:12.5px;color:var(--muted);margin:0 0 9px}
+.hall-specs{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#4b3a4a;margin-bottom:9px}
+.hall-specs b{color:var(--ink);font-weight:800}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11.5px;font-weight:700;color:var(--green);background:rgba(31,107,79,.08);border-radius:999px;padding:3px 9px}
+.hall-cta{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+.price{font-weight:800;font-size:14px;color:var(--plum)}
+.price small{font-weight:600;color:var(--muted);font-size:11.5px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:13px;padding:12px 16px;font-weight:800;font-size:14.5px;
+}
+.btn-gold{background:linear-gradient(135deg,#c39338,#a9761f);color:#fff;box-shadow:0 6px 16px rgba(169,118,31,.28)}
+.btn-wa{background:#1fa855;color:#fff;box-shadow:0 6px 16px rgba(31,168,85,.25)}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--plum);font-weight:700}
+.btn-block{width:100%}
+.btn-sm{padding:8px 13px;font-size:13px;border-radius:11px}
+
+/* hall page */
+.hero{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:#efe6db}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.hero .cap{position:absolute;bottom:10px;inset-inline-start:10px;background:rgba(20,10,24,.72);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.spec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.spec-k{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.spec-v{display:block;font-size:15px;font-weight:800}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin:0 0 14px}
+.panel h2{font-size:15px;margin:0 0 10px;font-weight:800}
+.panel p{margin:0 0 8px;font-size:13.5px;color:#4b3a4a}
+.field{display:block;margin-bottom:10px}
+.field span{display:block;font-size:12.5px;font-weight:700;color:#5d4b5c;margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+  font-family:inherit;font-size:15px;background:#fff;color:var(--ink);
+}
+.field textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:#b3261e;font-size:12.5px;font-weight:700;margin:0 0 8px;display:none}
+.err.on{display:block}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+
+/* empty state */
+.empty{
+  background:#fff;border:1px dashed rgba(179,132,47,.45);border-radius:16px;
+  padding:20px 16px;text-align:center;margin:6px 0 16px;
+}
+.empty h3{margin:0 0 6px;font-size:16px}
+.empty p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+
+/* footer */
+.foot{margin-top:22px;background:linear-gradient(180deg,rgba(44,22,51,0),rgba(44,22,51,.05));border-top:1px solid var(--line)}
+.foot-in{padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.foot-brand{font-family:"Aref Ruqaa","Cairo",serif;font-size:20px;color:var(--plum)}
+.foot-note{font-size:12.5px;color:var(--muted);margin:6px 0 10px;line-height:1.7}
+.credits{font-size:12px;color:var(--muted)}
+.credits summary{font-weight:700;color:var(--plum-2);cursor:pointer;padding:4px 0}
+.credits ul{margin:8px 0 0;padding-inline-start:18px;line-height:1.9}
+.credits a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+.foot-meta{font-size:11.5px;color:#9b8b9a;margin:12px 0 0}
+
+@media (min-width:620px){
+  .gov-grid{grid-template-columns:repeat(3,1fr)}
+  .halls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/">
+      <span class="brand-name">أفراحنا</span>
+      <span class="brand-sub">قاعات الأفراح في محافظات مصر</span>
+    </a>
+    <button id="installBtn" class="install" hidden>ثبّت التطبيق</button>
+  </div>
+</header>
+<div class="demo-bar" role="note">
+  <b>نسخة تجريبية</b> — المحافظات والمراكز حقيقية، لكن القاعات والأسعار والصور والأرقام أمثلة توضيحية.
+</div>
+<main id="app"></main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">أفراحنا</div>
+    <p class="foot-note">نسخة تجريبية (Demo). القاعات والأسعار والصور والأرقام كلها أمثلة، والمحافظات ومراكزها مأخوذة من التقسيم الإداري المصري.</p>
+    <details class="credits">
+      <summary>مصادر الصور والتراخيص</summary>
+      <ul id="creditList"></ul>
+    </details>
+    <p class="foot-meta">صور من ويكيميديا كومنز بتراخيص حرة (CC). لو عندك قاعة، اضغط «أضف قاعتك» وابعتلنا بياناتها.</p>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="images1.js"></script>
+<script src="images2.js"></script>
+<script>
+/* أفراحنا — app */
+(function () {
+  'use strict';
+  var D = window.AFRAHNA;
+  var app = document.getElementById('app');
+  var WA = D.wa;
+  var govs = D.govs;
+  var govById = {};
+  govs.forEach(function (g) { govById[g.id] = g; });
+  var halls = D.halls;
+  var AMEN = ['تكييف', 'حديقة', 'باركينج', 'كوشة', 'باوفيه'];
+  var CAPS = [
+    { k: 's', label: 'لحد 300', min: 0, max: 300 },
+    { k: 'm', label: '300–600', min: 300, max: 600 },
+    { k: 'l', label: '600–900', min: 600, max: 900 },
+    { k: 'xl', label: 'أكتر من 900', min: 900, max: 100000 }
+  ];
+  var PRICES = [
+    { k: 'p1', label: 'لحد 25 ألف', max: 25000 },
+    { k: 'p2', label: '25–50 ألف', max: 50000 },
+    { k: 'p3', label: '50–80 ألف', max: 80000 },
+    { k: 'p4', label: 'أكتر من 80 ألف', max: 10000000 }
+  ];
+
+  function imgSrc(n){var k='h'+String(n).padStart(2,'0');return (window.IMG&&window.IMG[k])||('img/'+k+'.jpg');}
+  function fmt(n) { return Number(n).toLocaleString('en-US'); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function hallsOfGov(gid) { return halls.filter(function (h) { return h.gov === gid; }); }
+  function hallsOfCentre(gid, centre) {
+    return halls.filter(function (h) { return h.gov === gid && h.centre === centre; });
+  }
+  function waLink(text) {
+    return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
+  }
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  /* ---------- filter state ---------- */
+  function fltKey(gid) { return 'af:flt:' + gid; }
+  function getFlt(gid) {
+    try {
+      var raw = sessionStorage.getItem(fltKey(gid));
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { cap: '', price: '', am: [], q: '' };
+  }
+  function setFlt(gid, f) {
+    try { sessionStorage.setItem(fltKey(gid), JSON.stringify(f)); } catch (e) {}
+  }
+  function applyFlt(list, f) {
+    return list.filter(function (h) {
+      if (f.cap) {
+        var c = CAPS.filter(function (x) { return x.k === f.cap; })[0];
+        if (c && (h.cap < c.min || h.cap > c.max)) return false;
+      }
+      if (f.price) {
+        var p = PRICES.filter(function (x) { return x.k === f.price; })[0];
+        if (p && h.pmin > p.max) return false;
+      }
+      if (f.am && f.am.length) {
+        for (var i = 0; i < f.am.length; i++) {
+          if (h.am.indexOf(f.am[i]) === -1) return false;
+        }
+      }
+      if (f.q) {
+        var q = f.q.trim();
+        if (q) {
+          var g = govById[h.gov];
+          var hay = h.name + ' ' + h.centre + ' ' + (g ? g.name : '');
+          if (hay.indexOf(q) === -1) return false;
+        }
+      }
+      return true;
+    });
+  }
+
+  /* ---------- shared bits ---------- */
+  function hallCard(h) {
+    var g = govById[h.gov];
+    return '<a class="hall" href="#/h/' + h.id + '">' +
+      '<div class="hall-img"><img src="' + imgSrc(h.img) + '" alt="' + esc(h.name) + '" loading="lazy" width="720" height="540">' +
+      '<span class="cap">صورة توضيحية</span></div>' +
+      '<div class="hall-body">' +
+      '<h3 class="hall-name">' + esc(h.name) + '</h3>' +
+      '<p class="hall-where">' + esc(h.centre) + ' — ' + esc(g.name) + '</p>' +
+      '<div class="hall-specs"><span>السعة: <b>' + fmt(h.cap) + '</b> فرد</span>' +
+      '<span>الليلة من <b>' + fmt(h.pmin) + '</b> جنيه</span></div>' +
+      '<div class="tags">' + h.am.map(function (a) { return '<span class="tag">' + esc(a) + '</span>'; }).join('') + '</div>' +
+      '<div class="hall-cta"><span class="price">' + fmt(h.pmin) + ' – ' + fmt(h.pmax) + ' <small>جنيه / الليلة</small></span>' +
+      '<span class="btn btn-gold btn-sm">التفاصيل</span></div>' +
+      '</div></a>';
+  }
+
+  function filterBar(gid, f, list, totalInScope) {
+    var capChips = CAPS.map(function (c) {
+      return '<button class="chip" data-f="cap" data-v="' + c.k + '" aria-pressed="' + (f.cap === c.k) + '">' + c.label + '</button>';
+    }).join('');
+    var priceChips = PRICES.map(function (p) {
+      return '<button class="chip" data-f="price" data-v="' + p.k + '" aria-pressed="' + (f.price === p.k) + '">' + p.label + '</button>';
+    }).join('');
+    var amChips = AMEN.map(function (a) {
+      return '<button class="chip" data-f="am" data-v="' + a + '" aria-pressed="' + (f.am.indexOf(a) > -1) + '">' + a + '</button>';
+    }).join('');
+    return '<div class="filters">' +
+      '<div class="search"><span class="ico">⌕</span><input id="q" type="search" inputmode="search" placeholder="دوّر باسم القاعة أو المركز" value="' + esc(f.q) + '"></div>' +
+      '<div class="chip-label">السعة</div><div class="chips">' + capChips + '</div>' +
+      '<div class="chip-label">سعر الليلة</div><div class="chips">' + priceChips + '</div>' +
+      '<div class="chip-label">الخدمات</div><div class="chips">' + amChips + '</div>' +
+      '</div>' +
+      '<div class="result-line"><span class="result-count">' + list.length + ' من ' + totalInScope + ' قاعة</span>' +
+      '<button class="reset" id="resetFlt">امسح الفلاتر</button></div>';
+  }
+
+  /* ---------- screens ---------- */
+  function home() {
+    var totalCentres = govs.reduce(function (s, g) { return s + g.centres.length; }, 0);
+    var html = '<div class="wrap">' +
+      '<h1 class="screen-title">قاعة الفرح على بعد اختيارين</h1>' +
+      '<p class="screen-sub">اختار المحافظة، بعدين المركز، وشوف القاعات اللي هناك بالسعة والسعر والخدمات.</p>' +
+      '<div class="search"><span class="ico">⌕</span><input id="homeQ" type="search" placeholder="دوّر على قاعة أو مركز…"></div>' +
+      '<div class="result-line"><span class="result-count">' + govs.length + ' محافظة · ' + totalCentres + ' مركز وحي · ' + halls.length + ' قاعة</span></div>' +
+      '<div class="gov-grid">' +
+      govs.map(function (g) {
+        var hn = hallsOfGov(g.id).length;
+        return '<a class="gov" href="#/g/' + g.id + '">' +
+          '<span class="gov-name">' + esc(g.name) + '</span>' +
+          '<span class="gov-meta">' + g.centres.length + ' ' + esc(g.unit) + ' · <b>' + hn + '</b> قاعة</span></a>';
+      }).join('') +
+      '</div>' +
+      '<a class="btn btn-ghost btn-block" href="#/add" style="margin:14px 0 4px">عندك قاعة؟ أضف قاعتك</a>' +
+      '</div>';
+    app.innerHTML = html;
+    var qi = document.getElementById('homeQ');
+    qi.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var v = qi.value.trim();
+        if (v) location.hash = '#/search/' + encodeURIComponent(v);
+      }
+    });
+  }
+
+  function centresScreen(gid) {
+    var g = govById[gid];
+    if (!g) return home();
+    var gh = hallsOfGov(gid);
+    var html = '<div class="wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a> › <span>' + esc(g.name) + '</span></div>' +
+      '<a class="back" href="#/"><span>›</span> رجوع للمحافظات</a>' +
+      '<h1 class="screen-title">' + esc(g.name) + '</h1>' +
+      '<p class="screen-sub">' + g.centres.length + ' ' + esc(g.unit) + ' · ' + gh.length + ' قاعة</p>' +
+      '<a class="btn btn-gold btn-block" href="#/halls/' + gid + '/all" style="margin-bottom:14px">شوف كل قاعات ' + esc(g.name) + '</a>' +
+      '<div class="search"><span class="ico">⌕</span><input id="cq" type="search" placeholder="دوّر على ' + esc(g.unit) + '…"></div>' +
+      '<div class="centres" id="centreList"></div>' +
+      '</div>';
+    app.innerHTML = html;
+    function paint(q) {
+      var list = g.centres.map(function (c, i) { return { c: c, i: i }; });
+      if (q) list = list.filter(function (x) { return x.c.indexOf(q) > -1; });
+      document.getElementById('centreList').innerHTML = list.length ? list.map(function (x) {
+        var n = hallsOfCentre(gid, x.c).length;
+        return '<a class="centre" href="#/halls/' + gid + '/' + x.i + '">' +
+          '<span class="centre-name">' + esc(x.c) + '</span>' +
+          '<span style="display:flex;align-items:center;gap:8px">' +
+          '<span class="centre-count' + (n ? ' has' : '') + '">' + (n ? n + ' قاعة' : 'لسه فاضية') + '</span>' +
+          '<span class="centre-arrow">›</span></span></a>';
+      }).join('') : '<div class="empty"><h3>مفيش نتايج</h3><p>جرّب اسم تاني.</p></div>';
+    }
+    paint('');
+    var cq = document.getElementById('cq');
+    cq.addEventListener('input', function () { paint(cq.value.trim()); });
+  }
+
+  function hallsScreen(gid, centreParam) {
+    var g = govById[gid];
+    if (!g) return home();
+    var centre = null;
+    if (centreParam !== 'all') {
+      var idx = parseInt(centreParam, 10);
+      centre = g.centres[idx] || null;
+    }
+    var scope = centre ? hallsOfCentre(gid, centre) : hallsOfGov(gid);
+    var f = getFlt(gid);
+    var title = centre ? centre : 'قاعات ' + g.name;
+    var crumbs = '<div class="crumbs"><a href="#/">الرئيسية</a> › <a href="#/g/' + gid + '">' + esc(g.name) + '</a>' +
+      (centre ? ' › <span>' + esc(centre) + '</span>' : '') + '</div>';
+    var html = '<div class="wrap">' + crumbs +
+      '<a class="back" href="#/g/' + gid + '"><span>›</span> رجوع لـ' + esc(g.unit) + ' ' + esc(g.name) + '</a>' +
+      '<h1 class="screen-title">' + esc(title) + '</h1>' +
+      '<p class="screen-sub">' + (centre ? 'قاعات أفراح في مركز ' + esc(centre) : 'كل قاعات المحافظة في مكان واحد') + '</p>' +
+      (scope.length ? filterBar(gid, f, applyFlt(scope, f), scope.length) : '') +
+      '<div class="halls" id="listBox"></div>' +
+      '</div>';
+    app.innerHTML = html;
+
+    function paint() {
+      var list = applyFlt(scope, f);
+      setFlt(gid, f);
+      var box = document.getElementById('listBox');
+      if (!scope.length) {
+        box.innerHTML = '<div class="empty"><h3>لسه مفيش قاعات متسجلة في ' + esc(centre || g.name) + '</h3>' +
+          '<p>لو عندك قاعة هنا، ابعتلنا بياناتها وهنضيفها.</p>' +
+          '<a class="btn btn-gold" href="#/add">أضف قاعتك</a></div>';
+        return;
+      }
+      box.innerHTML = list.length ? list.map(hallCard).join('') :
+        '<div class="empty"><h3>مفيش قاعات مطابقة</h3><p>جرّب توسّع الفلتر أو امسحه.</p><button class="btn btn-ghost" id="emptyReset">امسح الفلاتر</button></div>';
+      var er = document.getElementById('emptyReset');
+      if (er) er.addEventListener('click', resetFlt);
+      var rc = document.querySelector('.result-count');
+      if (rc) rc.textContent = list.length + ' من ' + scope.length + ' قاعة';
+    }
+
+    function resetFlt() {
+      f = { cap: '', price: '', am: [], q: '' };
+      var q = document.getElementById('q');
+      if (q) q.value = '';
+      document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+      paint();
+    }
+
+    if (scope.length) {
+      app.querySelectorAll('.chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var kind = chip.getAttribute('data-f');
+          var val = chip.getAttribute('data-v');
+          if (kind === 'am') {
+            var i = f.am.indexOf(val);
+            if (i > -1) f.am.splice(i, 1); else f.am.push(val);
+            chip.setAttribute('aria-pressed', f.am.indexOf(val) > -1);
+          } else {
+            if (f[kind] === val) { f[kind] = ''; chip.setAttribute('aria-pressed', 'false'); }
+            else {
+              f[kind] = val;
+              app.querySelectorAll('.chip[data-f="' + kind + '"]').forEach(function (c) {
+                c.setAttribute('aria-pressed', c === chip);
+              });
+            }
+          }
+          paint();
+        });
+      });
+      var q = document.getElementById('q');
+      var t = null;
+      q.addEventListener('input', function () {
+        clearTimeout(t);
+        t = setTimeout(function () { f.q = q.value.trim(); paint(); }, 220);
+      });
+      var rf = document.getElementById('resetFlt');
+      if (rf) rf.addEventListener('click', resetFlt);
+    }
+    paint();
+  }
+
+  function hallScreen(hid) {
+    var h = halls.filter(function (x) { return x.id === hid; })[0];
+    if (!h) return home();
+    var g = govById[h.gov];
+    var others = hallsOfCentre(h.gov, h.centre).filter(function (x) { return x.id !== h.id; }).slice(0, 3);
+    var desc = 'قاعة ' + h.name.replace(/^قاعة |^قصر /, '') + ' في ' + h.centre + '، ' + g.name + '. تستوعب لحد ' + fmt(h.cap) +
+      ' فرد، وفيها ' + h.am.join(' و') + '. سعر الليلة بيبدأ من ' + fmt(h.pmin) + ' جنيه وبينتهي عند ' + fmt(h.pmax) + ' جنيه حسب اليوم والخدمات.';
+    var html = '<div class="wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a> › <a href="#/g/' + g.id + '">' + esc(g.name) + '</a> › <span>' + esc(h.centre) + '</span></div>' +
+      '<a class="back" href="#/halls/' + g.id + '/' + g.centres.indexOf(h.centre) + '"><span>›</span> رجوع للقاعات</a>' +
+      '<div class="hero"><img src="' + imgSrc(h.img) + '" alt="' + esc(h.name) + '" width="720" height="540">' +
+      '<span class="cap">صورة توضيحية</span></div>' +
+      '<h1 class="screen-title" style="margin-top:14px">' + esc(h.name) + '</h1>' +
+      '<p class="screen-sub">' + esc(h.centre) + ' — ' + esc(g.name) + '</p>' +
+      '<div class="specs">' +
+      '<div class="spec"><span class="spec-k">السعة</span><span class="spec-v">' + fmt(h.cap) + ' فرد</span></div>' +
+      '<div class="spec"><span class="spec-k">سعر الليلة</span><span class="spec-v">' + fmt(h.pmin) + ' – ' + fmt(h.pmax) + '</span></div>' +
+      '</div>' +
+      '<div class="panel"><h2>الخدمات</h2><div class="tags">' + h.am.map(function (a) { return '<span class="tag">' + esc(a) + '</span>'; }).join('') + '</div></div>' +
+      '<div class="panel"><h2>احجز القاعة</h2>' +
+      '<p>اختار التاريخ وعدد المعازيم، والطلب هيتفتح على واتساب برسالة جاهزة فيها اسم القاعة والتاريخ وعدد الضيوف.</p>' +
+      '<label class="field"><span>تاريخ الفرح</span><input id="bdate" type="date" min="' + todayISO() + '"></label>' +
+      '<div class="two">' +
+      '<label class="field"><span>عدد المعازيم</span><input id="bguests" type="number" inputmode="numeric" min="20" max="2000" value="' + h.cap + '"></label>' +
+      '<label class="field"><span>اسمك (اختياري)</span><input id="bname" type="text" placeholder="مثال: أحمد"></label>' +
+      '</div>' +
+      '<p class="err" id="berr">اختار تاريخ الفرح الأول.</p>' +
+      '<button class="btn btn-wa btn-block" id="bookBtn">اطلب الحجز على واتساب</button>' +
+      '<p class="note">الطلب مش بيعتبر حجز نهائي لحد ما القاعة تأكد. رقم الواتساب في النسخة التجريبية ده مثال، وبيتبدل برقم القاعة في النسخة الحقيقية.</p>' +
+      '</div>' +
+      '<div class="panel"><h2>عن القاعة</h2><p>' + esc(desc) + '</p>' +
+      '<a class="btn btn-ghost btn-block" href="tel:+' + WA + '">اتصل بالقاعة</a></div>' +
+      (others.length ? '<div class="panel"><h2>قاعات تانية في ' + esc(h.centre) + '</h2><div class="halls">' + others.map(hallCard).join('') + '</div></div>' : '') +
+      '</div>';
+    app.innerHTML = html;
+
+    document.getElementById('bookBtn').addEventListener('click', function () {
+      var d = document.getElementById('bdate').value;
+      var guests = document.getElementById('bguests').value || h.cap;
+      var nm = document.getElementById('bname').value.trim();
+      var err = document.getElementById('berr');
+      if (!d) { err.classList.add('on'); document.getElementById('bdate').focus(); return; }
+      err.classList.remove('on');
+      var when = d.split('-');
+      var pretty = when[2] + '/' + when[1] + '/' + when[0];
+      var msg = 'السلام عليكم 👋\n' +
+        'عايز أحجز *' + h.name + '* في ' + h.centre + ' - ' + g.name + '.\n' +
+        'التاريخ: ' + pretty + '\n' +
+        'عدد المعازيم: ' + guests + '\n' +
+        (nm ? 'الاسم: ' + nm + '\n' : '') +
+        '(الطلب جاي من تطبيق أفراحنا — نسخة تجريبية)';
+      window.open(waLink(msg), '_blank');
+    });
+  }
+
+  function searchScreen(q) {
+    var f = { cap: '', price: '', am: [], q: q || '' };
+    var scope = halls;
+    var html = '<div class="wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a> › <span>نتايج البحث</span></div>' +
+      '<a class="back" href="#/"><span>›</span> رجوع</a>' +
+      '<h1 class="screen-title">نتايج «' + esc(q || '') + '»</h1>' +
+      '<p class="screen-sub">بندوّر في كل محافظات مصر</p>' +
+      '<div id="listBox" class="halls"></div>' +
+      '</div>';
+    app.innerHTML = html;
+    var list = applyFlt(scope, f);
+    var box = document.getElementById('listBox');
+    box.innerHTML = list.length ? list.map(hallCard).join('') :
+      '<div class="empty"><h3>مفيش قاعة بالاسم ده</h3><p>جرّب اسم مركز أو محافظة، أو اتفرج على المحافظات كلها.</p><a class="btn btn-gold" href="#/">اختار محافظة</a></div>';
+  }
+
+  function addScreen() {
+    var govOpts = govs.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+    var html = '<div class="wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a> › <span>أضف قاعتك</span></div>' +
+      '<a class="back" href="#/"><span>›</span> رجوع</a>' +
+      '<h1 class="screen-title">أضف قاعتك على أفراحنا</h1>' +
+      '<p class="screen-sub">املا البيانات وابعتلنا على واتساب، وهنراجعها ونضيف القاعة بالصور والأسعار.</p>' +
+      '<div class="panel">' +
+      '<label class="field"><span>اسم القاعة</span><input id="aname" type="text" placeholder="مثال: قاعة الأندلس"></label>' +
+      '<div class="two">' +
+      '<label class="field"><span>المحافظة</span><select id="agov">' + govOpts + '</select></label>' +
+      '<label class="field"><span>المركز / الحي</span><select id="acentre"></select></label>' +
+      '</div>' +
+      '<div class="two">' +
+      '<label class="field"><span>السعة (فرد)</span><input id="acap" type="number" inputmode="numeric" min="20" max="5000" placeholder="400"></label>' +
+      '<label class="field"><span>سعر الليلة (جنيه)</span><input id="aprice" type="number" inputmode="numeric" min="0" placeholder="35000"></label>' +
+      '</div>' +
+      '<div class="field"><span>الخدمات</span><div class="chips" id="aam">' +
+      AMEN.map(function (a) { return '<button class="chip" type="button" data-a="' + a + '" aria-pressed="false">' + a + '</button>'; }).join('') +
+      '</div></div>' +
+      '<label class="field"><span>رقم الموبايل / واتساب</span><input id="aphone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>' +
+      '<label class="field"><span>ملاحظات (اختياري)</span><textarea id="anotes" placeholder="عدد القاعات، مواعيد متاحة، لينك صور…"></textarea></label>' +
+      '<p class="err" id="aerr">اكتب اسم القاعة ورقم الموبايل الأول.</p>' +
+      '<button class="btn btn-wa btn-block" id="aBtn">ابعت بيانات القاعة على واتساب</button>' +
+      '<p class="note">البيانات بتروح لواتساب أفراحنا كرسالة جاهزة. في النسخة التجريبية الرقم مثال.</p>' +
+      '</div></div>';
+    app.innerHTML = html;
+    var agov = document.getElementById('agov');
+    var acentre = document.getElementById('acentre');
+    function fillCentres() {
+      var g = govById[agov.value];
+      acentre.innerHTML = g.centres.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+    }
+    fillCentres();
+    agov.addEventListener('change', fillCentres);
+    app.querySelectorAll('#aam .chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        var on = c.getAttribute('aria-pressed') === 'true';
+        c.setAttribute('aria-pressed', !on);
+      });
+    });
+    document.getElementById('aBtn').addEventListener('click', function () {
+      var nm = document.getElementById('aname').value.trim();
+      var ph = document.getElementById('aphone').value.trim();
+      var err = document.getElementById('aerr');
+      if (!nm || !ph) { err.classList.add('on'); return; }
+      err.classList.remove('on');
+      var g = govById[agov.value];
+      var am = [];
+      app.querySelectorAll('#aam .chip').forEach(function (c) {
+        if (c.getAttribute('aria-pressed') === 'true') am.push(c.getAttribute('data-a'));
+      });
+      var msg = 'عايز أضيف قاعتي على أفراحنا:\n' +
+        'اسم القاعة: ' + nm + '\n' +
+        'المحافظة: ' + g.name + '\n' +
+        'المركز/الحي: ' + acentre.value + '\n' +
+        'السعة: ' + (document.getElementById('acap').value || '-') + ' فرد\n' +
+        'سعر الليلة: ' + (document.getElementById('aprice').value || '-') + ' جنيه\n' +
+        'الخدمات: ' + (am.length ? am.join('، ') : '-') + '\n' +
+        'رقم الموبايل: ' + ph + '\n' +
+        'ملاحظات: ' + (document.getElementById('anotes').value.trim() || '-');
+      window.open(waLink(msg), '_blank');
+    });
+  }
+
+  /* ---------- router ---------- */
+  function router() {
+    var raw = location.hash.replace(/^#\/?/, '');
+    var p = raw.split('/').filter(Boolean).map(function (s) {
+      try { return decodeURIComponent(s); } catch (e) { return s; }
+    });
+    if (p[0] === 'g' && p[1]) centresScreen(p[1]);
+    else if (p[0] === 'halls' && p[1]) hallsScreen(p[1], p[2] || 'all');
+    else if (p[0] === 'h' && p[1]) hallScreen(p[1]);
+    else if (p[0] === 'add') addScreen();
+    else if (p[0] === 'search' && p[1]) searchScreen(p.slice(1).join('/'));
+    else home();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- footer credits ---------- */
+  (function credits() {
+    var ul = document.getElementById('creditList');
+    if (!ul) return;
+    ul.innerHTML = D.credits.map(function (c) {
+      return '<li>' + esc(c.title.replace(/\.(jpg|jpeg|png)$/i, '')) + ' — ' + esc(c.author) +
+        ' (<a href="' + esc(c.page) + '" rel="noopener nofollow" target="_blank">' + esc(c.lic) + '</a>)</li>';
+    }).join('');
+  })();
+
+  window.addEventListener('hashchange', router);
+  router();
+
+  /* ---------- PWA ---------- */
+  var installBtn = document.getElementById('installBtn');
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred = null;
+    installBtn.hidden = true;
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
