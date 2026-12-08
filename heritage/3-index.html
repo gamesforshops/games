@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2E4C9">
+<title>ألعاب تراثية — ثلاث ديموات تفاعلية</title>
+<style>
+:root{
+  --sand:#F2E4C9; --sand2:#E4CEA4; --cream:#FFFCF5; --ink:#2B2018; --muted:#7C6852;
+  --gold:#BE8A2C; --gold2:#E4B863; --terra:#96482B; --good:#2C6A4A; --bad:#A23A2A;
+  --card:0 10px 30px rgba(70,45,20,.13); --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  color:var(--ink); background:var(--sand); min-height:100vh;
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, #FFF6E4 0%, rgba(255,246,228,0) 60%),
+    radial-gradient(80% 40% at 50% 100%, #E2C99B 0%, rgba(226,201,155,0) 70%);
+  display:flex; justify-content:center; align-items:flex-start; padding:14px 12px 26px;
+}
+.wrap{width:100%; max-width:620px; display:flex; flex-direction:column; gap:12px}
+@media(min-width:900px){ .wrap{max-width:1040px} body{padding:24px 28px 34px} }
+
+.top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.mark{width:46px;height:36px;flex:0 0 auto;display:flex;align-items:center}
+.mark svg{width:100%;height:auto;display:block}
+.brand b{font-size:clamp(16px,2.4vw,21px); display:block; line-height:1.2}
+.brand span{display:block; font-size:clamp(11px,1.6vw,13px); color:var(--muted)}
+
+.hero{background:var(--cream); border-radius:var(--r); box-shadow:var(--card);
+  border:1px solid rgba(150,115,70,.18); padding:clamp(18px,3vw,30px)}
+.title{font-size:clamp(25px,4vw,38px); line-height:1.22; margin:0 0 8px; font-weight:800}
+.sub{font-size:clamp(14px,1.9vw,17px); line-height:1.8; color:var(--muted); margin:0}
+.steps{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 0; padding:0; list-style:none}
+.steps li{background:#F6EBD5; border:1px solid rgba(150,115,70,.18); border-radius:999px;
+  padding:7px 12px; font-size:clamp(12px,1.7vw,14px); color:#5E4A34}
+
+.games{display:grid; gap:12px; grid-template-columns:1fr}
+@media(min-width:760px){ .games{grid-template-columns:repeat(3,1fr)} }
+.g{display:flex; flex-direction:column; background:var(--cream); border-radius:var(--r); overflow:hidden;
+  box-shadow:var(--card); border:1px solid rgba(150,115,70,.18); text-decoration:none; color:inherit}
+.g .thumb{display:block; width:100%; height:auto; background:#E9D8B8}
+.g .body{padding:14px 15px 16px; display:flex; flex-direction:column; gap:7px; flex:1}
+.g h2{font-size:clamp(17px,2.2vw,20px); margin:0; font-weight:800}
+.g p{margin:0; font-size:clamp(12.5px,1.7vw,14px); line-height:1.7; color:var(--muted); flex:1}
+.g .go{margin-top:4px; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2A1D0B; font-weight:800;
+  border-radius:13px; padding:12px 14px; font-size:clamp(14px,1.9vw,16px); box-shadow:0 4px 0 #8E6520}
+.g:active .go{transform:translateY(2px); box-shadow:0 2px 0 #8E6520}
+
+.foot{color:var(--muted); font-size:clamp(11px,1.5vw,13px); line-height:1.85; text-align:center; padding:4px 6px 0}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 46 36">
+          <rect x="2" y="6" width="42" height="7" rx="2" fill="#96482B"/>
+          <rect x="2" y="15" width="42" height="5" rx="2" fill="#2B2018"/>
+          <rect x="2" y="22" width="42" height="6" rx="2" fill="#BE8A2C"/>
+          <circle cx="34" cy="11" r="3" fill="#FFFCF5"/>
+        </svg>
+      </span>
+      <span><b>ألعاب تراثية</b><span>ثلاث ديموات تفاعلية</span></span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 class="title">ثلاث ألعاب من التراث، كل واحدة في أقل من دقيقة</h1>
+    <p class="sub">الغوص على اللؤلؤ، السدو، والقهوة العربية. كل لعبة صفحة لوحدها، بالعربي، باللمس، تشتغل على الجوال وعلى شاشة كبيرة في المعرض — من غير إنترنت ومن غير أي ملف خارجي.</p>
+    <ul class="steps"><li>٦٠ ثانية للجولة</li><li>لمس أو ماوس</li><li>مفيش تحميل</li></ul>
+  </section>
+
+  <div class="games">
+    <a class="g" href="./pearl/">
+      <svg class="thumb" viewBox="0 0 320 190" aria-hidden="true">
+        <defs>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7FC0D2"/><stop offset=".5" stop-color="#2E6E86"/><stop offset="1" stop-color="#153948"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="190" fill="url(#sea)"/>
+        <path d="M0 150 q40-14 80 0 t80 0 t80 0 t80 0 v40 H0z" fill="#C9A46A" opacity=".9"/>
+        <circle cx="150" cy="96" r="11" fill="#C98C5B"/>
+        <ellipse cx="150" cy="118" rx="13" ry="20" fill="#FFFCF5" opacity=".95"/>
+        <path d="M150 78 v-30" stroke="rgba(255,255,255,.65)" stroke-width="2"/>
+        <path d="M126 60 q24-16 48 0" stroke="#6B4A2C" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <ellipse cx="222" cy="146" rx="15" ry="11" fill="#EFE4CE" stroke="#B9A483" stroke-width="2"/>
+        <ellipse cx="256" cy="132" rx="12" ry="9" fill="#EFE4CE" stroke="#B9A483" stroke-width="2"/>
+        <circle cx="222" cy="144" r="4" fill="#FFFCF5" stroke="#BE8A2C" stroke-width="1.5"/>
+      </svg>
+      <div class="body">
+        <h2>الغوص على اللؤلؤ</h2>
+        <p>اغطس واجمع المحار قبل ما النفس يخلص، اطلع للسطح، افتح المحار وبيع اللؤلؤ.</p>
+        <span class="go">العب</span>
+      </div>
+    </a>
+
+    <a class="g" href="./sadu/">
+      <svg class="thumb" viewBox="0 0 320 190" aria-hidden="true">
+        <rect width="320" height="190" fill="#EADCC0"/>
+        <g>
+          <rect x="26" y="24" width="268" height="12" rx="3" fill="#96482B"/>
+          <rect x="26" y="40" width="268" height="8" rx="3" fill="#2B2018"/>
+          <rect x="26" y="52" width="268" height="10" rx="3" fill="#FFFCF5"/>
+          <rect x="26" y="66" width="268" height="8" rx="3" fill="#BE8A2C"/>
+          <rect x="26" y="78" width="268" height="12" rx="3" fill="#96482B"/>
+          <rect x="26" y="94" width="268" height="8" rx="3" fill="#2B2018"/>
+        </g>
+        <g stroke="#A88451" stroke-width="3" opacity=".8">
+          <path d="M30 18 v158 M290 18 v158"/>
+        </g>
+        <g fill="#F3E7CE" stroke="#B39B72" stroke-width="2">
+          <rect x="46" y="120" width="42" height="34" rx="5" fill="#96482B" stroke="none"/>
+          <rect x="96" y="120" width="42" height="34" rx="5"/>
+          <rect x="146" y="120" width="42" height="34" rx="5" fill="#2B2018" stroke="none"/>
+          <rect x="196" y="120" width="42" height="34" rx="5"/>
+          <rect x="246" y="120" width="42" height="34" rx="5" fill="#BE8A2C" stroke="none"/>
+        </g>
+        <rect x="196" y="112" width="42" height="50" rx="7" fill="none" stroke="#E4B863" stroke-width="4"/>
+      </svg>
+      <div class="body">
+        <h2>السدو</h2>
+        <p>المكوك بيمشي على الخيوط — اضغط لون النمط في وقته قبل ما يعدّي الخلية.</p>
+        <span class="go">العب</span>
+      </div>
+    </a>
+
+    <a class="g" href="./coffee/">
+      <svg class="thumb" viewBox="0 0 320 190" aria-hidden="true">
+        <rect width="320" height="190" fill="#F0DFBE"/>
+        <rect y="140" width="320" height="50" fill="#96482B"/>
+        <g stroke="#FFF3DA" stroke-width="2" opacity=".3" fill="none"><path d="M0 156 h320 M0 174 h320"/></g>
+        <path d="M96 138 c-18 0-24-28-20-48 2-14 10-20 20-20 10 0 18 6 20 20 4 20-2 48-20 48z" fill="#C79A4B" stroke="#8E6520" stroke-width="2"/>
+        <path d="M88 70 h16 v-16 q0-6-8-6 q-8 0-8 6z" fill="#C79A4B" stroke="#8E6520" stroke-width="2"/>
+        <path d="M86 54 q10-10 20 0z" fill="#BE8A2C" stroke="#8E6520" stroke-width="2"/>
+        <path d="M114 96 q18-8 22-28" fill="none" stroke="#8E6520" stroke-width="4" stroke-linecap="round"/>
+        <path d="M78 96 q-16 8-14 24 q2 12 14 14" fill="none" stroke="#8E6520" stroke-width="4" stroke-linecap="round"/>
+        <path d="M176 108 h44 l-7 40 h-30z" fill="#FFFCF5" stroke="#C9A46A" stroke-width="2"/>
+        <path d="M176 108 h44 l-2 13 h-40z" fill="#6B3A17"/>
+        <path d="M220 114 q12 6 0 18" fill="none" stroke="#C9A46A" stroke-width="3"/>
+        <ellipse cx="198" cy="176" rx="52" ry="10" fill="#BE8A2C" opacity=".35"/>
+        <circle cx="272" cy="96" r="16" fill="#C98C5B"/>
+        <path d="M256 92 q16-22 32 0 q-5-5-16-5 q-11 0-16 5z" fill="#FFFCF5" stroke="#DCC9A8" stroke-width="2"/>
+        <path d="M258 88 q14-9 28 0" stroke="#2B2018" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="body">
+        <h2>القهوة العربية</h2>
+        <p>اصب الثلث بالظبط، غلّي الدلة لما تفضى، واشيل الفنجان لما الضيف يرعشه.</p>
+        <span class="go">العب</span>
+      </div>
+    </a>
+  </div>
+
+  <footer class="foot">
+    <p>ديمو تجريبي من صانع مستقل — غير تابع لأي جهة أو مهرجان أو هيئة. الرسم والصوت من إنتاج الديموات نفسها، ومفيش أي صور أو ملفات خارجية.</p>
+  </footer>
+</div>
+</body>
+</html>
