@@ -1,4 +1,4 @@
-const V = 'kg-62';
+const V = 'kg-63';
 const M = 'kg-media'; // permanent cache for the big voice/art packs (content-hashed URLs, survives app updates)
 const inflight = {};
 self.addEventListener('install', function(e){
