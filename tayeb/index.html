@@ -44,11 +44,11 @@ main{padding:0 14px}
 .sec h2{font-size:15px;font-weight:800;margin:0}
 .sec span{font-size:12px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.card{background:#fff;border-radius:18px;padding:9px;display:flex;flex-direction:column;
-  box-shadow:0 2px 10px rgba(21,35,28,.06);border:1px solid #f2ece1}
-.art{height:92px;border-radius:13px;display:grid;place-items:center;background:#f5f8f4;overflow:hidden}
+.card{position:relative;background:#fff;border-radius:18px;padding:9px;display:flex;flex-direction:column;
+  box-shadow:0 2px 10px rgba(21,35,28,.06);border:1px solid #f2ece1;animation:pop .22s ease both}
+.art{position:relative;height:92px;border-radius:13px;display:grid;place-items:center;background:#f5f8f4;overflow:hidden}
 .art svg{height:80px;width:80px;display:block}
-.name{font-size:13.5px;font-weight:700;line-height:1.35;margin:8px 2px 3px;min-height:37px}
+.name{font-size:13.5px;font-weight:700;line-height:1.35;margin:8px 2px 3px;min-height:37px;flex:1 1 auto}
 .unit{font-size:11px;color:var(--muted);margin:0 2px 9px}
 .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:6px}
 .price{font-size:15px;font-weight:900;color:var(--green-d);white-space:nowrap}
@@ -97,23 +97,29 @@ footer{text-align:center;color:#9aa8a0;font-size:11px;padding:22px 20px 8px;line
 .fld{margin-bottom:8px}
 .fld input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:14px;background:#fbfaf7}
 .note{font-size:11px;color:var(--muted);margin:8px 0 10px;line-height:1.6}
-.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#15231c;color:#fff;
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#15231c;color:#fff;
   font-size:13px;font-weight:700;padding:11px 18px;border-radius:14px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:70;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (min-width:520px){.grid{grid-template-columns:1fr 1fr 1fr}main{max-width:760px;margin:0 auto}.top{border-radius:0 0 28px 28px}}
+.badge{position:absolute;top:6px;inset-inline-start:6px;background:var(--accent);color:#fff;
+  font-size:11px;font-weight:900;border-radius:9px;padding:2px 7px;display:none;box-shadow:0 2px 6px rgba(0,0,0,.16)}
+.badge.on{display:block;animation:pop .18s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.logo{cursor:pointer;border:0}
+.bar .cnt{white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="top">
   <div class="brand">
-    <div class="logo">
+    <button class="logo" id="logoBtn" type="button" aria-label="عرض السلة">
       <svg viewBox="0 0 24 24" fill="none" stroke="#0a5537" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 6h2l2.2 9.5A2 2 0 0 0 9.2 17h7.9a2 2 0 0 0 2-1.6L21 9H6"/>
         <circle cx="10" cy="20" r="1.4" fill="#0a5537" stroke="none"/>
         <circle cx="18" cy="20" r="1.4" fill="#0a5537" stroke="none"/>
       </svg>
-    </div>
+    </button>
     <div>
       <h1>سوبر ماركت الطيب</h1>
       <div class="tag">بقالة الحي · طلب واتساب · توصيل للمنزل</div>
@@ -145,7 +151,7 @@ footer{text-align:center;color:#9aa8a0;font-size:11px;padding:22px 20px 8px;line
   </div>
   <button class="go" id="go" type="button">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a12 12 0 0 1-5.6-4.9c-.4-.7-.8-1.6-.8-2.4 0-.9.5-1.3.7-1.5.2-.2.4-.3.6-.3h.5c.2 0 .4 0 .5.4l.8 1.9c.1.2 0 .3-.1.5l-.4.5c-.1.1-.2.3-.1.5.5.9 1.2 1.7 2.1 2.2.2.1.3.1.5-.1l.6-.7c.1-.2.3-.2.5-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1Z"/></svg>
-    اطلب على واتساب
+    كمّل الطلب
   </button>
 </div>
 
@@ -180,7 +186,9 @@ function art(a,c1,c2){
     s='<path d="M25 30q0-6 6-6h38q6 0 6 6v50q0 8-8 8H33q-8 0-8-8z" fill="'+c1+'"/>'+
       '<path d="M25 30q0-6 6-6h38q6 0 6 6v6H25z" fill="'+c2+'"/>'+
       '<rect x="31" y="48" width="38" height="20" rx="3" fill="#fff" opacity=".92"/>'+
-      '<circle cx="50" cy="58" r="6" fill="'+c2+'" opacity=".55"/>';
+      '<ellipse cx="44" cy="58" rx="5" ry="3" fill="'+c2+'" opacity=".5" transform="rotate(-18 44 58)"/>'+
+      '<ellipse cx="54" cy="55" rx="4.4" ry="2.8" fill="'+c2+'" opacity=".42" transform="rotate(12 54 55)"/>'+
+      '<ellipse cx="52" cy="63" rx="4" ry="2.6" fill="'+c2+'" opacity=".35" transform="rotate(-8 52 63)"/>';
   }else if(a==='bottle'){
     s='<rect x="42" y="9" width="16" height="11" rx="3" fill="'+c2+'"/>'+
       '<rect x="45" y="19" width="10" height="11" fill="'+c1+'"/>'+
@@ -254,48 +262,49 @@ function art(a,c1,c2){
 /* ---------- المنتجات: [الاسم, الوحدة, السعر, القسم, الرسم, لون1, لون2] ---------- */
 var CATS=['الكل','بقالة','ألبان وأجبان','خضار وفاكهة','مشروبات','منظفات'];
 var P=[
-['أرز مصري فاخر','١ كيلو',34,'بقالة','bag','#e8d5b7','#b98b52'],
-['مكرونة إسباجتي','٤٠٠ جم',18,'بقالة','box','#f4c430','#d9a21a'],
-['سكر أبيض ناعم','١ كيلو',42,'بقالة','bag','#f4f6f7','#9fb6c2'],
-['زيت عافية دوّار الشمس','١ لتر',95,'بقالة','bottle','#f5c93b','#c9a227'],
-['عدس أصفر','٥٠٠ جم',38,'بقالة','bag','#f0c060','#c9932f'],
-['شاي العروسة','٢٥٠ جم',55,'بقالة','box','#d64545','#9c2b2b'],
-['نسكافيه جولد','١٠٠ جم',145,'بقالة','jar','#7b4b2a','#5c3418'],
-['صلصة طماطم','٣٢٠ جم',22,'بقالة','jar','#c0392b','#8e2a1f'],
-['عسل نحل طبيعي','٥٠٠ جم',120,'بقالة','jar','#e8a33d','#c07c1d'],
+['أرز مصري فاخر','1 كيلو',34,'بقالة','bag','#e8d5b7','#b98b52'],
+['مكرونة إسباجتي','400 جم',18,'بقالة','box','#f4c430','#d9a21a'],
+['سكر أبيض ناعم','1 كيلو',42,'بقالة','bag','#f4f6f7','#9fb6c2'],
+['زيت عافية دوّار الشمس','1 لتر',95,'بقالة','bottle','#f5c93b','#c9a227'],
+['عدس أصفر','500 جم',38,'بقالة','bag','#f0c060','#c9932f'],
+['شاي العروسة','250 جم',55,'بقالة','box','#d64545','#9c2b2b'],
+['نسكافيه جولد','100 جم',145,'بقالة','jar','#7b4b2a','#5c3418'],
+['صلصة طماطم','320 جم',22,'بقالة','jar','#c0392b','#8e2a1f'],
+['عسل نحل طبيعي','500 جم',120,'بقالة','jar','#e8a33d','#c07c1d'],
 
-['لبن جهينة كامل','١ لتر',42,'ألبان وأجبان','carton','#eaf2ff','#7aa7e8'],
-['جبنة بيضاء بلدي','٥٠٠ جم',78,'ألبان وأجبان','box','#fdf6e3','#e3d5b0'],
-['جبنة رومي قديمة','٢٥٠ جم',95,'ألبان وأجبان','wedge','#f2c14e','#c99a20'],
-['زبادي طبيعي','٤ علب',30,'ألبان وأجبان','cup','#f8fbff','#cfdce8'],
-['بيض بلدي','٣٠ بيضة',165,'ألبان وأجبان','eggs','#e8dcc0','#c9b68d'],
-['لبن رايب','٩٠٠ مل',35,'ألبان وأجبان','bottle','#f7f7f2','#b9c6c9'],
+['لبن جهينة كامل','1 لتر',42,'ألبان وأجبان','carton','#eaf2ff','#7aa7e8'],
+['جبنة بيضاء بلدي','500 جم',78,'ألبان وأجبان','box','#fdf6e3','#e3d5b0'],
+['جبنة رومي قديمة','250 جم',95,'ألبان وأجبان','wedge','#f2c14e','#c99a20'],
+['زبادي طبيعي','4 علب',30,'ألبان وأجبان','cup','#f8fbff','#cfdce8'],
+['بيض بلدي','30 بيضة',165,'ألبان وأجبان','eggs','#e8dcc0','#c9b68d'],
+['لبن رايب','900 مل',35,'ألبان وأجبان','bottle','#f7f7f2','#b9c6c9'],
 
-['طماطم بلدي','١ كيلو',15,'خضار وفاكهة','round','#e04a3f','#a8322a'],
-['بطاطس','١ كيلو',18,'خضار وفاكهة','oval','#d9a45b','#a97a36'],
-['خيار','١ كيلو',20,'خضار وفاكهة','cuke','#5aa84f','#2f6b2a'],
-['بصل أحمر','١ كيلو',22,'خضار وفاكهة','round','#c96a6a','#8f4747'],
-['تفاح أحمر','١ كيلو',65,'خضار وفاكهة','apple','#d43b3b','#9b2727'],
-['موز مصري','١ كيلو',30,'خضار وفاكهة','banana','#f7c948','#d9a51f'],
-['برتقال عصير','١ كيلو',25,'خضار وفاكهة','round','#f28a2e','#c4691a'],
-['ليمون بلدي','٥٠٠ جم',20,'خضار وفاكهة','oval','#f4d03f','#c9a51f'],
+['طماطم بلدي','1 كيلو',15,'خضار وفاكهة','round','#e04a3f','#a8322a'],
+['بطاطس','1 كيلو',18,'خضار وفاكهة','oval','#d9a45b','#a97a36'],
+['خيار','1 كيلو',20,'خضار وفاكهة','cuke','#5aa84f','#2f6b2a'],
+['بصل أحمر','1 كيلو',22,'خضار وفاكهة','round','#c96a6a','#8f4747'],
+['تفاح أحمر','1 كيلو',65,'خضار وفاكهة','apple','#d43b3b','#9b2727'],
+['موز مصري','1 كيلو',30,'خضار وفاكهة','banana','#f7c948','#d9a51f'],
+['برتقال عصير','1 كيلو',25,'خضار وفاكهة','round','#f28a2e','#c4691a'],
+['ليمون بلدي','500 جم',20,'خضار وفاكهة','oval','#f4d03f','#c9a51f'],
 
-['مياه معدنية','١.٥ لتر',8,'مشروبات','bottle','#d5ebf7','#4aa3d8'],
-['عصير مانجو','١ لتر',35,'مشروبات','carton','#f7b731','#d99a12'],
-['بيبسي','١ لتر',25,'مشروبات','bottle','#254f9e','#162f63'],
-['مياه غازية ليمون','١ لتر',22,'مشروبات','bottle','#8fd46b','#4f9a2f'],
+['مياه معدنية','1.5 لتر',8,'مشروبات','bottle','#d5ebf7','#4aa3d8'],
+['عصير مانجو','1 لتر',35,'مشروبات','carton','#f7b731','#d99a12'],
+['بيبسي','1 لتر',25,'مشروبات','bottle','#254f9e','#162f63'],
+['مياه غازية ليمون','1 لتر',22,'مشروبات','bottle','#8fd46b','#4f9a2f'],
 
-['صابون سائل للمواعين','١ لتر',65,'منظفات','detergent','#2f7dd1','#1c569b'],
-['كلور مطهر','١ لتر',22,'منظفات','bottle','#eef3f6','#4a90c2'],
-['مسحوق غسيل أوتوماتيك','٢.٥ كجم',180,'منظفات','box','#2f6fd0','#1c4a94'],
-['مناديل مطبخ','٢ رول',45,'منظفات','roll','#f2f6f8','#c9d6db'],
-['معطر أرضيات','١ لتر',45,'منظفات','bottle','#7d5ba6','#5a3f7a']
+['صابون سائل للمواعين','1 لتر',65,'منظفات','detergent','#2f7dd1','#1c569b'],
+['كلور مطهر','1 لتر',22,'منظفات','bottle','#eef3f6','#4a90c2'],
+['مسحوق غسيل أوتوماتيك','2.5 كجم',180,'منظفات','box','#2f6fd0','#1c4a94'],
+['مناديل مطبخ','2 رول',45,'منظفات','roll','#f2f6f8','#c9d6db'],
+['معطر أرضيات','1 لتر',45,'منظفات','bottle','#7d5ba6','#5a3f7a']
 ];
 /* ---------- إعدادات المحل ---------- */
 var WA='201019186195';          /* رقم واتساب المحل — غيّر الرقم هنا وبس */
 
 /* ---------- أدوات ---------- */
-function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+function ar(n){return String(n)}
+function itemsLabel(n){if(!n)return 'السلة فاضية';if(n===1)return 'صنف واحد';if(n===2)return 'صنفين';if(n<=10)return n+' أصناف';return n+' صنف'}
 function norm(s){return (s||'').replace(/[\u064B-\u0652\u0640]/g,'')
   .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
 function money(n){return (Math.round(n*100)/100).toLocaleString('en-US')}
@@ -333,7 +342,7 @@ function render(){
     if(q&&norm(p[0]).indexOf(q)<0)return;
     n++;
     html+='<div class="card">'+
-      '<div class="art">'+art(p[4],p[5],p[6])+'</div>'+
+      '<div class="art">'+art(p[4],p[5],p[6])+'<span class="badge" data-b="'+i+'"></span></div>'+
       '<div class="name">'+p[0]+'</div>'+
       '<div class="unit">'+p[1]+'</div>'+
       '<div class="row"><div class="price">'+money(p[2])+'<small>ج.م</small></div>'+
@@ -346,15 +355,24 @@ function render(){
   [].forEach.call(grid.querySelectorAll('.add'),function(b){
     b.onclick=function(){add(+b.dataset.i)};
   });
+  Object.keys(cart).forEach(function(k){setBadge(+k)});
 }
 
 /* ---------- السلة ---------- */
 function count(){var c=0;for(var k in cart)c+=cart[k];return c}
 function total(){var t=0;for(var k in cart)t+=cart[k]*P[k][2];return t}
 
+function setBadge(i){
+  var el=grid.querySelector('[data-b="'+i+'"]');
+  if(!el)return;
+  var q=cart[i]||0;
+  el.textContent=q>1?('×'+q):'✓';
+  el.classList.toggle('on',q>0);
+}
+
 function add(i){
   cart[i]=(cart[i]||0)+1;
-  updateBar(); renderSheet();
+  updateBar(); renderSheet(); setBadge(i);
   toastEl.textContent='اتضاف للسلة ✓';
   toastEl.classList.add('on');
   clearTimeout(toastT);
@@ -364,7 +382,7 @@ function add(i){
 
 function updateBar(){
   var c=count();
-  document.getElementById('barCnt').textContent=ar(c)+' أصناف';
+  document.getElementById('barCnt').textContent=itemsLabel(c);
   document.getElementById('barTot').textContent=money(total());
   bar.classList.toggle('on',c>0);
 }
@@ -412,7 +430,12 @@ function send(){
 
 /* ---------- ربط الأحداث ---------- */
 document.getElementById('q').addEventListener('input',render);
-document.getElementById('go').onclick=function(){renderSheet();sheet.classList.add('on')};
+function openSheet(){
+  toastEl.classList.remove('on'); clearTimeout(toastT);
+  renderSheet(); sheet.classList.add('on');
+}
+document.getElementById('go').onclick=openSheet;
+document.getElementById('logoBtn').onclick=openSheet;;
 document.getElementById('closeSheet').onclick=function(){sheet.classList.remove('on')};
 sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.classList.remove('on')});
 document.getElementById('sendWa').onclick=send;
