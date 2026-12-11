@@ -4269,7 +4269,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 63;
+var APP_VERSION = 64;
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
   try{ if(sessionStorage.getItem(key)){ showUpdateBanner(); return; } sessionStorage.setItem(key, '1'); }catch(e){}
@@ -5652,7 +5652,8 @@ window.GAMES = GAMES;
         for(var i = 0; i < w.length; i++){ if(isLetter(w.charAt(i))) pos.push(i); }
         if(pos.length < 3) return;
         for(var j = 1; j < pos.length - 1; j++){
-          out.push({it: it, wd: wd, at: pos[j], ch: w.charAt(pos[j])});
+          var ch = w.charAt(pos[j]);
+          if(isLetter(ch)) out.push({it: it, wd: wd, at: pos[j], ch: ch});
         }
       });
     });
@@ -5661,8 +5662,10 @@ window.GAMES = GAMES;
 
   /* the word as written, harakat kept, with the middle letter swapped for the gap */
   function drawWord(word, at){
+    var w = String(word), end = at + 1;
+    while(end < w.length && !isLetter(w.charAt(end))) end++;
     var gap = '<span id="mwGap" style="display:inline-block;min-width:52px;height:46px;border:3px dashed #f08c00;border-radius:10px;vertical-align:middle"></span>';
-    return String(word).slice(0, at) + gap + String(word).slice(at + 1);
+    return w.slice(0, at) + gap + w.slice(end);
   }
 
   function midWordGame(){
@@ -5680,20 +5683,21 @@ window.GAMES = GAMES;
         }
         rounds++; $('xgN').textContent = arNum(rounds);
         var pick = pool[rnd(pool.length)];
-        cur = pick;
+        cur = {it: pick.it, wd: pick.wd, at: pick.at, ch: String(pick.wd.w).charAt(pick.at)};
+        if(!cur.ch || !isLetter(cur.ch)){ next(); return; }
         var alphabet = arItems();
-        var opts = [pick.ch];
+        var opts = [cur.ch];
         while(opts.length < 3){
           var cand = alphabet[rnd(alphabet.length)].glyph;
           if(opts.indexOf(cand) < 0) opts.push(cand);
         }
         opts = shuffle(opts);
         area.innerHTML = '<div class="xg-ov" id="xgOv"></div>'
-          + '<div style="text-align:center;font-size:58px;margin:6px 0">' + (pick.wd.e || '') + '</div>'
-          + '<div id="mwWord" style="text-align:center;font-size:42px;font-weight:900;background:#fff;border-radius:18px;padding:12px;margin:0 10px 14px;box-shadow:var(--shadow)">' + drawWord(pick.wd.w, pick.at) + '</div>'
+          + '<div style="text-align:center;font-size:58px;margin:6px 0">' + (cur.wd.e || '') + '</div>'
+          + '<div id="mwWord" style="text-align:center;font-size:42px;font-weight:900;background:#fff;border-radius:18px;padding:12px;margin:0 10px 14px;box-shadow:var(--shadow)">' + drawWord(cur.wd.w, cur.at) + '</div>'
           + '<div id="mwOpts" style="display:flex;gap:12px;justify-content:center;padding:6px"></div>';
         banner('كمّل الكلمة: <button id="xgRep" style="font-size:26px;border:0;background:transparent">🔊</button>');
-        var sayWord = function(){ try{ say(vkey('w', pick.it, (pick.it.words || []).indexOf(pick.wd)), pick.wd.w, 'ar-EG'); }catch(e){} };
+        var sayWord = function(){ try{ say(vkey('w', cur.it, (cur.it.words || []).indexOf(cur.wd)), cur.wd.w, 'ar-EG'); }catch(e){} };
         var rp = $('xgRep'); if(rp) rp.onclick = sayWord;
         sayWord();
         var box = $('mwOpts');
