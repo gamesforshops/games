@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>مصطفى يونس | إلكترونيات</title>
+<meta name="description" content="متجر مصطفى يونس للإلكترونيات: موبايلات، لابتوبات، شاشات وتلفزيونات، سماعات، أجهزة منزلية وإكسسوارات. أسعار بالجنيه المصري والطلب على واتساب."/>
+<meta name="theme-color" content="#0b1f3a"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f3a'/%3E%3Ctext x='32' y='45' font-size='32' font-family='Tahoma' font-weight='bold' text-anchor='middle' fill='%23d4a13a'%3E%D9%85%3C/text%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#0b1f3a;--ink2:#16325c;--gold:#d4a13a;--gold2:#f0c46a;
+  --bg:#f4f6f9;--card:#fff;--line:#e4e9f1;--muted:#6b7a90;
+  --wa:#1faa54;--r:16px;
+  --sh:0 1px 2px rgba(11,31,58,.06),0 8px 22px rgba(11,31,58,.06);
+}
+html,body{margin:0;padding:0}
+body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased}
+svg{display:block}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;font-size:inherit}
+input{font-family:inherit}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 14px}
+
+/* header */
+.top{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#0a1c33,#123059);color:#fff;box-shadow:0 6px 18px rgba(10,28,51,.18)}
+.top-row{display:flex;align-items:center;gap:10px;padding:11px 0 9px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:#0a1c33;font-weight:800;font-size:19px;flex:0 0 auto;box-shadow:inset 0 -2px 6px rgba(0,0,0,.12)}
+.brand{display:flex;flex-direction:column;line-height:1.25;flex:1;min-width:0}
+.brand b{font-size:17px;font-weight:800;letter-spacing:.1px}
+.brand span{font-size:11px;color:#a9bcd8;margin-top:2px}
+.cart-btn{position:relative;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;color:#fff}
+.cart-badge{position:absolute;top:-7px;inset-inline-start:-7px;background:var(--gold);color:#0a1c33;border-radius:999px;min-width:20px;height:20px;font-size:11px;font-weight:800;display:none;place-items:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.cart-badge.on{display:grid}
+.search{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 12px;margin-bottom:11px}
+.search svg{flex:0 0 auto;opacity:.75}
+.search input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font-size:14px}
+.search input::placeholder{color:#9db0cd}
+
+/* trust */
+.trust{background:#fff;border-bottom:1px solid var(--line)}
+.trust .wrap{display:flex;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:none}
+.trust .wrap::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;font-size:11.5px;font-weight:600;color:#37507a;background:#eef3fa;border-radius:999px;padding:5px 11px;display:flex;align-items:center;gap:5px}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:block}
+
+/* tabs */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:13px 0 3px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;padding:8px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13.5px;font-weight:700;color:#42566f;transition:.15s}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 6px 14px rgba(11,31,58,.2)}
+
+/* grid */
+.head-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0 0}
+.head-line h2{margin:0;font-size:15px;font-weight:800}
+.head-line span{font-size:11.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px 0 130px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr);gap:15px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh)}
+.pic{position:relative;background:#f7f9fc;aspect-ratio:1/1;border-bottom:1px solid #f0f3f8}
+.pic svg{width:100%;height:100%}
+.badge{position:absolute;top:8px;inset-inline-end:8px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0a1c33;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(11,31,58,.15)}
+.cbody{padding:10px 10px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.pname{font-size:13.5px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.pspec{font-size:11.5px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prow{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px}
+.price{font-weight:800;font-size:15px;white-space:nowrap}
+.price small{font-weight:700;font-size:10.5px;color:var(--muted);margin-inline-start:2px}
+.add{background:var(--ink);color:#fff;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;transition:.15s}
+.add:active{transform:scale(.96)}
+.add.done{background:#1faa54}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted);font-size:14px;font-weight:600}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+
+/* bottom bar */
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:45;display:none;align-items:center;gap:12px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(11,31,58,.1);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar.on{display:flex}
+.bar .sum{flex:1;min-width:0;line-height:1.35}
+.bar .sum b{font-size:15px;font-weight:800}
+.bar .sum span{display:block;font-size:11px;color:var(--muted)}
+.bar .go{background:var(--ink);color:#fff;border-radius:12px;padding:11px 18px;font-weight:800;font-size:13.5px}
+
+/* cart sheet */
+.sheet{position:fixed;inset:0;z-index:60;display:none}
+.sheet.on{display:block}
+.scrim{position:absolute;inset:0;background:rgba(6,18,34,.55);opacity:0;transition:opacity .22s}
+.sheet.on .scrim{opacity:1}
+.panel{position:absolute;inset-inline:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;max-height:90vh;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.sheet.on .panel{transform:none}
+.phead{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.phead h3{margin:0;font-size:15.5px;font-weight:800;flex:1}
+.phead .x{width:32px;height:32px;border-radius:10px;background:#f1f4f9;display:grid;place-items:center;font-size:16px;color:#42566f;font-weight:700}
+.pbody{overflow-y:auto;padding:10px 16px;flex:1;-webkit-overflow-scrolling:touch}
+.ci{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f0f3f8}
+.ci:last-child{border-bottom:0}
+.ci .thumb{width:56px;height:56px;border-radius:12px;background:#f7f9fc;border:1px solid var(--line);overflow:hidden;flex:0 0 auto}
+.ci .thumb svg{width:100%;height:100%}
+.ci .info{flex:1;min-width:0}
+.ci .info b{display:block;font-size:12.5px;font-weight:700;line-height:1.4}
+.ci .info span{font-size:12px;color:var(--muted);font-weight:600}
+.qty{display:flex;align-items:center;gap:2px;background:#f1f4f9;border-radius:10px;padding:2px}
+.qty button{width:28px;height:28px;border-radius:8px;font-weight:800;font-size:15px;color:var(--ink);display:grid;place-items:center}
+.qty button:active{background:#e3e9f2}
+.qty b{min-width:22px;text-align:center;font-size:13px;font-weight:800}
+.pfoot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;border-radius:0 0 0 0}
+.totrow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.totrow span{font-size:13px;color:var(--muted);font-weight:600}
+.totrow b{font-size:19px;font-weight:800}
+.note{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+.wa{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;background:var(--wa);color:#fff;border-radius:13px;padding:13px;font-size:14.5px;font-weight:800;text-decoration:none;box-shadow:0 8px 18px rgba(31,170,84,.28)}
+.clear{display:block;width:100%;text-align:center;padding:11px 0 0;font-size:12px;font-weight:700;color:#9aa8bd}
+.cart-empty{text-align:center;padding:40px 10px;color:var(--muted);font-size:13.5px;font-weight:600}
+.cart-empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+
+/* toast */
+.toast{position:fixed;bottom:88px;inset-inline-start:50%;transform:translate(50%,16px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:70;box-shadow:0 10px 24px rgba(11,31,58,.3)}
+.toast.on{opacity:1;transform:translate(50%,0)}
+
+/* footer */
+footer{background:#0a1c33;color:#c3d2e8;margin-top:0;padding:26px 0 calc(28px + env(safe-area-inset-bottom))}
+footer .wrap{display:flex;flex-direction:column;gap:14px}
+footer .frow{display:flex;align-items:center;gap:10px}
+footer .flogo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:#0a1c33;font-weight:800;font-size:17px;flex:0 0 auto}
+footer b{color:#fff;font-size:15px;font-weight:800}
+footer p{margin:0;font-size:12px;line-height:1.8;color:#9fb3cf}
+footer .fw{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:9px 14px;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none;align-self:flex-start}
+footer .fnote{font-size:11px;color:#7d92b1;border-top:1px solid rgba(255,255,255,.09);padding-top:12px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="logo">م</div>
+      <div class="brand">
+        <b>مصطفى يونس</b>
+        <span>إلكترونيات أصلية · توصيل لكل محافظات مصر</span>
+      </div>
+      <button class="cart-btn" data-open-cart aria-label="سلة الطلب">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h2.5l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H6"/></svg>
+        <span>السلة</span>
+        <i class="cart-badge" id="badge">0</i>
+      </button>
+    </div>
+    <div class="search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" type="search" placeholder="ابحث عن موبايل، لابتوب، سماعة، شاشة..." autocomplete="off"/>
+    </div>
+  </div>
+</header>
+
+<div class="trust">
+  <div class="wrap">
+    <div class="chip"><i></i>توصيل لكل المحافظات</div>
+    <div class="chip"><i></i>دفع عند الاستلام</div>
+    <div class="chip"><i></i>ضمان الوكيل</div>
+    <div class="chip"><i></i>الأسعار شاملة الضريبة</div>
+  </div>
+</div>
+
+<main class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <div class="head-line">
+    <h2 id="title">كل الأجهزة</h2>
+    <span id="count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="bar" id="bar">
+  <div class="sum"><b id="barTotal">0 ج.م</b><span id="barCount">0 جهاز في السلة</span></div>
+  <button class="go" data-open-cart>اعرض السلة</button>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="scrim" data-close-cart></div>
+  <div class="panel">
+    <div class="phead">
+      <h3>سلة الطلب</h3>
+      <button class="x" data-close-cart aria-label="إغلاق">✕</button>
+    </div>
+    <div class="pbody" id="cartBody"></div>
+    <div class="pfoot">
+      <div class="totrow"><span>الإجمالي</span><b id="cartTotal">0 ج.م</b></div>
+      <p class="note">الشحن يُحدد حسب المحافظة، وهنأكد معاك الطلب والأسعار على واتساب قبل الشحن.</p>
+      <a class="wa" id="waBtn" href="#" target="_blank" rel="noopener">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4zM12 21.5c-1.7 0-3.3-.5-4.7-1.3l-3.3.9.9-3.2A9.4 9.4 0 0 1 2.5 12 9.5 9.5 0 0 1 12 2.5 9.5 9.5 0 0 1 21.5 12 9.5 9.5 0 0 1 12 21.5z"/></svg>
+        إتمام الطلب على واتساب
+      </a>
+      <button class="clear" id="clearBtn">مسح السلة</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">تمت الإضافة للسلة</div>
+
+<footer>
+  <div class="wrap">
+    <div class="frow"><div class="flogo">م</div><div><b>متجر مصطفى يونس</b><p>أجهزة إلكترونية أصلية بضمان، ومساعدتك في اختيار الجهاز المناسب لاستخدامك وميزانيتك.</p></div></div>
+    <a class="fw" id="waFoot" href="#" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4zM12 21.5c-1.7 0-3.3-.5-4.7-1.3l-3.3.9.9-3.2A9.4 9.4 0 0 1 2.5 12 9.5 9.5 0 0 1 12 2.5 9.5 9.5 0 0 1 21.5 12 9.5 9.5 0 0 1 12 21.5z"/></svg>
+      كلمنا على واتساب
+    </a>
+    <p>مواعيد الرد: من 10 صباحاً حتى 10 مساءً، طول أيام الأسبوع.</p>
+    <div class="fnote">الأسعار بالجنيه المصري وشاملة الضريبة · التوصيل من 2 إلى 5 أيام عمل · الاستبدال خلال 14 يوم بشرط سلامة الجهاز وعلبته.</div>
+  </div>
+</footer>
+
+<script>
+/* ===== رقم واتساب المتجر: بدّله هنا بس (صيغة دولية بدون + وبدون مسافات) ===== */
+const WHATSAPP_NUMBER = "201554170087";
+const CURRENCY = "ج.م";
+
+const CATS = [
+  ["all","كل الأجهزة"],
+  ["phones","موبايلات"],
+  ["laptops","لابتوبات"],
+  ["tvs","شاشات وتلفزيونات"],
+  ["audio","سماعات"],
+  ["home","أجهزة منزلية"],
+  ["acc","إكسسوارات"]
+];
+
+const PRODUCTS = [
+  {id:1,cat:"phones",name:"آيفون 15",spec:"128 جيجا · شاشة 6.1 بوصة · كاميرا 48 ميجا",price:52900,art:"phone",hue:214,badge:"الأكثر طلباً"},
+  {id:2,cat:"phones",name:"سامسونج جالاكسي A55",spec:"256 جيجا · 8 رام · شاشة أموليد 6.6 بوصة",price:24999,art:"phone",hue:272},
+  {id:3,cat:"phones",name:"شاومي ريدمي نوت 13",spec:"256 جيجا · 8 رام · بطارية 5000 مللي أمبير",price:12499,art:"phone",hue:12,badge:"أفضل سعر"},
+  {id:4,cat:"laptops",name:"لينوفو آيديا باد سليم 3",spec:"معالج إنتل كور الجيل 12 · 8 رام · تخزين 512 جيجا",price:27500,art:"laptop",hue:206},
+  {id:5,cat:"laptops",name:"إتش بي 15",spec:"معالج إنتل كور الجيل 13 · 8 رام · تخزين 256 جيجا",price:14999,art:"laptop",hue:168},
+  {id:6,cat:"laptops",name:"أسوس فيفوبوك جو 15",spec:"معالج رايزن 3 · 8 رام · تخزين 256 جيجا · وزن 1.6 كجم",price:14799,art:"laptop",hue:288,badge:"الأرخص"},
+  {id:7,cat:"tvs",name:"تلفزيون سامسونج 55 بوصة",spec:"سمارت بدقة 4 كيه · ريسيفر مدمج · 3 منافذ عرض",price:21999,art:"tv",hue:350},
+  {id:8,cat:"tvs",name:"تلفزيون إل جي 43 بوصة",spec:"سمارت بدقة كاملة · واي فاي · بلوتوث",price:13499,art:"tv",hue:200},
+  {id:9,cat:"tvs",name:"شاشة ديل 24 بوصة",spec:"75 هرتز · لوحة عرض عريضة · منفذين للعرض",price:5999,art:"monitor",hue:222},
+  {id:10,cat:"audio",name:"سماعة سوني WH-CH720N",spec:"عزل ضوضاء · بطارية 35 ساعة · بلوتوث",price:4299,art:"headphone",hue:262,badge:"الأفضل"},
+  {id:11,cat:"audio",name:"إيربودز آبل الجيل الثالث",spec:"لاسلكية · مقاومة للعرق · علبة شحن",price:8900,art:"earbuds",hue:192},
+  {id:12,cat:"audio",name:"سماعة جي بي إل تيون 520",spec:"بلوتوث 5.3 · بطارية 57 ساعة · خفيفة",price:2199,art:"headphone",hue:340},
+  {id:13,cat:"home",name:"ميكروويف سامسونج 23 لتر",spec:"800 واط · شواية · تحكم ديجيتال",price:6999,art:"microwave",hue:198},
+  {id:14,cat:"home",name:"خلاط توشيبا",spec:"400 واط · دورق زجاج 1.5 لتر",price:1499,art:"blender",hue:16},
+  {id:15,cat:"home",name:"غلاية فيليبس 1.7 لتر",spec:"ستانلس ستيل · إيقاف أوتوماتيك",price:1899,art:"kettle",hue:212},
+  {id:16,cat:"acc",name:"شاحن أنكر 20 واط",spec:"شحن سريع · مع كابل تايب سي",price:749,art:"charger",hue:146},
+  {id:17,cat:"acc",name:"باور بانك أنكر 10000",spec:"10000 مللي أمبير · شحن سريع · منفذين",price:1299,art:"powerbank",hue:210,badge:"الأكثر مبيعاً"},
+  {id:18,cat:"acc",name:"ماوس لوجيتك لاسلكي",spec:"لاسلكي · دقة عالية · بطارية تدوم سنة",price:899,art:"mouse",hue:266}
+];
+
+/* ===== صور الجهاز كرسومات داخلية، مفيش أي رابط صورة خارجي ===== */
+function art(kind,hue,uid){
+  const g="g"+uid, gid="url(#"+g+")";
+  const defs='<defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1">'
+    +'<stop offset="0" stop-color="hsl('+hue+' 80% 63%)"/>'
+    +'<stop offset="1" stop-color="hsl('+((hue+34)%360)+' 74% 43%)"/></linearGradient></defs>';
+  const bg='<rect width="200" height="200" fill="hsl('+hue+' 62% 97%)"/>'
+    +'<circle cx="152" cy="46" r="52" fill="hsl('+hue+' 70% 94%)"/>';
+  let s="";
+  if(kind==="phone"){
+    s='<rect x="68" y="24" width="64" height="152" rx="14" fill="#152238"/>'
+     +'<rect x="72" y="28" width="56" height="144" rx="10" fill="'+gid+'"/>'
+     +'<rect x="90" y="32" width="20" height="5" rx="2.5" fill="#0b1626" opacity=".6"/>'
+     +'<rect x="80" y="46" width="40" height="26" rx="7" fill="#fff" opacity=".3"/>'
+     +'<rect x="80" y="82" width="40" height="6" rx="3" fill="#fff" opacity=".24"/>'
+     +'<rect x="80" y="94" width="26" height="6" rx="3" fill="#fff" opacity=".18"/>'
+     +'<rect x="80" y="148" width="40" height="9" rx="4.5" fill="#fff" opacity=".26"/>';
+  } else if(kind==="laptop"){
+    s='<rect x="44" y="38" width="112" height="76" rx="8" fill="#1b2b42"/>'
+     +'<rect x="49" y="43" width="102" height="66" rx="4" fill="'+gid+'"/>'
+     +'<rect x="60" y="54" width="52" height="8" rx="4" fill="#fff" opacity=".35"/>'
+     +'<rect x="60" y="68" width="34" height="6" rx="3" fill="#fff" opacity=".24"/>'
+     +'<path d="M30 118h140l13 17H17z" fill="#e3e9f2"/>'
+     +'<path d="M30 118h140l13 17H17z" fill="none" stroke="#c9d4e3" stroke-width="1.5"/>'
+     +'<rect x="84" y="123" width="32" height="5" rx="2.5" fill="#c9d4e3"/>';
+  } else if(kind==="tv"){
+    s='<rect x="26" y="44" width="148" height="88" rx="8" fill="#111c2e"/>'
+     +'<rect x="30" y="48" width="140" height="80" rx="4" fill="'+gid+'"/>'
+     +'<rect x="40" y="58" width="62" height="9" rx="4.5" fill="#fff" opacity=".32"/>'
+     +'<rect x="40" y="73" width="38" height="7" rx="3.5" fill="#fff" opacity=".2"/>'
+     +'<rect x="92" y="132" width="16" height="14" fill="#2b3a52"/>'
+     +'<rect x="62" y="146" width="76" height="9" rx="4.5" fill="#3a4b66"/>';
+  } else if(kind==="monitor"){
+    s='<rect x="32" y="46" width="136" height="80" rx="7" fill="#1b2b42"/>'
+     +'<rect x="36" y="50" width="128" height="72" rx="3" fill="'+gid+'"/>'
+     +'<rect x="46" y="60" width="56" height="8" rx="4" fill="#fff" opacity=".3"/>'
+     +'<rect x="46" y="74" width="32" height="6" rx="3" fill="#fff" opacity=".2"/>'
+     +'<rect x="94" y="126" width="12" height="16" fill="#4a5c78"/>'
+     +'<rect x="66" y="142" width="68" height="9" rx="4.5" fill="#33445e"/>';
+  } else if(kind==="headphone"){
+    s='<path d="M56 120V96a44 44 0 0 1 88 0v24" fill="none" stroke="#1b2b42" stroke-width="11" stroke-linecap="round"/>'
+     +'<rect x="42" y="104" width="28" height="50" rx="13" fill="#1b2b42"/>'
+     +'<rect x="130" y="104" width="28" height="50" rx="13" fill="#1b2b42"/>'
+     +'<rect x="47" y="110" width="18" height="38" rx="9" fill="'+gid+'"/>'
+     +'<rect x="135" y="110" width="18" height="38" rx="9" fill="'+gid+'"/>';
+  } else if(kind==="earbuds"){
+    s='<g fill="#1b2b42"><circle cx="84" cy="62" r="13"/><rect x="78" y="62" width="12" height="32" rx="6"/>'
+     +'<circle cx="118" cy="62" r="13"/><rect x="112" y="62" width="12" height="32" rx="6"/></g>'
+     +'<rect x="60" y="94" width="80" height="64" rx="19" fill="#eef2f8" stroke="#d3dceb" stroke-width="2"/>'
+     +'<rect x="60" y="120" width="80" height="3" fill="#d3dceb"/>'
+     +'<rect x="88" y="134" width="24" height="6" rx="3" fill="'+gid+'"/>';
+  } else if(kind==="microwave"){
+    s='<rect x="34" y="56" width="132" height="88" rx="11" fill="#1b2b42"/>'
+     +'<rect x="42" y="64" width="84" height="72" rx="7" fill="#2b3a52"/>'
+     +'<rect x="48" y="70" width="72" height="60" rx="4" fill="'+gid+'" opacity=".55"/>'
+     +'<rect x="134" y="66" width="24" height="10" rx="5" fill="#7d8ea8"/>'
+     +'<circle cx="146" cy="98" r="8" fill="#7d8ea8"/>'
+     +'<rect x="136" y="116" width="20" height="18" rx="5" fill="#7d8ea8"/>';
+  } else if(kind==="blender"){
+    s='<rect x="72" y="28" width="56" height="82" rx="9" fill="'+gid+'" opacity=".9"/>'
+     +'<rect x="72" y="28" width="56" height="16" rx="7" fill="#1b2b42"/>'
+     +'<rect x="66" y="110" width="68" height="60" rx="11" fill="#1b2b42"/>'
+     +'<circle cx="100" cy="140" r="12" fill="#3d5070"/>'
+     +'<rect x="88" y="126" width="24" height="5" rx="2.5" fill="#7d8ea8"/>';
+  } else if(kind==="kettle"){
+    s='<path d="M68 74h64l-9 78H77z" fill="#eef2f8" stroke="#d3dceb" stroke-width="2"/>'
+     +'<rect x="62" y="62" width="76" height="13" rx="6.5" fill="#1b2b42"/>'
+     +'<path d="M132 92c18 5 18 34 0 40" fill="none" stroke="#1b2b42" stroke-width="9" stroke-linecap="round"/>'
+     +'<rect x="84" y="100" width="32" height="7" rx="3.5" fill="'+gid+'"/>'
+     +'<rect x="86" y="130" width="28" height="6" rx="3" fill="#c3cfe0"/>';
+  } else if(kind==="charger"){
+    s='<rect x="68" y="58" width="64" height="58" rx="14" fill="#1b2b42"/>'
+     +'<rect x="82" y="38" width="9" height="22" rx="4" fill="#3d5070"/>'
+     +'<rect x="110" y="38" width="9" height="22" rx="4" fill="#3d5070"/>'
+     +'<rect x="82" y="78" width="36" height="7" rx="3.5" fill="'+gid+'"/>'
+     +'<path d="M132 88c26 0 26 44 0 44" fill="none" stroke="#c3cfe0" stroke-width="8" stroke-linecap="round"/>';
+  } else if(kind==="powerbank"){
+    s='<rect x="62" y="44" width="76" height="114" rx="15" fill="#1b2b42"/>'
+     +'<rect x="70" y="54" width="60" height="94" rx="10" fill="'+gid+'" opacity=".85"/>'
+     +'<circle cx="84" cy="140" r="4.5" fill="#fff" opacity=".95"/>'
+     +'<circle cx="98" cy="140" r="4.5" fill="#fff" opacity=".6"/>'
+     +'<circle cx="112" cy="140" r="4.5" fill="#fff" opacity=".3"/>';
+  } else {
+    s='<path d="M100 40c22 0 34 18 34 46v22c0 28-14 46-34 46s-34-18-34-46V86c0-28 12-46 34-46z" fill="#1b2b42"/>'
+     +'<path d="M100 48c17 0 27 15 27 38v20c0 23-10 38-27 38s-27-15-27-38V86c0-23 10-38 27-38z" fill="'+gid+'" opacity=".8"/>'
+     +'<rect x="96" y="64" width="8" height="24" rx="4" fill="#1b2b42" opacity=".85"/>';
+  }
+  return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img">'+defs+bg+s+'</svg>';
+}
+
+const $=s=>document.querySelector(s);
+let cart=[],cat="all",q="";
+try{ cart=JSON.parse(localStorage.getItem("my_store_cart")||"[]"); }catch(e){ cart=[]; }
+cart=cart.filter(i=>i&&PRODUCTS.some(p=>p.id===i.id)&&i.qty>0);
+function P(id){ return PRODUCTS.find(p=>p.id===id); }
+function money(n){ return n.toLocaleString("en-US"); }
+function save(){ try{ localStorage.setItem("my_store_cart",JSON.stringify(cart)); }catch(e){} }
+function units(){ return cart.reduce((s,i)=>s+i.qty,0); }
+function total(){ return cart.reduce((s,i)=>s+i.qty*P(i.id).price,0); }
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),1600);
+}
+
+function renderTabs(){
+  $("#tabs").innerHTML=CATS.map(c=>'<button class="tab'+(c[0]===cat?" on":"")+'" data-cat="'+c[0]+'">'+c[1]+'</button>').join("");
+}
+function renderGrid(){
+  const list=PRODUCTS.filter(p=>{
+    const okCat = cat==="all"||p.cat===cat;
+    const okQ = !q || (p.name+" "+p.spec).toLowerCase().includes(q.toLowerCase());
+    return okCat&&okQ;
+  });
+  $("#title").textContent = q ? 'نتائج البحث' : (CATS.find(c=>c[0]===cat)||CATS[0])[1];
+  $("#count").textContent = list.length ? list.length+" جهاز متاح" : "";
+  if(!list.length){
+    $("#grid").innerHTML='<div class="empty"><b>مفيش نتائج للبحث ده</b>جرّب كلمة تانية زي «لابتوب» أو «سماعة»، أو اختار قسم من فوق.</div>';
+    return;
+  }
+  $("#grid").innerHTML=list.map((p,i)=>
+    '<article class="card">'
+    +'<div class="pic">'+art(p.art,p.hue,p.id)+(p.badge?'<span class="badge">'+p.badge+'</span>':'')+'</div>'
+    +'<div class="cbody">'
+    +'<div class="pname">'+p.name+'</div>'
+    +'<div class="pspec">'+p.spec+'</div>'
+    +'<div class="prow"><div class="price">'+money(p.price)+'<small>'+CURRENCY+'</small></div>'
+    +'<button class="add" data-add="'+p.id+'">أضف للسلة</button></div>'
+    +'</div></article>'
+  ).join("");
+}
+function renderCart(){
+  const n=units(),t=total();
+  const badge=$("#badge");
+  badge.textContent=n; badge.classList.toggle("on",n>0);
+  $("#bar").classList.toggle("on",n>0);
+  $("#barTotal").textContent=money(t)+" "+CURRENCY;
+  $("#barCount").textContent=n+" جهاز في السلة";
+  $("#cartTotal").textContent=money(t)+" "+CURRENCY;
+  if(!cart.length){
+    $("#cartBody").innerHTML='<div class="cart-empty"><b>السلة فاضية</b>اختار جهاز تبدأ بيه من المعروض.</div>';
+    $("#waBtn").setAttribute("href","#");
+    $("#waBtn").style.opacity=".5";
+    $("#waBtn").style.pointerEvents="none";
+    $("#clearBtn").style.display="none";
+    return;
+  }
+  $("#clearBtn").style.display="block";
+  $("#waBtn").style.opacity="1";
+  $("#waBtn").style.pointerEvents="auto";
+  $("#cartBody").innerHTML=cart.map(i=>{
+    const p=P(i.id);
+    return '<div class="ci"><div class="thumb">'+art(p.art,p.hue,"c"+p.id)+'</div>'
+      +'<div class="info"><b>'+p.name+'</b><span>'+money(p.price*i.qty)+' '+CURRENCY+'</span></div>'
+      +'<div class="qty"><button data-dec="'+p.id+'" aria-label="تقليل">−</button><b>'+i.qty+'</b>'
+      +'<button data-inc="'+p.id+'" aria-label="زيادة">+</button></div></div>';
+  }).join("");
+  $("#waBtn").setAttribute("href",waLink());
+}
+function waLink(){
+  let lines=["طلب جديد من متجر مصطفى يونس:"];
+  cart.forEach((i,k)=>{
+    const p=P(i.id);
+    lines.push((k+1)+". "+p.name+" · الكمية "+i.qty+" · "+(money(p.price*i.qty))+" "+CURRENCY);
+  });
+  lines.push("الإجمالي: "+money(total())+" "+CURRENCY);
+  lines.push("عدد الأجهزة: "+units());
+  lines.push("الشحن يُحدد حسب المحافظة.");
+  return "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
+}
+function add(id){
+  const line=cart.find(i=>i.id===id);
+  if(line) line.qty++; else cart.push({id:id,qty:1});
+  save(); renderCart();
+  const p=P(id); toast("تمت إضافة "+p.name);
+}
+
+$("#tabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-cat]"); if(!b) return;
+  cat=b.dataset.cat; renderTabs(); renderGrid(); window.scrollTo({top:0,behavior:"smooth"});
+});
+$("#q").addEventListener("input",e=>{ q=e.target.value.trim(); renderGrid(); });
+$("#grid").addEventListener("click",e=>{
+  const b=e.target.closest("[data-add]"); if(!b) return;
+  b.classList.add("done"); b.textContent="تمت الإضافة";
+  setTimeout(()=>{ b.classList.remove("done"); b.textContent="أضف للسلة"; },1100);
+  add(+b.dataset.add);
+});
+$("#cartBody").addEventListener("click",e=>{
+  const inc=e.target.closest("[data-inc]"), dec=e.target.closest("[data-dec]");
+  if(inc){ const id=+inc.dataset.inc; const l=cart.find(i=>i.id===id); if(l) l.qty++; }
+  if(dec){ const id=+dec.dataset.dec; const l=cart.find(i=>i.id===id); if(l){ l.qty--; if(l.qty<=0) cart=cart.filter(i=>i.id!==id); } }
+  if(inc||dec){ save(); renderCart(); }
+});
+$("#clearBtn").addEventListener("click",()=>{ cart=[]; save(); renderCart(); toast("تم مسح السلة"); });
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-open-cart]")){ $("#sheet").classList.add("on"); document.body.style.overflow="hidden"; }
+  if(e.target.closest("[data-close-cart]")){ $("#sheet").classList.remove("on"); document.body.style.overflow=""; }
+});
+$("#waFoot").setAttribute("href","https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("السلام عليكم، عندي استفسار عن جهاز من متجر مصطفى يونس."));
+
+renderTabs(); renderGrid(); renderCart();
+</script>
+</body>
+</html>
