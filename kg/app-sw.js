@@ -1,4 +1,4 @@
-const V = 'kg-68';
+const V = 'kg-69';
 const M = 'kg-media'; // permanent cache for the big voice/art packs (content-hashed URLs, survives app updates)
 const inflight = {};
 self.addEventListener('install', function(e){
@@ -18,7 +18,7 @@ self.addEventListener('activate', function(e){
     await self.clients.claim();
     try{
       const cls = await self.clients.matchAll({type:'window', includeUncontrolled:true});
-      cls.forEach(function(c){ try{ c.postMessage({type:'kg-ping', v:60}); }catch(err){} });
+      cls.forEach(function(c){ try{ c.postMessage({type:'kg-ping', v:59}); }catch(err){} });
     }catch(err){}
   })());
 });
@@ -61,8 +61,7 @@ self.addEventListener('fetch', function(e){
         return (await c.match(req, {ignoreSearch:true})) || (await c.match('index.html', {ignoreSearch:true}));
       };
       const net = (async function(){
-        /* revalidate with the server: GitHub Pages sends max-age=600, and a plain fetch would reuse a stale copy for up to 10 minutes */
-        const res = await fetch(req.mode === 'navigate' ? req.url : req, {cache:'no-cache'});
+        const res = await fetch(req);
         if(res && res.ok){ try{ c.put(req, res.clone()); }catch(err){} }
         return res;
       })();
