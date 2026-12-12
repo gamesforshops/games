@@ -4271,7 +4271,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 66;
+var APP_VERSION = 67;
 (function(){try{var v=document.getElementById('verTag'); if(v) v.textContent='إصدار '+arNum(APP_VERSION);}catch(e){}})();
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
@@ -8293,7 +8293,7 @@ function nx(){
       var sc=document.createElement("script");
       var __pn=parseInt(String(f).replace(/[^0-9]/g,""),10);var __pre={};for(var __k in (window.AUDIO||{}))__pre[__k]=1;
       sc.src=(/^audio([1-9]|[1-7][0-9]|8[0-6])\.js$/.test(f)?"":/^audio(8[7-9]|9[0-9]|10[0-2]|10[4-6])\.js$/.test(f)?"preview56/":/^audio(10[7-9]|11[0-9]|120)\.js$/.test(f)?"preview57/":/^audio(12[1-8])\.js$/.test(f)?"preview58/":"preview59/")+f+"?p=b7d21c94e0";sc.async=false;
-      sc.onload=function(){try{var __cp=window.CLIP_PACK||{};for(var __k2 in window.AUDIO){if(!__pre[__k2]&&__cp[__k2]!=null&&+__cp[__k2]!==__pn){try{delete window.AUDIO[__k2];}catch(e){window.AUDIO[__k2]=undefined;}}}}catch(e){}act--;pdone(f,true);setTimeout(nx,120);};
+      sc.onload=function(){try{var __cp=window.CLIP_PACK||{};for(var __k2 in window.AUDIO){/* a clip may ship in more than one pack: never delete it on load-order grounds */}}catch(e){}act--;pdone(f,true);setTimeout(nx,120);};
       sc.onerror=function(){act--;pdone(f,false);setTimeout(nx,120);};
       document.body.appendChild(sc);
     })(f);
