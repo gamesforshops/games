@@ -4271,7 +4271,7 @@ var resumeOn = false;
 
 
 /* ---------- version update helpers ---------- */
-var APP_VERSION = 67;
+var APP_VERSION = 68;
 (function(){try{var v=document.getElementById('verTag'); if(v) v.textContent='إصدار '+arNum(APP_VERSION);}catch(e){}})();
 function swReloadOnce(v){
   var key = 'kg-rel-' + (v || 'x');
@@ -6300,7 +6300,7 @@ function traceGame(){
       SUBJECTS.en.items.forEach(function(it){ var b = el('button','xcard' + (done['e_' + it.id] ? ' dn' : ''), it.glyph); b.onclick = function(){ it._tk = 'e_' + it.id; draw(it); }; g.appendChild(b); });
     }
     function draw(it){
-      area.innerHTML = '<div class="xg-ov" id="xgOv"></div><div class="tr-wrap" style="position:relative"><canvas id="trCv"></canvas><div id="trStart" style="position:absolute;width:22px;height:22px;border-radius:50%;background:#12b886;border:3px solid #fff;box-shadow:0 0 0 3px #12b88666;pointer-events:none;animation:trPulse 1s infinite"></div><div class="pbar"><i id="trP"></i></div><div class="row2"><button class="btn ghost sm" id="trClr">🧽 امسح</button><button class="btn ghost sm" id="trHear">🔊 اسمع</button><button class="btn teal sm" id="trBack">حروف تانية</button></div></div>';
+      area.innerHTML = '<div class="xg-ov" id="xgOv"></div><div class="tr-wrap" style="position:relative"><canvas id="trCv"></canvas><div id="trStart" style="position:absolute;width:22px;height:22px;border-radius:50%;background:#12b886;border:3px solid #fff;box-shadow:0 0 0 3px #12b88666;pointer-events:none;animation:trPulse 1s infinite"></div><div class="pbar"><i id="trP"></i></div><div class="row2"><button class="btn ghost sm" id="trClr">🧽 امسح الكل</button><button class="btn ghost sm" id="trErase">🩹 ممحاة</button><button class="btn ghost sm" id="trHear">🔊 اسمع</button><button class="btn teal sm" id="trBack">حروف تانية</button></div></div>';
       banner('لوّن الحرف كله بصباعك — ابدأ من النقطة الخضرا: <span class="big">' + it.glyph + '</span> ' + it.name);
       var cv = $('trCv'), dpr = Math.min(2, window.devicePixelRatio || 1), S = Math.min(340, area.clientWidth - 20);
       cv.style.touchAction = 'none';
@@ -6342,12 +6342,21 @@ function traceGame(){
         ctx.drawImage(t, 0, 0, S, S);
         ctx.setLineDash([2, 12]); ctx.lineDashOffset = dashPhase; ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#e8590c'; ctx.strokeText(it.glyph, ox, oy); ctx.setLineDash([]); ctx.lineDashOffset = 0;
       }
+      var erasing = false;
       function mark(x, y){
-        sx.fillStyle = '#12b886'; sx.beginPath(); sx.arc(x, y, BR, 0, 7); sx.fill();
-        var gx = x * G / S, gy = y * G / S, gr = BR * G / S;
+        var R = erasing ? BR * 1.7 : BR;
+        sx.save();
+        if(erasing){ sx.globalCompositeOperation = 'destination-out'; sx.fillStyle = 'rgba(0,0,0,1)'; }
+        else sx.fillStyle = '#12b886';
+        sx.beginPath(); sx.arc(x, y, R, 0, 7); sx.fill();
+        sx.restore();
+        var gx = x * G / S, gy = y * G / S, gr = R * G / S;
         for(var yy = Math.max(0, Math.floor(gy - gr)); yy <= Math.min(G - 1, Math.ceil(gy + gr)); yy++)
           for(var xx = Math.max(0, Math.floor(gx - gr)); xx <= Math.min(G - 1, Math.ceil(gx + gr)); xx++){
-            var id = yy * G + xx; if(inMask[id] && !cov[id] && (xx - gx) * (xx - gx) + (yy - gy) * (yy - gy) <= gr * gr){ cov[id] = 1; cn++; }
+            var id = yy * G + xx; var inside = (xx - gx) * (xx - gx) + (yy - gy) * (yy - gy) <= gr * gr;
+            if(!inside) continue;
+            if(erasing){ if(cov[id]){ cov[id] = 0; cn--; } }
+            else if(inMask[id] && !cov[id]){ cov[id] = 1; cn++; }
           }
       }
       var last = null;
@@ -6366,6 +6375,7 @@ function traceGame(){
         }
       }
       $('trClr').onclick = function(){ sx.clearRect(0, 0, S, S); cov.fill(0); cn = 0; finished = false; if(sDot && startEl) startEl.style.display = ''; $('trP').style.width = '0'; redraw(); };
+      $('trErase').onclick = function(){ erasing = !erasing; this.classList.toggle('on', erasing); };
       $('trHear').onclick = function(){ say(vkey('n', it), it.name, 'ar-EG'); sayNext(vkey('s', it), it.sound, 'ar-EG'); };
       $('trBack').onclick = pick;
       redraw(); say(vkey('n', it), it.name, 'ar-EG'); sayNext(vkey('s', it), it.sound, 'ar-EG');
