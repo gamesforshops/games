@@ -214,10 +214,10 @@ var STAGES=[
     goal:1400, speed:198, obstacle:'rock', starTint:'#FFD978',
     sky:[[0,'#FDEBCB'],[.30,'#FBD79C'],[.55,'#F7BC79'],[.78,'#EC9A62'],[1,'#D97C4E']],
     sun:{x:.70,y:.19,r:36,c:'#FFF6D6',glow:'rgba(255,206,110,.62)'},
-    haze:'rgba(250,214,160,.48)',
+    haze:'rgba(252,224,180,.28)',
     far:'#F0C68F', mid:'#DFA96B', near:'#C8884C', ground:'#B4733C', deep:'#8A4F26',
     rock:'#A86A3E', rockLit:'#C98B55', wind:'rgba(255,232,190,.55)',
-    shadow:'#C08E6E', shadow2:'#A9714A', mid2:'#CE9560', near2:'#B77A48' },
+    shadow:'#B07E5C', shadow2:'#9C6640', mid2:'#CE9560', near2:'#B77A48' },
 
   { key:'dubai', name:'بحر دبي وأبراجها', sub:'مدينة وموج',
     goal:1700, speed:208, obstacle:'tower', starTint:'#FFE08A',
@@ -502,7 +502,7 @@ function drawLiwa(){
   fortSil(((W*0.74 - G.scroll*0.11)%(W*1.9))-40, groundY-H*0.095+6, 0.95, 'rgba(150,96,54,.34)');
   ctx.fillStyle='rgba(140,88,48,.32)';
   for(var i=0;i<6;i++) palmSil(((i*163-G.scroll*0.12)%(W+240))-80, groundY-H*0.095, 0.5);
-  hazeBand(groundY-H*0.105, H*0.075);
+  hazeBand(groundY-H*0.105, H*0.05);
   duneLayer(G.scroll*0.17, groundY-H*0.030, 40, 0.0028, 2.3, SC.mid, SC.shadow2, 'rgba(255,246,222,.38)');
   groundPlate();
   duneLayer(G.scroll*0.36, groundY+H*0.085, 34, 0.0025, 4.6, SC.near, SC.deep, 'rgba(255,250,234,.30)');
