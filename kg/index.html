@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ff8a3d">
-<meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="روضتي">
@@ -2280,15 +2279,6 @@ function privateKey(){
   }catch(e){}
   return k;
 }
-function bootDemo(){
-  /* demo entry: no code wall - opens straight into the app's own trial mode */
-  GATE.demo = true;
-  try{ sessionStorage.setItem('rawdati_demo','1'); }catch(e){}
-  hideGate();
-  showDemoBadge();
-  installDemoLocks();
-}
-
 function gateBoot(){
   var act = actGet();
   if(act && act.code){ privateKey(); gateRecheck(act); return; }
@@ -2297,7 +2287,7 @@ function gateBoot(){
     var fin = false;
     function failGate(err){
       if(fin) return; fin = true;
-      bootDemo();
+      showGate(); installDemoLocks();
       try{
         var ge = document.getElementById('gateErr'), gi = document.getElementById('gateCode');
         if(gi) gi.value = pk.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -2317,7 +2307,8 @@ function gateBoot(){
     return;
   }
   try{ if(sessionStorage.getItem('rawdati_demo') === '1'){ GATE.demo = true; showDemoBadge(); installDemoLocks(); return; } }catch(e){}
-  bootDemo();
+  showGate();
+  installDemoLocks();
 }
 if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', gateBoot); }
 else{ setTimeout(gateBoot, 0); }
