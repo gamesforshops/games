@@ -303,6 +303,14 @@ function cloud(x,y,s,alpha,tint){
   ctx.arc(x+6*s,y-10*s,18*s,0,6.2832);
   ctx.arc(x-10*s,y-5*s,15*s,0,6.2832);
   ctx.fill();
+  // volume: shaded underside
+  var u=ctx.createLinearGradient(x,y+1*s,x,y+26*s);
+  u.addColorStop(0,'rgba(255,255,255,0)'); u.addColorStop(1,'rgba(188,160,132,.62)');
+  ctx.fillStyle=u;
+  ctx.beginPath(); ctx.arc(x+6*s,y+11*s,15*s,0,6.2832); ctx.arc(x-13*s,y+11*s,11*s,0,6.2832); ctx.fill();
+  // bright crown
+  ctx.fillStyle='rgba(255,255,255,.72)';
+  ctx.beginPath(); ctx.arc(x+5*s,y-15*s,10*s,0,6.2832); ctx.fill();
   ctx.globalAlpha=1;
 }
 function drawClouds(){
@@ -404,11 +412,30 @@ function sandBands(){
     }
     ctx.lineTo(W+20,y0+H*0.03); ctx.lineTo(-20,y0+H*0.03); ctx.closePath(); ctx.fill();
   }
+  // fine grain
+  ctx.globalAlpha=0.06; ctx.fillStyle='#3E1F0C';
+  for(var k=0;k<90;k++){
+    var gx=((hash(k*1.7)*W*1.3 - G.scroll*0.55)%(W*1.3)); if(gx<0) gx+=W*1.3;
+    ctx.fillRect(gx, groundY+H*0.02+hash(k*3.3)*H*0.30, 1.7, 1.7);
+  }
+  // wind ripples
+  ctx.globalAlpha=0.085; ctx.strokeStyle='#3A1D0C'; ctx.lineWidth=1.4;
+  for(var r2=0;r2<4;r2++){
+    var ry2=groundY+H*0.055+r2*H*0.048;
+    ctx.beginPath();
+    for(var xx=-20;xx<=W+20;xx+=12){
+      var yy2=ry2+Math.sin((xx+G.scroll*(0.9+r2*0.22))*0.028+r2*1.7)*3.2;
+      if(xx<=-20) ctx.moveTo(xx,yy2); else ctx.lineTo(xx,yy2);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
   ctx.restore();
 }
 function foreground(){
   var h=H*0.055;
   ctx.save();
+  ctx.filter='blur(2.6px)';
   if(SC.key==='liwa'){
     ctx.fillStyle='rgba(92,48,20,.55)';
     ctx.beginPath(); ctx.moveTo(-20,H);
@@ -540,6 +567,22 @@ function drawDubai(){
     ctx.beginPath(); ctx.moveTo(bx2,by); ctx.lineTo(bx2,by-15); ctx.lineTo(bx2+8,by-2); ctx.closePath(); ctx.fill();
     ctx.fillStyle='rgba(90,60,30,.5)'; ctx.fillRect(bx2-7,by,19,3);
   }
+  // tower reflections on the water, behind the towers
+  for(var q=0;q<8;q++){
+    var rx3=((q*93 - G.scroll*0.36)%(W+140))-70;
+    var rg=ctx.createLinearGradient(rx3,groundY-66,rx3,groundY-4);
+    rg.addColorStop(0,'rgba(255,242,206,.34)'); rg.addColorStop(.55,'rgba(255,236,190,.12)'); rg.addColorStop(1,'rgba(255,236,190,0)');
+    ctx.fillStyle=rg; ctx.fillRect(rx3,groundY-66,8,64);
+  }
+  // glitter
+  ctx.fillStyle='rgba(255,252,232,.55)';
+  for(var q2=0;q2<26;q2++){
+    var gxp=((hash(q2*2.9)*W*1.4 - G.scroll*0.5)%(W*1.4)); if(gxp<0) gxp+=W*1.4;
+    var gyp=groundY-62+hash(q2*5.1)*52;
+    ctx.globalAlpha=0.20+hash(q2*7.3)*0.35;
+    ctx.fillRect(gxp,gyp,2.4+hash(q2*3.7)*3,1.6);
+  }
+  ctx.globalAlpha=1;
   drawTowerRow(G.scroll*0.36, groundY+8, SC.mid, true);
   groundPlate();
   ctx.fillStyle='rgba(255,255,255,.14)'; ctx.fillRect(0,groundY-4,W,8);
@@ -555,9 +598,9 @@ function burjSilhouette(x,y,s,color){
   ctx.globalAlpha=1; ctx.restore();
 }
 function drawTowerRow(offset, baseY, color, windows){
-  for(var i=0;i<15;i++){
-    var bw=36+hash(i*5.3)*30, bh=110+hash(i*9.1)*H*0.32;
-    var bx=((i*96 - offset)%(W+240))-120;
+  for(var i=0;i<11;i++){
+    var bw=28+hash(i*5.3)*24, bh=84+hash(i*9.1)*H*0.21;
+    var bx=((i*118 - offset)%(W+300))-150;
     if(bx>W+70||bx<-130) continue;
     var top=baseY-bh;
     var g=ctx.createLinearGradient(bx,top,bx+bw,baseY);
@@ -582,6 +625,8 @@ function drawTowerRow(offset, baseY, color, windows){
     var bsh=ctx.createLinearGradient(0,baseY-70,0,baseY);
     bsh.addColorStop(0,'rgba(120,90,60,0)'); bsh.addColorStop(1,'rgba(96,66,40,.20)');
     ctx.fillStyle=bsh; ctx.fillRect(bx,baseY-70,bw,70);
+    ctx.fillStyle='rgba(255,255,255,.34)';
+    ctx.fillRect(bx+bw*0.16, top+8, 3.5, baseY-top-8);
     ctx.fillStyle='rgba(59,42,28,.28)';
     ctx.fillRect(bx+bw*0.5-1.5, top-14, 3, 16);
   }
@@ -845,32 +890,59 @@ function drawStorm(o,t){
 
 /* ---------------- falcon ---------------- */
 
-function feather(x,y,ang,len,wid,c1,c2){
+function feather(x,y,ang,len,wid,c1,c2,sharp){
   ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
   var g=ctx.createLinearGradient(0,0,len,0);
   g.addColorStop(0,c1); g.addColorStop(.72,c2); g.addColorStop(1,c2);
   ctx.beginPath();
   ctx.moveTo(0,0);
+  if(sharp){
+    ctx.quadraticCurveTo(len*0.40,-wid, len*0.94,-wid*0.26);
+    ctx.lineTo(len*1.03,0);
+    ctx.quadraticCurveTo(len*0.44,wid*0.94, 0,0);
+  } else {
   ctx.quadraticCurveTo(len*0.42,-wid, len*0.90,-wid*0.40);
   ctx.quadraticCurveTo(len*1.04,0, len*0.90,wid*0.40);
   ctx.quadraticCurveTo(len*0.42,wid, 0,0);
+  }
   ctx.closePath();
   ctx.fillStyle=g; ctx.fill();
   ctx.strokeStyle='rgba(38,20,6,.22)'; ctx.lineWidth=.7; ctx.stroke();
   ctx.strokeStyle='rgba(255,244,218,.26)'; ctx.lineWidth=.8;
   ctx.beginPath(); ctx.moveTo(len*0.12,0); ctx.lineTo(len*0.76,0); ctx.stroke();
+  if(len>34){
+    ctx.strokeStyle='rgba(44,24,8,.16)'; ctx.lineWidth=1.1;
+    for(var bi=1;bi<=2;bi++){
+      var px=len*(0.34+bi*0.23);
+      ctx.beginPath(); ctx.moveTo(px,-wid*0.40); ctx.quadraticCurveTo(px+3,0,px,wid*0.40); ctx.stroke();
+    }
+  }
   ctx.restore();
 }
 function drawFalcon(f,t){
   var ph=f.flap, s=Math.sin(ph), c=Math.cos(ph);
   ctx.save();
   ctx.translate(f.x,f.y);
-  ctx.rotate(f.rot);
-  ctx.scale(1.06,1.06);
+  ctx.rotate(-f.rot);
+  ctx.scale(-1.06,1.06);
 
-  // soft shadow
-  ctx.globalAlpha=.10; ctx.fillStyle='#2a1a0c';
-  ctx.beginPath(); ctx.ellipse(2,22,26,5.5,0,0,6.2832); ctx.fill(); ctx.globalAlpha=1;
+  // motion trail behind the tail (local +x is behind the bird)
+  var spd=Math.min(1,Math.abs(f.vy)/300);
+  if(spd>0.08){
+    var tg=ctx.createLinearGradient(14,0,86,0);
+    tg.addColorStop(0,'rgba(255,238,206,'+(0.20*spd).toFixed(3)+')');
+    tg.addColorStop(.55,'rgba(255,232,196,'+(0.10*spd).toFixed(3)+')');
+    tg.addColorStop(1,'rgba(255,228,190,0)');
+    ctx.fillStyle=tg;
+    ctx.beginPath();
+    ctx.moveTo(10,-7); ctx.quadraticCurveTo(46,-9-spd*5, 86,-1);
+    ctx.quadraticCurveTo(46,9+spd*5, 10,7); ctx.closePath(); ctx.fill();
+  }
+
+  // soft cast shadow
+  var shg=ctx.createRadialGradient(-2,24,1,-2,24,30);
+  shg.addColorStop(0,'rgba(42,26,12,.22)'); shg.addColorStop(1,'rgba(42,26,12,0)');
+  ctx.fillStyle=shg; ctx.beginPath(); ctx.ellipse(-2,24,30,7.5,0,0,6.2832); ctx.fill();
 
   // ---------- far wing (behind, darker, lower) ----------
   ctx.save();
@@ -900,17 +972,29 @@ function drawFalcon(f,t){
   ctx.beginPath(); ctx.moveTo(13,-2); ctx.bezierCurveTo(2,-9, -9,-11.5, -20,-8); ctx.stroke();
   ctx.strokeStyle='rgba(38,20,6,.42)'; ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(14,4); ctx.bezierCurveTo(11,11, -4,12.5, -17,7); ctx.stroke();
+  // warm specular on the sunlit shoulder
+  var hgl=ctx.createRadialGradient(0,-7,1,0,-7,15);
+  hgl.addColorStop(0,'rgba(255,242,214,.34)'); hgl.addColorStop(1,'rgba(255,242,214,0)');
+  ctx.fillStyle=hgl; ctx.beginPath(); ctx.ellipse(0,-6,15,8.5,-0.08,0,6.2832); ctx.fill();
+  // belly occlusion
+  var ocl=ctx.createLinearGradient(0,4,0,13);
+  ocl.addColorStop(0,'rgba(40,20,6,0)'); ocl.addColorStop(1,'rgba(40,20,6,.30)');
+  ctx.fillStyle=ocl; ctx.beginPath();
+  ctx.moveTo(12,4); ctx.bezierCurveTo(9,11,-4,12.5,-17,7);
+  ctx.bezierCurveTo(-4,10.5,8,9,12,4); ctx.closePath(); ctx.fill();
 
   // cream breast
   ctx.beginPath();
   ctx.moveTo(-18,7); ctx.bezierCurveTo(-9,12.5, 2,12, 10,7);
   ctx.bezierCurveTo(0,10, -9,10.5, -18,7); ctx.closePath();
   ctx.fillStyle='rgba(247,235,212,.97)'; ctx.fill();
-  ctx.fillStyle='rgba(96,62,30,.42)';
-  for(var b=0;b<6;b++){
-    var bx=-15+b*3.4, by=7+Math.sin(b*1.3)*2.0;
-    ctx.beginPath(); ctx.ellipse(bx,by,1.5,1.0,0,0,6.2832); ctx.fill();
+  ctx.fillStyle='rgba(104,66,32,.34)';
+  for(var b=0;b<9;b++){
+    var bx=-16+b*2.6, by=6.4+Math.sin(b*1.3)*2.2;
+    ctx.beginPath(); ctx.ellipse(bx,by,1.7,0.9,-0.35,0,6.2832); ctx.fill();
   }
+  ctx.strokeStyle='rgba(255,250,238,.45)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(-16,7.6); ctx.quadraticCurveTo(-6,10.4, 6,8.6); ctx.stroke();
 
   // ---------- head ----------
   ctx.beginPath(); ctx.ellipse(-21.4,-6.2,6.3,5.6,-0.22,0,6.2832);
@@ -920,6 +1004,8 @@ function drawFalcon(f,t){
   // dark hood over crown and nape
   ctx.beginPath(); ctx.ellipse(-21.6,-7.0,6.3,5.0,-0.22,Math.PI*1.02,Math.PI*2.0);
   ctx.fillStyle='#543014'; ctx.fill();
+  ctx.strokeStyle='rgba(255,224,168,.42)'; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.ellipse(-21.6,-7.0,6.3,5.0,-0.22,Math.PI*1.15,Math.PI*1.92); ctx.stroke();
   // pale cheek / throat
   ctx.beginPath(); ctx.ellipse(-24.2,-2.6,3.0,2.2,-0.28,0,6.2832);
   ctx.fillStyle='#F4E6C6'; ctx.fill();
@@ -954,14 +1040,21 @@ function drawFalcon(f,t){
     var ang=base+k*0.155+Math.sin(ph-0.5)*0.06;
     var len=(40+k*4.2)*(1-Math.abs(Math.sin(ph))*0.06);
     var wid=(10.6-k*1.1);
-    feather(-6,-6, ang, len, wid, k<2?'#B77F42':'#9A6631', k<2?'#7E4C22':'#5E3818');
+    feather(-6,-6, ang, len, wid, k<2?'#B77F42':'#9A6631', k<2?'#7E4C22':'#5E3818', k>=2);
+  }
+  // covert row: a second, shorter feather group layered over the wing base
+  for(var m=0;m<3;m++){
+    var ca=-0.62+m*0.30+Math.sin(ph)*0.09;
+    feather(-9,-4, ca, 21-m*2.4, 7.6-m*1.0, '#AE7440','#6B3F1C');
   }
   // shoulder coverts blending wing into body
   ctx.beginPath();
   ctx.moveTo(-13,-4); ctx.quadraticCurveTo(-6,-12, 3,-7);
   ctx.quadraticCurveTo(-5,-6.5, -13,-4); ctx.closePath();
-  ctx.fillStyle='rgba(170,116,60,.95)'; ctx.fill();
+  ctx.fillStyle='rgba(178,124,66,.95)'; ctx.fill();
   ctx.strokeStyle='rgba(38,20,6,.30)'; ctx.lineWidth=.8; ctx.stroke();
+  ctx.strokeStyle='rgba(255,236,200,.22)'; ctx.lineWidth=.9;
+  ctx.beginPath(); ctx.moveTo(-12,-5.4); ctx.quadraticCurveTo(-6,-11, 2,-7.4); ctx.stroke();
 
   ctx.restore();
 }
@@ -1226,8 +1319,11 @@ function motes(){
 }
 function vignette(){
   var g=ctx.createRadialGradient(W*0.5,H*0.45,H*0.25,W*0.5,H*0.5,H*0.82);
-  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(40,24,10,.22)');
+  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(34,18,6,.30)');
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  var tp=ctx.createLinearGradient(0,0,0,H*0.20);
+  tp.addColorStop(0,'rgba(255,238,198,.10)'); tp.addColorStop(1,'rgba(255,238,198,0)');
+  ctx.fillStyle=tp; ctx.fillRect(0,0,W,H*0.20);
 }
 function render(){
   ctx.save();
