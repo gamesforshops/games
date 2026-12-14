@@ -433,6 +433,10 @@ function makeClouds() {
   stars = [];
   for (var j = 0; j < 80; j++) stars.push({ x: Math.random(), y: Math.random() * 0.92, r: rnd(0.5, 1.7), p: rnd(0, 6.28) });
 }
+function camTarget(n) {
+  var topY = H * 0.62 - (H * 0.32) * clamp((n - 1) / 11, 0, 1);
+  return H * 0.80 - topY - n * FH;
+}
 function curStage() { return STAGES[G.stage - 1]; }
 
 /* ---------- drawing ---------- */
@@ -936,7 +940,7 @@ function resetRun() {
   G.pw = { charges: 0, active: 0, streak: 0 };
   G.falling = []; G.floats = []; G.puffs = []; G.shards = [];
   G.shake = 0; G.flash = 0;
-  cam = 0; camT = H * 0.50 - G.n * FH;
+  cam = 0; camT = camTarget(G.n);
 }
 function startGame() {
   resetRun();
@@ -1289,7 +1293,7 @@ function frame(ts) {
     if (G.pw.active <= 0) { G.pw.active = 0; syncHud(); }
   }
 
-  camT = H * 0.50 - G.n * FH;
+  camT = camTarget(G.n);
   cam += (camT - cam) * Math.min(1, dt * 6.5);
 
   var i;
@@ -1341,7 +1345,7 @@ window.BK = {
     for (var i = 1; i < nn; i++) { w *= (i > 120 ? 0.991 : 0.9975); G.segs.push({ x: cx - w / 2, w: w, t: "normal" }); }
     G.n = nn;
     G.stage = nn >= 125 ? 4 : nn >= 91 ? 3 : nn >= 41 ? 2 : 1;
-    cam = camT = H * 0.50 - G.n * FH;
+    cam = camT = camTarget(G.n);
     spawn(); syncHud();
   },
   info: function () {
