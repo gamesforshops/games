@@ -579,6 +579,9 @@ function drawTowerRow(offset, baseY, color, windows){
         }
       }
     }
+    var bsh=ctx.createLinearGradient(0,baseY-70,0,baseY);
+    bsh.addColorStop(0,'rgba(120,90,60,0)'); bsh.addColorStop(1,'rgba(96,66,40,.20)');
+    ctx.fillStyle=bsh; ctx.fillRect(bx,baseY-70,bw,70);
     ctx.fillStyle='rgba(59,42,28,.28)';
     ctx.fillRect(bx+bw*0.5-1.5, top-14, 3, 16);
   }
@@ -634,6 +637,14 @@ function drawAin(){
   }
   tufts(7,'rgba(30,80,52,.30)',groundY+4);
 }
+function lightWash(){
+  var s=SC.sun, x=W*s.x, y=H*s.y;
+  var g=ctx.createRadialGradient(x,y,20,x,y,Math.max(W,H)*1.05);
+  g.addColorStop(0,'rgba(255,238,196,.16)');
+  g.addColorStop(.40,'rgba(255,224,170,.06)');
+  g.addColorStop(1,'rgba(255,210,160,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
 function drawScenery(){
   ctx.fillStyle=skyGrad(); ctx.fillRect(0,0,W,H);
   drawSun();
@@ -643,6 +654,7 @@ function drawScenery(){
   else if(SC.key==='rak') drawRak();
   else drawAin();
   foreground();
+  lightWash();
 }
 
 /* ---------------- obstacles, stars, storms ---------------- */
@@ -656,6 +668,11 @@ function spawnObstacle(){
 }
 function drawObstacle(o){
   var x=o.x, y=o.y, w=o.w, h=o.h, i;
+  // soft contact shadow on the ground
+  var shx=x+w*0.5, shr=w*0.72;
+  var sg=ctx.createRadialGradient(shx,groundY,2,shx,groundY,shr);
+  sg.addColorStop(0,'rgba(40,22,8,.26)'); sg.addColorStop(1,'rgba(40,22,8,0)');
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.ellipse(shx,groundY,shr,shr*0.30,0,0,6.2832); ctx.fill();
   if(o.type==='rock'){
     var g=ctx.createLinearGradient(x,y,x+w,groundY);
     g.addColorStop(0,'#D89A62'); g.addColorStop(.42,SC.rock); g.addColorStop(1,'#6E4326');
@@ -828,108 +845,116 @@ function feather(x,y,ang,len,wid,c1,c2){
   g.addColorStop(0,c1); g.addColorStop(.72,c2); g.addColorStop(1,c2);
   ctx.beginPath();
   ctx.moveTo(0,0);
-  ctx.quadraticCurveTo(len*0.42,-wid, len*0.90,-wid*0.42);
-  ctx.quadraticCurveTo(len*1.05,0, len*0.90,wid*0.42);
+  ctx.quadraticCurveTo(len*0.42,-wid, len*0.90,-wid*0.40);
+  ctx.quadraticCurveTo(len*1.04,0, len*0.90,wid*0.40);
   ctx.quadraticCurveTo(len*0.42,wid, 0,0);
   ctx.closePath();
   ctx.fillStyle=g; ctx.fill();
-  ctx.strokeStyle='rgba(38,20,6,.28)'; ctx.lineWidth=.8; ctx.stroke();
-  ctx.strokeStyle='rgba(255,242,214,.26)'; ctx.lineWidth=.9;
-  ctx.beginPath(); ctx.moveTo(len*0.12,0); ctx.lineTo(len*0.78,0); ctx.stroke();
+  ctx.strokeStyle='rgba(38,20,6,.22)'; ctx.lineWidth=.7; ctx.stroke();
+  ctx.strokeStyle='rgba(255,244,218,.26)'; ctx.lineWidth=.8;
+  ctx.beginPath(); ctx.moveTo(len*0.12,0); ctx.lineTo(len*0.76,0); ctx.stroke();
   ctx.restore();
 }
 function drawFalcon(f,t){
-  var flap=Math.sin(f.flap);
+  var ph=f.flap, s=Math.sin(ph), c=Math.cos(ph);
   ctx.save();
   ctx.translate(f.x,f.y);
   ctx.rotate(f.rot);
-  ctx.scale(0.92,0.92);
+  ctx.scale(1.06,1.06);
 
   // soft shadow
   ctx.globalAlpha=.10; ctx.fillStyle='#2a1a0c';
-  ctx.beginPath(); ctx.ellipse(0,26,30,7,0,0,6.2832); ctx.fill(); ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.ellipse(2,22,26,5.5,0,0,6.2832); ctx.fill(); ctx.globalAlpha=1;
 
-  // ---- wings (top view: one up, one down) ----
-  for(var side=-1;side<=1;side+=2){
-    ctx.save();
-    ctx.scale(1,side);
-    var sweep=0.18+flap*0.22;          // wing sweep back when flapping down
-    var span=1-Math.abs(flap)*0.10;    // slight foreshortening
-    for(var i=0;i<6;i++){
-      var ang=-Math.PI/2+0.30+i*0.16+sweep*0.55;
-      var len=(44-i*3.4)*span, wid=7.4-i*0.3;
-      feather(0,-2, ang, len, wid, i<2?'#B0783C':'#96622F', i<2?'#7B4A22':'#5C3516');
-    }
-    // wing mass / coverts
-    ctx.beginPath();
-    ctx.moveTo(-4,-1);
-    ctx.quadraticCurveTo(-10,-18, -2,-30);
-    ctx.quadraticCurveTo(8,-30, 12,-16);
-    ctx.quadraticCurveTo(12,-6, 6,-1);
-    ctx.closePath();
-    var wg=ctx.createLinearGradient(-6,-24,10,0);
-    wg.addColorStop(0,'#B37A3E'); wg.addColorStop(1,'#7E4C22');
-    ctx.fillStyle=wg; ctx.fill();
-    ctx.strokeStyle='rgba(38,20,6,.35)'; ctx.lineWidth=1; ctx.stroke();
-    // covert lines
-    ctx.strokeStyle='rgba(255,238,205,.22)'; ctx.lineWidth=1.1;
-    for(var k=0;k<3;k++){
-      ctx.beginPath(); ctx.moveTo(-2+k*3,-6-k*3); ctx.quadraticCurveTo(2+k*3,-14-k*4, 3+k*3,-20-k*4); ctx.stroke();
-    }
-    ctx.restore();
+  // ---------- far wing (behind, darker, lower) ----------
+  ctx.save();
+  for(var i=0;i<2;i++){
+    var fa=0.52+i*0.20-c*0.14;
+    feather(1,4, fa, (29-i*4)*(1-Math.abs(s)*0.10), 8.6-i*1.2, '#5A3315','#38200D');
+  }
+  ctx.restore();
+
+  // ---------- folded tail ----------
+  for(var j=0;j<2;j++){
+    feather(11,3, 0.26+j*0.16, 31-j*3, 5.6-j*0.8, '#7C4A22','#553214');
   }
 
-  // ---- tail ----
-  for(var j=0;j<4;j++){
-    feather(20,0, -0.26+j*0.17, 26-j*1.2, 5.4, '#7B4A22','#553214');
-  }
-
-  // ---- body ----
-  var bg=ctx.createLinearGradient(0,-10,0,10);
-  bg.addColorStop(0,'#A46C37'); bg.addColorStop(.5,'#8A5729'); bg.addColorStop(1,'#6B4019');
+  // ---------- body ----------
+  var bg=ctx.createLinearGradient(0,-13,0,12);
+  bg.addColorStop(0,'#B07A42'); bg.addColorStop(.38,'#94602F'); bg.addColorStop(1,'#5E3817');
   ctx.beginPath();
-  ctx.moveTo(-20,-6);
-  ctx.bezierCurveTo(-6,-10, 10,-9, 20,-4);
-  ctx.quadraticCurveTo(26,0, 20,4);
-  ctx.bezierCurveTo(10,9, -6,10, -20,6);
-  ctx.quadraticCurveTo(-24,0, -20,-6);
+  ctx.moveTo(14,4);
+  ctx.bezierCurveTo(11,11, -4,12.5, -17,7);
+  ctx.bezierCurveTo(-24,4, -25,-3, -20,-8);
+  ctx.bezierCurveTo(-8,-13, 6,-9, 14,-2);
   ctx.closePath();
   ctx.fillStyle=bg; ctx.fill();
-  ctx.strokeStyle='rgba(38,20,6,.45)'; ctx.lineWidth=1.1; ctx.stroke();
+  // rim light along the back
+  ctx.strokeStyle='rgba(255,226,178,.55)'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(13,-2); ctx.bezierCurveTo(2,-9, -9,-11.5, -20,-8); ctx.stroke();
+  ctx.strokeStyle='rgba(38,20,6,.42)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(14,4); ctx.bezierCurveTo(11,11, -4,12.5, -17,7); ctx.stroke();
 
-  // back markings
-  ctx.fillStyle='rgba(96,62,30,.35)';
-  for(var b=0;b<5;b++){
-    ctx.beginPath(); ctx.ellipse(-8+b*7,Math.sin(b)*2.2,3.4,2.2,0,0,6.2832); ctx.fill();
+  // cream breast
+  ctx.beginPath();
+  ctx.moveTo(-18,7); ctx.bezierCurveTo(-9,12.5, 2,12, 10,7);
+  ctx.bezierCurveTo(0,10, -9,10.5, -18,7); ctx.closePath();
+  ctx.fillStyle='rgba(247,235,212,.97)'; ctx.fill();
+  ctx.fillStyle='rgba(96,62,30,.42)';
+  for(var b=0;b<6;b++){
+    var bx=-15+b*3.4, by=7+Math.sin(b*1.3)*2.0;
+    ctx.beginPath(); ctx.ellipse(bx,by,1.5,1.0,0,0,6.2832); ctx.fill();
   }
 
-  // ---- head ----
-  ctx.beginPath(); ctx.ellipse(-24,0,7.4,6.4,0,0,6.2832);
-  var hg=ctx.createLinearGradient(-30,-6,-18,6);
-  hg.addColorStop(0,'#96602D'); hg.addColorStop(1,'#6E4119');
+  // ---------- head ----------
+  ctx.beginPath(); ctx.ellipse(-21.4,-6.2,6.3,5.6,-0.22,0,6.2832);
+  var hg=ctx.createLinearGradient(-29,-13,-18,1);
+  hg.addColorStop(0,'#A46B33'); hg.addColorStop(1,'#6B4018');
   ctx.fillStyle=hg; ctx.fill();
-  // dark helmet
-  ctx.beginPath(); ctx.ellipse(-24,-0.6,7.0,5.4,0,Math.PI*0.98,Math.PI*2.02); ctx.fillStyle='#553015'; ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-24,0.6,7.0,5.4,0,0,Math.PI); ctx.fillStyle='#553015'; ctx.fill();
-  // pale cheeks
-  ctx.beginPath(); ctx.ellipse(-25,-4.6,3.6,2.2,-0.2,0,6.2832); ctx.fillStyle='#F2E2C0'; ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-25,4.6,3.6,2.2,0.2,0,6.2832); ctx.fillStyle='#F2E2C0'; ctx.fill();
-  // beak
+  // dark hood over crown and nape
+  ctx.beginPath(); ctx.ellipse(-21.6,-7.0,6.3,5.0,-0.22,Math.PI*1.02,Math.PI*2.0);
+  ctx.fillStyle='#543014'; ctx.fill();
+  // pale cheek / throat
+  ctx.beginPath(); ctx.ellipse(-24.2,-2.6,3.0,2.2,-0.28,0,6.2832);
+  ctx.fillStyle='#F4E6C6'; ctx.fill();
+  // malar stripe (the falcon mark)
   ctx.beginPath();
-  ctx.moveTo(-30,-3.4);
-  ctx.quadraticCurveTo(-37.4,-1.6, -36.6,1.4);
-  ctx.quadraticCurveTo(-34.6,2.2, -33.4,0.6);
-  ctx.quadraticCurveTo(-31.8,-0.4, -30,-0.6);
+  ctx.moveTo(-27.2,-6.0); ctx.quadraticCurveTo(-24.8,-0.2, -17.6,1.4);
+  ctx.quadraticCurveTo(-21.4,-2.4, -25.4,-7.2); ctx.closePath();
+  ctx.fillStyle='#43260E'; ctx.fill();
+  // brow
+  ctx.strokeStyle='rgba(50,28,10,.55)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(-27.8,-8.6); ctx.lineTo(-22.6,-9.4); ctx.stroke();
+  // beak (hooked, dark)
+  ctx.beginPath();
+  ctx.moveTo(-27.2,-9.0);
+  ctx.quadraticCurveTo(-34.6,-7.6, -35.4,-3.8);
+  ctx.quadraticCurveTo(-33.4,-1.8, -31.6,-3.4);
+  ctx.quadraticCurveTo(-30.2,-5.4, -26.8,-5.6);
   ctx.closePath();
-  ctx.fillStyle='#4A4038'; ctx.fill();
-  ctx.strokeStyle='rgba(28,22,16,.6)'; ctx.lineWidth=.8; ctx.stroke();
+  ctx.fillStyle='#4B413A'; ctx.fill();
+  ctx.strokeStyle='rgba(26,20,14,.65)'; ctx.lineWidth=.8; ctx.stroke();
   // cere
-  ctx.beginPath(); ctx.ellipse(-30.4,-0.4,2.2,2.4,0,0,6.2832); ctx.fillStyle='#E0AE46'; ctx.fill();
-  // eyes
-  ctx.beginPath(); ctx.arc(-26.6,-3.6,1.9,0,6.2832); ctx.fillStyle='#E8D3A8'; ctx.fill();
-  ctx.beginPath(); ctx.arc(-26.8,-3.6,1.05,0,6.2832); ctx.fillStyle='#241708'; ctx.fill();
-  ctx.beginPath(); ctx.arc(-26.6,3.6,1.9,0,6.2832); ctx.fillStyle='#E8D3A8'; ctx.fill();
-  ctx.beginPath(); ctx.arc(-26.8,3.6,1.05,0,6.2832); ctx.fillStyle='#241708'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-27.6,-8.4,1.5,1.0,-0.35,0,6.2832);
+  ctx.fillStyle='#DFAC48'; ctx.fill();
+  // eye: dark with a thin pale ring
+  ctx.beginPath(); ctx.arc(-24.4,-7.2,2.1,0,6.2832); ctx.fillStyle='rgba(240,222,186,.55)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(-24.4,-7.2,1.55,0,6.2832); ctx.fillStyle='#1E1308'; ctx.fill();
+  ctx.beginPath(); ctx.arc(-24.9,-7.8,0.42,0,6.2832); ctx.fillStyle='#FFFDF4'; ctx.fill();
+
+  // ---------- near wing (fan, flaps on a cycle) ----------
+  var base=-1.30+Math.sin(ph)*0.42;
+  for(var k=0;k<6;k++){
+    var ang=base+k*0.150+Math.sin(ph-0.5)*0.06;
+    var len=(51-k*3.4)*(1-Math.abs(Math.sin(ph))*0.06);
+    feather(-6,-6, ang, len, 9.4-k*0.55, k<2?'#B77F42':'#9A6631', k<2?'#7E4C22':'#5E3818');
+  }
+  // shoulder coverts blending wing into body
+  ctx.beginPath();
+  ctx.moveTo(-13,-4); ctx.quadraticCurveTo(-6,-12, 3,-7);
+  ctx.quadraticCurveTo(-5,-6.5, -13,-4); ctx.closePath();
+  ctx.fillStyle='rgba(170,116,60,.95)'; ctx.fill();
+  ctx.strokeStyle='rgba(38,20,6,.30)'; ctx.lineWidth=.8; ctx.stroke();
 
   ctx.restore();
 }
@@ -1097,13 +1122,16 @@ function update(dt){
   if(G.invuln>0) G.invuln-=dt;
 
   var f=G.falcon;
-  if(G.hold){ f.vy-=2450*dt; f.flap+=dt*15; }
-  else { f.vy+=1520*dt; f.flap+=dt*3.4; }
-  f.vy=clamp(f.vy,-430,470);
+  var targetVy=G.hold?-255:215;
+  var ease=G.hold?5.2:2.6;
+  f.vy+=(targetVy-f.vy)*Math.min(1,ease*dt);
+  f.vy=clamp(f.vy,-420,455);
+  f.flap+=dt*(G.hold?13.5:4.4)*(0.8+Math.min(1,Math.abs(f.vy)/320)*0.5);
   f.y+=f.vy*dt;
-  if(f.y<26){ f.y=26; if(f.vy<0) f.vy=0; }
-  if(f.y>groundY-26){ f.y=groundY-26; if(f.vy>0) f.vy=0; }
-  f.rot=clamp(f.vy/640,-0.34,0.40);
+  if(f.y<26){ f.y=26; if(f.vy<0) f.vy*=-0.15; }
+  if(f.y>groundY-26){ f.y=groundY-26; if(f.vy>0) f.vy*=-0.15; }
+  var tr=clamp(f.vy/540,-0.30,0.36);
+  f.rot+=(tr-f.rot)*Math.min(1,dt*7.5);
 
   if(G.hold && Math.random()<dt*10){
     G.parts.push({x:f.x+8,y:f.y+6,vx:60+Math.random()*40,vy:20+Math.random()*30,
@@ -1176,6 +1204,19 @@ function rectCircle(rx,ry,rw,rh,cx,cy,r){
 }
 
 /* ---------------- render ---------------- */
+function motes(){
+  ctx.save();
+  for(var i=0;i<14;i++){
+    var sp=0.10+hash(i*4.1)*0.18;
+    var mx=((i*97 - G.scroll*sp)%(W+80))-40;
+    var my=H*(0.12+hash(i*6.7)*0.62)+Math.sin(G.t*0.9+i)*6;
+    var r=1.2+hash(i*2.3)*2.2;
+    ctx.globalAlpha=0.10+hash(i*8.9)*0.14;
+    ctx.fillStyle='#FFF6E2';
+    ctx.beginPath(); ctx.arc(mx,my,r,0,6.2832); ctx.fill();
+  }
+  ctx.globalAlpha=1; ctx.restore();
+}
 function vignette(){
   var g=ctx.createRadialGradient(W*0.5,H*0.45,H*0.25,W*0.5,H*0.5,H*0.82);
   g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(40,24,10,.22)');
@@ -1197,6 +1238,7 @@ function render(){
     if(!(G.invuln>0 && Math.floor(G.t*12)%2===0)) drawFalcon(G.falcon,G.t);
   }
   drawParts();
+  motes();
   vignette();
   ctx.restore();
 }
