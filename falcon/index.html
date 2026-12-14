@@ -945,9 +945,10 @@ function drawFalcon(f,t){
   // ---------- near wing (fan, flaps on a cycle) ----------
   var base=-1.30+Math.sin(ph)*0.42;
   for(var k=0;k<6;k++){
-    var ang=base+k*0.150+Math.sin(ph-0.5)*0.06;
-    var len=(51-k*3.4)*(1-Math.abs(Math.sin(ph))*0.06);
-    feather(-6,-6, ang, len, 9.4-k*0.55, k<2?'#B77F42':'#9A6631', k<2?'#7E4C22':'#5E3818');
+    var ang=base+k*0.155+Math.sin(ph-0.5)*0.06;
+    var len=(40+k*4.2)*(1-Math.abs(Math.sin(ph))*0.06);
+    var wid=(10.6-k*1.1);
+    feather(-6,-6, ang, len, wid, k<2?'#B77F42':'#9A6631', k<2?'#7E4C22':'#5E3818');
   }
   // shoulder coverts blending wing into body
   ctx.beginPath();
