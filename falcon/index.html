@@ -816,12 +816,18 @@ function spawnStorm(){
 function drawStorm(o,t){
   var r=o.r;
   ctx.save(); ctx.translate(o.x,o.y);
-  var g=ctx.createRadialGradient(0,0,4,0,0,r*1.6);
-  g.addColorStop(0,'rgba(72,58,84,.94)'); g.addColorStop(.6,'rgba(84,66,96,.82)'); g.addColorStop(1,'rgba(90,74,102,0)');
-  ctx.fillStyle=g;
-  cloud(0,0,r/30);
-  ctx.fillStyle='rgba(58,44,70,.9)';
-  ctx.beginPath(); ctx.arc(-r*0.3,r*0.18,r*0.42,0,6.2832); ctx.arc(r*0.28,r*0.12,r*0.34,0,6.2832); ctx.fill();
+  var g=ctx.createRadialGradient(0,r*0.1,r*0.35,0,0,r*1.7);
+  g.addColorStop(0,'rgba(78,62,94,.34)'); g.addColorStop(.55,'rgba(82,66,98,.16)'); g.addColorStop(1,'rgba(86,70,102,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r*1.7,0,6.2832); ctx.fill();
+  ctx.beginPath();
+  ctx.arc(-r*0.60,r*0.10,r*0.48,0,6.2832);
+  ctx.arc(-r*0.08,-r*0.20,r*0.60,0,6.2832);
+  ctx.arc(r*0.54,r*0.02,r*0.44,0,6.2832);
+  ctx.arc(r*0.00,r*0.30,r*0.50,0,6.2832);
+  ctx.fillStyle='rgba(68,54,82,.92)'; ctx.fill();
+  ctx.beginPath();
+  ctx.arc(-r*0.20,-r*0.34,r*0.34,0,6.2832);
+  ctx.fillStyle='rgba(112,92,126,.55)'; ctx.fill();
   // rain
   ctx.strokeStyle='rgba(190,200,230,.55)'; ctx.lineWidth=2;
   for(var i=0;i<5;i++){
