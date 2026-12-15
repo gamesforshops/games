@@ -362,18 +362,38 @@ var PLATFORM={
 };
 
 var SKINS=[
-  {id:'peregrine',name:'شاهين الصحراء',cost:0,
-   body:['#B07A42','#94602F','#5E3817'],hood:'#543014',cheek:'#F4E6C6',beak:'#4B413A',
-   wing:['#B77F42','#9A6631'],wing2:['#7E4C22','#5E3818'],tail:['#7C4A22','#553214'],
-   far:['#5A3315','#38200D'],breast:'rgba(247,235,212,.97)',crest:'rgba(255,226,178,.55)',cere:'#DFAC48'},
+  {id:'peregrine',name:'صقر شاهين',cost:0,
+   body:['#93A1B0','#67757F','#3B444E'],hood:'#2A323A',cheek:'#F8F1DF',malar:'#20262C',beak:'#4A5158',
+   wing:['#97A4B2','#6E7C8A'],wing2:['#4B5764','#333C46'],tail:['#7F8C9A','#57636F'],
+   far:['#3A4550','#232A32'],breast:'rgba(250,246,236,.97)',bar:'rgba(88,98,110,.34)',
+   crest:'rgba(238,246,255,.55)',cere:'#E8C24C',shoulder:'rgba(118,132,148,.95)',
+   shape:{sx:1.0,sy:1.0,wingLen:1.02,wingW:0.94,wingN:6,wingBase:0,tailLen:1.0,tailW:0.95,head:0.86,beak:1.0}},
   {id:'shaheen',name:'شاهين أسود',cost:400,
-   body:['#7A7570','#57524D','#312E2A'],hood:'#26241F',cheek:'#EDE6D6',beak:'#3A3632',
-   wing:['#736E68','#54504B'],wing2:['#3E3A35','#2A2724'],tail:['#4A4640','#2E2B27'],
-   far:['#2E2B27','#1C1A18'],breast:'rgba(236,230,214,.95)',crest:'rgba(226,226,214,.5)',cere:'#C9A24A'},
+   body:['#6E6A65','#4B4742','#282522'],hood:'#1D1B18',cheek:'#EDE6D6',malar:'#141210',beak:'#332F2B',
+   wing:['#67635E','#4A4641'],wing2:['#37332E','#242220'],tail:['#443F3A','#2A2724'],
+   far:['#2A2724','#161413'],breast:'rgba(236,230,214,.95)',bar:'rgba(64,60,54,.38)',
+   crest:'rgba(226,226,214,.5)',cere:'#C9A24A',shoulder:'rgba(96,90,84,.95)',
+   shape:{sx:1.02,sy:1.02,wingLen:1.05,wingW:0.96,wingN:6,wingBase:0,tailLen:1.0,tailW:0.98,head:0.87,beak:1.02}},
   {id:'white',name:'صقر أبيض',cost:900,
-   body:['#EDE3D2','#CFC2AB','#9E9080'],hood:'#BCAF99',cheek:'#FFFDF6',beak:'#8A7A66',
-   wing:['#E8DDCA','#CBBBA2'],wing2:['#AA9C86','#8C7E6A'],tail:['#C7B79F','#A39581'],
-   far:['#A39581','#7E7364'],breast:'rgba(255,253,246,.98)',crest:'rgba(255,255,255,.62)',cere:'#D8B45C'}
+   body:['#F1E8D8','#D5C8B2','#A2947F'],hood:'#C0B29C',cheek:'#FFFDF6',malar:'#A2947F',beak:'#8A7A66',
+   wing:['#ECE1CE','#CFBFA6'],wing2:['#B0A28C','#8F816C'],tail:['#CBBBA3','#A79A85'],
+   far:['#A79A85','#82776A'],breast:'rgba(255,253,246,.98)',bar:'rgba(146,136,120,.26)',
+   crest:'rgba(255,255,255,.62)',cere:'#D8B45C',shoulder:'rgba(216,206,190,.95)',
+   shape:{sx:1.06,sy:1.06,wingLen:1.08,wingW:1.06,wingN:6,wingBase:0,tailLen:1.02,tailW:1.05,head:0.88,beak:1.05}},
+  {id:'goldeneagle',name:'نسر ذهبي',cost:1400,
+   body:['#6E4C2B','#4B311A','#28190D'],hood:'#2B1B0B',cheek:'#D8B87C',malar:'#2B1B0B',beak:'#3A2C1C',
+   wing:['#8A6438','#5C3F20'],wing2:['#4A3018','#2E1D0C'],tail:['#5A4024','#37240F'],
+   far:['#33200F','#1C1108'],breast:'rgba(214,186,138,.96)',bar:'rgba(78,50,22,.30)',
+   crest:'rgba(240,196,110,.80)',cere:'#C9A24A',shoulder:'rgba(168,124,64,.95)',
+   headCol:['#C69C50','#9C7434','#5E4218'],
+   shape:{sx:1.24,sy:1.20,wingLen:1.14,wingW:1.42,wingN:9,wingBase:0.10,tailLen:0.80,tailW:1.50,head:1.06,beak:1.15,beakX:0.86,beakY:1.38}},
+  {id:'steppeeagle',name:'نسر السهوب',cost:1800,
+   body:['#AC8E64','#88683F','#5A3E1E'],hood:'#6A4A26',cheek:'#EFE2C6',malar:'#4A3117',beak:'#4A3A26',
+   wing:['#B0946A','#87693E'],wing2:['#6E5230','#4A3117'],tail:['#7A5E38','#52381A'],
+   far:['#5A3E1E','#37240F'],breast:'rgba(242,231,208,.97)',bar:'rgba(96,70,40,.26)',
+   crest:'rgba(244,224,182,.62)',cere:'#C9A24A',shoulder:'rgba(186,150,98,.95)',
+   headCol:['#D6C094','#B29566','#7A5C34'],
+   shape:{sx:1.26,sy:1.20,wingLen:1.16,wingW:1.48,wingN:9,wingBase:0.12,tailLen:0.84,tailW:1.55,head:1.05,beak:1.15,beakX:0.88,beakY:1.32}}
 ];
 function skinData(){
   for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===SAVE.skin) return SKINS[i]; }
@@ -1445,8 +1465,8 @@ function drawFalcon(f,t){
   ctx.save();
   ctx.translate(f.x,f.y);
   ctx.rotate(-f.rot);
-  ctx.scale(-1.06,1.06);
-  var SK=skinData();
+  var SK=skinData(), S=SK.shape||{};
+  ctx.scale(-1.06*(S.sx||1),1.06*(S.sy||1));
 
   // motion trail behind the tail (local +x is behind the bird)
   var spd=Math.min(1,Math.abs(f.vy)/300);
@@ -1470,13 +1490,14 @@ function drawFalcon(f,t){
   ctx.save();
   for(var i=0;i<2;i++){
     var fa=0.52+i*0.20-c*0.14;
-    feather(1,4, fa, (29-i*4)*(1-Math.abs(s)*0.10), 8.6-i*1.2, SK.far[0],SK.far[1]);
+    feather(1,4, fa, (29-i*4)*(S.wingLen||1)*(1-Math.abs(s)*0.10), (8.6-i*1.2)*(S.wingW||1), SK.far[0],SK.far[1]);
   }
   ctx.restore();
 
   // ---------- folded tail ----------
-  for(var j=0;j<3;j++){
-    feather(10,3, 0.22+j*0.13, 35-j*3.5, 5.2-j*0.7, SK.tail[0], SK.tail[1], true);
+  var tailN=(S.tailN||3), tailL=(S.tailLen||1), tailW=(S.tailW||1);
+  for(var j=0;j<tailN;j++){
+    feather(10,3, 0.22+j*(0.13*(3/tailN)), (35-j*3.5)*tailL, (5.2-j*0.7)*tailW, SK.tail[0], SK.tail[1], true);
   }
 
   // ---------- body ----------
@@ -1510,7 +1531,7 @@ function drawFalcon(f,t){
   ctx.moveTo(-18,7); ctx.bezierCurveTo(-9,12.5, 2,12, 10,7);
   ctx.bezierCurveTo(0,10, -9,10.5, -18,7); ctx.closePath();
   ctx.fillStyle=SK.breast; ctx.fill();
-  ctx.fillStyle='rgba(104,66,32,.34)';
+  ctx.fillStyle=SK.bar||'rgba(104,66,32,.34)';
   for(var b=0;b<9;b++){
     var bx=-16+b*2.6, by=6.4+Math.sin(b*1.3)*2.2;
     ctx.beginPath(); ctx.ellipse(bx,by,1.7,0.9,-0.35,0,6.2832); ctx.fill();
@@ -1519,10 +1540,12 @@ function drawFalcon(f,t){
   ctx.beginPath(); ctx.moveTo(-16,7.6); ctx.quadraticCurveTo(-6,10.4, 6,8.6); ctx.stroke();
 
   // ---------- head (scaled down for a raptor silhouette) ----------
-  ctx.save(); ctx.translate(-21.4,-6.2); ctx.scale(0.87,0.87); ctx.translate(21.4,6.2);
+  var hs=(S.head||0.87);
+  ctx.save(); ctx.translate(-21.4,-6.2); ctx.scale(hs,hs); ctx.translate(21.4,6.2);
   ctx.beginPath(); ctx.ellipse(-21.4,-6.2,6.3,5.6,-0.22,0,6.2832);
+  var HC=SK.headCol||SK.body;
   var hg=ctx.createLinearGradient(-29,-13,-18,1);
-  hg.addColorStop(0,SK.body[0]); hg.addColorStop(1,SK.body[2]);
+  hg.addColorStop(0,HC[0]); hg.addColorStop(1,HC[2]||HC[1]);
   ctx.fillStyle=hg; ctx.fill();
   // dark hood over crown and nape
   ctx.beginPath(); ctx.ellipse(-21.6,-7.0,6.3,5.0,-0.22,Math.PI*1.02,Math.PI*2.0);
@@ -1536,11 +1559,13 @@ function drawFalcon(f,t){
   ctx.beginPath();
   ctx.moveTo(-27.2,-6.0); ctx.quadraticCurveTo(-24.8,-0.2, -17.6,1.4);
   ctx.quadraticCurveTo(-21.4,-2.4, -25.4,-7.2); ctx.closePath();
-  ctx.fillStyle='#43260E'; ctx.fill();
+  ctx.fillStyle=SK.malar||'#43260E'; ctx.fill();
   // brow
   ctx.strokeStyle='rgba(50,28,10,.55)'; ctx.lineWidth=1.2;
   ctx.beginPath(); ctx.moveTo(-27.8,-8.6); ctx.lineTo(-22.6,-9.4); ctx.stroke();
   // beak (hooked, dark)
+  var bs=(S.beak||1);
+  ctx.save(); ctx.translate(-27.2,-6.5); ctx.scale(bs*(S.beakX||1),bs*(S.beakY||1)); ctx.translate(27.2,6.5);
   ctx.beginPath();
   ctx.moveTo(-27.2,-9.0);
   ctx.quadraticCurveTo(-34.6,-7.6, -35.4,-3.8);
@@ -1549,6 +1574,7 @@ function drawFalcon(f,t){
   ctx.closePath();
   ctx.fillStyle=SK.beak; ctx.fill();
   ctx.strokeStyle='rgba(26,20,14,.65)'; ctx.lineWidth=.8; ctx.stroke();
+  ctx.restore();
   // cere
   ctx.beginPath(); ctx.ellipse(-27.6,-8.4,1.5,1.0,-0.35,0,6.2832);
   ctx.fillStyle=SK.cere; ctx.fill();
@@ -1559,23 +1585,26 @@ function drawFalcon(f,t){
   ctx.restore();
 
   // ---------- near wing (fan, flaps on a cycle) ----------
-  var base=-1.30+Math.sin(ph)*0.42;
-  for(var k=0;k<6;k++){
-    var ang=base+k*0.155+Math.sin(ph-0.5)*0.06;
-    var len=(40+k*4.2)*(1-Math.abs(Math.sin(ph))*0.06);
-    var wid=(10.6-k*1.1);
+  var base=-1.30+(S.wingBase||0)+Math.sin(ph)*0.42;
+  var wingN=(S.wingN||6), wingL=(S.wingLen||1), wingW=(S.wingW||1);
+  var step=(0.93/wingN);
+  for(var k=0;k<wingN;k++){
+    var ang=base+k*step+Math.sin(ph-0.5)*0.06;
+    var len=(34+k*(46/wingN))*wingL*(1-Math.abs(Math.sin(ph))*0.06);
+    var wid=(11.2-k*(6.4/wingN))*wingW;
     feather(-6,-6, ang, len, wid, SK.wing[0], SK.wing[1], k>=2);
   }
   // covert row: a second, shorter feather group layered over the wing base
-  for(var m=0;m<3;m++){
-    var ca=-0.62+m*0.30+Math.sin(ph)*0.09;
-    feather(-9,-4, ca, 21-m*2.4, 7.6-m*1.0, SK.wing[0], SK.wing2[1]);
+  var covN=(wingN>6?4:3);
+  for(var m=0;m<covN;m++){
+    var ca=-0.62+m*(0.90/covN)+Math.sin(ph)*0.09;
+    feather(-9,-4, ca, (23-m*(9/covN))*wingL, (8.4-m*1.4)*wingW, SK.wing[0], SK.wing2[1]);
   }
   // shoulder coverts blending wing into body
   ctx.beginPath();
   ctx.moveTo(-13,-4); ctx.quadraticCurveTo(-6,-12, 3,-7);
   ctx.quadraticCurveTo(-5,-6.5, -13,-4); ctx.closePath();
-  ctx.fillStyle='rgba(178,124,66,.95)'; ctx.fill();
+  ctx.fillStyle=SK.shoulder||'rgba(178,124,66,.95)'; ctx.fill();
   ctx.strokeStyle='rgba(38,20,6,.30)'; ctx.lineWidth=.8; ctx.stroke();
   ctx.strokeStyle='rgba(255,236,200,.22)'; ctx.lineWidth=.9;
   ctx.beginPath(); ctx.moveTo(-12,-5.4); ctx.quadraticCurveTo(-6,-11, 2,-7.4); ctx.stroke();
