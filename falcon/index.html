@@ -130,6 +130,7 @@ h1 .thin{font-weight:400;color:var(--ink-2)}
 .mini[disabled]{background:rgba(200,145,46,.22);color:rgba(59,42,28,.55)}
 .store-msg{position:relative;font-size:12.5px;color:var(--red);font-weight:700;min-height:16px;margin-top:6px}
 .store-card{max-height:88%;overflow:auto;-webkit-overflow-scrolling:touch}
+.mute.lang{left:12px;right:auto;font:800 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#3B2A1C;letter-spacing:.4px}
 /* ---------- mute ---------- */
 .mute{
   position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
@@ -207,6 +208,7 @@ h1 .thin{font-weight:400;color:var(--ink-2)}
   <canvas id="c"></canvas>
 
   <button class="mute" id="muteBtn" aria-label="الصوت" aria-pressed="false"></button>
+  <button class="mute lang" id="langBtn" aria-label="Language">EN</button>
 
   <div class="hud hidden" id="hud">
     <div class="hud-top">
@@ -330,7 +332,7 @@ window.addEventListener('resize',resize);
 resize();
 
 var AR='٠١٢٣٤٥٦٧٨٩';
-function ar(n){ return String(Math.round(n)).replace(/[0-9]/g,function(d){return AR[+d];}); }
+function ar(n){ if(LANG==='en') return String(Math.round(n)); return String(Math.round(n)).replace(/[0-9]/g,function(d){return AR[+d];}); }
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function lerp(a,b,t){ return a+(b-a)*t; }
 function hash(n){ var x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
@@ -448,7 +450,7 @@ var REGIONS=[
 
 /* ---------------- save, skins, upgrades ---------------- */
 var SAVE_KEY='falcon_save_v2';
-var SAVE={coins:0,best:0,bestStage:0,up:{shield:0,magnet:0,mult:0,lift:0},skin:'peregrine',skins:{peregrine:1},dailyDate:'',dailyDone:false};
+var SAVE={coins:0,best:0,bestStage:0,up:{shield:0,magnet:0,mult:0,lift:0},skin:'peregrine',skins:{peregrine:1},dailyDate:'',dailyDone:false,lang:'ar'};
 function loadSave(){
   try{
     var o=JSON.parse(PLATFORM.storage.get(SAVE_KEY)||'{}');
@@ -516,6 +518,128 @@ var SKINS=[
    headCol:['#D6C094','#B29566','#7A5C34'],
    shape:{sx:1.26,sy:1.20,wingLen:1.16,wingW:1.48,wingN:9,wingBase:0.12,tailLen:0.84,tailW:1.55,head:1.05,beak:1.15,beakX:0.88,beakY:1.32}}
 ];
+/* ---------------- language: Arabic (default) and English ---------------- */
+var DICT={
+'صقر الإمارات — رحلة فوق الإمارات':'Falcon of the Emirates — a flight over the Emirates',
+'لعبة طيران':'FLIGHT GAME','صقر':'Falcon','الإمارات':'of the Emirates',
+'حلّق فوق مناطق الإمارات بلا نهاية: اجمع النجوم، انقضّ على الفرائس على الأرض، تجنّب العواصف، وكل خمس مراحل عاصفة كبرى تنتظرك.':
+  'Fly over the regions of the Emirates with no end: collect stars, stoop on prey below, dodge the storms, and every fifth stage a great storm is waiting.',
+'اضغط وامسك':'HOLD','ترتفع':'to climb','افلت':'RELEASE','تنزلق بهدوء':'to glide down',
+'النجمة':'STAR','عشر نقاط':'ten points','ابدأ الطيران':'START FLYING','المتجر':'Shop',
+'تحدي اليوم':'Daily challenge','أفضل نتيجة:':'Best score:','أفضل مرحلة: ':'Best stage: ','أفضل مرحلة:':'Best stage:','محمد حجاج':'Mohammed Hajjaj','واتساب':'WhatsApp',
+'نموذج تجريبي مستقل، غير تابع لأي جهة رسمية.':'An independent demo, not affiliated with any official body.',
+'المرحلة الأولى':'Stage one','وصلت!':'You made it!','المنطقة التالية: ':'Next region: ','تابع الرحلة':'KEEP FLYING',
+'متجر الصقر':'Falcon shop','عملاتك: ':'Your coins: ','عملاتك:':'Your coins:','رجوع':'Back',
+'تعثّر الصقر':'The falcon stumbled','أكمل الرحلة؟':'Finish the flight?',
+'تعود من حيث توقفت بقلبين، وتُفتح لك لحظة أمان.':'You come back where you stopped with two hearts, and a moment of safety opens up.',
+'استمر بعملات':'Continue with coins','استمر بإعلان مكافأة':'Continue with a bonus ad','لا، أنهِ الرحلة':'No, end the flight',
+'انتهت الرحلة':'Flight over','نقطة':'points','أفضل النتائج على هذا الجهاز':'Best scores on this device',
+'حاول مرة ثانية':'TRY AGAIN','شارك نتيجتك على واتساب':'Share your score on WhatsApp',
+'رمال ليوا':'Liwa sands','كثبان الذهب':'Golden dunes','بحر دبي وأبراجها':'Dubai sea and towers','مدينة وموج':'City and wave',
+'جبال رأس الخيمة':'Ras Al Khaimah peaks','قمم وضباب':'Peaks and mist','أبوظبي وقصرها':'Abu Dhabi and its palace',
+'ذهب وواجهة بحرية':'Gold and waterfront','ساحل الفجيرة':'Fujairah coast','جبل وبحر':'Mountain and sea',
+'واحات العين':'Al Ain oases','نخيل وماء':'Palms and water','الرياض':'Riyadh','نجد وأبراجها':'Najd and its towers',
+'جدة':'Jeddah','البحر الأحمر':'The Red Sea','الدوحة':'Doha','الخليج واللؤلؤة':'The Gulf and the pearl',
+'الكويت':'Kuwait','أبراجها وخليجها':'Its towers and bay','مسقط':'Muscat','الجبل والجامع':'The mountain and the mosque',
+'المنامة':'Manama','البحر والأبراج':'Sea and towers',
+'صقر شاهين':'Peregrine falcon','شاهين أسود':'Black shaheen','صقر أبيض':'White falcon','نسر ذهبي':'Golden eagle','نسر السهوب':'Steppe eagle',
+'درع':'Shield','قلب إضافي في بداية كل شوط':'An extra heart at the start of every run',
+'مغناطيس':'Magnet','مغناطيس النجوم':'Star magnet','يجذب النجوم القريبة إليك':'Pulls nearby stars to you',
+'سرعة':'Speed','سرعة الجناح':'Wing speed','صعود أسرع واستجابة أدق':'Faster climb and sharper control',
+'مضاعف النقاط':'Score multiplier','نقاط أكثر لكل نجمة':'More points for every star',
+'الترقيات':'Upgrades','الطائر':'The bird','شراء':'Buy','مملوك':'Owned','مختار':'Selected','اختيار':'Select',
+'السعر ':'Price ','تحتاج ':'You need ',' عملة':' coins',' عملة (لديك ':' coins (you have ',' عملة أخرى':' more coins',
+'أرنب':'hare','حبارى':'bustard','ورل':'monitor lizard','مها':'oryx','فريسة':'prey','اصطد ':'Hunt ','اجمع ':'Collect ',
+'انقضّ أسرع':'Stoop faster','اسحب لأسفل تنقضّ على الفريسة':'Swipe down to stoop on the prey',
+'اعبر بلا خبطة':'Pass without a hit','اجمع ١٢ نجمة':'Collect 12 stars','نجمة':'stars','النجوم':'Stars',
+'المهمة':'Mission','المسافة':'Distance','مجموع النقاط':'Total score','وصلت إلى':'Reached','أطول كومبو':'Longest combo',
+'ما في نتائج لسه — أول نتيجة تكون لك.':'No scores yet — the first one is yours.',
+'انكسر الكومبو':'Combo broken','الدرع صدّها':'The shield took it','خبطت الأرض':'Hit the ground',
+'خبطت — المهمة راحت':'Hit — mission lost','صيد كبير! ':'Big hunt! ','فريسة كبيرة!':'Big prey!',
+'انقضّ أسرع':'Stoop faster','سبقك الغريم':'The rival beat you','فزت بالسباق!':'You won the race!','الغريم':'RIVAL','سباق: ':'Race: ',
+'متقدم ':'ahead ','متأخر ':'behind ','ريح ترفعك':'wind lifts you','ريح تهبط بك':'wind pushes you down',
+'ريح ترفع':'wind lifts','ريح تهبط':'wind drops','عاصفة رملية!':'Sandstorm!','عاصفة رملية':'Sandstorm',
+'انكسرت العاصفة!':'Storm broken!','العاصفة الكبرى · ':'Great storm · ','فاتت الحلقة':'Missed the ring','اعبر بلا خبطة':'Pass without a hit',
+'تعثّر!':'Stumble!','آه!':'Ouch!','مكتمل':'Complete','لم تتم':'Failed','تمت ✓':'Done ✓',
+'أكملت الرحلة':'Flight complete','أكملت <em>التحدي</em>':'Daily <em>challenge</em> done','أكملته اليوم مرة أخرى، والعملة ليوم واحد فقط.':'You already finished it today; the coin lasts one day.',
+'ربحت ٦٠ عملة. عُد غدًا لتحدٍ جديد.':'You won 60 coins. Come back tomorrow for a new challenge.',
+'لعبت صقر الإمارات وحققت ':'I played Falcon of the Emirates and scored ',' نقطة ووصلت للمرحلة ':' points and reached stage ',
+'. جرّبها:\\nhttps://gamesforshops.github.io/games/falcon/':'. Try it:\\nhttps://gamesforshops.github.io/games/falcon/',
+'الصوت':'Sound','كومبو':'COMBO','كومبو ':'combo ','×':'x','المرحلة ':'Stage ',' م':' m','انكسرت العاصفة':'Storm broken'
+};
+
+var LANG=(SAVE.lang==='en')?'en':'ar';
+var _dk=null,_rk=null;
+function dictKeys(){ if(_dk) return _dk; _dk=Object.keys(DICT).sort(function(a,b){return b.length-a.length;}); return _dk; }
+function revKeys(){ if(_rk) return _rk; _rk=Object.keys(DICT).map(function(k){return DICT[k];}).sort(function(a,b){return b.length-a.length;}); return _rk; }
+function isEN(){ return LANG==='en'; }
+function T(s){
+  if(!isEN()||!s) return s;
+  var k=dictKeys();
+  for(var i=0;i<k.length;i++){ if(s.indexOf(k[i])>=0) s=s.split(k[i]).join(DICT[k[i]]); }
+  return s;
+}
+function TBack(s){
+  if(!s) return s;
+  var k=revKeys();
+  for(var i=0;i<k.length;i++){ if(s.indexOf(k[i])>=0) s=s.split(k[i]).join(revOf(k[i])); }
+  return s;
+}
+function revOf(en){ for(var a in DICT){ if(DICT[a]===en) return a; } return en; }
+function walkText(node,fn){
+  for(var n=node.firstChild;n;n=n.nextSibling){
+    if(n.nodeType===3){ var v=fn(n.nodeValue); if(v!==null) n.nodeValue=v; }
+    else if(n.nodeType===1){
+      var t=n.tagName;
+      if(t!=='SCRIPT'&&t!=='STYLE'&&t!=='CANVAS'&&n.id!=='langBtn') walkText(n,fn);
+    }
+  }
+}
+function applyLang(){
+  var en=isEN();
+  document.documentElement.lang=en?'en':'ar';
+  document.documentElement.dir=en?'ltr':'rtl';
+  if(document.body) document.body.classList.toggle('en',en);
+  var digits='٠١٢٣٤٥٦٧٨٩';
+  walkText(document.body,function(v){
+    var o=v;
+    if(en){
+      if(/[ء-ي]/.test(o)) o=T(o);
+      o=o.replace(/[٠-٩]/g,function(d){ return String(digits.indexOf(d)); });
+    } else {
+      o=TBack(o);
+      o=o.replace(/[0-9]/g,function(d){ return digits.charAt(+d); });
+    }
+    return o===v?null:o;
+  });
+  paintLang();
+}
+function paintLang(){
+  var b=document.getElementById('langBtn');
+  if(b) b.textContent=isEN()?'ع':'EN';
+  var t=document.getElementById('muteBtn');
+  if(t) t.setAttribute('aria-label',isEN()?'Sound':'الصوت');
+}
+function setLang(l){
+  LANG=(l==='en')?'en':'ar';
+  SAVE.lang=LANG; writeSave();
+  applyLang();
+  try{ paintHUD(); }catch(e){}
+  try{ paintBest(); }catch(e){}
+}
+var _lt=0;
+function langTick(ts){
+  if(!isEN()) return;
+  if(ts-_lt<220) return;
+  _lt=ts;
+  applyLang();
+}
+function initLang(){
+  var b=document.getElementById('langBtn');
+  if(b) b.addEventListener('click',function(e){ e.stopPropagation(); setLang(isEN()?'ar':'en'); });
+  applyLang();
+}
+
 function skinData(){
   for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===SAVE.skin) return SKINS[i]; }
   return SKINS[0];
@@ -2466,9 +2590,9 @@ function drawParts(){
     ctx.direction='rtl'; ctx.font='800 20px "Segoe UI",Tahoma,sans-serif';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillStyle='rgba(60,38,18,.35)';
-    ctx.fillText(q.txt,q.x+1,q.y+2);
+    ctx.fillText(T(q.txt),q.x+1,q.y+2);
     ctx.fillStyle=q.color;
-    ctx.fillText(q.txt,q.x,q.y);
+    ctx.fillText(T(q.txt),q.x,q.y);
     ctx.globalAlpha=1;
   }
 }
@@ -2482,15 +2606,15 @@ var heartSVG='<svg class="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.
 function buildHearts(n){
   var html='';
   for(var i=0;i<n;i++) html+=heartSVG;
-  heartsEl.innerHTML=html;
+  heartsEl.innerHTML=T(html);
   heartsEl.className='hearts'+(n>5?' tight':'');
 }
 buildHearts(5);
 
 function paintHUD(){
-  stagePill.textContent=SC.name;
-  starCount.textContent=ar(G.stars);
-  var sn=document.getElementById('scoreNum'); if(sn) sn.textContent=ar(G.score);
+  stagePill.textContent=T(SC.name);
+  starCount.textContent=T(ar(G.stars));
+  var sn=document.getElementById('scoreNum'); if(sn) sn.textContent=T(ar(G.score));
   if(heartsEl.children.length!==G.maxHearts) buildHearts(G.maxHearts);
   var hs=heartsEl.children;
   for(var i=0;i<hs.length;i++) hs[i].setAttribute('class','heart'+(i<G.hearts?' on':''));
@@ -2498,11 +2622,11 @@ function paintHUD(){
   if(G.bossActive&&G.boss){
     barFill.style.width=clamp(G.boss.hp/G.boss.maxHp,0,1)*100+'%';
     barFill.style.background='linear-gradient(90deg,#8E6FB0,#4E3A6E)';
-    barLabel.textContent='العاصفة الكبرى · '+ar(Math.ceil(100*G.boss.hp/G.boss.maxHp))+'٪';
+    barLabel.textContent=T('العاصفة الكبرى · '+ar(Math.ceil(100*G.boss.hp/G.boss.maxHp))+'٪');
   } else {
     barFill.style.background='linear-gradient(90deg,#F0C25B,#C8912E)';
     barFill.style.width=clamp(G.dist/G.goal,0,1)*100+'%';
-    barLabel.textContent='المرحلة '+ar(G.stage+1)+' · '+ar(Math.floor(G.dist))+' / '+ar(G.goal)+' م · '+ar(SAVE.coins)+' ◉';
+    barLabel.textContent=T('المرحلة '+ar(G.stage+1)+' · '+ar(Math.floor(G.dist))+' / '+ar(G.goal)+' م · '+ar(SAVE.coins)+' ◉');
   }
 }
 /* ---------------- sandstorm stretch ---------------- */
@@ -2596,7 +2720,7 @@ function paintWind(){
   if(!c||!t) return;
   if(!G.wind||G.mode!=='play'){ c.style.display='none'; return; }
   c.style.display='flex';
-  t.textContent=G.wind.dir<0?'ريح ترفع':'ريح تهبط';
+  t.textContent=T(G.wind.dir<0?'ريح ترفع':'ريح تهبط');
   c.className='wind'+(G.wind.dir<0?' up':' dn');
 }
 function drawWind(){
@@ -2673,7 +2797,7 @@ function paintMiss(){
   if(paintMiss._t===txt&&paintMiss._d===done) return;
   paintMiss._t=txt; paintMiss._d=done;
   c.className='miss'+(done?' done':'');
-  c.innerHTML=(done?MISSION_DONE:MISSION_ICON)+'<span id="missTxt">'+txt+'</span>';
+  c.innerHTML=T((done?MISSION_DONE:MISSION_ICON)+'<span id="missTxt">'+txt+'</span>');
 }
 /* ---------------- hunting: prey on the ground, dive to catch ---------------- */
 var PREY={
@@ -2833,7 +2957,7 @@ function paintPw(){
     h+='<div class="pw '+d.cls+(t>0?' on':'')+'">'+PW_ICON[d.cls]+
        '<div class="tm"><i style="width:'+pct.toFixed(0)+'%"></i></div></div>';
   }
-  pwBar.innerHTML=h;
+  pwBar.innerHTML=T(h);
 }
 function spawnPower(){
   var k=PW_KEYS[Math.floor(rnd()*PW_KEYS.length)];
@@ -2899,14 +3023,14 @@ function multFor(c){
 function paintCombo(pop){
   if(!comboBadge) return;
   if(G.combo<2){ comboBadge.className='combo'; return; }
-  comboX.textContent='×'+ar(G.mult);
-  comboLbl.textContent='كومبو '+ar(G.combo);
+  comboX.textContent=T('×'+ar(G.mult));
+  comboLbl.textContent=T('كومبو '+ar(G.combo));
   var nxt=COMBO_STEPS[Math.min(G.mult,COMBO_STEPS.length-1)]||0;
   var prev=COMBO_STEPS[Math.max(0,G.mult-1)]||0;
   var span=Math.max(1,nxt-prev), filled=clamp(G.combo-prev,0,span);
   var h='';
   for(var i=0;i<span;i++) h+='<i class="'+(i<filled?'f':'')+'"></i>';
-  comboDots.innerHTML=h;
+  comboDots.innerHTML=T(h);
   comboBadge.className='combo on'+(G.mult>=3?' hot':'')+(pop?' pop':'');
   if(pop){ clearTimeout(paintCombo._t); paintCombo._t=setTimeout(function(){ comboBadge.className='combo on'+(G.mult>=3?' hot':''); },380); }
 }
@@ -2931,13 +3055,13 @@ function showScreen(s){
 }
 function toast(msg){
   var m=el('storeMsg'); if(!m) return;
-  m.textContent=msg;
+  m.textContent=T(msg);
   clearTimeout(toast._t);
   toast._t=setTimeout(function(){ m.textContent=''; },2200);
 }
 function renderStore(){
   var list=el('storeList'); if(!list) return;
-  el('storeCoins').textContent=ar(SAVE.coins);
+  el('storeCoins').textContent=T(ar(SAVE.coins));
   var h='<div class="store-sec">الطائر</div>';
   for(var i=0;i<SKINS.length;i++){
     var sk=SKINS[i], own=!!SAVE.skins[sk.id], sel=SAVE.skin===sk.id;
@@ -2952,7 +3076,7 @@ function renderStore(){
        '<div class="it-sub">'+u.desc+'</div></div>'+
        '<button class="mini" data-up="'+u.id+'"'+(maxed?' disabled':'')+'>'+(maxed?'مكتمل':ar(u.cost(lv))+' ◉')+'</button></div>';
   }
-  list.innerHTML=h;
+  list.innerHTML=T(h);
   var bs=list.querySelectorAll('button[data-skin]');
   for(var k=0;k<bs.length;k++) bs[k].addEventListener('click',function(){ buySkin(this.getAttribute('data-skin')); });
   var bu=list.querySelectorAll('button[data-up]');
@@ -3001,12 +3125,12 @@ function renderBoard(highlight){
     var me=highlight!==undefined && b[i].s===Math.round(highlight);
     html+='<li class="'+(me?'me':'')+'"><span class="rk">'+ar(i+1)+'</span><span>'+ar(b[i].s)+'</span><span class="st">'+REGIONS[clamp(b[i].st-1,0,REGIONS.length-1)].name+'</span></li>';
   }
-  ol.innerHTML=html;
+  ol.innerHTML=T(html);
 }
 function paintBest(){
   var b=loadBoard();
   var top=Math.max(SAVE.best||0, b.length?b[0].s:0);
-  bestLine.innerHTML='أفضل نتيجة: <b>'+ar(top)+'</b> · أفضل مرحلة: <b>'+ar(SAVE.bestStage||1)+'</b> · عملاتك: <b>'+ar(SAVE.coins)+'</b>';
+  bestLine.innerHTML=T('أفضل نتيجة: <b>'+ar(top)+'</b> · أفضل مرحلة: <b>'+ar(SAVE.bestStage||1)+'</b> · عملاتك: <b>'+ar(SAVE.coins)+'</b>');
 }
 
 /* ---------------- audio: everything synthesised in the page ---------------- */
@@ -3141,7 +3265,7 @@ function musicStart(){
 }
 function paintMute(){
   var b=el('muteBtn'); if(!b) return;
-  b.innerHTML= muted? ICON_OFF : ICON_ON;
+  b.innerHTML=T(muted? ICON_OFF : ICON_ON);
   b.setAttribute('aria-pressed',muted?'true':'false');
   if(muted) b.classList.add('off'); else b.classList.remove('off');
 }
@@ -3175,9 +3299,9 @@ function stageClear(){
   SAVE.coins+=Math.floor(G.dist/20)+15;
   if(G.stage+1>SAVE.bestStage){ SAVE.bestStage=G.stage+1; }
   writeSave();
-  el('clearKicker').textContent='المرحلة '+(G.stage+1)+' انتهت';
-  el('clearTitle').innerHTML='وصلت <em>'+SC.name+'</em>';
-  el('clearLead').textContent='المنطقة التالية: '+regionFor(G.stage+1).name;
+  el('clearKicker').textContent=T('المرحلة '+(G.stage+1)+' انتهت');
+  el('clearTitle').innerHTML=T('وصلت <em>'+SC.name+'</em>');
+  el('clearLead').textContent=T('المنطقة التالية: '+regionFor(G.stage+1).name);
   if(G.race){
     if(G.dist>=G.race.dist){ G.score+=150; SAVE.coins+=25; writeSave();
       G.pops.push({x:W*0.5,y:H*0.36,txt:'فزت بالسباق!',life:1.8,color:'#FFE9A8'}); }
@@ -3207,8 +3331,8 @@ function endRun(won){
   if(G.score>SAVE.best) SAVE.best=G.score;
   writeSave();
   saveScore(G.score,G.stage);
-  el('overKicker').textContent= won? 'أكملت الرحلة' : 'انتهت الرحلة';
-  el('overScore').textContent=ar(G.score);
+  el('overKicker').textContent=T(won? 'أكملت الرحلة' : 'انتهت الرحلة');
+  el('overScore').textContent=T(ar(G.score));
   el('overRows').innerHTML=
     '<div class="row"><span>وصلت إلى</span><span>'+SC.name+'</span></div>'+
     '<div class="row"><span>النجوم</span><span>'+ar(G.stars)+'</span></div>'+
@@ -3308,7 +3432,7 @@ function drawBoss(){
 function offerRevive(){
   G.mode='revive';
   G.hold=false;
-  el('reviveCoins').textContent='استمر بـ '+ar(60)+' عملة (لديك '+ar(SAVE.coins)+')';
+  el('reviveCoins').textContent=T('استمر بـ '+ar(60)+' عملة (لديك '+ar(SAVE.coins)+')');
   showScreen(reviveScreen);
   hud.classList.add('hidden');
 }
@@ -3620,7 +3744,7 @@ function render(){
     drawFalcon({x:rx,y:G.race.y,rot:Math.sin(G.race.ph*1.35)*0.10,flap:G.race.flap,vy:0},G.t,RIVAL_SKIN);
     ctx.fillStyle='rgba(255,238,200,.75)'; ctx.font='700 11px "Segoe UI",Tahoma,sans-serif';
     ctx.textAlign='center'; ctx.direction='rtl';
-    ctx.fillText('الغريم',rx,G.race.y-26);
+    ctx.fillText(T('الغريم'),rx,G.race.y-26);
   }
   if(G.mode==='start'){
     var fy=H*0.145+Math.sin(G.t*1.4)*10;
@@ -3646,6 +3770,7 @@ function render(){
 /* ---------------- loop ---------------- */
 var last=0, frame=0;
 function loop(ts){
+  langTick(ts);
   if(!last) last=ts;
   var dt=Math.min(0.045,(ts-last)/1000);
   last=ts;
@@ -3723,9 +3848,9 @@ function dailyWin(){
   if(fresh){ SAVE.dailyDone=true; SAVE.coins+=60; writeSave(); }
   G.score+=300; G.mode='clear';
   sfxWin();
-  el('clearKicker').textContent='تحدي اليوم';
-  el('clearTitle').innerHTML='أكملت <em>التحدي</em>';
-  el('clearLead').textContent= fresh? 'ربحت ٦٠ عملة. عُد غدًا لتحدٍ جديد.' : 'أكملته اليوم مرة أخرى، والعملة ليوم واحد فقط.';
+  el('clearKicker').textContent=T('تحدي اليوم');
+  el('clearTitle').innerHTML=T('أكملت <em>التحدي</em>');
+  el('clearLead').textContent=T(fresh? 'ربحت ٦٠ عملة. عُد غدًا لتحدٍ جديد.' : 'أكملته اليوم مرة أخرى، والعملة ليوم واحد فقط.');
   el('clearRows').innerHTML='<div class="row"><span>النجوم</span><span>'+ar(G.stars)+'</span></div>'+
     '<div class="row"><span>مجموع النقاط</span><span>'+ar(G.score)+'</span></div>';
   showScreen(clearScreen); paintHUD();
@@ -3740,6 +3865,7 @@ G.stage=0; SC=REGIONS[0]; G.mode='start';
 G.scroll=0; G.t=0;
 G.falcon.x=W*0.66; G.falcon.y=H*0.42;
 loadSave();
+initLang();
 paintMute();
 paintBest();
 render();
