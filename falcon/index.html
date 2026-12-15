@@ -142,6 +142,26 @@ h1 .thin{font-weight:400;color:var(--ink-2)}
 .row2{display:flex;gap:10px;margin-top:10px;position:relative}
 .btn.small{margin-top:0;padding:13px 10px;font-size:14px;flex:1}
 .mute.off{opacity:.72}
+/* ---------- combo multiplier ---------- */
+.combo{
+  position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 98px);
+  transform:translateX(-50%) scale(.55);opacity:0;pointer-events:none;
+  transition:opacity .16s ease, transform .16s ease;
+  display:flex;align-items:center;gap:8px;padding:6px 15px 6px 11px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,247,228,.97),rgba(246,224,182,.95));
+  border:1px solid rgba(255,255,255,.75);box-shadow:0 12px 26px -14px rgba(90,45,10,.85);
+}
+.combo.on{opacity:1;transform:translateX(-50%) scale(1)}
+.combo.pop{animation:combopop .36s cubic-bezier(.2,1.5,.4,1)}
+@keyframes combopop{0%{transform:translateX(-50%) scale(1)}30%{transform:translateX(-50%) scale(1.30)}100%{transform:translateX(-50%) scale(1)}}
+.combo .x{font-size:31px;font-weight:900;line-height:1;color:#A5641A;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 0 rgba(255,255,255,.95),0 0 14px rgba(240,194,91,.85);min-width:52px;text-align:center}
+.combo.hot{background:linear-gradient(180deg,rgba(255,240,190,.99),rgba(247,206,120,.97));border-color:rgba(255,236,170,.95);
+  box-shadow:0 12px 30px -12px rgba(200,120,10,.95),0 0 0 2px rgba(240,194,91,.35)}
+.combo .lbl{font-size:11px;font-weight:800;color:#6B5137;line-height:1.25;text-align:right}
+.combo .dots{display:flex;gap:3px;margin-top:3px;justify-content:flex-end}
+.combo .dots i{width:6px;height:6px;border-radius:99px;background:rgba(200,145,46,.26);display:block}
+.combo .dots i.f{background:#C8912E}
 .mute svg{display:block}
 </style>
 </head>
@@ -159,6 +179,10 @@ h1 .thin{font-weight:400;color:var(--ink-2)}
     </div>
     <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
     <div class="bar-label" id="barLabel">٠ / ١٤٠٠ م</div>
+    <div class="combo" id="comboBadge">
+      <div class="x" id="comboX">×٢</div>
+      <div><div class="lbl" id="comboLbl">كومبو</div><div class="dots" id="comboDots"></div></div>
+    </div>
   </div>
 
   <div class="screen" id="startScreen">
@@ -422,6 +446,7 @@ var G={
   shake:0, flash:0, hold:false,
   goal:1400, maxHearts:5, usedRevive:false,
   boss:null, bossActive:false, daily:false, dailyTarget:12,
+  combo:0, mult:1, bestCombo:0,
   best:0
 };
 var RNG=Math.random;
@@ -459,6 +484,7 @@ function startStage(i){
   G.hearts=5+upLevel('shield'); G.maxHearts=G.hearts; G.invuln=1.2;
   G.boss=null; G.bossActive=false;
   G.nextObs=(i<3?2.6:1.5); G.nextStar=0.55; G.nextStorm=(i<3?7.0:4.5);
+  G.combo=0; G.mult=1; paintCombo(false);
   G.falcon.x=W*0.66; G.falcon.y=H*0.42; G.falcon.vy=0; G.falcon.rot=0;
   G.mode='play'; G.dead=0; G.usedRevive=false;
   if(isBossStage(i)) startBoss(i);
@@ -1743,6 +1769,43 @@ function paintHUD(){
     barLabel.textContent='المرحلة '+ar(G.stage+1)+' · '+ar(Math.floor(G.dist))+' / '+ar(G.goal)+' م · '+ar(SAVE.coins)+' ◉';
   }
 }
+/* ---------------- combo multiplier ---------------- */
+var COMBO_STEPS=[0,3,6,10,15,21,28,36];
+var comboBadge=el('comboBadge'), comboX=el('comboX'), comboLbl=el('comboLbl'), comboDots=el('comboDots');
+function multFor(c){
+  var m=1;
+  for(var i=1;i<COMBO_STEPS.length;i++){ if(c>=COMBO_STEPS[i]) m=i+1; }
+  return Math.min(m,8);
+}
+function paintCombo(pop){
+  if(!comboBadge) return;
+  if(G.combo<2){ comboBadge.className='combo'; return; }
+  comboX.textContent='×'+ar(G.mult);
+  comboLbl.textContent='كومبو '+ar(G.combo);
+  var nxt=COMBO_STEPS[Math.min(G.mult,COMBO_STEPS.length-1)]||0;
+  var prev=COMBO_STEPS[Math.max(0,G.mult-1)]||0;
+  var span=Math.max(1,nxt-prev), filled=clamp(G.combo-prev,0,span);
+  var h='';
+  for(var i=0;i<span;i++) h+='<i class="'+(i<filled?'f':'')+'"></i>';
+  comboDots.innerHTML=h;
+  comboBadge.className='combo on'+(G.mult>=3?' hot':'')+(pop?' pop':'');
+  if(pop){ clearTimeout(paintCombo._t); paintCombo._t=setTimeout(function(){ comboBadge.className='combo on'+(G.mult>=3?' hot':''); },380); }
+}
+function bumpCombo(){
+  G.combo++;
+  if(G.combo>G.bestCombo) G.bestCombo=G.combo;
+  var m=multFor(G.combo);
+  var up=m>G.mult;
+  G.mult=m;
+  paintCombo(up);
+  if(up) sfxCombo(m);
+  return up;
+}
+function breakCombo(){
+  if(G.combo<3) { G.combo=0; G.mult=1; paintCombo(false); return; }
+  G.pops.push({x:G.falcon.x,y:G.falcon.y-56,txt:'انكسر الكومبو',life:1.1,color:'#FFD9C6'});
+  G.combo=0; G.mult=1; paintCombo(false);
+}
 function showScreen(s){
   [startScreen,clearScreen,overScreen,storeScreen,reviveScreen].forEach(function(x){ if(x) x.classList.add('hidden'); });
   if(s) s.classList.remove('hidden');
@@ -1872,6 +1935,13 @@ function aTone(freq,dur,type,gain,when,dest,slideTo){
 function sfxFlap(){ if(!AC||muted) return; aNoise(0.15,'bandpass',1000,0.9,0.14); aTone(160,0.10,'sine',0.05,null,null,95); }
 function sfxStar(){ if(!AC||muted) return; var t=AC.currentTime; aTone(880,0.15,'triangle',0.13,t); aTone(1320,0.19,'triangle',0.09,t+0.055); }
 function sfxHit(){ if(!AC||muted) return; var t=AC.currentTime; aTone(120,0.26,'sawtooth',0.16,t,null,52); aNoise(0.22,'lowpass',650,0.7,0.20); }
+function sfxCombo(level){
+  if(!AC||muted) return; var t=AC.currentTime;
+  var base=560+Math.min(level,8)*58;
+  aTone(base,0.13,'triangle',0.10,t);
+  aTone(base*1.5,0.16,'triangle',0.085,t+0.06);
+  aTone(base*2,0.20,'sine',0.06,t+0.12);
+}
 function sfxThunder(){ if(!AC||muted) return; var t=AC.currentTime; aNoise(1.6,'lowpass',300,0.6,0.20); aTone(58,1.25,'sine',0.09,t,null,34); }
 function sfxWin(){ if(!AC||muted) return; var t=AC.currentTime,n=[523.25,659.25,783.99,1046.5]; for(var i=0;i<n.length;i++) aTone(n[i],0.34,'triangle',0.13,t+i*0.11); }
 function sfxLose(){ if(!AC||muted) return; var t=AC.currentTime,n=[440,392,329.63,261.63]; for(var i=0;i<n.length;i++) aTone(n[i],0.40,'triangle',0.12,t+i*0.13); }
@@ -1967,7 +2037,8 @@ function endRun(won){
   el('overRows').innerHTML=
     '<div class="row"><span>وصلت إلى</span><span>'+SC.name+'</span></div>'+
     '<div class="row"><span>النجوم</span><span>'+ar(G.stars)+'</span></div>'+
-    '<div class="row"><span>المسافة</span><span>'+ar(Math.floor(G.dist))+' م</span></div>';
+    '<div class="row"><span>المسافة</span><span>'+ar(Math.floor(G.dist))+' م</span></div>'+
+    '<div class="row"><span>أطول كومبو</span><span>×'+ar(multFor(G.bestCombo))+' · '+ar(G.bestCombo)+' نجمة</span></div>';
   renderBoard(G.score);
   paintBest();
   showScreen(overScreen);
@@ -2086,7 +2157,7 @@ function reviveByAd(){
 /* ---------------- update ---------------- */
 function hitFalcon(){
   if(G.invuln>0||G.mode!=='play') return;
-  G.hearts--; G.invuln=1.6; G.shake=13; sfxHit();
+  G.hearts--; G.invuln=1.6; G.shake=13; sfxHit(); breakCombo();
   addParts(G.falcon.x,G.falcon.y,16,'#F3E3C4',180,3.4,0.8,'feather');
   addParts(G.falcon.x,G.falcon.y,10,'#A8402F',150,3,0.5,'dot');
   G.pops.push({x:G.falcon.x,y:G.falcon.y-30,txt:'آه!',life:0.8,color:'#FDF6E7'});
@@ -2168,11 +2239,13 @@ function update(dt){
     var dx=o.x-f.x, dy=o.y-f.y;
     if(dx*dx+dy*dy < 34*34){
       o.got=true; G.st.splice(i,1);
-      G.stars++; var gain=10*(1+0.25*upLevel('mult')); G.score+=Math.round(gain);
+      G.stars++; var mup=bumpCombo();
+      var gain=Math.round(10*(1+0.25*upLevel('mult'))*G.mult); G.score+=gain;
       SAVE.coins+=1; writeSave(); sfxStar();
       if(G.bossActive && G.boss){ G.boss.hp-=1; if(G.boss.hp<=0){ bossDefeated(); return; } }
       addParts(o.x,o.y,10,'#FFE08A',150,3.4,0.6,'dot');
-      G.pops.push({x:o.x,y:o.y-14,txt:'+'+ar(10),life:0.7,color:'#FFF3CE'});
+      G.pops.push({x:o.x,y:o.y-14,txt:'+'+ar(gain),life:0.7,color:mup?'#FFF0A8':'#FFF3CE'});
+      if(mup) addParts(o.x,o.y,14,'#FFE08A',190,3.6,0.75,'dot');
       paintHUD();
     }
   }
@@ -2370,4 +2443,4 @@ window.__falcon={
 })();
 </script>
 </body>
-        </html>
+  </html>
