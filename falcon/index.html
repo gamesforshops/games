@@ -1759,7 +1759,7 @@ function renderBoard(highlight){
   var html='';
   for(var i=0;i<b.length;i++){
     var me=highlight!==undefined && b[i].s===Math.round(highlight);
-    html+='<li class="'+(me?'me':'')+'"><span class="rk">'+ar(i+1)+'</span><span>'+ar(b[i].s)+'</span><span class="st">'+REGIONS[clamp(b[i].st-1,0,3)].name+'</span></li>';
+    html+='<li class="'+(me?'me':'')+'"><span class="rk">'+ar(i+1)+'</span><span>'+ar(b[i].s)+'</span><span class="st">'+REGIONS[clamp(b[i].st-1,0,REGIONS.length-1)].name+'</span></li>';
   }
   ol.innerHTML=html;
 }
@@ -2307,4 +2307,4 @@ window.__falcon={
 })();
 </script>
 </body>
-</html>
+                                                                                                                                       </html>
