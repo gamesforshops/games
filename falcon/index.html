@@ -490,7 +490,7 @@ var G={
   combo:0, mult:1, bestCombo:0,
   pw:[], boostT:0, magT:0, shieldT:0, nextPw:7, shieldPop:0,
   miss:null, race:null, wind:null, nextWind:9, rings:[], nextRing:9,
-  sand:null, sandAt:0, sandDone:false, prey:[], nextPrey:5, dive:false, stoop:false, stoopT:0, hunt:0, freeze:0, carry:null, hintPrey:false,
+  sand:null, sandAt:0, sandDone:false, bigAt:0, bigDone:false, prey:[], nextPrey:5, dive:false, stoop:false, stoopT:0, hunt:0, freeze:0, carry:null, hintPrey:false,
   best:0
 };
 var RNG=Math.random;
@@ -534,6 +534,7 @@ function startStage(i){
   G.wind=null; G.nextWind=7+rnd()*5;
   G.rings=[]; G.nextRing=6+rnd()*4;
   G.sand=null; G.sandDone=false; G.sandAt=G.goal*0.40;
+  G.bigDone=false; G.bigAt=G.goal*0.62;
   G.prey=[]; G.nextPrey=4.5+rnd()*2; G.dive=false; G.stoop=false; G.stoopT=0;
   G.hunt=0; G.carry=null; G.hintPrey=false;
   G.falcon.x=W*0.66; G.falcon.y=H*0.42; G.falcon.vy=0; G.falcon.rot=0;
@@ -2072,7 +2073,8 @@ function paintMiss(){
 var PREY={
   hare:   {name:'أرنب',  score:120, coins:16, run:1.16, h:24, col:'#C89A63', col2:'#A2743F'},
   bustard:{name:'حبارى', score:150, coins:22, run:0.94, h:33, col:'#E2CDA6', col2:'#B4986C'},
-  lizard: {name:'ورل',   score:140, coins:20, run:1.05, h:15, col:'#9A8A5E', col2:'#6B5C3A'}
+  lizard: {name:'ورل',   score:140, coins:20, run:1.05, h:15, col:'#9A8A5E', col2:'#6B5C3A'},
+  oryx:   {name:'مها',   score:320, coins:60, run:0.88, h:50, col:'#F6EFDF', col2:'#C9BCA2'}
 };
 var PREY_KEYS=['hare','hare','bustard','lizard'];
 function preyLaneClear(px,run){
@@ -2133,6 +2135,24 @@ function drawPrey(o,t,scale){
     ctx.fillStyle='#F0B24E';
     ctx.beginPath(); ctx.moveTo(-17,-22); ctx.lineTo(-24,-20); ctx.lineTo(-17,-18); ctx.closePath(); ctx.fill();
     ctx.fillStyle='#2A1D10'; ctx.beginPath(); ctx.arc(-14,-22.4,1.2,0,6.2832); ctx.fill();
+  } else if(o.kind==='oryx'){
+    ctx.strokeStyle=d.col2; ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-6,7); ctx.lineTo(-8+run*0.3,17); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6,7); ctx.lineTo(8-run*0.3,17); ctx.stroke();
+    ctx.fillStyle=d.col;
+    ctx.beginPath(); ctx.ellipse(-1,0,15,8.4,0.04,0,6.2832); ctx.fill();
+    ctx.fillStyle=d.col2;
+    ctx.beginPath(); ctx.ellipse(-1,4,13.4,3.6,0.04,0,6.2832); ctx.fill();
+    ctx.fillStyle=d.col;
+    ctx.beginPath(); ctx.ellipse(-15,-4,6.4,5.2,-0.16,0,6.2832); ctx.fill();
+    ctx.fillStyle='#3A3228';
+    ctx.beginPath(); ctx.ellipse(-17,-5.4,4.4,3.2,-0.16,0,6.2832); ctx.fill();
+    ctx.strokeStyle='#8E7C60'; ctx.lineWidth=2.2; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-15,-8); ctx.quadraticCurveTo(-19,-22,-14,-30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-18,-8); ctx.quadraticCurveTo(-24,-21,-21,-29); ctx.stroke();
+    ctx.strokeStyle=d.col2; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(13,-2); ctx.lineTo(19,-6); ctx.stroke();
+    ctx.fillStyle='#2A1D10'; ctx.beginPath(); ctx.arc(-18,-5.6,1.3,0,6.2832); ctx.fill();
   } else {
     ctx.fillStyle=d.col2;
     ctx.beginPath(); ctx.moveTo(10,2); ctx.quadraticCurveTo(20,1,26,-3); ctx.quadraticCurveTo(18,4,10,5); ctx.closePath(); ctx.fill();
@@ -2162,12 +2182,14 @@ function catchPrey(o){
   var m=multFor(G.combo), up=m>G.mult; G.mult=m; paintCombo(up); if(up) sfxCombo(m);
   var gain=Math.round(d.score*(1+0.25*upLevel('mult'))*G.mult);
   G.score+=gain; SAVE.coins+=d.coins; writeSave();
-  G.hunt++; missionTick('hunt'); G.freeze=0.11; G.carry={kind:o.kind,t:0.95};
+  G.hunt++; missionTick('hunt'); G.freeze=o.big?0.19:0.11;
+  if(o.big){ G.combo+=1; G.bestCombo=Math.max(G.bestCombo,G.combo); G.mult=multFor(G.combo); paintCombo(true); } G.carry={kind:o.kind,t:0.95};
   G.falcon.vy=-330; G.dive=false;
   sfxCatch();
   addParts(o.x,o.y,20,d.col,210,3.8,0.85,'dot');
   addParts(o.x,o.y,8,'#F6E7C8',170,3,0.7,'feather');
-  G.pops.push({x:o.x,y:o.y-34,txt:d.name+'! +'+ar(gain),life:1.2,color:'#FFE9A8'});
+  G.pops.push({x:o.x,y:o.y-(o.big?64:34),txt:(o.big?'صيد كبير! ':'')+d.name+' +'+ar(gain),life:o.big?1.9:1.2,color:'#FFE9A8'});
+  if(o.big) addParts(o.x,o.y,34,'#FFD978',280,4.6,1.1,'dot');
   paintHUD();
 }
 function crashDive(){
@@ -2817,6 +2839,13 @@ function update(dt){
     G.wind.t+=dt;
     if(G.wind.t>=G.wind.dur){ G.wind=null; paintWind(); }
   }
+  if(!G.bigDone && !G.bossActive && G.dist>=G.bigAt && !G.prey.length){
+    G.bigDone=true;
+    var bgx=W+140, bd=PREY.oryx;
+    G.prey.push({kind:'oryx',x:bgx,y:groundY-bd.h*0.75,h:bd.h,ph:rnd()*6.2832,run:bd.run,flee:0,leg:0,big:true});
+    G.pops.push({x:W*0.5,y:H*0.28,txt:'فريسة كبيرة!',life:2.2,color:'#FFE9A8'});
+    G.nextPrey=9+rnd()*4;
+  }
   G.nextPrey-=dt;
   if(G.nextPrey<=0) spawnPrey();
   for(i=G.prey.length-1;i>=0;i--){
@@ -2963,8 +2992,14 @@ function render(){
     sh.addColorStop(0,'rgba(40,22,8,.30)'); sh.addColorStop(1,'rgba(40,22,8,0)');
     ctx.fillStyle=sh; ctx.beginPath(); ctx.ellipse(pr.x,groundY,32,8,0,0,6.2832); ctx.fill();
     var pulse=0.45+0.35*Math.sin(G.t*4+pr.ph);
-    ctx.strokeStyle='rgba(255,232,160,'+pulse.toFixed(2)+')'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.ellipse(pr.x,pr.y+pr.h*0.42,36,13,0,0,6.2832); ctx.stroke();
+    if(pr.big){
+      var ag=ctx.createRadialGradient(pr.x,pr.y,4,pr.x,pr.y,70);
+      ag.addColorStop(0,'rgba(255,226,140,.30)'); ag.addColorStop(1,'rgba(255,226,140,0)');
+      ctx.fillStyle=ag; ctx.beginPath(); ctx.arc(pr.x,pr.y,70,0,6.2832); ctx.fill();
+    }
+    ctx.strokeStyle=pr.big?'rgba(255,214,110,'+(0.6+0.3*Math.sin(G.t*5)).toFixed(2)+')':'rgba(255,232,160,'+pulse.toFixed(2)+')';
+    ctx.lineWidth=pr.big?3:2;
+    ctx.beginPath(); ctx.ellipse(pr.x,pr.y+pr.h*0.42,pr.big?56:36,pr.big?19:13,0,0,6.2832); ctx.stroke();
     drawPrey(pr,G.t,1.30);
     ctx.fillStyle='rgba(255,236,170,'+(0.55+0.3*Math.sin(G.t*5)).toFixed(2)+')';
     ctx.beginPath(); ctx.moveTo(pr.x-7,pr.y-pr.h*0.9); ctx.lineTo(pr.x+7,pr.y-pr.h*0.9); ctx.lineTo(pr.x,pr.y-pr.h*0.9+9); ctx.closePath(); ctx.fill();
