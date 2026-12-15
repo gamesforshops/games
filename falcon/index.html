@@ -475,7 +475,7 @@ var G={
   boss:null, bossActive:false, daily:false, dailyTarget:12,
   combo:0, mult:1, bestCombo:0,
   pw:[], boostT:0, magT:0, shieldT:0, nextPw:7, shieldPop:0,
-  miss:null, prey:[], nextPrey:5, dive:false, stoop:false, stoopT:0, hunt:0, freeze:0, carry:null, hintPrey:false,
+  miss:null, race:null, prey:[], nextPrey:5, dive:false, stoop:false, stoopT:0, hunt:0, freeze:0, carry:null, hintPrey:false,
   best:0
 };
 var RNG=Math.random;
@@ -1570,12 +1570,12 @@ function feather(x,y,ang,len,wid,c1,c2,sharp){
   }
   ctx.restore();
 }
-function drawFalcon(f,t){
+function drawFalcon(f,t,skOverride){
   var ph=f.flap, s=Math.sin(ph), c=Math.cos(ph);
   ctx.save();
   ctx.translate(f.x,f.y);
   ctx.rotate(-f.rot);
-  var SK=skinData(), S=SK.shape||{};
+  var SK=skOverride||skinData(), S=SK.shape||{};
   ctx.scale(-1.06*(S.sx||1),1.06*(S.sy||1));
 
   // motion trail behind the tail (local +x is behind the bird)
@@ -1870,19 +1870,37 @@ function paintHUD(){
 var MISSION_ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#C8912E" stroke-width="2.2"/><circle cx="12" cy="12" r="3.2" fill="#C8912E"/></svg>';
 var MISSION_DONE='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#2C6B4F"/><path d="M7.6 12.3l2.8 2.9 5.2-5.9" fill="none" stroke="#FDF6E7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var STAR_SVG='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z" fill="#F0C25B" stroke="#C8912E" stroke-width="1"/></svg>';
+var RIVAL_SKIN={
+  body:['#B4785C','#8C5440','#5A3426'],hood:'#40231A',cheek:'#F2DFC6',malar:'#2A140E',beak:'#4A2E22',
+  wing:['#A96F53','#7E4B38'],wing2:['#6E4130','#4A2A1E'],tail:['#8A5540','#5C3626'],
+  far:['#5A3426','#3A2016'],breast:'rgba(246,232,210,.95)',bar:'rgba(96,52,36,.34)',
+  crest:'rgba(255,226,198,.55)',cere:'#D8A24C',shoulder:'rgba(150,96,70,.95)',
+  shape:{sx:1.03,sy:1.0,wingLen:1.0,wingW:0.96,wingN:6,wingBase:0,head:0.86,beak:1.0}
+};
 function startMission(i){
-  var kind=['hunt','stars','clean'][i%3];
+  var kind=(i%4===1)?'race':['hunt','stars','clean'][i%3];
   var target=kind==='hunt'?(2+Math.min(3,Math.floor(i/4))):(kind==='stars'?(14+Math.min(16,i*2)):1);
   G.miss={kind:kind,target:target,prog:0,failed:false};
+  if(kind==='race'){ G.race={dist:G.dist+20,y:H*0.40,ph:rnd()*6.2832,flap:0,stumble:0}; }
+  else G.race=null;
   paintMiss();
 }
 function missionText(){
   var m=G.miss; if(!m) return '';
+  if(m.kind==='race'){
+    var gap=Math.round((G.race?G.race.dist:G.dist)-G.dist);
+    return 'سباق: '+(gap>0?'متأخر ':'متقدم ')+ar(Math.abs(gap))+' م';
+  }
   if(m.kind==='hunt') return 'اصطد '+ar(m.prog)+'/'+ar(m.target)+' فريسة';
   if(m.kind==='stars') return 'اجمع '+ar(m.prog)+'/'+ar(m.target)+' نجمة';
   return m.failed?'خبطت — المهمة راحت':'اعبر بلا خبطة';
 }
-function missionDone(){ var m=G.miss; if(!m) return false; return m.kind==='clean'? !m.failed : m.prog>=m.target; }
+function missionDone(){
+  var m=G.miss; if(!m) return false;
+  if(m.kind==='clean') return !m.failed;
+  if(m.kind==='race') return !!(G.race && G.dist>=G.race.dist);
+  return m.prog>=m.target;
+}
 function missionTick(kind){
   var m=G.miss; if(!m||m.kind!==kind) return;
   if(kind==='clean'){ if(!m.failed){ m.failed=true; paintMiss(); } return; }
@@ -1894,9 +1912,11 @@ function paintMiss(){
   if(!m||G.mode==='clear'||G.mode==='over'||G.mode==='revive'){ c.style.display='none'; return; }
   c.style.display='flex';
   var done=missionDone();
-  t.textContent=missionText();
+  var txt=missionText();
+  if(paintMiss._t===txt&&paintMiss._d===done) return;
+  paintMiss._t=txt; paintMiss._d=done;
   c.className='miss'+(done?' done':'');
-  c.firstChild && (c.innerHTML=(done?MISSION_DONE:MISSION_ICON)+'<span id="missTxt">'+missionText()+'</span>');
+  c.innerHTML=(done?MISSION_DONE:MISSION_ICON)+'<span id="missTxt">'+txt+'</span>';
 }
 /* ---------------- hunting: prey on the ground, dive to catch ---------------- */
 var PREY={
@@ -2359,6 +2379,11 @@ function stageClear(){
   el('clearKicker').textContent='المرحلة '+(G.stage+1)+' انتهت';
   el('clearTitle').innerHTML='وصلت <em>'+SC.name+'</em>';
   el('clearLead').textContent='المنطقة التالية: '+regionFor(G.stage+1).name;
+  if(G.race){
+    if(G.dist>=G.race.dist){ G.score+=150; SAVE.coins+=25; writeSave();
+      G.pops.push({x:W*0.5,y:H*0.36,txt:'فزت بالسباق!',life:1.8,color:'#FFE9A8'}); }
+    else G.pops.push({x:W*0.5,y:H*0.36,txt:'سبقك الغريم',life:1.8,color:'#FFD9C6'});
+  }
   var mdone=missionDone();
   var cleanRun=(G.hearts>=Math.ceil(G.maxHearts*0.6));
   var stars=1+(mdone?1:0)+((cleanRun&&G.bestCombo>=8)?1:0);
@@ -2582,6 +2607,20 @@ function update(dt){
   if(G.nextStorm<=0 && !G.bossActive){ spawnStorm(); G.nextStorm=Math.max(3.2,8.0-dfc*3.0)+rnd()*2.4; }
   G.nextPw-=dt;
   if(G.nextPw<=0){ spawnPower(); G.nextPw=9+rnd()*5; }
+  if(G.race){
+    var gap=G.dist-G.race.dist;
+    var rv=(G.speed/5)*(0.98+clamp(gap/300,-0.10,0.12));
+    G.race.dist+=rv*dt;
+    G.race.ph+=dt;
+    G.race.flap+=dt*7.5;
+    G.race.y=H*0.40+Math.sin(G.race.ph*1.35)*H*0.11;
+    G.race.stumble-=dt;
+    if(G.race.stumble<=0){
+      G.race.stumble=7+rnd()*5;
+      if(rnd()<0.55){ G.race.dist-=6+rnd()*10; G.pops.push({x:G.falcon.x-120,y:G.race.y-24,txt:'تعثّر!',life:0.9,color:'#FFD9C6'}); }
+    }
+    if(G.miss&&G.miss.kind==='race') paintMiss();
+  }
   G.nextPrey-=dt;
   if(G.nextPrey<=0) spawnPrey();
   for(i=G.prey.length-1;i>=0;i--){
@@ -2735,6 +2774,14 @@ function render(){
   for(i=0;i<G.st.length;i++){ if(G.st[i].storm) drawStorm(G.st[i],G.t); }
   if(G.bossActive) drawBoss();
 
+  if(G.race && G.mode==='play'){
+    var rg=(G.race.dist-G.dist)*5;
+    var rx=clamp(G.falcon.x-rg,G.falcon.x-170,G.falcon.x+150);
+    drawFalcon({x:rx,y:G.race.y,rot:Math.sin(G.race.ph*1.35)*0.10,flap:G.race.flap,vy:0},G.t,RIVAL_SKIN);
+    ctx.fillStyle='rgba(255,238,200,.75)'; ctx.font='700 11px "Segoe UI",Tahoma,sans-serif';
+    ctx.textAlign='center'; ctx.direction='rtl';
+    ctx.fillText('الغريم',rx,G.race.y-26);
+  }
   if(G.mode==='start'){
     var fy=H*0.145+Math.sin(G.t*1.4)*10;
     drawFalcon({x:W*0.5,y:fy,rot:Math.sin(G.t*1.4)*0.10,flap:G.t*3.2});
@@ -2870,4 +2917,4 @@ window.__falcon={
 })();
 </script>
 </body>
-      </html>
+  </html>
