@@ -112,11 +112,24 @@ h1 .thin{font-weight:400;color:var(--ink-2)}
 .credit .disc{display:block;margin-top:4px;opacity:.8}
 .hint{font-size:13px;color:#fff3d8;text-shadow:0 2px 8px rgba(0,0,0,.5);font-weight:700}
 .tap-zone{position:absolute;inset:0;z-index:4}
+/* ---------- mute ---------- */
+.mute{
+  position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
+  width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.62);
+  background:rgba(253,246,231,.92);box-shadow:0 10px 22px -12px rgba(40,25,10,.75);
+  display:flex;align-items:center;justify-content:center;padding:0;z-index:7;
+  pointer-events:auto;cursor:pointer;transition:transform .15s, opacity .2s;
+}
+.mute:active{transform:scale(.94)}
+.mute.off{opacity:.72}
+.mute svg{display:block}
 </style>
 </head>
 <body>
 <div id="app">
   <canvas id="c"></canvas>
+
+  <button class="mute" id="muteBtn" aria-label="الصوت" aria-pressed="false"></button>
 
   <div class="hud hidden" id="hud">
     <div class="hud-top">
@@ -1361,8 +1374,107 @@ function paintBest(){
   bestLine.innerHTML='أفضل نتيجة: <b>'+ar(b.length?b[0].s:0)+'</b>';
 }
 
+/* ---------------- audio: everything synthesised in the page ---------------- */
+var AC=null, master=null, sfxBus=null, musBus=null, noiseBuf=null;
+var MUTE_KEY='falcon_mute_v1';
+var muted=(function(){ try{ return localStorage.getItem(MUTE_KEY)==='1'; }catch(e){ return false; } })();
+var musicOn=false, mNext=0, mStep=0, musTimer=null, thunderCd=0, lastFlap=0;
+
+var ICON_ON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.2h3.1L11.4 6v12L7.1 14.8H4z" fill="#3B2A1C"/><path d="M14.6 8.6a4.6 4.6 0 010 6.8" fill="none" stroke="#3B2A1C" stroke-width="1.7" stroke-linecap="round"/><path d="M17.2 6.1a7.6 7.6 0 010 11.8" fill="none" stroke="#3B2A1C" stroke-width="1.7" stroke-linecap="round" opacity=".65"/></svg>';
+var ICON_OFF='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.2h3.1L11.4 6v12L7.1 14.8H4z" fill="#3B2A1C" opacity=".8"/><path d="M15.4 9.4l4.4 5.2M19.8 9.4l-4.4 5.2" fill="none" stroke="#A8402F" stroke-width="1.9" stroke-linecap="round"/></svg>';
+
+function audioInit(){
+  if(AC){ if(AC.state==='suspended'){ try{ AC.resume(); }catch(e){} } return; }
+  var C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+  try{ AC=new C(); }catch(e){ AC=null; return; }
+  master=AC.createGain(); master.gain.value=muted?0:1; master.connect(AC.destination);
+  sfxBus=AC.createGain(); sfxBus.gain.value=0.9; sfxBus.connect(master);
+  musBus=AC.createGain(); musBus.gain.value=0.0001; musBus.connect(master);
+  var len=Math.floor(AC.sampleRate*0.7);
+  noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
+  var d=noiseBuf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
+  if(AC.state==='suspended'){ try{ AC.resume(); }catch(e){} }
+}
+function aNoise(dur,type,freq,q,gain,dest){
+  if(!AC) return;
+  var s=AC.createBufferSource(); s.buffer=noiseBuf; s.loop=true;
+  var f=AC.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q||1;
+  var g=AC.createGain(); g.gain.setValueAtTime(0.0001,AC.currentTime);
+  g.gain.linearRampToValueAtTime(gain,AC.currentTime+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+dur);
+  s.connect(f); f.connect(g); g.connect(dest||sfxBus);
+  s.start(); s.stop(AC.currentTime+dur+0.03);
+}
+function aTone(freq,dur,type,gain,when,dest,slideTo){
+  if(!AC) return;
+  var t=when||AC.currentTime;
+  var o=AC.createOscillator(); o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(dest||sfxBus); o.start(t); o.stop(t+dur+0.04);
+}
+function sfxFlap(){ if(!AC||muted) return; aNoise(0.15,'bandpass',1000,0.9,0.14); aTone(160,0.10,'sine',0.05,null,null,95); }
+function sfxStar(){ if(!AC||muted) return; var t=AC.currentTime; aTone(880,0.15,'triangle',0.13,t); aTone(1320,0.19,'triangle',0.09,t+0.055); }
+function sfxHit(){ if(!AC||muted) return; var t=AC.currentTime; aTone(120,0.26,'sawtooth',0.16,t,null,52); aNoise(0.22,'lowpass',650,0.7,0.20); }
+function sfxThunder(){ if(!AC||muted) return; var t=AC.currentTime; aNoise(1.6,'lowpass',300,0.6,0.20); aTone(58,1.25,'sine',0.09,t,null,34); }
+function sfxWin(){ if(!AC||muted) return; var t=AC.currentTime,n=[523.25,659.25,783.99,1046.5]; for(var i=0;i<n.length;i++) aTone(n[i],0.34,'triangle',0.13,t+i*0.11); }
+function sfxLose(){ if(!AC||muted) return; var t=AC.currentTime,n=[440,392,329.63,261.63]; for(var i=0;i<n.length;i++) aTone(n[i],0.40,'triangle',0.12,t+i*0.13); }
+
+var MUS=[293.66,311.13,369.99,392.00,440.00,466.16,523.25,587.33];
+var PHRASE_A=[0,2,3,4,-1,4,3,2, 1,2,3,4,3,2,1,-1];
+var PHRASE_B=[4,5,4,3,2,-1,2,3, 4,5,6,5,4,3,2,-1];
+var MUS_STEP=0.385;
+function musStep(step,t){
+  var bar=Math.floor(step/16)%4;
+  var ph=(bar%2)?PHRASE_B:PHRASE_A;
+  var n=ph[step%16];
+  if(n>=0){
+    var f=MUS[n];
+    aTone(f,0.55,'triangle',0.085,t,musBus);
+    aTone(f*2.004,0.28,'sine',0.028,t,musBus);
+  }
+  var s8=step%8;
+  if(s8===0||s8===4){ aTone(98,0.20,'sine',0.085,t,musBus,62); aNoise(0.06,'bandpass',1700,1.2,0.045,musBus); }
+  else if(s8===2||s8===6){ aNoise(0.045,'bandpass',2500,1.5,0.030,musBus); }
+  if(step%16===0){ aTone(146.83,1.9,'sine',0.042,t,musBus); }
+}
+function musicTick(){
+  if(!AC||!musicOn||AC.state!=='running') return;
+  while(mNext<AC.currentTime+0.5){ musStep(mStep,mNext); mStep++; mNext+=MUS_STEP; }
+}
+function musicStart(){
+  audioInit(); if(!AC) return;
+  if(musicOn){ return; }
+  musicOn=true; mNext=AC.currentTime+0.15;
+  musBus.gain.cancelScheduledValues(AC.currentTime);
+  musBus.gain.setValueAtTime(Math.max(0.0001,musBus.gain.value),AC.currentTime);
+  musBus.gain.linearRampToValueAtTime(0.24,AC.currentTime+1.6);
+  if(!musTimer) musTimer=setInterval(musicTick,180);
+}
+function paintMute(){
+  var b=el('muteBtn'); if(!b) return;
+  b.innerHTML= muted? ICON_OFF : ICON_ON;
+  b.setAttribute('aria-pressed',muted?'true':'false');
+  if(muted) b.classList.add('off'); else b.classList.remove('off');
+}
+function toggleMute(){
+  muted=!muted;
+  try{ localStorage.setItem(MUTE_KEY,muted?'1':'0'); }catch(e){}
+  audioInit();
+  if(AC&&master){
+    master.gain.cancelScheduledValues(AC.currentTime);
+    master.gain.setValueAtTime(Math.max(0.0001,master.gain.value),AC.currentTime);
+    master.gain.linearRampToValueAtTime(muted?0.0001:1,AC.currentTime+0.18);
+  }
+  paintMute();
+}
+
 /* ---------------- game flow ---------------- */
 function startGame(){
+  audioInit(); musicStart();
   resetRun();
   hud.classList.remove('hidden');
   showScreen(null);
@@ -1371,6 +1483,7 @@ function startGame(){
 }
 function stageClear(){
   G.mode='clear';
+  sfxWin();
   addParts(G.falcon.x,G.falcon.y,26,'#FFD978',240,4,0.9,'dot');
   var isLast=G.stage>=STAGES.length-1;
   G.score+=Math.floor(G.dist)+100;
@@ -1387,6 +1500,7 @@ function stageClear(){
 }
 function endRun(won){
   G.mode='over';
+  if(!won) sfxLose();
   if(!won){ G.score+=Math.floor(G.dist); }
   saveScore(G.score,G.stage);
   el('overKicker').textContent= won? 'أكملت الرحلة' : 'انتهت الرحلة';
@@ -1404,7 +1518,7 @@ function endRun(won){
 /* ---------------- update ---------------- */
 function hitFalcon(){
   if(G.invuln>0||G.mode!=='play') return;
-  G.hearts--; G.invuln=1.6; G.shake=13;
+  G.hearts--; G.invuln=1.6; G.shake=13; sfxHit();
   addParts(G.falcon.x,G.falcon.y,16,'#F3E3C4',180,3.4,0.8,'feather');
   addParts(G.falcon.x,G.falcon.y,10,'#A8402F',150,3,0.5,'dot');
   G.pops.push({x:G.falcon.x,y:G.falcon.y-30,txt:'آه!',life:0.8,color:'#FDF6E7'});
@@ -1413,6 +1527,7 @@ function hitFalcon(){
 }
 function update(dt){
   G.t+=dt;
+  if(thunderCd>0) thunderCd-=dt;
   if(G.shake>0) G.shake=Math.max(0,G.shake-dt*38);
   updateParts(dt);
   if(G.mode==='start'){ G.scroll+=44*dt; return; }
@@ -1451,7 +1566,10 @@ function update(dt){
   for(i=G.obs.length-1;i>=0;i--){ o=G.obs[i]; o.x-=sp*dt; if(o.x<-160) G.obs.splice(i,1); }
   for(i=G.st.length-1;i>=0;i--){
     o=G.st[i];
-    if(o.storm){ o.x-=sp*0.6*dt; o.y+=Math.sin(G.t*1.1+o.ph)*22*dt; }
+    if(o.storm){
+      o.x-=sp*0.6*dt; o.y+=Math.sin(G.t*1.1+o.ph)*22*dt;
+      if(thunderCd<=0 && o.x>-40 && o.x<W+40 && Math.sin(G.t*7+o.ph)>0.86){ sfxThunder(); thunderCd=2.6; }
+    }
     else o.x-=sp*dt;
     if(o.x<-170) G.st.splice(i,1);
   }
@@ -1462,7 +1580,7 @@ function update(dt){
     var dx=o.x-f.x, dy=o.y-f.y;
     if(dx*dx+dy*dy < 34*34){
       o.got=true; G.st.splice(i,1);
-      G.stars++; G.score+=10;
+      G.stars++; G.score+=10; sfxStar();
       addParts(o.x,o.y,10,'#FFE08A',150,3.4,0.6,'dot');
       G.pops.push({x:o.x,y:o.y-14,txt:'+'+ar(10),life:0.7,color:'#FFF3CE'});
       paintHUD();
@@ -1564,7 +1682,9 @@ function loop(ts){
 /* ---------------- input & buttons ---------------- */
 function press(e){
   if(G.mode!=='play') return;
+  audioInit(); musicStart();
   G.hold=true;
+  if(!AC || (AC.currentTime-lastFlap)>0.085){ lastFlap=AC?AC.currentTime:0; sfxFlap(); }
   if(e&&e.cancelable) e.preventDefault();
 }
 function release(){ G.hold=false; }
@@ -1584,6 +1704,8 @@ window.addEventListener('keydown',function(e){
 });
 window.addEventListener('keyup',function(e){ if(e.code==='Space'||e.code==='ArrowUp') G.hold=false; });
 
+el('muteBtn').addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+el('muteBtn').addEventListener('click',function(e){ e.stopPropagation(); toggleMute(); });
 el('playBtn').addEventListener('click',function(){ startGame(); });
 el('againBtn').addEventListener('click',function(){ startGame(); });
 el('nextBtn').addEventListener('click',function(){
@@ -1596,8 +1718,14 @@ el('nextBtn').addEventListener('click',function(){
 G.stage=0; SC=STAGES[0]; G.mode='start';
 G.scroll=0; G.t=0;
 G.falcon.x=W*0.66; G.falcon.y=H*0.42;
+paintMute();
 paintBest();
 render();
+document.addEventListener('visibilitychange',function(){
+  if(!AC) return;
+  if(document.hidden){ try{ AC.suspend(); }catch(e){} }
+  else { try{ AC.resume(); }catch(e){} mNext=AC.currentTime+0.15; }
+});
 requestAnimationFrame(loop);
 
 /* expose for automated checks */
