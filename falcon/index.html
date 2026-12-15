@@ -187,6 +187,15 @@ h1 .thin{font-weight:400;color:var(--ink-2)}
 .rate{display:flex;gap:8px;justify-content:center;margin:10px 0 2px}
 .rate svg{width:30px;height:30px;display:block}
 .rate .off{opacity:.22}
+/* ---------- wind ---------- */
+.wind{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 98px);
+  display:flex;align-items:center;padding:6px 12px;border-radius:999px;
+  background:rgba(253,246,231,.90);border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 9px 20px -14px rgba(40,25,10,.85);pointer-events:none}
+.wind span{font-size:11.5px;font-weight:800;color:#4A3524;line-height:1}
+.wind:before{content:"";width:0;height:0;margin-inline-end:6px;border-inline:5px solid transparent}
+.wind.up:before{border-bottom:8px solid #2C6B4F}
+.wind.dn:before{border-top:8px solid #A8402F}
 .mute svg{display:block}
 </style>
 </head>
@@ -205,6 +214,7 @@ h1 .thin{font-weight:400;color:var(--ink-2)}
     <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
     <div class="bar-label" id="barLabel">٠ / ١٤٠٠ م</div>
     <div class="pwbar" id="pwBar"></div>
+    <div class="wind" id="windChip" style="display:none"><span id="windTxt"></span></div>
     <div class="miss" id="missChip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#C8912E" stroke-width="2.2"/><circle cx="12" cy="12" r="3.2" fill="#C8912E"/></svg><span id="missTxt"></span></div>
     <div class="combo" id="comboBadge">
       <div class="x" id="comboX">×٢</div>
@@ -475,7 +485,7 @@ var G={
   boss:null, bossActive:false, daily:false, dailyTarget:12,
   combo:0, mult:1, bestCombo:0,
   pw:[], boostT:0, magT:0, shieldT:0, nextPw:7, shieldPop:0,
-  miss:null, race:null, prey:[], nextPrey:5, dive:false, stoop:false, stoopT:0, hunt:0, freeze:0, carry:null, hintPrey:false,
+  miss:null, race:null, wind:null, nextWind:9, prey:[], nextPrey:5, dive:false, stoop:false, stoopT:0, hunt:0, freeze:0, carry:null, hintPrey:false,
   best:0
 };
 var RNG=Math.random;
@@ -516,6 +526,7 @@ function startStage(i){
   G.combo=0; G.mult=1; paintCombo(false);
   G.pw=[]; G.boostT=0; G.magT=0; G.shieldT=0; G.shieldPop=0; G.nextPw=6+rnd()*3; paintPw();
   startMission(i);
+  G.wind=null; G.nextWind=7+rnd()*5;
   G.prey=[]; G.nextPrey=4.5+rnd()*2; G.dive=false; G.stoop=false; G.stoopT=0;
   G.hunt=0; G.carry=null; G.hintPrey=false;
   G.falcon.x=W*0.66; G.falcon.y=H*0.42; G.falcon.vy=0; G.falcon.rot=0;
@@ -1855,7 +1866,7 @@ function paintHUD(){
   if(heartsEl.children.length!==G.maxHearts) buildHearts(G.maxHearts);
   var hs=heartsEl.children;
   for(var i=0;i<hs.length;i++) hs[i].setAttribute('class','heart'+(i<G.hearts?' on':''));
-  paintPw(); paintMiss();
+  paintPw(); paintMiss(); paintWind();
   if(G.bossActive&&G.boss){
     barFill.style.width=clamp(G.boss.hp/G.boss.maxHp,0,1)*100+'%';
     barFill.style.background='linear-gradient(90deg,#8E6FB0,#4E3A6E)';
@@ -1865,6 +1876,48 @@ function paintHUD(){
     barFill.style.width=clamp(G.dist/G.goal,0,1)*100+'%';
     barLabel.textContent='المرحلة '+ar(G.stage+1)+' · '+ar(Math.floor(G.dist))+' / '+ar(G.goal)+' م · '+ar(SAVE.coins)+' ◉';
   }
+}
+/* ---------------- wind gusts ---------------- */
+function startWind(){
+  if(G.wind) return;
+  var dir=rnd()<0.5?-1:1;
+  G.nextWind=10+rnd()*7;
+  G.wind={dir:dir,t:0,dur:3.0+rnd()*1.3,power:135+rnd()*70,ph:rnd()*6.2832};
+  G.pops.push({x:W*0.5,y:H*0.26,txt:(dir<0?'ريح ترفعك':'ريح تهبط بك'),life:1.6,color:'#FFF0C4'});
+  sfxWind();
+  paintWind();
+}
+function paintWind(){
+  var c=el('windChip'), t=el('windTxt');
+  if(!c||!t) return;
+  if(!G.wind||G.mode!=='play'){ c.style.display='none'; return; }
+  c.style.display='flex';
+  t.textContent=G.wind.dir<0?'ريح ترفع':'ريح تهبط';
+  c.className='wind'+(G.wind.dir<0?' up':' dn');
+}
+function drawWind(){
+  var w=G.wind; if(!w) return;
+  var a=Math.min(1,w.t/0.4)*Math.min(1,(w.dur-w.t)/0.5);
+  ctx.save();
+  for(var i=0;i<16;i++){
+    var x=((i*97+hash(i*3.1)*60 - G.scroll*0.55)%(W+120))-60;
+    var y=((i*131 + w.t*w.power*3.2*w.dir)%(H+160))-80;
+    var len=26+hash(i*5.7)*46;
+    var g=ctx.createLinearGradient(x,y,x,y+len*w.dir);
+    g.addColorStop(0,'rgba(255,250,232,0)');
+    g.addColorStop(.5,'rgba(255,250,232,'+(0.30*a).toFixed(2)+')');
+    g.addColorStop(1,'rgba(255,250,232,0)');
+    ctx.strokeStyle=g; ctx.lineWidth=1.6+hash(i*2.3)*1.6;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+7,y+len*w.dir); ctx.stroke();
+  }
+  var f=G.falcon, cx=f.x+34, cy=f.y;
+  for(var k=0;k<3;k++){
+    var yy=cy+w.dir*(10+k*11);
+    ctx.strokeStyle='rgba(255,244,214,'+(0.55*a*(1-k*0.22)).toFixed(2)+')';
+    ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(cx-7,yy); ctx.lineTo(cx,yy+w.dir*7); ctx.lineTo(cx+7,yy); ctx.stroke();
+  }
+  ctx.restore();
 }
 /* ---------------- stage missions ---------------- */
 var MISSION_ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#C8912E" stroke-width="2.2"/><circle cx="12" cy="12" r="3.2" fill="#C8912E"/></svg>';
@@ -2276,6 +2329,11 @@ function aTone(freq,dur,type,gain,when,dest,slideTo){
 function sfxFlap(){ if(!AC||muted) return; aNoise(0.15,'bandpass',1000,0.9,0.14); aTone(160,0.10,'sine',0.05,null,null,95); }
 function sfxStar(){ if(!AC||muted) return; var t=AC.currentTime; aTone(880,0.15,'triangle',0.13,t); aTone(1320,0.19,'triangle',0.09,t+0.055); }
 function sfxHit(){ if(!AC||muted) return; var t=AC.currentTime; aTone(120,0.26,'sawtooth',0.16,t,null,52); aNoise(0.22,'lowpass',650,0.7,0.20); }
+function sfxWind(){
+  if(!AC||muted) return; var t=AC.currentTime;
+  aNoise(1.5,'bandpass',420,0.7,0.13);
+  aTone(180,1.2,'sine',0.04,t,null,120);
+}
 function sfxDive(){
   if(!AC||muted) return; var t=AC.currentTime;
   aNoise(0.30,'bandpass',700,1.4,0.14);
@@ -2575,6 +2633,7 @@ function update(dt){
   f.vy=clamp(f.vy,-420,455);
   f.flap+=dt*(G.hold?13.5:4.4)*(0.8+Math.min(1,Math.abs(f.vy)/320)*0.5);
   f.y+=f.vy*dt;
+  if(G.wind) f.y+=G.wind.dir*G.wind.power*dt;
   if(G.stoop && G.hold) G.stoop=false;
   if(G.stoop){ G.stoopT-=dt; if(G.stoopT<=0) G.stoop=false; }
   G.dive=G.stoop;
@@ -2620,6 +2679,12 @@ function update(dt){
       if(rnd()<0.55){ G.race.dist-=6+rnd()*10; G.pops.push({x:G.falcon.x-120,y:G.race.y-24,txt:'تعثّر!',life:0.9,color:'#FFD9C6'}); }
     }
     if(G.miss&&G.miss.kind==='race') paintMiss();
+  }
+  G.nextWind-=dt;
+  if(G.nextWind<=0 && !G.bossActive) startWind();
+  if(G.wind){
+    G.wind.t+=dt;
+    if(G.wind.t>=G.wind.dur){ G.wind=null; paintWind(); }
   }
   G.nextPrey-=dt;
   if(G.nextPrey<=0) spawnPrey();
@@ -2791,6 +2856,7 @@ function render(){
       drawPrey({kind:G.carry.kind,x:G.falcon.x+6,y:G.falcon.y+16,ph:0,h:10},G.t,0.62);
     }
   }
+  if(G.wind) drawWind();
   if(G.boostT>0) drawBoostStreaks();
   if(G.stoop) drawDiveFx();
   if(G.magT>0) drawMagField();
