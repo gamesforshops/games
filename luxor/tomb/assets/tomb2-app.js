@@ -108,13 +108,13 @@
 
   // ---------------------------------------------------------------- corridor
   var CH = 24, NCH = 12, WALL_X = 2.3, WALL_H = 4.8;
-  var matFloor = new T.MeshStandardMaterial({ color: 0xff0000, roughness: 0.9 });
+  var matFloor = pbr('sand_diff.jpg', 'sand_nor.jpg', 2, 12, 0xb0916a, 0.96);
   var matWall = pbr('stone_diff.jpg', 'stone_nor.jpg', 14, 3, 0xbaa17a, 0.94);
   var matWall2 = pbr('stone_diff.jpg', 'stone_nor.jpg', 14, 3, 0xa08a68, 0.95);
   var matCeil = pbr('rock_diff.jpg', 'rock_nor.jpg', 4, 14, 0x4a3f30, 0.98);
   var matPil = pbr('stone_diff.jpg', 'stone_nor.jpg', 1, 3, 0xb09873, 0.9);
   var matTorch = pbr('wood_diff.jpg', 'wood_nor.jpg', 1, 2, 0x6b4f30, 0.8);
-  var matSand = new T.MeshBasicMaterial({ color: 0x00ff00 });
+  var matSand = pbr('sand_diff.jpg', 'sand_nor.jpg', 1, 10, 0xc9ab74, 0.97);
 
   function radialTex(inner, outer) {
     var c = document.createElement('canvas');
