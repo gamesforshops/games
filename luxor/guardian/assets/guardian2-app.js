@@ -27,7 +27,7 @@
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
+  renderer.toneMappingExposure = 1.18;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
@@ -89,10 +89,10 @@
     if (skyDone) clearInterval(skyPoll);
   }, 300);
 
-  var hemi = new T.HemisphereLight(0xbcd3e8, 0x8a7048, 0.75);
+  var hemi = new T.HemisphereLight(0xcfe0f0, 0x9a7f52, 0.95);
   scene.add(hemi);
 
-  var sun = new T.DirectionalLight(0xffe3b0, 2.15);
+  var sun = new T.DirectionalLight(0xffe8bd, 2.7);
   sun.position.set(-26, 34, 18);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
