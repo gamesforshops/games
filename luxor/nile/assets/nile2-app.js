@@ -989,20 +989,41 @@
 
   // ---------- controls ----------
   (function bindControls() {
-    var el = renderer.domElement, drag = null;
-    function down(x) { drag = x; }
-    function move(x) {
-      if (drag === null) return;
-      steer = Math.max(-1, Math.min(1, (x - drag) / 70));
+    var el = renderer.domElement;
+    var active = false, startX = 0, pid = null;
+    function clamp(v) { return v < -1 ? -1 : (v > 1 ? 1 : v); }
+    function begin(x, id) {
+      active = true; startX = x; pid = id;
+      try { if (id !== null && el.setPointerCapture) el.setPointerCapture(id); } catch (e) {}
     }
-    function up() { drag = null; steer = 0; }
-    el.addEventListener('pointerdown', function (e) { down(e.clientX); });
-    el.addEventListener('pointermove', function (e) { move(e.clientX); });
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-    el.addEventListener('touchstart', function (e) { if (e.touches[0]) down(e.touches[0].clientX); }, { passive: true });
-    el.addEventListener('touchmove', function (e) { if (e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
-    el.addEventListener('touchend', up);
+    function move(x) {
+      if (!active) return;
+      steer = clamp((x - startX) / 60);
+    }
+    function end() {
+      active = false; pid = null; steer = 0;
+      try { if (pid !== null && el.releasePointerCapture) el.releasePointerCapture(pid); } catch (e) {}
+    }
+    if (window.PointerEvent) {
+      el.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        begin(e.clientX, e.pointerId);
+      }, { passive: false });
+      window.addEventListener('pointermove', function (e) { move(e.clientX); }, { passive: true });
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+      el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    } else {
+      el.addEventListener('touchstart', function (e) {
+        if (e.touches[0]) { e.preventDefault(); begin(e.touches[0].clientX, null); }
+      }, { passive: false });
+      el.addEventListener('touchmove', function (e) {
+        if (e.touches[0]) { e.preventDefault(); move(e.touches[0].clientX); }
+      }, { passive: false });
+      el.addEventListener('touchend', end);
+      el.addEventListener('touchcancel', end);
+    }
     window.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') steer = -1;
       if (e.key === 'ArrowRight') steer = 1;
@@ -1130,5 +1151,5 @@
   show(scMenu, true);
 
   requestAnimationFrame(frame);
-  window.__nile = { renderer: renderer, scene: scene, camera: camera, boat: boat, build: BUILD };
+  window.__nile = { renderer: renderer, scene: scene, camera: camera, boat: boat, build: BUILD, steer: function () { return steer; }, mode: function () { return G.mode; }, x: function () { return boatPos.x; } };
 })();
