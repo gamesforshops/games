@@ -249,13 +249,13 @@
   }
 
   function addBuilding() {
-    var w = rnd(7, 16), h = rnd(6, 20), d = rnd(7, 16);
+    var w = rnd(6, 14), h = rnd(5, 13), d = rnd(6, 14);
     var cols = [0xd8c39a, 0xcdb489, 0xe0cfae, 0xbfa87e, 0xc9b9a0];
     var m = new THREE.MeshStandardMaterial({ color: cols[(Math.random() * cols.length) | 0], roughness: .92 });
     var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
     var east = Math.random() < .6;
     var base = east ? 3.3 : 0.95;
-    b.position.set(east ? rnd(44, 140) : rnd(-140, -50), base + h / 2, rnd(-300, 40));
+    b.position.set(east ? rnd(58, 165) : rnd(-165, -62), base + h / 2, rnd(-300, 40));
     b.userData.side = east ? 1 : -1;
     scene.add(b);
     deco.push({ m: b, side: b.userData.side, kind: 'bld' });
@@ -301,7 +301,7 @@
     var geo = new THREE.IcosahedronGeometry(rnd(16, 28), 1);
     var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xbf9a6b, roughness: 1, flatShading: true }));
     mesh.scale.set(rnd(1.4, 2.4), rnd(1.1, 1.9), rnd(1.4, 2.6));
-    mesh.position.set(rnd(-190, -60), rnd(-4, 6), rnd(-320, 40));
+    mesh.position.set(rnd(-220, -78), rnd(-4, 4), rnd(-320, 40));
     scene.add(mesh);
     deco.push({ m: mesh, side: -1, kind: 'cliff' });
   }
@@ -698,8 +698,8 @@
           var east = d.side === 1;
           if (d.kind === 'palm') d.m.position.x = east ? rnd(29, 40) : rnd(-48, -30);
           else if (d.kind === 'temple') d.m.position.x = rnd(34, 44);
-          else if (d.kind === 'cliff') d.m.position.x = rnd(-190, -60);
-          else d.m.position.x = east ? rnd(44, 140) : rnd(-140, -50);
+          else if (d.kind === 'cliff') d.m.position.x = rnd(-220, -78);
+          else d.m.position.x = east ? rnd(58, 165) : rnd(-165, -62);
         }
       }
     });
