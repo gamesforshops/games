@@ -510,13 +510,13 @@
     // touch path: always bound, so a finger swipe works even when the browser
     // cancels the pointer stream mid-gesture
     el.addEventListener('touchstart', function (e) {
-      if (!e.touches[0]) return;
+      var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
       e.preventDefault();
-      begin(e.touches[0].clientX, e.touches[0].clientY);
+      begin(t.clientX, t.clientY);
     }, { passive: false });
     el.addEventListener('touchend', function (e) {
-      var t = e.changedTouches && e.changedTouches[0];
-      if (t) end(t.clientX, t.clientY);
+      var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+      end(t.clientX, t.clientY);
     }, { passive: false });
     el.addEventListener('touchcancel', function () { isDown = false; }, { passive: true });
     // pointer path for mouse and pen only, so one gesture is never counted twice
