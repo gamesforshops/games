@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140c06">
+<title>ألعاب الأقصر</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#3a2412 0%,#1b1007 45%,#0d0703 100%);color:#f3e2c0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;padding:calc(26px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom))}
+  .wrap{max-width:760px;margin:0 auto}
+  header{text-align:center;margin-bottom:26px}
+  .eye{font-size:34px;line-height:1;color:#e8c877;filter:drop-shadow(0 3px 12px rgba(232,200,119,.35))}
+  h1{font-size:27px;color:#f7d98f;margin:10px 0 6px;letter-spacing:.5px}
+  header p{font-size:13px;opacity:.7;line-height:1.7}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+  a.card,div.card{display:block;text-decoration:none;color:inherit;position:relative;border-radius:18px;padding:16px 16px 15px;border:1px solid rgba(226,183,94,.28);background:linear-gradient(180deg,rgba(48,29,14,.92),rgba(26,15,7,.94));box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,224,160,.08);transition:transform .15s ease,border-color .15s ease}
+  a.card:active{transform:scale(.985)}
+  a.card:hover{border-color:rgba(226,183,94,.6)}
+  .card .top{display:flex;align-items:center;gap:12px}
+  .ic{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(180deg,#4a2f16,#2a1a0c);border:1px solid rgba(226,183,94,.25)}
+  .nm{font-size:17.5px;font-weight:700;color:#f7d98f}
+  .en{font-size:11px;opacity:.55;letter-spacing:.4px;direction:ltr;text-align:right;margin-top:2px}
+  .desc{font-size:12.5px;opacity:.72;line-height:1.65;margin-top:11px}
+  .badge{position:absolute;top:13px;left:14px;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:9px;letter-spacing:.3px}
+  .live{background:rgba(70,160,96,.18);color:#8fe0a0;border:1px solid rgba(143,224,160,.35)}
+  .soon{background:rgba(226,183,94,.12);color:#e8c877;border:1px solid rgba(226,183,94,.3)}
+  div.card.soon-card{opacity:.66}
+  div.card.soon-card .nm{color:#e6d3ae}
+  footer{margin-top:26px;text-align:center}
+  .orig{display:inline-block;text-decoration:none;color:#e8c877;font-size:13.5px;border:1px solid rgba(226,183,94,.34);border-radius:13px;padding:11px 18px;background:rgba(30,18,9,.6)}
+  .orig:active{transform:scale(.98)}
+  .tag{margin-top:18px;font-size:10.5px;opacity:.35;letter-spacing:.4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eye">𓂀</div>
+    <h1>ألعاب الأقصر</h1>
+    <p>خمس ألعاب من المحافظة: البالون، المقبرة، المعبد، المسلة، والنيل.</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="../tomb/">
+      <span class="badge live">جاهزة</span>
+      <div class="top">
+        <div class="ic">𓆣</div>
+        <div>
+          <div class="nm">مقبرة الفرعون</div>
+          <div class="en">Tomb Run</div>
+        </div>
+      </div>
+      <div class="desc">اجرِ في ممر المقبرة، تفادَ الفِخاخ والكتل الساقطة، واجمع الكنوز. كلما تقدمت زادت السرعة.</div>
+    </a>
+
+    <div class="card soon-card">
+      <span class="badge soon">قريبًا</span>
+      <div class="top">
+        <div class="ic">⚔</div>
+        <div>
+          <div class="nm">حارس الكرنك</div>
+          <div class="en">Karnak Guardian</div>
+        </div>
+      </div>
+      <div class="desc">دافع عن بوابة المعبد من الأعداء القادمين من بين الأعمدة.</div>
+    </div>
+
+    <div class="card soon-card">
+      <span class="badge soon">قريبًا</span>
+      <div class="top">
+        <div class="ic">⚖</div>
+        <div>
+          <div class="nm">لغز المسلة</div>
+          <div class="en">Obelisk Puzzle</div>
+        </div>
+      </div>
+      <div class="desc">رتّب الرموز على المسلة لتفتح باب المقصورة.</div>
+    </div>
+
+    <div class="card soon-card">
+      <span class="badge soon">قريبًا</span>
+      <div class="top">
+        <div class="ic">𓊝</div>
+        <div>
+          <div class="nm">سباق المراكب</div>
+          <div class="en">Nile Boat Race</div>
+        </div>
+      </div>
+      <div class="desc">قُد مركبك في النيل وتفادَ الصخور والجروف.</div>
+    </div>
+
+    <div class="card soon-card">
+      <span class="badge soon">قريبًا</span>
+      <div class="top">
+        <div class="ic">☥</div>
+        <div>
+          <div class="nm">كنوز البر الغربي</div>
+          <div class="en">West Bank Treasures</div>
+        </div>
+      </div>
+      <div class="desc">احفر وابحث في المقابر عن القطع الأثرية النادرة.</div>
+    </div>
+  </div>
+
+  <footer>
+    <a class="orig" href="../">بالون الأقصر — اللعبة الأصلية ↗</a>
+    <div class="tag">ألعاب الأقصر · نسخة ١</div>
+  </footer>
+</div>
+</body>
+</html>
