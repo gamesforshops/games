@@ -89,7 +89,7 @@
   scene.add(hemi);
 
   // carried lamp: the one shadow caster
-  var lamp = new T.SpotLight(0xffd9a0, 1.7, 26, 1.15, 0.7, 1.4);
+  var lamp = new T.SpotLight(0xffd9a0, 1.35, 26, 1.15, 0.7, 1.4);
   lamp.position.set(0, 4.2, 2.4);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(1024, 1024);
@@ -102,13 +102,13 @@
   scene.add(lampTarget);
   lamp.target = lampTarget;
 
-  var carry = new T.PointLight(0xffb877, 3.1, 11, 1.4);
-  carry.position.set(0.35, 1.5, 0.4);
+  var carry = new T.PointLight(0xffb877, 1.35, 9, 1.6);
+  carry.position.set(0.35, 2.1, 0.4);
   scene.add(carry);
 
   // ---------------------------------------------------------------- corridor
   var CH = 24, NCH = 12, WALL_X = 2.3, WALL_H = 4.8;
-  var matFloor = pbr('sand_diff.jpg', 'sand_nor.jpg', 2, 12, 0x9a7f5b, 0.96);
+  var matFloor = pbr('sand_diff.jpg', 'sand_nor.jpg', 2, 12, 0x8a7150, 0.96);
   var matWall = pbr('stone_diff.jpg', 'stone_nor.jpg', 14, 3, 0xbaa17a, 0.94);
   var matWall2 = pbr('stone_diff.jpg', 'stone_nor.jpg', 14, 3, 0xa08a68, 0.95);
   var matCeil = pbr('rock_diff.jpg', 'rock_nor.jpg', 4, 14, 0x4a3f30, 0.98);
