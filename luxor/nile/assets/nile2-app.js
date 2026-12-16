@@ -548,11 +548,11 @@
     gold2.position.y = -0.42; cruiseGroup.add(gold2);
     for (var d = 0; d < 2; d++) {
       var y = 1.4 + d * 2.5;
-      var deckBox = new T.Mesh(new T.BoxGeometry(W * 0.94, 2.2, LEN * 0.86), matWhite);
+      var deckBox = new T.Mesh(new T.BoxGeometry(W * 0.94, 2.2, LEN * 0.86), new T.MeshStandardMaterial({ color: 0xc9bb9c, roughness: 0.62, metalness: 0.05 }));
       deckBox.position.set(0, y, d * 1.2);
       deckBox.castShadow = true; deckBox.receiveShadow = true;
       cruiseGroup.add(deckBox);
-      var win = new T.Mesh(new T.BoxGeometry(W * 0.93, 0.34, LEN * 0.86 - 0.4), matGlass);
+      var win = new T.Mesh(new T.BoxGeometry(W * 1.0, 0.42, LEN * 0.86 - 0.4), matGlass);
       win.position.set(0, y + 0.30, d * 1.2);
       cruiseGroup.add(win);
       var trim = new T.Mesh(new T.BoxGeometry(W * 0.96, 0.09, LEN * 0.87), matGold);
@@ -577,10 +577,10 @@
         var wz = -LEN * 0.36 + wi * (LEN * 0.72 / 10);
         [-1, 1].forEach(function (sx) {
           var pane = new T.Mesh(new T.BoxGeometry(0.1, 0.62, 1.15), matGlass);
-          pane.position.set(sx * (W * 0.47), wy, wz);
+          pane.position.set(sx * (W * 0.505), wy, wz);
           cruiseGroup.add(pane);
           var frame = new T.Mesh(new T.BoxGeometry(0.12, 0.72, 1.25), matGold);
-          frame.position.set(sx * (W * 0.465), wy, wz);
+          frame.position.set(sx * (W * 0.5), wy, wz);
           cruiseGroup.add(frame);
         });
       }
