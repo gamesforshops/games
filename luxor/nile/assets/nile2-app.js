@@ -594,11 +594,16 @@
       o.position.z -= 0.55;
       pivot.add(o);
     });
-    pivot.rotation.y = 0.42;
+    pivot.rotation.y = 0.55;
   })();
 
+  // crew on the felucca deck (added after the rig swing so they stay on the hull)
+  feluccaGroup.add(passenger(-0.34, 0.78, 2.30, 0x2f6f8f));
+  feluccaGroup.add(passenger(0.36, 0.78, 2.62, 0x9c3a2f));
+  feluccaGroup.add(passenger(0.04, 0.78, 1.20, 0x3f7a44));
+
   var BOATS = {
-    felucca: { group: feluccaGroup, ar: 'فلوكة', en: 'Felucca', speed: 1.0, turn: 1.0, hits: 3, cam: [0, 7.2, 18.5], look: 5.4,
+    felucca: { group: feluccaGroup, ar: 'فلوكة', en: 'Felucca', speed: 1.0, turn: 1.0, hits: 3, cam: [0, 8.8, 20.0], look: 3.2,
       ar2: 'خفيفة وسريعة في اللف، بس بطيئة.', en2: 'Nimble and light, but slow.' },
     motor: { group: motorGroup, ar: 'موتور', en: 'Motor Boat', speed: 1.34, turn: 1.45, hits: 2, cam: [0, 3.4, 12.0], look: 2.4,
       ar2: 'أسرع حاجة في النيل، بس بتلف بسرعة زيادة.', en2: 'Fastest thing on the river, twitchy.' },
