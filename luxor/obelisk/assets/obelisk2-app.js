@@ -653,3 +653,16 @@
   updateHud();
   frame();
 })();
+
+/* in-play exit: returns to the level screen */
+(function(){
+  function wire(){
+    var bb=document.getElementById('btnBack'), bm=document.getElementById('btnMenu');
+    if(!bb||!bm) return;
+    ['touchstart','pointerdown','mousedown'].forEach(function(t){
+      bb.addEventListener(t,function(e){e.stopPropagation();},{passive:true});
+    });
+    bb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();bm.click();});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire); else setTimeout(wire,0);
+})();
