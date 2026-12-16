@@ -10,8 +10,8 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#0b1a22;color:#fff;
     font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;
     -webkit-user-select:none;user-select:none}
-  #stage{position:fixed;inset:0}
-  #stage canvas{display:block;width:100%;height:100%}
+  #stage{position:fixed;inset:0;touch-action:none;overscroll-behavior:none}
+  #stage canvas{display:block;width:100%;height:100%;touch-action:none;-ms-touch-action:none}
   .screen{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;
     padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg,rgba(5,14,20,.72),rgba(5,14,20,.86));backdrop-filter:blur(6px)}
