@@ -200,7 +200,7 @@
   // torch point lights, reassigned to the nearest sconces each frame
   var torchLights = [];
   for (var tl = 0; tl < 4; tl++) {
-    var L = new T.PointLight(0xffa64d, 2.4, 13, 1.7);
+    var L = new T.PointLight(0xffa64d, 1.25, 12, 1.9);
     L.position.set(0, 2.9, -3 - tl * 8);
     scene.add(L);
     torchLights.push(L);
