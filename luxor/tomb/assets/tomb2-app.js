@@ -26,7 +26,7 @@
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 0.86;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
@@ -102,19 +102,19 @@
   scene.add(lampTarget);
   lamp.target = lampTarget;
 
-  var carry = new T.PointLight(0xffb877, 5.0, 11, 1.4);
+  var carry = new T.PointLight(0xffb877, 3.1, 11, 1.4);
   carry.position.set(0.35, 1.5, 0.4);
   scene.add(carry);
 
   // ---------------------------------------------------------------- corridor
   var CH = 24, NCH = 12, WALL_X = 2.3, WALL_H = 4.8;
-  var matFloor = pbr('sand_diff.jpg', 'sand_nor.jpg', 2, 12, 0xb0916a, 0.96);
+  var matFloor = pbr('sand_diff.jpg', 'sand_nor.jpg', 2, 12, 0x9a7f5b, 0.96);
   var matWall = pbr('stone_diff.jpg', 'stone_nor.jpg', 14, 3, 0xbaa17a, 0.94);
   var matWall2 = pbr('stone_diff.jpg', 'stone_nor.jpg', 14, 3, 0xa08a68, 0.95);
   var matCeil = pbr('rock_diff.jpg', 'rock_nor.jpg', 4, 14, 0x4a3f30, 0.98);
   var matPil = pbr('stone_diff.jpg', 'stone_nor.jpg', 1, 3, 0xb09873, 0.9);
   var matTorch = pbr('wood_diff.jpg', 'wood_nor.jpg', 1, 2, 0x6b4f30, 0.8);
-  var matSand = pbr('sand_diff.jpg', 'sand_nor.jpg', 1, 10, 0xc9ab74, 0.97);
+  var matSand = pbr('sand_diff.jpg', 'sand_nor.jpg', 1, 10, 0xb2966a, 0.97);
 
   function radialTex(inner, outer) {
     var c = document.createElement('canvas');
@@ -417,7 +417,7 @@
 
   function applyMood(L) {
     var t = L.torch;
-    renderer.toneMappingExposure = 1.05 + 0.25 * t;
+    renderer.toneMappingExposure = 0.9 + 0.2 * t;
     hemi.intensity = 0.55 + 0.65 * t;
     torchLights.forEach(function (l) { l.intensity = 2.6 + 3.2 * t; });
     lamp.intensity = 1.2 + 1.2 * t;
