@@ -315,7 +315,7 @@
     var x = LANES[lane];
     g.position.set(x, 0, -34 - Math.random() * 7);
     g.userData.lane = lane;
-    g.userData.speed = (kind === 3 ? 2.0 : kind === 2 ? 2.5 : 3.1) * G.speedMul;
+    g.userData.speed = (kind === 3 ? 2.0 : kind === 2 ? 2.5 : 3.1) * G.speedMul * (1 + G.wave * 0.035);
     g.userData.bob = Math.random() * 6.28;
     scene.add(g);
     enemies.push(g);
@@ -466,7 +466,7 @@
     G.spawnQueue = [];
     G.spawnTimer = 0;
     G.waveActive = false;
-    G.waveGap = 1.6;
+    G.waveGap = 1.2;
     clearField();
     show(elMenu, false);
     show(elEnd, false);
@@ -476,7 +476,7 @@
   }
 
   function startWave() {
-    var count = 3 + Math.floor(G.wave * 0.8) + Math.floor(G.level * 0.6);
+    var count = 4 + Math.round(G.wave * 1.2) + Math.round(G.level * 1.1);
     G.spawnQueue = [];
     for (var i = 0; i < count; i++) {
       G.spawnQueue.push({ kind: G.kinds[Math.floor(Math.random() * G.kinds.length)], lane: Math.floor(Math.random() * 3) });
@@ -672,7 +672,7 @@
           if (G.spawnTimer <= 0) {
             var q = G.spawnQueue.shift();
             spawnEnemy(q.kind, q.lane);
-            G.spawnTimer = G.gapMul * (0.75 + Math.random() * 0.5);
+            G.spawnTimer = G.gapMul * (0.55 + Math.random() * 0.45) * (1 - Math.min(0.3, G.wave * 0.02));
           }
         } else if (enemies.length === 0) {
           G.waveActive = false;
