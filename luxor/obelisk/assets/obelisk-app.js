@@ -197,7 +197,7 @@
   function buildWorld() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x24405c);
-    scene.fog = new THREE.Fog(0x1d3348, 40, 120);
+    scene.fog = new THREE.Fog(0x1d3348, 70, 230);
 
     camera = new THREE.PerspectiveCamera(48, W / H, 0.1, 300);
     camera.position.set(0, 17.0, 35);
@@ -214,7 +214,7 @@
     var stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex(), roughness: .92, color: 0xd8c49a });
 
     // ground + temple backdrop
-    var ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x8a7248, roughness: 1 }));
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), new THREE.MeshStandardMaterial({ color: 0x8a7248, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
     scene.add(ground);
@@ -228,8 +228,8 @@
       scene.add(cap);
     }
 
-    var wall = new THREE.Mesh(new THREE.BoxGeometry(34, 4.5, 1.2), stoneMat);
-    wall.position.set(0, 2.2, -19);
+    var wall = new THREE.Mesh(new THREE.BoxGeometry(80, 6, 1.4), stoneMat);
+    wall.position.set(0, 2.6, -19);
     scene.add(wall);
 
     // pedestal
