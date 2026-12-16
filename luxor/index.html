@@ -214,6 +214,7 @@ input.nm{width:100%;border:1px solid rgba(150,110,50,.4);background:#FFFDF6;bord
     <button class="cbtn" id="landBtn">اهبط</button>
   </div>
 
+  <div class="bottom hidden" id="boardBtns"><button class="cbtn" id="boardAllBtn">اركب كل السياح</button></div>
   <div class="board-hint hidden" id="boardHint">المس السائحين ليركبوا البالون</div>
   <div class="pill board-count hidden" id="boardCount">٠ / ٦ سائحين</div>
 
@@ -223,7 +224,7 @@ input.nm{width:100%;border:1px solid rgba(150,110,50,.4);background:#FFFDF6;bord
     <div class="mmeta"><span class="marrow" id="mArrow">▲</span><span id="mDist">٠ م</span><span class="clock hidden" id="clock">٢:٣٠</span></div>
   </div>
   <div class="flash" id="flash"></div>
-  <div class="buildtag hudtag hidden" id="buildTagHud">نسخة ٦</div>
+  <div class="buildtag hudtag hidden" id="buildTagHud">نسخة ٧</div>
 
   <div class="screen" id="startScreen">
     <div class="menu">
@@ -263,7 +264,7 @@ input.nm{width:100%;border:1px solid rgba(150,110,50,.4);background:#FFFDF6;bord
         <button class="mbtn" id="loginBtn">دخول</button>
       </div>
       <div class="mbest" id="bestLine">أفضل جولة: <b>٠</b></div>
-      <div class="buildtag" id="buildTag">نسخة ٦</div>
+      <div class="buildtag" id="buildTag">نسخة ٧</div>
     </div>
   </div>
 
@@ -487,7 +488,7 @@ var CENTERS=[
     {n:'معبد إسنا',lat:25.2932,lon:32.5517,kind:'site',site:'esnaTemple'}]}
 ];
 
-var BUILD=6;
+var BUILD=7;
 var STOPS=[];
 function buildStops(){
   STOPS=[];
@@ -597,7 +598,7 @@ var DICT={
 'جولة شروق':'SUNRISE TOUR','بالون':'Balloon',
 'الفجر في ميدان الإقلاع غرب الأقصر. السائحون يصلون، والبالون ينتظر. حمّلهم في السلة، ثم حلّق فوق المحافظة: ٧ مراكز و٥٦ قرية بأسمائها، من الزينية شمالًا إلى إسنا جنوبًا، والمعابد في مواضعها.':
  'Dawn at the launch field west of Luxor. The tourists are arriving and the balloon is waiting. Load them into the basket, then fly the governorate: 7 centers and 56 villages by name, from El-Zeiniya in the north to Esna in the south, with the monuments where they stand.',
-'الرحلة':'The tour','جولة فوق ٦٥ مكانًا':'65 places to cross','التحكم':'Controls','اسحب بإصبعك للطيران':'Drag to fly',
+'الرحلة':'The tour','اركب كل السياح':'Board all tourists','اضغط انطلق للطيران':'Tap take off to fly','جولة فوق ٦٥ مكانًا':'65 places to cross','التحكم':'Controls','اسحب بإصبعك للطيران':'Drag to fly',
 'اذهب إلى ميدان الإقلاع':'Go to the launch field','دليل القرى':'Village guide','المتجر':'Shop',
 'أفضل جولة:':'Best tour:','محمد حجاج':'Mohammed Hajjaj','واتساب':'WhatsApp',
 'نموذج تجريبي مستقل، غير تابع لأي جهة رسمية. الأسماء الإدارية والقرى من مصادر محافظة الأقصر.':
@@ -1596,11 +1597,24 @@ function updateBoard(dt){
   }
   if(G.pax>=G.maxPax&&!G.ready){ G.ready=true; paintHUD(); }
 }
+function boardAll(){
+  if(G.mode!=='board') return;
+  if(G.pax<G.maxPax){
+    for(var i=0;i<G.guests.length;i++) G.guests[i].state='in';
+    G.pax=G.maxPax; G.bal.pax=G.pax; G.ready=true;
+    paintHUD(); sfxBoard();
+    el('boardAllBtn').textContent=T('انطلق');
+    el('boardHint').classList.add('hidden');
+    return;
+  }
+  takeOff();
+}
 function takeOff(){
   G.mode='fly'; G.ready=false;
   G.bal.pax=G.pax;
   sfxBurner(); musicStart();
   el('boardHint').classList.add('hidden');
+  el('boardBtns').classList.add('hidden');
   el('boardCount').classList.add('hidden');
   el('flightBtns').classList.remove('hidden');
   el('hud').classList.remove('hidden');
@@ -1936,6 +1950,8 @@ el('againBtn').addEventListener('click',function(){
   el('hud').classList.remove('hidden');
   el('buildTagHud').classList.remove('hidden');
   el('boardHint').classList.remove('hidden');
+  el('boardBtns').classList.remove('hidden');
+  el('boardAllBtn').textContent=T('اركب كل السياح');
   el('boardCount').classList.remove('hidden');
   el('flightBtns').classList.add('hidden');
   showScreen(null); startLevel(lvl); paintHUD(); });
@@ -1946,6 +1962,7 @@ el('guideBack').addEventListener('click',function(){ showScreen(G.mode==='land'?
 el('storeBtn').addEventListener('click',function(){ renderStore(); showScreen('storeScreen'); });
 el('storeBtn2').addEventListener('click',function(){ renderStore(); showScreen('storeScreen'); });
 el('storeBack').addEventListener('click',function(){ showScreen(G.mode==='land'?'landScreen':'startScreen'); paintBest(); });
+el('boardAllBtn').addEventListener('click',function(e){ e.stopPropagation(); boardAll(); });
 el('viewBtn').addEventListener('click',function(e){ e.stopPropagation(); G.view=(G.view==='fp')?'tp':'fp'; el('viewBtn').textContent=(G.view==='fp')?T('من الخارج'):T('من الداخل'); });
 el('landBtn').addEventListener('click',function(e){ e.stopPropagation(); land(); });
 el('muteBtn').addEventListener('pointerdown',function(e){ e.stopPropagation(); });
@@ -1997,6 +2014,8 @@ function beginBoard(){
   G.mode='board';
   el('hud').classList.remove('hidden');
   el('boardHint').classList.remove('hidden');
+  el('boardBtns').classList.remove('hidden');
+  el('boardAllBtn').textContent=T('اركب كل السياح');
   el('boardCount').classList.remove('hidden');
   el('flightBtns').classList.add('hidden');
   showScreen(null); paintHUD();
@@ -2180,7 +2199,9 @@ document.addEventListener('visibilitychange',function(){
 window.__luxor={
   G:G,STOPS:STOPS,CENTERS:CENTERS,
   board:function(){ resetTour(); G.mode='board'; el('hud').classList.remove('hidden');
-    el('boardHint').classList.remove('hidden'); el('boardCount').classList.remove('hidden');
+    el('boardHint').classList.remove('hidden');
+  el('boardBtns').classList.remove('hidden');
+  el('boardAllBtn').textContent=T('اركب كل السياح'); el('boardCount').classList.remove('hidden');
     el('flightBtns').classList.add('hidden'); showScreen(null); paintHUD(); },
   loadAll:function(){ for(var i=0;i<G.guests.length;i++){ G.guests[i].state='in'; } G.pax=G.maxPax; G.bal.pax=G.pax; paintHUD(); },
   fly:function(){ takeOff(); },
