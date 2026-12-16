@@ -734,9 +734,11 @@
     // chase camera
     var wob = Math.sin(t * 0.9) * 0.06;
     if (G.mode === 'race') {
-      camPos.set(boat.position.x - 5.2 + steer * 1.4, 4.9 + wob, boat.position.z + 15.5);
-      camera.position.lerp(camPos, Math.min(1, dt * 3.0));
-      camLook.set(boat.position.x + 1.6, 3.6, boat.position.z - 9.0);
+      // natural chase camera: straight behind and a little above, aimed down the course
+      var lagX = boat.position.x * 0.35;
+      camPos.set(lagX, 4.75 + wob * 0.6, boat.position.z + 15.5);
+      camera.position.lerp(camPos, Math.min(1, dt * 4.5));
+      camLook.set(boat.position.x * 0.75, 3.35, boat.position.z - 12.0);
     } else if (QA === 'side') {
       camPos.set(boat.position.x + 14.0, 3.2, boat.position.z + 1.0);
       camera.position.lerp(camPos, Math.min(1, dt * 4.0));
