@@ -559,7 +559,7 @@
       deckBox.castShadow = true; deckBox.receiveShadow = true;
       cruiseGroup.add(deckBox);
       // dark glazing running the length of the cabin, standing proud of the wall
-      var band = new T.Mesh(new T.BoxGeometry(W * 0.965, 0.98, cLen - 0.1), matGlass);
+      var band = new T.Mesh(new T.BoxGeometry(W * 0.965, 0.98, cLen + 0.1), matGlass);
       band.position.set(0, winY, cz);
       cruiseGroup.add(band);
       for (var mi = 0; mi < 9; mi++) {
@@ -570,18 +570,24 @@
           cruiseGroup.add(mull);
         });
       }
-      // stern glazing with frames, facing the chase camera
-      var sternBand = new T.Mesh(new T.BoxGeometry(W * 0.88, 0.98, 0.08), matGlass);
-      sternBand.position.set(0, winY, sternZ + 0.05);
-      cruiseGroup.add(sternBand);
-      for (var sw = -1; sw <= 1; sw++) {
-        var fr = new T.Mesh(new T.BoxGeometry(1.2, 1.14, 0.06), matFrame);
-        fr.position.set(sw * 1.75, winY, sternZ + 0.09);
-        cruiseGroup.add(fr);
-        var pane = new T.Mesh(new T.BoxGeometry(1.0, 0.94, 0.07), matGlass);
-        pane.position.set(sw * 1.75, winY, sternZ + 0.12);
-        cruiseGroup.add(pane);
-      }
+      // stern glazing with frames at both ends of the cabin: the chase camera
+      // looks at the -z end, so both ends carry windows
+      var foreZ = cz - cLen / 2;
+      [-1, 1].forEach(function (ez) {
+        var endZ = ez > 0 ? sternZ : foreZ;
+        var out = ez > 0 ? 1 : -1;
+        var endBand = new T.Mesh(new T.BoxGeometry(W * 0.88, 0.98, 0.1), matGlass);
+        endBand.position.set(0, winY, endZ + out * 0.05);
+        cruiseGroup.add(endBand);
+        for (var sw = -1; sw <= 1; sw++) {
+          var fr = new T.Mesh(new T.BoxGeometry(1.2, 1.14, 0.1), matFrame);
+          fr.position.set(sw * 1.75, winY, endZ + out * 0.08);
+          cruiseGroup.add(fr);
+          var pane = new T.Mesh(new T.BoxGeometry(1.0, 0.94, 0.08), matGlass);
+          pane.position.set(sw * 1.75, winY, endZ + out * 0.14);
+          cruiseGroup.add(pane);
+        }
+      });
       var trim = new T.Mesh(new T.BoxGeometry(W * 0.96, 0.09, LEN * 0.87), matGold);
       trim.position.set(0, y - 1.06, d * 1.2);
       cruiseGroup.add(trim);
