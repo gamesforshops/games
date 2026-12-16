@@ -830,7 +830,7 @@
   }
   function fmtTime(sec) {
     var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
-    return (m < 10 ? '0' : '') + num(m) + ':' + (s < 10 ? '0' : '') + num(s);
+    return num((m < 10 ? '0' : '') + m) + ':' + num((s < 10 ? '0' : '') + s);
   }
 
   // ---------- level scenery objects ----------
