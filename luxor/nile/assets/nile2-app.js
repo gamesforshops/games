@@ -606,6 +606,7 @@
       ar2: 'ثقيلة وواسعة، بتاخد وقت في اللف وتستحمل الخبط.', en2: 'Heavy and wide, slow to turn, takes hits.' }
   };
   var boatPick = 'felucca';
+  try { var bp = localStorage.getItem('luxor.nile.boat'); if (bp && BOATS[bp]) boatPick = bp; } catch (e) {}
   function selectBoat(k) {
     boatPick = k;
     for (var key in BOATS) if (BOATS.hasOwnProperty(key)) BOATS[key].group.visible = (key === k);
@@ -615,6 +616,26 @@
     var b = BOATS[boatPick];
     G.maxHearts = b.hits;
     if (G.hearts > b.hits) G.hearts = b.hits;
+  }
+  function renderBoatRow() {
+    var row = document.getElementById('boatRow');
+    if (!row) return;
+    var html = '';
+    for (var k in BOATS) {
+      if (!BOATS.hasOwnProperty(k)) continue;
+      var b = BOATS[k];
+      html += '<button class="boat' + (k === boatPick ? ' on' : '') + '" data-b="' + k + '">' +
+        '<b>' + txt(b.ar, b.en) + '</b><span>' + txt(b.ar2, b.en2) + '</span></button>';
+    }
+    row.innerHTML = html;
+    var bs = row.querySelectorAll('.boat');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].addEventListener('click', function (e) {
+        selectBoat(e.currentTarget.getAttribute('data-b'));
+        try { localStorage.setItem('luxor.nile.boat', boatPick); } catch (er) {}
+        renderBoatRow();
+      });
+    }
   }
 
   // distant feluccas for depth
@@ -1130,7 +1151,7 @@
   function startLevel(i) {
     G.level = i;
     G.mode = 'race';
-    G.time = 0; G.dist = 0; G.hearts = 3; G.boost = 0; G.hits = 0;
+    G.time = 0; G.dist = 0; G.hearts = (BOATS[boatPick] || BOATS.felucca).hits; G.boost = 0; G.hits = 0;
     G.nextObs = 55; G.nextTok = 110;
     boatPos.set(0, 0, 0);
     boat.position.set(0, -0.16, 0);
@@ -1186,6 +1207,7 @@
         '</button>';
     }
     lvGrid.innerHTML = html;
+    renderBoatRow();
     var btns = lvGrid.querySelectorAll('.lv');
     for (var k = 0; k < btns.length; k++) {
       btns[k].addEventListener('click', function (e) {
@@ -1252,13 +1274,14 @@
 
   function updateBoat(dt, t) {
     var L = LV[G.level] || LV[0];
-    var want = G.mode === 'race' ? (L.wind + G.boost) : 4.4;
+    var bk = BOATS[boatPick] || BOATS.felucca;
+    var want = G.mode === 'race' ? (L.wind * bk.speed + G.boost) : 4.4;
     speed += (want - speed) * Math.min(1, dt * 1.1);
     if (G.mode === 'race') {
       G.dist += speed * dt;
       G.time += dt;
       if (G.boost > 0) G.boost = Math.max(0, G.boost - dt * 0.9);
-      boatPos.x += steer * 9.0 * dt;
+      boatPos.x += steer * 9.0 * bk.turn * dt;
       if (boatPos.x > 17) boatPos.x = 17;
       if (boatPos.x < -17) boatPos.x = -17;
     }
@@ -1327,7 +1350,8 @@
     if (hudEls.lvl) hudEls.lvl.textContent = num(G.level + 1);
     if (hudEls.lvls) hudEls.lvls.textContent = num(LV.length);
     if (hudEls.time) hudEls.time.textContent = fmtTime(G.time);
-    if (hudEls.hearts) hudEls.hearts.textContent = '♥♥♥'.slice(0, Math.max(0, G.hearts)) + '♡♡♡'.slice(0, Math.max(0, 3 - G.hearts));
+    var mx = (BOATS[boatPick] || BOATS.felucca).hits;
+    if (hudEls.hearts) hudEls.hearts.textContent = '♥♥♥♥♥'.slice(0, Math.max(0, G.hearts)) + '♡♡♡♡♡'.slice(0, Math.max(0, mx - G.hearts));
     if (hudEls.prog) hudEls.prog.style.width = Math.min(100, (G.dist / LV[G.level].len) * 100).toFixed(1) + '%';
     if (hudEls.spd) hudEls.spd.textContent = num(Math.round(speed * 3.6 / 1.8));
   }
