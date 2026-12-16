@@ -26,7 +26,7 @@
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.86;
+  renderer.toneMappingExposure = 0.74;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
@@ -89,7 +89,7 @@
   scene.add(hemi);
 
   // carried lamp: the one shadow caster
-  var lamp = new T.SpotLight(0xffd9a0, 1.35, 26, 1.15, 0.7, 1.4);
+  var lamp = new T.SpotLight(0xffd9a0, 0.85, 24, 1.15, 0.7, 1.4);
   lamp.position.set(0, 4.2, 2.4);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(1024, 1024);
@@ -102,19 +102,21 @@
   scene.add(lampTarget);
   lamp.target = lampTarget;
 
-  var carry = new T.PointLight(0xffb877, 1.35, 9, 1.6);
+  var carry = new T.PointLight(0xffb877, 0.55, 8, 1.9);
   carry.position.set(0.35, 2.1, 0.4);
   scene.add(carry);
 
   // ---------------------------------------------------------------- corridor
   var CH = 24, NCH = 12, WALL_X = 2.3, WALL_H = 4.8;
-  var matFloor = pbr('sand_diff.jpg', 'sand_nor.jpg', 2, 12, 0x8a7150, 0.96);
+  var matFloor = pbr('sand_diff.jpg', 'sand_nor.jpg', 2, 12, 0x574631, 1.0);
+  matFloor.envMapIntensity = 0.3;
   var matWall = pbr('stone_diff.jpg', 'stone_nor.jpg', 14, 3, 0xbaa17a, 0.94);
   var matWall2 = pbr('stone_diff.jpg', 'stone_nor.jpg', 14, 3, 0xa08a68, 0.95);
   var matCeil = pbr('rock_diff.jpg', 'rock_nor.jpg', 4, 14, 0x4a3f30, 0.98);
   var matPil = pbr('stone_diff.jpg', 'stone_nor.jpg', 1, 3, 0xb09873, 0.9);
   var matTorch = pbr('wood_diff.jpg', 'wood_nor.jpg', 1, 2, 0x6b4f30, 0.8);
-  var matSand = pbr('sand_diff.jpg', 'sand_nor.jpg', 1, 10, 0xb2966a, 0.97);
+  var matSand = pbr('sand_diff.jpg', 'sand_nor.jpg', 1, 10, 0x6a563c, 1.0);
+  matSand.envMapIntensity = 0.35;
 
   function radialTex(inner, outer) {
     var c = document.createElement('canvas');
@@ -417,7 +419,7 @@
 
   function applyMood(L) {
     var t = L.torch;
-    renderer.toneMappingExposure = 0.9 + 0.2 * t;
+    renderer.toneMappingExposure = 0.8 + 0.16 * t;
     hemi.intensity = 0.55 + 0.65 * t;
     torchLights.forEach(function (l) { l.intensity = 2.6 + 3.2 * t; });
     lamp.intensity = 1.2 + 1.2 * t;
