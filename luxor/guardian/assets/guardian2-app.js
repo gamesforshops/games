@@ -140,12 +140,13 @@
     g.add(paws);
     g.position.set(x, 0, z);
     g.rotation.y = flip ? Math.PI : 0;
+    g.scale.setScalar(1.55);
     scene.add(g);
     return g;
   }
   for (var sz = -6; sz > -70; sz -= 9) {
-    sphinx(-6.9, sz, true);
-    sphinx(6.9, sz, true);
+    sphinx(-6.4, sz, true);
+    sphinx(6.4, sz, true);
   }
 
   // pylon gate behind the player (the thing being defended)
@@ -296,7 +297,7 @@
   function spawnEnemy(kind, lane) {
     var g = makeEnemy(kind);
     var x = LANES[lane];
-    g.position.set(x, 0, -46 - Math.random() * 8);
+    g.position.set(x, 0, -34 - Math.random() * 7);
     g.userData.lane = lane;
     g.userData.speed = (kind === 3 ? 2.0 : kind === 2 ? 2.5 : 3.1) * G.speedMul;
     g.userData.bob = Math.random() * 6.28;
@@ -776,6 +777,7 @@
     kills: function () { return G.kills; },
     shots: function () { return G.shots; },
     score: function () { return G.score; },
+    sky: function () { return scene.background && scene.background.isTexture ? 'texture' : 'colour'; },
     start: function (i) { startLevel(i); },
     shootNearest: function () {
       var best = null, bz = -1e9;
