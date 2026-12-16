@@ -546,15 +546,42 @@
     gold1.position.y = 0.62; cruiseGroup.add(gold1);
     var gold2 = new T.Mesh(new T.BoxGeometry(W + 0.06, 0.1, LEN + 0.04), matGold);
     gold2.position.y = -0.42; cruiseGroup.add(gold2);
+    var matCabin = new T.MeshStandardMaterial({ color: 0xd2c5a6, roughness: 0.62, metalness: 0.05 });
+    var matFrame = new T.MeshStandardMaterial({ color: 0x8a6a2f, roughness: 0.34, metalness: 0.6 });
     for (var d = 0; d < 2; d++) {
       var y = 1.4 + d * 2.5;
-      var deckBox = new T.Mesh(new T.BoxGeometry(W * 0.94, 2.2, LEN * 0.86), new T.MeshStandardMaterial({ color: 0xc9bb9c, roughness: 0.62, metalness: 0.05 }));
-      deckBox.position.set(0, y, d * 1.2);
+      var cz = d * 1.2;
+      var cLen = LEN * 0.86;
+      var winY = y + 0.18;
+      var sternZ = cz + cLen / 2;
+      var deckBox = new T.Mesh(new T.BoxGeometry(W * 0.94, 2.2, cLen), matCabin);
+      deckBox.position.set(0, y, cz);
       deckBox.castShadow = true; deckBox.receiveShadow = true;
       cruiseGroup.add(deckBox);
-      var win = new T.Mesh(new T.BoxGeometry(W * 1.0, 0.42, LEN * 0.86 - 0.4), matGlass);
-      win.position.set(0, y + 0.30, d * 1.2);
-      cruiseGroup.add(win);
+      // dark glazing running the length of the cabin, standing proud of the wall
+      var band = new T.Mesh(new T.BoxGeometry(W * 0.965, 0.98, cLen - 0.1), matGlass);
+      band.position.set(0, winY, cz);
+      cruiseGroup.add(band);
+      for (var mi = 0; mi < 9; mi++) {
+        var mz = cz - (cLen - 0.6) / 2 + mi * ((cLen - 0.6) / 8);
+        [-1, 1].forEach(function (sx) {
+          var mull = new T.Mesh(new T.BoxGeometry(0.08, 1.12, 0.14), matFrame);
+          mull.position.set(sx * (W * 0.484), winY, mz);
+          cruiseGroup.add(mull);
+        });
+      }
+      // stern glazing with frames, facing the chase camera
+      var sternBand = new T.Mesh(new T.BoxGeometry(W * 0.88, 0.98, 0.08), matGlass);
+      sternBand.position.set(0, winY, sternZ + 0.05);
+      cruiseGroup.add(sternBand);
+      for (var sw = -1; sw <= 1; sw++) {
+        var fr = new T.Mesh(new T.BoxGeometry(1.2, 1.14, 0.06), matFrame);
+        fr.position.set(sw * 1.75, winY, sternZ + 0.09);
+        cruiseGroup.add(fr);
+        var pane = new T.Mesh(new T.BoxGeometry(1.0, 0.94, 0.07), matGlass);
+        pane.position.set(sw * 1.75, winY, sternZ + 0.12);
+        cruiseGroup.add(pane);
+      }
       var trim = new T.Mesh(new T.BoxGeometry(W * 0.96, 0.09, LEN * 0.87), matGold);
       trim.position.set(0, y - 1.06, d * 1.2);
       cruiseGroup.add(trim);
@@ -562,35 +589,7 @@
       railTop.position.set(0, y + 1.15, d * 1.2);
       cruiseGroup.add(railTop);
     }
-    var roof = new T.Mesh(new T.BoxGeometry(W * 0.9, 0.16, LEN * 0.8), new T.MeshStandardMaterial({ color: 0xd8cbb0, roughness: 0.7 }));
-    roof.position.set(0, 3.85, 1.2); roof.castShadow = true;
-    cruiseGroup.add(roof);
-    var funnel = new T.Mesh(new T.CylinderGeometry(0.42, 0.5, 1.5, 12), matLapis);
-    funnel.position.set(0, 4.7, 7.2); cruiseGroup.add(funnel);
-    var funnelTop = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.18, 12), matGold);
-    funnelTop.position.set(0, 5.5, 7.2); cruiseGroup.add(funnelTop);
-    addEmblem(cruiseGroup, 5.2, 2.6, 0, 0.1, -LEN / 2 - 0.02, 0);
-    // window rows down both sides and across the stern, so the ship reads as a cruise boat
-    for (var wd = 0; wd < 2; wd++) {
-      var wy = 1.4 + wd * 2.5 + 0.35;
-      for (var wi = 0; wi < 11; wi++) {
-        var wz = -LEN * 0.36 + wi * (LEN * 0.72 / 10);
-        [-1, 1].forEach(function (sx) {
-          var pane = new T.Mesh(new T.BoxGeometry(0.1, 0.62, 1.15), matGlass);
-          pane.position.set(sx * (W * 0.505), wy, wz);
-          cruiseGroup.add(pane);
-          var frame = new T.Mesh(new T.BoxGeometry(0.12, 0.72, 1.25), matGold);
-          frame.position.set(sx * (W * 0.5), wy, wz);
-          cruiseGroup.add(frame);
-        });
-      }
-      // stern windows facing the chase camera
-      for (var sw = -1; sw <= 1; sw++) {
-        var st = new T.Mesh(new T.BoxGeometry(1.05, 0.66, 0.1), matGlass);
-        st.position.set(sw * 1.5, wy, LEN * 0.43 + 0.02);
-        cruiseGroup.add(st);
-      }
-    }
+
     // railing stanchions along both sides of the open decks
     for (var sd = 0; sd < 2; sd++) {
       var ry = 1.4 + sd * 2.5;
@@ -610,6 +609,9 @@
     }
     for (var q = 0; q < 4; q++) {
       cruiseGroup.add(passenger(-1.7 + q * 1.15, 1.45, 8.4, hues[(q + 3) % hues.length]));
+    }
+    for (var sb = 0; sb < 6; sb++) {
+      cruiseGroup.add(passenger(-2.1 + sb * 0.86, 3.95, 7.9 + (sb % 2) * 1.4, hues[(sb + 2) % hues.length]));
     }
   })();
   cruiseGroup.visible = false;
