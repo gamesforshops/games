@@ -411,6 +411,212 @@
   oar.rotation.z = -0.22; oar.rotation.x = -0.30;
   boat.add(oar);
 
+
+  // ---------------------------------------------------------------- boats
+  var feluccaGroup = new T.Group();
+  while (boat.children.length) feluccaGroup.add(boat.children[0]);
+  boat.add(feluccaGroup);
+
+  function emblemTex() {
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    var x = c.getContext('2d');
+    x.clearRect(0, 0, 512, 256);
+    var gold = '#e8c063', lapis = '#1f3fa0';
+    // winged sun disc
+    x.save();
+    x.translate(256, 120);
+    x.fillStyle = gold;
+    for (var side = -1; side <= 1; side += 2) {
+      for (var i = 0; i < 4; i++) {
+        x.beginPath();
+        x.moveTo(side * 30, 6 + i * 13);
+        x.quadraticCurveTo(side * (95 + i * 22), -14 + i * 16, side * (150 + i * 16), 18 + i * 20);
+        x.quadraticCurveTo(side * (95 + i * 20), 12 + i * 15, side * 30, 18 + i * 13);
+        x.closePath();
+        x.fill();
+      }
+    }
+    x.restore();
+    x.beginPath(); x.arc(256, 108, 40, 0, Math.PI * 2); x.fillStyle = gold; x.fill();
+    x.beginPath(); x.arc(256, 108, 32, 0, Math.PI * 2); x.fillStyle = lapis; x.fill();
+    x.beginPath(); x.arc(256, 108, 22, 0, Math.PI * 2); x.fillStyle = '#f2d68a'; x.fill();
+    // two uraei
+    x.strokeStyle = gold; x.lineWidth = 7; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(216, 152); x.quadraticCurveTo(206, 186, 224, 200); x.stroke();
+    x.beginPath(); x.moveTo(296, 152); x.quadraticCurveTo(306, 186, 288, 200); x.stroke();
+    var t = new T.CanvasTexture(c);
+    t.encoding = T.sRGBEncoding;
+    return t;
+  }
+  var emblem = emblemTex();
+  var matGold = new T.MeshStandardMaterial({ color: 0xd9ab4e, roughness: 0.34, metalness: 0.72 });
+  var matLapis = new T.MeshStandardMaterial({ color: 0x1c3f96, roughness: 0.42, metalness: 0.18 });
+  var matEmblem = new T.MeshBasicMaterial({ map: emblem, transparent: true, depthWrite: false });
+  var matGlass = new T.MeshStandardMaterial({ color: 0x1b2a33, roughness: 0.16, metalness: 0.55 });
+  var matWhite = new T.MeshStandardMaterial({ color: 0xe9e3d4, roughness: 0.55, metalness: 0.04 });
+
+  function passenger(x, y, z, hue) {
+    var g = new T.Group();
+    var body = new T.Mesh(new T.CapsuleGeometry ? new T.CapsuleGeometry(0.16, 0.34, 4, 8) : new T.CylinderGeometry(0.16, 0.18, 0.6, 8),
+      new T.MeshStandardMaterial({ color: hue, roughness: 0.85 }));
+    body.position.y = 0.42; body.castShadow = true;
+    g.add(body);
+    var head = new T.Mesh(new T.SphereGeometry(0.13, 12, 10), new T.MeshStandardMaterial({ color: 0x8a5a3b, roughness: 0.8 }));
+    head.position.y = 0.78; head.castShadow = true;
+    g.add(head);
+    g.position.set(x, y, z);
+    return g;
+  }
+
+  function addEmblem(parent, w, h, x, y, z, ry) {
+    var m = new T.Mesh(new T.PlaneGeometry(w, h), matEmblem);
+    m.position.set(x, y, z);
+    if (ry) m.rotation.y = ry;
+    parent.add(m);
+    return m;
+  }
+
+  // ---- motor boat: low fast launch with a small cabin
+  var motorGroup = new T.Group();
+  (function () {
+    var NL = 10, NW = 2.0;
+    function halfW(t) { return (NW * 0.5) * (0.55 + 0.45 * Math.sin(Math.PI * Math.pow(t, 0.7))) * (1 - 0.85 * Math.pow(t, 5)); }
+    function yTop(t) { return 0.55 + 0.35 * Math.pow(t, 2.2); }
+    function yBot(t) { return -0.06 - 0.34 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.03)), 0.7); }
+    var NT = 40, NJ = 18, pos = [], uv = [], idx = [];
+    for (var i = 0; i <= NT; i++) {
+      var t = i / NT, hw = halfW(t), yt = yTop(t), yb = yBot(t), z = -NL / 2 + NL * t;
+      for (var j = 0; j <= NJ; j++) {
+        var th = -Math.PI / 2 + Math.PI * (j / NJ);
+        pos.push(hw * Math.sin(th), yb + (yt - yb) * Math.pow(1 - Math.cos(th), 0.45), z);
+        uv.push(t * 3, (j / NJ) * 1.2);
+      }
+    }
+    for (var i2 = 0; i2 < NT; i2++) for (var j2 = 0; j2 < NJ; j2++) {
+      var a = i2 * (NJ + 1) + j2, b = a + NJ + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+    var g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    var hullM = new T.MeshStandardMaterial({ map: cloneTex(woodD, 1, 1), normalMap: cloneTex(woodN, 1, 1), color: 0xf0e6d2, roughness: 0.5, metalness: 0.08, side: T.DoubleSide });
+    var hull2 = new T.Mesh(g, hullM);
+    hull2.castShadow = true; hull2.receiveShadow = true;
+    motorGroup.add(hull2);
+    var deck = new T.Mesh(new T.BoxGeometry(1.7, 0.1, 6.2), new T.MeshStandardMaterial({ map: cloneTex(woodD, 2, 6), color: 0xc9a878, roughness: 0.6 }));
+    deck.position.set(0, 0.42, 0.2); deck.receiveShadow = true;
+    motorGroup.add(deck);
+    var stripe = new T.Mesh(new T.BoxGeometry(2.02, 0.12, 9.2), matLapis);
+    stripe.position.set(0, 0.2, 0); motorGroup.add(stripe);
+    var stripe2 = new T.Mesh(new T.BoxGeometry(2.04, 0.05, 9.2), matGold);
+    stripe2.position.set(0, 0.28, 0); motorGroup.add(stripe2);
+    var cab = new T.Mesh(new T.BoxGeometry(1.5, 0.85, 2.0), matWhite);
+    cab.position.set(0, 0.9, 0.6); cab.castShadow = true;
+    motorGroup.add(cab);
+    var wind = new T.Mesh(new T.BoxGeometry(1.35, 0.5, 0.08), matGlass);
+    wind.position.set(0, 1.12, -0.42); motorGroup.add(wind);
+    var outboard = new T.Mesh(new T.BoxGeometry(0.42, 0.6, 0.4), new T.MeshStandardMaterial({ color: 0x2b2b2e, roughness: 0.5, metalness: 0.4 }));
+    outboard.position.set(0, 0.45, 4.9); motorGroup.add(outboard);
+    addEmblem(motorGroup, 2.4, 1.2, 0, 0.55, -1.4, 0);
+    motorGroup.add(passenger(-0.45, 0.45, 1.6, 0x2f6f8f));
+    motorGroup.add(passenger(0.45, 0.45, 1.9, 0x9c3a2f));
+    motorGroup.add(passenger(0.0, 0.45, -0.6, 0x3f7a44));
+  })();
+  motorGroup.visible = false;
+  boat.add(motorGroup);
+
+  // ---- Nile cruise boat: long multi-deck hull
+  var cruiseGroup = new T.Group();
+  (function () {
+    var LEN = 26, W = 6.4;
+    var hullM = new T.MeshStandardMaterial({ map: cloneTex(woodD, 3, 6), normalMap: cloneTex(woodN, 3, 6), color: 0xf2ebda, roughness: 0.52, metalness: 0.06 });
+    var hull = new T.Mesh(new T.BoxGeometry(W, 2.2, LEN), hullM);
+    hull.position.y = 0.1; hull.castShadow = true; hull.receiveShadow = true;
+    cruiseGroup.add(hull);
+    var bow = new T.Mesh(new T.CylinderGeometry(0.01, W * 0.52, 3.2, 16, 1, false, 0, Math.PI), hullM);
+    bow.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    bow.position.set(0, 0.1, -LEN / 2 - 1.4);
+    bow.castShadow = true;
+    cruiseGroup.add(bow);
+    var keel = new T.Mesh(new T.BoxGeometry(W * 0.9, 0.9, LEN * 0.98), matLapis);
+    keel.position.y = -0.9; cruiseGroup.add(keel);
+    var gold1 = new T.Mesh(new T.BoxGeometry(W + 0.06, 0.16, LEN + 0.04), matGold);
+    gold1.position.y = 0.62; cruiseGroup.add(gold1);
+    var gold2 = new T.Mesh(new T.BoxGeometry(W + 0.06, 0.1, LEN + 0.04), matGold);
+    gold2.position.y = -0.42; cruiseGroup.add(gold2);
+    for (var d = 0; d < 2; d++) {
+      var y = 1.4 + d * 2.5;
+      var deckBox = new T.Mesh(new T.BoxGeometry(W * 0.94, 2.2, LEN * 0.86), matWhite);
+      deckBox.position.set(0, y, d * 1.2);
+      deckBox.castShadow = true; deckBox.receiveShadow = true;
+      cruiseGroup.add(deckBox);
+      var win = new T.Mesh(new T.BoxGeometry(W * 0.95, 0.55, LEN * 0.86 - 0.4), matGlass);
+      win.position.set(0, y + 0.25, d * 1.2);
+      cruiseGroup.add(win);
+      var trim = new T.Mesh(new T.BoxGeometry(W * 0.96, 0.09, LEN * 0.87), matGold);
+      trim.position.set(0, y - 1.06, d * 1.2);
+      cruiseGroup.add(trim);
+      var railTop = new T.Mesh(new T.BoxGeometry(W * 0.98, 0.07, LEN * 0.88), matGold);
+      railTop.position.set(0, y + 1.15, d * 1.2);
+      cruiseGroup.add(railTop);
+    }
+    var roof = new T.Mesh(new T.BoxGeometry(W * 0.9, 0.16, LEN * 0.8), new T.MeshStandardMaterial({ color: 0xd8cbb0, roughness: 0.7 }));
+    roof.position.set(0, 3.85, 1.2); roof.castShadow = true;
+    cruiseGroup.add(roof);
+    var funnel = new T.Mesh(new T.CylinderGeometry(0.42, 0.5, 1.5, 12), matLapis);
+    funnel.position.set(0, 4.7, 7.2); cruiseGroup.add(funnel);
+    var funnelTop = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.18, 12), matGold);
+    funnelTop.position.set(0, 5.5, 7.2); cruiseGroup.add(funnelTop);
+    addEmblem(cruiseGroup, 5.2, 2.6, 0, 0.1, -LEN / 2 - 0.02, 0);
+    for (var p = 0; p < 6; p++) {
+      cruiseGroup.add(passenger(-2.2 + (p % 3) * 2.2, 4.0, -2 + Math.floor(p / 3) * 2.6, [0x2f6f8f, 0x9c3a2f, 0x3f7a44, 0x8a6a2f, 0x4a3f8a, 0x2f7a72][p]));
+    }
+    cruiseGroup.add(passenger(-1.4, 1.45, -9, 0x8a6a2f));
+    cruiseGroup.add(passenger(1.6, 1.45, -6, 0x2f6f8f));
+  })();
+  cruiseGroup.visible = false;
+  boat.add(cruiseGroup);
+
+  (function swingRig() {
+    var pivot = new T.Group();
+    pivot.position.set(0, 0, 0.55);
+    feluccaGroup.add(pivot);
+    var moving = [];
+    feluccaGroup.children.forEach(function (o) {
+      if (o === pivot) return;
+      if (o.geometry && (o.geometry.type === 'CylinderGeometry' || o.geometry.type === 'BufferGeometry' || o.geometry.type === 'TubeGeometry')) {
+        if (o.position.y > 1.2) moving.push(o);
+      }
+    });
+    moving.forEach(function (o) {
+      o.position.z -= 0.55;
+      pivot.add(o);
+    });
+    pivot.rotation.y = 0.42;
+  })();
+
+  var BOATS = {
+    felucca: { group: feluccaGroup, ar: 'فلوكة', en: 'Felucca', speed: 1.0, turn: 1.0, hits: 3, cam: [0, 7.2, 18.5], look: 5.4,
+      ar2: 'خفيفة وسريعة في اللف، بس بطيئة.', en2: 'Nimble and light, but slow.' },
+    motor: { group: motorGroup, ar: 'موتور', en: 'Motor Boat', speed: 1.34, turn: 1.45, hits: 2, cam: [0, 3.4, 12.0], look: 2.4,
+      ar2: 'أسرع حاجة في النيل، بس بتلف بسرعة زيادة.', en2: 'Fastest thing on the river, twitchy.' },
+    cruise: { group: cruiseGroup, ar: 'باخرة النيل', en: 'Nile Cruise Boat', speed: 0.82, turn: 0.55, hits: 5, cam: [0, 9.5, 34.0], look: 5.5,
+      ar2: 'ثقيلة وواسعة، بتاخد وقت في اللف وتستحمل الخبط.', en2: 'Heavy and wide, slow to turn, takes hits.' }
+  };
+  var boatPick = 'felucca';
+  function selectBoat(k) {
+    boatPick = k;
+    for (var key in BOATS) if (BOATS.hasOwnProperty(key)) BOATS[key].group.visible = (key === k);
+    if (typeof G !== 'undefined' && G.mode === 'race') applyBoatStats();
+  }
+  function applyBoatStats() {
+    var b = BOATS[boatPick];
+    G.maxHearts = b.hits;
+    if (G.hearts > b.hits) G.hearts = b.hits;
+  }
+
   // distant feluccas for depth
   var farBoats = [];
   function distantBoat(x, z, sc, rot) {
@@ -735,10 +941,11 @@
     var wob = Math.sin(t * 0.9) * 0.06;
     if (G.mode === 'race') {
       // natural chase camera: straight behind and a little above, aimed down the course
+      var bk = BOATS[boatPick] || BOATS.felucca;
       var lagX = boat.position.x * 0.35;
-      camPos.set(lagX, 4.75 + wob * 0.6, boat.position.z + 15.5);
+      camPos.set(lagX + bk.cam[0], bk.cam[1] + wob * 0.6, boat.position.z + bk.cam[2]);
       camera.position.lerp(camPos, Math.min(1, dt * 4.5));
-      camLook.set(boat.position.x * 0.75, 3.35, boat.position.z - 12.0);
+      camLook.set(boat.position.x * 0.75, bk.look * 0.62, boat.position.z - 20.0);
     } else if (QA === 'side') {
       camPos.set(boat.position.x + 14.0, 3.2, boat.position.z + 1.0);
       camera.position.lerp(camPos, Math.min(1, dt * 4.0));
