@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b26">
+<title>سباق المراكب — النيل في الأقصر</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#0a141c;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;color:#eaf3f7}
+  #stage{position:fixed;inset:0}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.45) 100%)}
+  .flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(255,90,60,.55),rgba(255,60,30,0) 70%);opacity:0;transition:opacity .12s ease}
+  .flash.on{opacity:1}
+  .hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+  .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .chip{background:rgba(9,24,33,.62);border:1px solid rgba(120,200,220,.28);border-radius:14px;padding:7px 12px;backdrop-filter:blur(6px);line-height:1.15;min-width:78px;text-align:center}
+  .chip b{display:block;font-size:20px;font-weight:700;color:#9fe6f2;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+  .chip span{display:block;font-size:10.5px;opacity:.72;margin-top:1px}
+  .tools{display:flex;gap:8px;pointer-events:auto}
+  .tbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(120,200,220,.32);background:rgba(9,24,33,.62);color:#bfe9f2;font-size:15px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+  .tbtn:active{transform:scale(.94)}
+  .bar{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));height:7px;border-radius:6px;background:rgba(9,24,33,.55);border:1px solid rgba(120,200,220,.22);overflow:hidden;pointer-events:none}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38c7d6,#9fe6f2);transition:width .18s linear}
+  .count{position:fixed;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;color:#9fe6f2;text-shadow:0 8px 40px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;transform:scale(.8)}
+  .count.on{opacity:1;transform:scale(1)}
+  .screen{position:fixed;inset:0;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 40%,rgba(10,32,44,.6),rgba(4,12,18,.88));backdrop-filter:blur(3px);z-index:5}
+  .card{width:min(430px,92vw);background:linear-gradient(180deg,rgba(12,38,50,.95),rgba(7,20,28,.97));border:1px solid rgba(120,200,220,.3);border-radius:22px;padding:22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(190,240,255,.1)}
+  .card h1{font-size:26px;letter-spacing:.5px;color:#bfe9f2;margin-bottom:5px}
+  .card .sub{font-size:12.5px;opacity:.76;margin-bottom:16px;line-height:1.65}
+  .glyph{font-size:30px;line-height:1;margin-bottom:8px;color:#9fe6f2}
+  .btn{display:block;width:100%;padding:14px 16px;border:none;border-radius:14px;background:linear-gradient(180deg,#4fd3e2,#2a9fb4);color:#04212b;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(42,159,180,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;border:1px solid rgba(120,200,220,.36);color:#bfe9f2;box-shadow:none;font-size:14.5px;padding:11px 16px;margin-top:9px}
+  .stats{display:flex;gap:10px;justify-content:center;margin:14px 0 16px}
+  .stat{flex:1;background:rgba(0,0,0,.26);border:1px solid rgba(120,200,220,.18);border-radius:14px;padding:10px 6px}
+  .stat b{display:block;font-size:21px;color:#9fe6f2;font-variant-numeric:tabular-nums}
+  .stat span{font-size:10.5px;opacity:.7}
+  .hint{display:flex;gap:8px;justify-content:center;margin-top:14px;font-size:11px;opacity:.72;flex-wrap:wrap}
+  .hint i{font-style:normal;background:rgba(0,0,0,.28);border:1px solid rgba(120,200,220,.18);border-radius:9px;padding:5px 9px}
+  .hidden{display:none!important}
+  .newbest{color:#9ff0b4;font-size:12px;margin-top:8px;font-weight:700}
+  .tag{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:10px;opacity:.32;pointer-events:none;letter-spacing:.4px}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="vig"></div>
+<div class="flash" id="flash"></div>
+
+<div class="hud">
+  <div class="row">
+    <div class="chip"><b id="timer">٠:٠٠</b><span id="timerLbl">الوقت</span></div>
+    <div class="tools">
+      <button class="tbtn" id="btnLang" aria-label="language">EN</button>
+      <button class="tbtn" id="btnHome" aria-label="home">⌂</button>
+    </div>
+    <div class="chip"><b id="best">—</b><span id="bestLbl">أفضل وقت</span></div>
+  </div>
+</div>
+<div class="bar"><i id="prog"></i></div>
+<div class="count" id="count">٣</div>
+
+<div class="screen" id="startScreen">
+  <div class="card">
+    <svg class="glyph" viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8 L30 40"/><path d="M30 10 L52 38 L30 38 Z" fill="currentColor" fill-opacity=".18"/><path d="M8 42 L56 42 L48 54 L16 54 Z"/></svg>
+    <h1 id="tTitle">سباق المراكب</h1>
+    <div class="sub" id="tSub">سُق مركبك في النيل بين الكورنيش والبر الغربي،<br>اجمع الركاب وتفادَ المراكب والرمال.</div>
+    <button class="btn" id="btnStart">ابدأ السباق</button>
+    <div class="hint">
+      <i id="hSteer">↔ وجّه المركب</i>
+      <i id="hSwipe">أو اسحب بإصبعك</i>
+    </div>
+  </div>
+</div>
+
+<div class="screen hidden" id="endScreen">
+  <div class="card">
+    <svg class="glyph" viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M16 54 L16 10"/><path d="M16 12 L48 12 L48 30 L16 30 Z" fill="currentColor" fill-opacity=".16"/><path d="M22 12 L22 30 M28 12 L28 30 M34 12 L34 30 M40 12 L40 30" stroke-width="2" stroke-opacity=".5"/></svg>
+    <h1 id="eTitle">وصلت!</h1>
+    <div class="stats">
+      <div class="stat"><b id="eTime">٠:٠٠</b><span id="eTimeLbl">وقتك</span></div>
+      <div class="stat"><b id="eBest">—</b><span id="eBestLbl">أفضل وقت</span></div>
+      <div class="stat"><b id="ePax">٠</b><span id="ePaxLbl">ركاب</span></div>
+    </div>
+    <div class="newbest hidden" id="eNew">أفضل وقت جديد!</div>
+    <button class="btn" id="btnRetry">سباق آخر</button>
+    <button class="btn ghost" id="btnBack">القائمة</button>
+  </div>
+</div>
+
+<div class="tag" id="buildTag">سباق المراكب · نسخة ١</div>
+
+<script src="../tomb/assets/three-147.js"></script>
+<script src="assets/felucca-app.js"></script>
+</body>
+</html>
