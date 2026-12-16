@@ -2,168 +2,104 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#120c06">
-<title>كنوز البر الغربي</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>كنوز البر الغربي · حفر</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;background:#0e0904;color:#f6e8c8;
-    font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic',system-ui,sans-serif}
-  #stage{position:fixed;inset:0}
-  canvas{display:block}
-
-  .hud{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;
-    display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
-  .chip{background:rgba(20,13,6,.72);border:1px solid rgba(232,196,110,.3);border-radius:14px;
-    padding:7px 11px;backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;min-width:56px}
-  .chip b{font-size:15px;color:#f7d98f;line-height:1.1;font-variant-numeric:tabular-nums}
-  .chip span{font-size:9.5px;opacity:.6;margin-top:2px}
-  .chip.wide{min-width:96px}
-  .grow{flex:1}
-  .iconbtn{width:38px;height:38px;border-radius:12px;background:rgba(20,13,6,.72);
-    border:1px solid rgba(232,196,110,.3);color:#f6e8c8;font-size:15px;display:grid;place-items:center;
-    pointer-events:auto;cursor:pointer;font-family:inherit}
-  .iconbtn:active{transform:scale(.94)}
-
-  .toolbar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9;
-    display:flex;gap:8px;justify-content:center;padding:0 12px}
-  .tbtn{flex:1;max-width:170px;border:1px solid rgba(232,196,110,.3);background:rgba(20,13,6,.82);
-    color:#f6e8c8;border-radius:13px;padding:11px;font-size:13px;font-family:inherit;cursor:pointer;
-    backdrop-filter:blur(8px)}
-  .tbtn:active{transform:scale(.98)}
-  .tbtn b{color:#f7d98f}
-
-  .screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;
-    background:radial-gradient(ellipse at 50% 30%,rgba(20,13,6,.74),rgba(8,5,2,.96))}
-  .screen.hidden,.hidden{display:none !important}
-  .panel{width:100%;max-width:350px;background:linear-gradient(180deg,rgba(38,25,12,.97),rgba(20,13,6,.98));
-    border:1px solid rgba(232,196,110,.3);border-radius:22px;padding:20px 17px;text-align:center;
-    box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:86vh;overflow:auto}
-  .glyph{color:#f7d98f;margin:0 auto 6px;display:block}
-  h1{font-size:23px;color:#f7d98f;letter-spacing:.3px}
-  .sub{font-size:12.5px;opacity:.74;line-height:1.7;margin:9px 0 16px}
-  .btn{display:block;width:100%;border:0;border-radius:15px;padding:14px;font-size:15.5px;font-weight:700;
-    color:#12100a;background:linear-gradient(180deg,#ffd97a,#e8b74e);cursor:pointer;font-family:inherit}
-  .btn:active{transform:scale(.985)}
-  .btn.ghost{background:transparent;color:#f6e8c8;border:1px solid rgba(232,196,110,.35);margin-top:9px}
-  .btn[disabled]{opacity:.45}
-  .stats{display:flex;gap:8px;margin:4px 0 12px}
-  .stat{flex:1;background:rgba(0,0,0,.35);border:1px solid rgba(232,196,110,.18);border-radius:13px;padding:9px 6px}
-  .stat b{display:block;font-size:17px;color:#f7d98f}
-  .stat span{font-size:10px;opacity:.6}
-  .hint{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-  .hint i{font-style:normal;font-size:11px;opacity:.72;border:1px solid rgba(232,196,110,.22);
-    border-radius:10px;padding:7px 11px;background:rgba(0,0,0,.3)}
-
-  .sites{display:flex;flex-direction:column;gap:9px;margin-top:4px}
-  .site{display:flex;align-items:center;gap:11px;text-align:start;border:1px solid rgba(232,196,110,.26);
-    background:rgba(0,0,0,.32);border-radius:15px;padding:11px 12px;cursor:pointer}
-  .site.locked{opacity:.45}
-  .site.now{border-color:rgba(143,224,160,.6);background:rgba(28,52,32,.45)}
-  .site .n{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;
-    background:rgba(232,196,110,.12);color:#f7d98f;font-weight:700;font-size:14px}
-  .site .tx b{display:block;font-size:14px;color:#f7d98f}
-  .site .tx span{display:block;font-size:11px;opacity:.66;margin-top:2px}
-
-  .finds{display:flex;flex-direction:column;gap:7px;margin-top:4px;text-align:start}
-  .find{display:flex;gap:10px;align-items:center;border:1px solid rgba(232,196,110,.18);
-    background:rgba(0,0,0,.28);border-radius:13px;padding:8px 10px}
-  .find img{width:38px;height:38px;flex:0 0 38px;opacity:.95}
-  .find.off img{filter:grayscale(1);opacity:.28}
-  .find .tx b{display:block;font-size:13px;color:#f7d98f}
-  .find .tx span{display:block;font-size:11px;opacity:.66;margin-top:2px;line-height:1.45}
-  .find.off .tx b{color:#8a7a5e}
-
-  .cleanwrap{display:flex;flex-direction:column;align-items:center;gap:12px}
-  #cleanCv{width:260px;height:260px;border-radius:18px;border:1px solid rgba(232,196,110,.35);
-    background:linear-gradient(180deg,#2a1d0f,#171008);touch-action:none;cursor:crosshair}
-  .cleanbar{width:260px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
-  .cleanbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c46e,#8fe0a0);transition:width .2s}
-  .tag{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 58px);left:0;right:0;text-align:center;
-    font-size:9px;opacity:.26;z-index:3;pointer-events:none}
+  :root{--gold:#d8b25a;--glass:rgba(10,7,4,.5);--line:rgba(255,255,255,.16)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0a0704;color:#fff;
+    font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-user-select:none;user-select:none}
+  #stage{position:fixed;inset:0;touch-action:none;overscroll-behavior:none}
+  #stage canvas{display:block;width:100%;height:100%;touch-action:none;-ms-touch-action:none}
+  .screen{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(8,5,3,.82),rgba(8,5,3,.92));backdrop-filter:blur(6px)}
+  .screen.on{display:flex}
+  .screen h1{margin:6px 0 2px;font-size:24px}
+  .screen p.sub{margin:0 0 14px;font-size:12.5px;opacity:.72;line-height:1.6}
+  .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lang{background:var(--glass);border:1px solid var(--line);color:#fff;border-radius:999px;
+    padding:7px 14px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-y:auto;padding:4px 2px 14px}
+  .lv{position:relative;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:16px;
+    padding:12px;text-align:start;color:#fff;font-family:inherit;cursor:pointer;min-height:96px}
+  .lv .n{font-size:10.5px;opacity:.6;letter-spacing:.6px}
+  .lv .nm{font-size:14px;font-weight:700;margin:3px 0 6px;line-height:1.35}
+  .lv .stars{font-size:13px;letter-spacing:2px;color:var(--gold)}
+  .lv .best{font-size:10.5px;opacity:.6;margin-top:4px}
+  .lv.locked{opacity:.45}
+  .lv.next{border-color:rgba(216,178,90,.75);box-shadow:0 0 0 1px rgba(216,178,90,.35) inset}
+  .lv .lock{position:absolute;inset-inline-end:10px;top:10px;font-size:13px;opacity:.7}
+  .hud{position:fixed;inset:0;pointer-events:none;z-index:5;display:none}
+  .hud.on{display:block}
+  .hud .top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:linear-gradient(to bottom,rgba(6,4,2,.65),rgba(6,4,2,0))}
+  .pill{background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center}
+  .targets{position:absolute;top:calc(56px + env(safe-area-inset-top));left:0;right:0;
+    display:flex;justify-content:center;gap:8px}
+  .targets .tg{width:40px;height:40px;border-radius:10px;background:rgba(12,8,5,.55);
+    border:1px solid rgba(216,178,90,.5);display:grid;place-items:center}
+  .targets .tg img{width:26px;height:26px;opacity:.95}
+  .targets .tg.done{border-color:rgba(120,220,140,.8);background:rgba(30,70,40,.5)}
+  .hint{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;
+    font-size:11.5px;opacity:.85;transition:opacity .6s}
+  .end h2{margin:2px 0 4px;font-size:26px}
+  .end .stars{font-size:34px;letter-spacing:6px;color:var(--gold);margin:10px 0 6px}
+  .end .stats{font-size:13px;opacity:.8;line-height:1.9;margin-bottom:16px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;
+    font-family:inherit;cursor:pointer;margin-top:9px}
+  .btn.pri{background:linear-gradient(180deg,#e6c977,#c69a3e);color:#20180a}
+  .btn.gho{background:rgba(255,255,255,.10);color:#fff;border:1px solid var(--line)}
+  #load{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0a0704;transition:opacity .6s}
+  #load.gone{opacity:0;pointer-events:none}
+  .ld{text-align:center}
+  .ld .ring{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;
+    border:3px solid rgba(216,178,90,.22);border-top-color:var(--gold);animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .ld p{margin:0;font-size:13px;opacity:.8}
+  #fail{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:28px;
+    background:#0a0704;text-align:center;line-height:1.8}
 </style>
 </head>
 <body>
 <div id="stage"></div>
 
-<div class="hud">
-  <div class="chip wide"><b id="gSite">دير المدينة</b><span id="lSite">الموقع</span></div>
-  <div class="chip"><b id="gDigs">٠</b><span id="lDigs">حفريات</span></div>
-  <div class="chip"><b id="gFinds">٠/٥</b><span id="lFinds">مكتشفات</span></div>
-  <div class="grow"></div>
-  <button class="iconbtn" id="btnLang">EN</button>
-  <button class="iconbtn" id="btnHome">⌂</button>
+<div class="hud" id="hud">
+  <div class="top">
+    <div class="pill"><span id="hLevel">١</span><span style="opacity:.5">/</span><span id="hLevels">٦</span></div>
+    <div class="pill"><span id="hDigs">٠</span><span style="opacity:.6">⛏</span></div>
+    <div class="pill"><span id="hFinds">٠/٠</span><span style="opacity:.6">🏺</span></div>
+  </div>
+  <div class="hint" id="hHint">اضغط على الرملة عشان تحفر</div>
 </div>
 
-<div class="toolbar">
-  <button class="tbtn" id="btnSites"><b id="tSites">المواقع</b></button>
-  <button class="tbtn" id="btnFinds"><b id="tFinds">المكتشفات</b></button>
-</div>
-
-<div class="screen hidden" id="cleanScreen">
-  <div class="panel">
-    <h1 id="cTitle">وجدت قطعة!</h1>
-    <div class="sub" id="cSub">نظّفها بالفرشاة: اسحب إصبعك على القطعة حتى يزول التراب.</div>
-    <div class="cleanwrap">
-      <canvas id="cleanCv" width="520" height="520"></canvas>
-      <div class="cleanbar"><i id="cleanBar"></i></div>
+<div class="screen" id="scMenu">
+  <div class="toprow">
+    <div>
+      <h1>كنوز البر الغربي</h1>
+      <p class="sub">٦ مواقع حفر · كل موقع أكبر وقطع أكتر</p>
     </div>
-    <button class="btn" id="btnKeep" style="margin-top:14px" disabled>أضف إلى المتحف</button>
+    <button class="lang" id="btnLang">EN</button>
   </div>
+  <div class="grid" id="lvGrid"></div>
 </div>
 
-<div class="screen hidden" id="mapScreen">
-  <div class="panel">
-    <h1 id="mTitle">مواقع الحفر</h1>
-    <div class="sub" id="mSub">ثلاثة مواقع في البر الغربي، تُفتح بالترتيب.</div>
-    <div class="sites" id="siteList"></div>
-    <button class="btn ghost" id="btnMapClose">رجوع</button>
-  </div>
+<div class="screen end" id="scEnd">
+  <h2 id="endTitle">الموقع خلص!</h2>
+  <div class="stars" id="endStars">★★★</div>
+  <div class="stats" id="endStats"></div>
+  <button class="btn pri" id="btnNext">الموقع اللي بعده</button>
+  <button class="btn gho" id="btnRetry">جرّب تاني</button>
+  <button class="btn gho" id="btnMenu">اختيار الموقع</button>
 </div>
 
-<div class="screen hidden" id="findsScreen">
-  <div class="panel">
-    <h1 id="fTitle">المكتشفات</h1>
-    <div class="sub" id="fSub">كل قطعة وجدتها في البر الغربي.</div>
-    <div class="finds" id="findsList"></div>
-    <button class="btn ghost" id="btnFindsClose">رجوع</button>
-  </div>
-</div>
-
-<div class="screen" id="startScreen">
-  <div class="panel">
-    <svg class="glyph" viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M10 52 L10 30 L54 30 L54 52"/><path d="M6 30 L58 30"/><path d="M32 30 L32 10"/><path d="M24 18 L40 18"/>
-    </svg>
-    <h1 id="tTitle">كنوز البر الغربي</h1>
-    <div class="sub" id="tSub">احفر في مواقع البر الغربي، نظّف القطع بالفرشاة،<br>واملأ رفوف المتحف.</div>
-    <button class="btn" id="btnStart">ابدأ الحفر</button>
-    <div class="hint">
-      <i id="hTap">المس الرمل لتحفر</i>
-      <i id="hBrush">اسحب الفرشاة لتنظيف القطعة</i>
-    </div>
-  </div>
-</div>
-
-<div class="screen hidden" id="endScreen">
-  <div class="panel">
-    <svg class="glyph" viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
-      <path d="M8 54 L8 34 L56 34 L56 54"/><path d="M14 34 L14 20 L50 20 L50 34"/><path d="M26 20 L26 10 L38 10 L38 20"/>
-    </svg>
-    <h1 id="eTitle">اكتملت المجموعة!</h1>
-    <div class="stats">
-      <div class="stat"><b id="eFound">٠</b><span id="eFoundLbl">قطعة</span></div>
-      <div class="stat"><b id="eSites">٠</b><span id="eSitesLbl">مواقع</span></div>
-      <div class="stat"><b id="eDigs">٠</b><span id="eDigsLbl">حفريات</span></div>
-    </div>
-    <button class="btn" id="btnRetry">المتحف</button>
-    <button class="btn ghost" id="btnBack">القائمة</button>
-  </div>
-</div>
-
-<div class="tag" id="tag">كنوز البر الغربي · نسخة ١</div>
+<div id="load"><div class="ld"><div class="ring"></div><p>بننزل الحفرة…</p></div></div>
+<div id="fail">متصفحك مش قادر يشغّل الرسم ثلاثي الأبعاد.<br>جرّب تحديث الصفحة أو افتحها من متصفح تاني.</div>
 
 <script src="../tomb/assets/three-147.js"></script>
-<script src="assets/dig-app.js"></script>
+<script>(function(){var s=document.createElement('script');s.src='assets/dig2-app.js?b='+Date.now();document.body.appendChild(s);})();</script>
 </body>
 </html>
