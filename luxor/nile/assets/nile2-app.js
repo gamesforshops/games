@@ -570,11 +570,47 @@
     var funnelTop = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.18, 12), matGold);
     funnelTop.position.set(0, 5.5, 7.2); cruiseGroup.add(funnelTop);
     addEmblem(cruiseGroup, 5.2, 2.6, 0, 0.1, -LEN / 2 - 0.02, 0);
-    for (var p = 0; p < 6; p++) {
-      cruiseGroup.add(passenger(-2.2 + (p % 3) * 2.2, 4.0, -2 + Math.floor(p / 3) * 2.6, [0x2f6f8f, 0x9c3a2f, 0x3f7a44, 0x8a6a2f, 0x4a3f8a, 0x2f7a72][p]));
+    // window rows down both sides and across the stern, so the ship reads as a cruise boat
+    for (var wd = 0; wd < 2; wd++) {
+      var wy = 1.4 + wd * 2.5 + 0.35;
+      for (var wi = 0; wi < 11; wi++) {
+        var wz = -LEN * 0.36 + wi * (LEN * 0.72 / 10);
+        [-1, 1].forEach(function (sx) {
+          var pane = new T.Mesh(new T.BoxGeometry(0.1, 0.62, 1.15), matGlass);
+          pane.position.set(sx * (W * 0.47), wy, wz);
+          cruiseGroup.add(pane);
+          var frame = new T.Mesh(new T.BoxGeometry(0.12, 0.72, 1.25), matGold);
+          frame.position.set(sx * (W * 0.465), wy, wz);
+          cruiseGroup.add(frame);
+        });
+      }
+      // stern windows facing the chase camera
+      for (var sw = -1; sw <= 1; sw++) {
+        var st = new T.Mesh(new T.BoxGeometry(1.05, 0.66, 0.1), matGlass);
+        st.position.set(sw * 1.5, wy, LEN * 0.43 + 0.02);
+        cruiseGroup.add(st);
+      }
     }
-    cruiseGroup.add(passenger(-1.4, 1.45, -9, 0x8a6a2f));
-    cruiseGroup.add(passenger(1.6, 1.45, -6, 0x2f6f8f));
+    // railing stanchions along both sides of the open decks
+    for (var sd = 0; sd < 2; sd++) {
+      var ry = 1.4 + sd * 2.5;
+      for (var si = 0; si < 10; si++) {
+        var sz = -LEN * 0.38 + si * (LEN * 0.76 / 9);
+        [-1, 1].forEach(function (sx2) {
+          var post = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1.1, 6), matGold);
+          post.position.set(sx2 * (W * 0.49), ry + 0.58, sz);
+          cruiseGroup.add(post);
+        });
+      }
+    }
+    // crowd on the sun deck and a few on the lower open deck
+    var hues = [0x2f6f8f, 0x9c3a2f, 0x3f7a44, 0x8a6a2f, 0x4a3f8a, 0x2f7a72, 0xb0553a, 0x40628a];
+    for (var p = 0; p < 12; p++) {
+      cruiseGroup.add(passenger(-2.0 + (p % 4) * 1.35, 4.0, -4.5 + Math.floor(p / 4) * 2.4, hues[p % hues.length]));
+    }
+    for (var q = 0; q < 4; q++) {
+      cruiseGroup.add(passenger(-1.7 + q * 1.15, 1.45, 8.4, hues[(q + 3) % hues.length]));
+    }
   })();
   cruiseGroup.visible = false;
   boat.add(cruiseGroup);
