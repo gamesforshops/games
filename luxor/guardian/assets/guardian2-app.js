@@ -71,7 +71,23 @@
     } catch (e) { console.warn('[guardian] pmrem failed', e); }
   });
   scene.background = new T.Color(0x9fb6cf);
-  skyTex.addEventListener('load', function () { scene.background = skyTex; });
+  // the HDRI may already be cached, so poll instead of trusting a single load event
+  var skyDone = false;
+  function applySky() {
+    if (skyDone) return;
+    if (!skyTex.image || !skyTex.image.width) return;
+    skyDone = true;
+    scene.background = skyTex;
+    try {
+      var rtSky = pmrem.fromEquirectangular(skyTex);
+      scene.environment = rtSky.texture;
+    } catch (e) { console.warn('[guardian] env failed', e); }
+  }
+  skyTex.addEventListener('load', applySky);
+  var skyPoll = setInterval(function () {
+    applySky();
+    if (skyDone) clearInterval(skyPoll);
+  }, 300);
 
   var hemi = new T.HemisphereLight(0xbcd3e8, 0x8a7048, 0.75);
   scene.add(hemi);
