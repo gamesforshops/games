@@ -139,7 +139,7 @@
       '  vec3 n1 = texture2D(tNormal, p*0.085 + vec2(uTime*0.021, uTime*0.013)).xyz*2.0-1.0;',
       '  vec3 n2 = texture2D(tNormal, p*0.115 - vec2(uTime*0.017, uTime*0.024)).xyz*2.0-1.0;',
       '  vec3 n3 = texture2D(tNormal, p*0.24 + vec2(uTime*0.035, -uTime*0.019)).xyz*2.0-1.0;',
-      '  vec3 n = normalize(vec3(n1.x*0.55+n2.x*0.32+n3.x*0.18, 1.0, n1.z*0.55+n2.z*0.32+n3.z*0.18));',
+      '  vec3 n = normalize(vec3(n1.x*1.15+n2.x*0.32+n3.x*0.18, 1.0, n1.z*0.55+n2.z*0.32+n3.z*0.18));',
       '  vec3 V = normalize(uCamPos - vWorld);',
       '  float fres = 0.03 + 0.97*pow(1.0 - clamp(dot(n,V),0.0,1.0), 5.0);',
       '  vec2 uv = vRefl.xy / max(vRefl.w, 0.0001);',
@@ -630,7 +630,7 @@
       o.position.z -= 0.55;
       pivot.add(o);
     });
-    pivot.rotation.y = 0.55;
+    pivot.rotation.y = 1.45;
   })();
 
   // crew on the felucca deck (added after the rig swing so they stay on the hull)
@@ -639,11 +639,11 @@
   feluccaGroup.add(passenger(0.04, 0.78, 1.20, 0x3f7a44));
 
   var BOATS = {
-    felucca: { group: feluccaGroup, ar: 'فلوكة', en: 'Felucca', speed: 1.0, turn: 1.0, hits: 3, cam: [0, 8.8, 20.0], look: 3.2,
+    felucca: { group: feluccaGroup, ar: 'فلوكة', en: 'Felucca', speed: 1.0, turn: 1.0, hits: 3, cam: [-3.6, 10.4, 22.5], look: 2.9,
       ar2: 'خفيفة وسريعة في اللف، بس بطيئة.', en2: 'Nimble and light, but slow.' },
     motor: { group: motorGroup, ar: 'موتور', en: 'Motor Boat', speed: 1.34, turn: 1.45, hits: 2, cam: [0, 3.4, 12.0], look: 2.4,
       ar2: 'أسرع حاجة في النيل، بس بتلف بسرعة زيادة.', en2: 'Fastest thing on the river, twitchy.' },
-    cruise: { group: cruiseGroup, ar: 'باخرة النيل', en: 'Nile Cruise Boat', speed: 0.82, turn: 0.55, hits: 5, cam: [0, 9.5, 34.0], look: 5.5,
+    cruise: { group: cruiseGroup, ar: 'باخرة النيل', en: 'Nile Cruise Boat', speed: 0.82, turn: 0.55, hits: 5, cam: [0, 17.5, 66.0], look: 6.0,
       ar2: 'ثقيلة وواسعة، بتاخد وقت في اللف وتستحمل الخبط.', en2: 'Heavy and wide, slow to turn, takes hits.' }
   };
   var boatPick = 'felucca';
@@ -1007,7 +1007,7 @@
       var lagX = boat.position.x * 0.35;
       camPos.set(lagX + bk.cam[0], bk.cam[1] + wob * 0.6, boat.position.z + bk.cam[2]);
       camera.position.lerp(camPos, Math.min(1, dt * 4.5));
-      camLook.set(boat.position.x * 0.75, bk.look * 0.62, boat.position.z - 20.0);
+      camLook.set(boat.position.x * 0.75 + bk.cam[0] * 0.92, bk.look, boat.position.z - 20.0);
     } else if (QA === 'side') {
       camPos.set(boat.position.x + 14.0, 3.2, boat.position.z + 1.0);
       camera.position.lerp(camPos, Math.min(1, dt * 4.0));
@@ -1426,4 +1426,17 @@
 
   requestAnimationFrame(frame);
   window.__nile = { renderer: renderer, scene: scene, camera: camera, boat: boat, build: BUILD, steer: function () { return steer; }, mode: function () { return G.mode; }, x: function () { return boatPos.x; } };
+})();
+
+/* in-play exit: returns to the level screen */
+(function(){
+  function wire(){
+    var bb=document.getElementById('btnBack'), bm=document.getElementById('btnMenu');
+    if(!bb||!bm) return;
+    ['touchstart','pointerdown','mousedown'].forEach(function(t){
+      bb.addEventListener(t,function(e){e.stopPropagation();},{passive:true});
+    });
+    bb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();bm.click();});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire); else setTimeout(wire,0);
 })();
