@@ -298,10 +298,10 @@
   }
 
   function addCliff() {
-    var geo = new THREE.IcosahedronGeometry(rnd(16, 28), 1);
+    var geo = new THREE.IcosahedronGeometry(rnd(13, 21), 1);
     var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xbf9a6b, roughness: 1, flatShading: true }));
-    mesh.scale.set(rnd(1.4, 2.4), rnd(1.1, 1.9), rnd(1.4, 2.6));
-    mesh.position.set(rnd(-220, -78), rnd(-4, 4), rnd(-320, 40));
+    mesh.scale.set(rnd(1.2, 1.9), rnd(1.1, 1.8), rnd(1.3, 2.2));
+    mesh.position.set(rnd(-240, -125), rnd(-4, 4), rnd(-320, 40));
     scene.add(mesh);
     deco.push({ m: mesh, side: -1, kind: 'cliff' });
   }
@@ -698,7 +698,7 @@
           var east = d.side === 1;
           if (d.kind === 'palm') d.m.position.x = east ? rnd(29, 40) : rnd(-48, -30);
           else if (d.kind === 'temple') d.m.position.x = rnd(34, 44);
-          else if (d.kind === 'cliff') d.m.position.x = rnd(-220, -78);
+          else if (d.kind === 'cliff') d.m.position.x = rnd(-240, -125);
           else d.m.position.x = east ? rnd(58, 165) : rnd(-165, -62);
         }
       }
