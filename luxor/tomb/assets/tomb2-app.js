@@ -507,22 +507,31 @@
         if (dy < 0) jump(); else slide();
       }
     }
-    if (window.PointerEvent) {
-      el.addEventListener('pointerdown', function (e) {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        e.preventDefault(); begin(e.clientX, e.clientY);
-      }, { passive: false });
-      window.addEventListener('pointerup', function (e) { end(e.clientX, e.clientY); });
-      window.addEventListener('pointercancel', function () { isDown = false; });
-    } else {
-      el.addEventListener('touchstart', function (e) {
-        if (e.touches[0]) { e.preventDefault(); begin(e.touches[0].clientX, e.touches[0].clientY); }
-      }, { passive: false });
-      el.addEventListener('touchend', function (e) {
-        var t = e.changedTouches && e.changedTouches[0];
-        if (t) end(t.clientX, t.clientY);
-      });
-    }
+    // touch path: always bound, so a finger swipe works even when the browser
+    // cancels the pointer stream mid-gesture
+    el.addEventListener('touchstart', function (e) {
+      if (!e.touches[0]) return;
+      e.preventDefault();
+      begin(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    el.addEventListener('touchend', function (e) {
+      var t = e.changedTouches && e.changedTouches[0];
+      if (t) end(t.clientX, t.clientY);
+    }, { passive: false });
+    el.addEventListener('touchcancel', function () { isDown = false; }, { passive: true });
+    // pointer path for mouse and pen only, so one gesture is never counted twice
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault(); begin(e.clientX, e.clientY);
+    }, { passive: false });
+    window.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'touch') return;
+      end(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointercancel', function (e) {
+      if (e.pointerType !== 'touch') isDown = false;
+    });
     window.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft' || e.key === 'a') laneMove(-1);
       if (e.key === 'ArrowRight' || e.key === 'd') laneMove(1);
