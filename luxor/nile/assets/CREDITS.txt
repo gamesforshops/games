@@ -1,0 +1,34 @@
+سباق الفلوكة — النيل · credits / licences
+=========================================
+
+Textures (CC0 1.0, Poly Haven — polyhaven.com, no attribution required):
+  wood_planks        -> assets/tex/wood_diff.jpg, wood_nor.jpg     (hull, deck, spars)
+  palm_bark          -> assets/tex/palm_diff.jpg, palm_nor.jpg     (palm trunks)
+  sand_01            -> assets/tex/sand_diff.jpg, sand_nor.jpg     (banks, fields)
+  sandstone_blocks_05-> assets/tex/stone_diff.jpg, stone_nor.jpg   (quay, colonnade)
+  rocky_trail_02     -> assets/tex/rock_diff.jpg, rock_nor.jpg     (west bank cliffs)
+  hessian_230        -> assets/tex/linen_diff.jpg, linen_nor.jpg   (lateen sail canvas)
+  kloofendal_48d_partly_cloudy_puresky -> assets/tex/sky.jpg       (HDRI sky, used for
+                     background + image-based lighting via PMREM)
+
+Generated in-house (no licence restrictions):
+  assets/tex/water_nor.jpg  tileable water normal map (numpy wave + noise synthesis)
+  assets/tex/foam.jpg       tileable foam/chop mask
+
+Geometry: felucca hull, lateen rig, sail, palms, quay and colonnade are generated
+parametrically in assets/nile2-app.js. three.js r147 is loaded from the shared copy at
+../tomb/assets/three-147.js (MIT).
+
+Build notes
+-----------
+Rendering: ACES filmic tone mapping, sRGB output, sun directional light with 2048px PCF
+soft shadows, hemisphere fill, PMREM environment from the CC0 sky, and a custom bloom
+pass (bright-pass -> separable gaussian at quarter res -> additive composite).
+
+Water: custom shader on a 2400 m plane. Planar reflection rendered each frame into a
+half-res render target with a mirrored camera, sampled by screen-space UV and distorted
+by three scrolling normal-map layers; Fresnel mix between a deep Nile body colour and the
+mirror image; sun glint specular; wake foam band and bow wash from procedural masks;
+distance haze to blend into the fog.
+
+Payload: index.html 3 KB + app 25 KB + textures ~2.9 MB. Well under the 12 MB budget.
