@@ -171,7 +171,7 @@
   function buildWorld() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x8fb6d6);
-    scene.fog = new THREE.Fog(0xd6c9a8, 130, 280);
+    scene.fog = new THREE.Fog(0xd6c9a8, 190, 330);
 
     camera = new THREE.PerspectiveCamera(62, W / H, 0.1, 400);
     camera.position.set(16, 37, 56);
@@ -190,7 +190,7 @@
     var roadMat = new THREE.MeshStandardMaterial({ map: texRoad(), roughness: .95 });
 
     // ground
-    var ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), sandMat);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(480, 480), sandMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
     scene.add(ground);
