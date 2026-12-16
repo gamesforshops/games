@@ -32,8 +32,8 @@
 
   var scene = new T.Scene();
   scene.fog = new T.FogExp2(0xd8c3a0, 0.016);
-  var camera = new T.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 200);
-  camera.position.set(0, 9.2, 11.4);
+  var camera = new T.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 12.0, 11.8);
 
   var BASE = '../nile/assets/';
   var LDR = new T.TextureLoader();
@@ -332,6 +332,8 @@
     G.par = LV[i].par;
     G.heat = '';
     buildGrid(LV[i].grid);
+    camY = 3.2 + LV[i].grid * 1.75;
+    camZ = 3.0 + LV[i].grid * 1.75;
     // bury the pieces
     var idx = [];
     for (var c = 0; c < cells.length; c++) idx.push(c);
@@ -529,7 +531,8 @@
 
   // ---------------------------------------------------------------- loop
   var clock = new T.Clock();
-  var camPos = new T.Vector3(0, 9.2, 11.4);
+  var camPos = new T.Vector3(0, 12.0, 11.8);
+  var camY = 12.0, camZ = 11.8;
 
   function frame() {
     var dt = Math.min(0.05, clock.getDelta());
@@ -557,9 +560,9 @@
       hHint.textContent = G.heat || txt(TXT.ar.tap, TXT.en.tap);
     }
 
-    camPos.set(Math.sin(t * 0.14) * 0.55, 9.15 + Math.sin(t * 0.35) * 0.08, 11.35);
+    camPos.set(Math.sin(t * 0.14) * 0.45, camY + Math.sin(t * 0.35) * 0.08, camZ);
     camera.position.lerp(camPos, Math.min(1, dt * 2.2));
-    camera.lookAt(0, 0.35, 0);
+    camera.lookAt(0, 0.15, 0);
 
     renderer.setRenderTarget(rtScene);
     renderer.render(scene, camera);
