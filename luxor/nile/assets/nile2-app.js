@@ -453,7 +453,7 @@
   var matGold = new T.MeshStandardMaterial({ color: 0xd9ab4e, roughness: 0.34, metalness: 0.72 });
   var matLapis = new T.MeshStandardMaterial({ color: 0x1c3f96, roughness: 0.42, metalness: 0.18 });
   var matEmblem = new T.MeshBasicMaterial({ map: emblem, transparent: true, depthWrite: false });
-  var matGlass = new T.MeshStandardMaterial({ color: 0x1b2a33, roughness: 0.16, metalness: 0.55 });
+  var matGlass = new T.MeshStandardMaterial({ color: 0x0e1a21, roughness: 0.32, metalness: 0.08, envMapIntensity: 0.3 });
   var matWhite = new T.MeshStandardMaterial({ color: 0xe9e3d4, roughness: 0.55, metalness: 0.04 });
 
   function passenger(x, y, z, hue) {
@@ -552,8 +552,8 @@
       deckBox.position.set(0, y, d * 1.2);
       deckBox.castShadow = true; deckBox.receiveShadow = true;
       cruiseGroup.add(deckBox);
-      var win = new T.Mesh(new T.BoxGeometry(W * 0.95, 0.55, LEN * 0.86 - 0.4), matGlass);
-      win.position.set(0, y + 0.25, d * 1.2);
+      var win = new T.Mesh(new T.BoxGeometry(W * 0.93, 0.34, LEN * 0.86 - 0.4), matGlass);
+      win.position.set(0, y + 0.30, d * 1.2);
       cruiseGroup.add(win);
       var trim = new T.Mesh(new T.BoxGeometry(W * 0.96, 0.09, LEN * 0.87), matGold);
       trim.position.set(0, y - 1.06, d * 1.2);
