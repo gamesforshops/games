@@ -315,6 +315,33 @@
   </div>
 </div>
 
+<script>
+(function(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  var proto = AC.prototype;
+  var desc = Object.getOwnPropertyDescriptor(proto, 'destination');
+  if(!desc || !desc.get) return;
+  var masters = new WeakMap();
+  window.__audioMasters = [];
+  Object.defineProperty(proto, 'destination', {
+    get: function(){
+      var real = desc.get.call(this);
+      var m = masters.get(this);
+      if(!m){
+        try{
+          m = this.createGain();
+          m.gain.value = 1;
+          m.connect(real);
+          masters.set(this, m);
+          window.__audioMasters.push({ctx: this, gain: m});
+        }catch(e){ return real; }
+      }
+      return m;
+    }
+  });
+})();
+</script>
 <script type="module" src="game.js"></script>
 <script type="module" src="extra.js"></script>
 <script>
