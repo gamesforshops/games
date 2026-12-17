@@ -363,11 +363,26 @@
     }catch(err){ add('timing error: ' + err); }
   }
   window.addEventListener('load', function(){ setTimeout(timing, 600); });
+  // the layer downloads ~11 MB of models, so wait far longer before declaring failure,
+  // and never let the base game be started while it is still on its way
+  var guard = setInterval(function(){
+    if(window.__cityExtra && window.__cityExtra.done){
+      clearInterval(guard);
+      var bb = document.getElementById('startBtn'); if(bb) bb.disabled = false;
+      var ss = document.getElementById('startStatus');
+      if(ss && /بنجهّز/.test(ss.textContent)) ss.textContent = 'جاهز. المس الشاشة وابدأ.';
+      return;
+    }
+    var b = document.getElementById('startBtn');
+    if(b && !b.disabled) b.disabled = true;
+    var st = document.getElementById('startStatus');
+    if(st && !/بنجهّز/.test(st.textContent)) st.textContent = 'بنجهّز النسخة الكاملة… (الموديلات بتتحمل)';
+  }, 400);
   setTimeout(function(){
     if(window.__cityExtra && window.__cityExtra.done) return;
     timing();
     fail('timeout');
-  }, 12000);
+  }, 60000);
   document.addEventListener('DOMContentLoaded', function(){
     var b = document.getElementById('fbReload');
     if(b) b.addEventListener('click', function(){ location.reload(); });
