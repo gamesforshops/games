@@ -121,6 +121,13 @@
   #startPaint .sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.6);box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;padding:0}
   #garBtn,#optBtn{padding:9px 22px;font-size:14px}
   #layerWarn{display:none;margin:10px auto 0;max-width:520px;padding:8px 12px;border-radius:12px;background:rgba(120,60,20,.5);border:1px solid rgba(255,190,120,.5);color:#ffe2c0;font-size:12px;line-height:1.7}
+  #verBadge{position:fixed;top:10px;inset-inline-end:12px;z-index:60;pointer-events:none;background:#e8a33d;color:#1a1208;font-weight:800;font-size:14px;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);letter-spacing:.3px}
+  #failBox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#0b1118;padding:18px}
+  #failBox .fb-card{max-width:560px;width:100%;background:#131c26;border:1px solid rgba(255,160,90,.5);border-radius:16px;padding:18px 20px;color:#ffe6cc;direction:rtl;text-align:right}
+  #failBox .fb-title{font-size:19px;font-weight:800;color:#ffb066;margin-bottom:8px}
+  #failBox .fb-sub{font-size:13.5px;line-height:1.7;opacity:.9;margin-bottom:12px}
+  #fbLog{font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-all;background:#0a1017;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 11px;color:#9fd0ff;max-height:34vh;overflow:auto;direction:ltr;text-align:left;font-family:ui-monospace,monospace}
+  #fbReload{margin-top:12px;padding:9px 22px;border-radius:10px;border:0;background:#e8a33d;color:#1a1208;font-weight:800;font-size:14px}
   /* ---------- credits ---------- */
   #creditsPanel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:22px;
     background:rgba(4,8,12,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -180,6 +187,7 @@
 </div>
 
 <div id="start">
+  <div id="verBadge">الإصدار v1.2.3</div>
   <span class="tag">ديمو · بيشتغل على الموبايل</span>
   <h1>ميكروباص <span>الأقصر</span></h1>
   <p>سواقة في شوارع الأقصر: كورنيش ونخل ومعابد، وعربيات وكارو وموتوسيكلات.
@@ -209,9 +217,19 @@
 
   <button id="startBtn" disabled>ابدأ السواقة</button>
   <div class="hint">على الموبايل: الدريكسيون شمال، البنزين والفرامل يمين.<br>على الكمبيوتر: الأسهم أو WASD، ومسافة للفرامل اليد، و H للكلاكس.</div>
-  <div id="buildTag" style="font-size:11px;opacity:.4;letter-spacing:.5px">v1.2.2</div>
+  <div id="buildTag" style="font-size:11px;opacity:.4;letter-spacing:.5px">v1.2.3</div>
   <button id="creditsBtn" class="creditsLink">الأصول والتراخيص</button>
   <div id="layerWarn">النسخة الكاملة (الموديلات والخرايط الإضافية) مش اتحملت على المتصفح ده، فالصفحة شغالة بالنسخة الأساسية. جرّب تحديث الصفحة أو متصفح أحدث.</div>
+</div>
+
+
+<div id="failBox">
+  <div class="fb-card">
+    <div class="fb-title">النسخة الجديدة مش اتحملت على المتصفح ده</div>
+    <div class="fb-sub">اللعبة مش هتشتغل لحد ما الملفات توصل. خد سكرين شوت من الشاشة دي وابعتها.</div>
+    <pre id="fbLog"></pre>
+    <button id="fbReload">جرّب تاني</button>
+  </div>
 </div>
 
 <div id="creditsPanel">
@@ -301,18 +319,58 @@
 <script type="module" src="extra.js"></script>
 <script>
 (function(){
-  function warn(msg){
-    var w=document.getElementById('layerWarn'); if(w) w.style.display='block';
-    var s=document.getElementById('startStatus'); if(s && msg) s.textContent=msg;
+  var t0 = Date.now(), log = [];
+  function add(line){
+    log.push(line);
+    var el = document.getElementById('fbLog');
+    if(el) el.textContent = log.join('\n');
   }
+  var failed = false;
+  function fail(reason){
+    if(window.__cityExtra && window.__cityExtra.done) return;
+    if(failed) return;
+    failed = true;
+    add('reason: ' + reason);
+    add('ua: ' + navigator.userAgent);
+    add('online: ' + navigator.onLine);
+    add('waited: ' + Math.round((Date.now()-t0)/1000) + 's');
+    var box = document.getElementById('failBox'); if(box) box.style.display = 'flex';
+    var st = document.getElementById('start'); if(st) st.style.display = 'none';
+    var hud = document.getElementById('hud'); if(hud) hud.style.display = 'none';
+  }
+  window.__layerFail = fail;
+  window.addEventListener('error', function(e){
+    if(e && e.target && e.target.tagName === 'SCRIPT'){
+      add('script failed: ' + (e.target.src || ''));
+      fail('script-error');
+      return;
+    }
+    add('error: ' + (e && e.message ? e.message : '?') + ' @ ' + (e && e.filename ? e.filename : '') + ':' + (e && e.lineno ? e.lineno : ''));
+  }, true);
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e && e.reason;
+    add('rejection: ' + (r && (r.message || r.stack) ? (r.message || r.stack) : String(r)));
+  });
+  function timing(){
+    try{
+      var list = performance.getEntriesByType ? performance.getEntriesByType('resource') : [];
+      for(var i=0;i<list.length;i++){
+        if(/extra\.js/.test(list[i].name)){
+          add('extra.js: status=' + (list[i].responseStatus || '?') + ' ' + Math.round(list[i].duration) + 'ms ' + (list[i].transferSize || 0) + 'B');
+        }
+      }
+    }catch(err){ add('timing error: ' + err); }
+  }
+  window.addEventListener('load', function(){ setTimeout(timing, 600); });
   setTimeout(function(){
     if(window.__cityExtra && window.__cityExtra.done) return;
-    warn('النسخة الكاملة مش اتحملت — اللعبة شغالة بالنسخة الأساسية.');
-  }, 15000);
-  window.addEventListener('error', function(e){
-    var t=e.target;
-    if(t && t.tagName==='SCRIPT' && /extra\.js/.test(t.src||'')) warn();
-  }, true);
+    timing();
+    fail('timeout');
+  }, 12000);
+  document.addEventListener('DOMContentLoaded', function(){
+    var b = document.getElementById('fbReload');
+    if(b) b.addEventListener('click', function(){ location.reload(); });
+  });
 })();
 </script>
 
