@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<base href="/games/city/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1118">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ميكروباص الأقصر — ديمو سواقة</title>
+<style>
+  :root{
+    --amber:#ffb02e;
+    --hot:#ff6a2b;
+    --green:#2fd48a;
+    --ink:#eaf1f7;
+    --panel:rgba(9,15,22,.62);
+    --panel-line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;color:var(--ink);
+    font-family:"Noto Kufi Arabic","Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+    overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10;
+    padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+            calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));}
+  .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+
+  .topbar{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));
+    left:calc(12px + env(safe-area-inset-left));display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+
+  #moneyWrap{display:flex;flex-direction:column;gap:2px;padding:8px 14px;min-width:104px;}
+  #moneyWrap .lbl{font-size:11px;opacity:.65;letter-spacing:.5px}
+  #moneyWrap .val{display:flex;align-items:baseline;gap:5px}
+  #money{font-size:26px;font-weight:700;color:var(--amber);line-height:1}
+  #moneyWrap .unit{font-size:12px;opacity:.8}
+
+  #timerWrap{display:flex;flex-direction:column;gap:2px;padding:8px 14px;min-width:92px;align-items:center;transition:background .25s,border-color .25s}
+  #timerWrap .lbl{font-size:11px;opacity:.65}
+  #timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  #timerWrap.urgent{background:rgba(190,40,30,.62);border-color:rgba(255,140,120,.5)}
+  #timerWrap.urgent #timer{color:#ffd9d2}
+
+  .compassWrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:2px}
+  #compassBox{width:56px;height:56px;border-radius:50%;background:var(--panel);border:1px solid var(--panel-line);
+    display:flex;align-items:center;justify-content:center;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  #compass{font-size:22px;color:var(--amber);transition:transform .08s linear;transform-origin:50% 50%}
+  #dist{font-size:12px;padding:2px 9px;border-radius:9px;background:var(--panel);border:1px solid var(--panel-line)}
+
+  .job{position:absolute;top:calc(104px + env(safe-area-inset-top));right:50%;transform:translateX(50%);
+    padding:6px 16px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap;
+    background:var(--panel);border:1px solid var(--panel-line);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+
+  .speedo{position:absolute;bottom:calc(116px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%);
+    display:flex;flex-direction:column;align-items:center;line-height:1;padding:5px 15px;border-radius:14px;
+    background:var(--panel);border:1px solid var(--panel-line);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  #speed{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+  .speedo .unit{font-size:10.5px;opacity:.7;margin-top:2px}
+
+  /* controls */
+  .btn{pointer-events:auto;border:1px solid rgba(255,255,255,.22);color:#fff;font-size:24px;
+    background:rgba(14,22,32,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;border-radius:50%;
+    transition:transform .06s ease,background .1s ease;font-family:inherit;cursor:pointer;padding:0}
+  .btn:active,.btn.active{background:rgba(255,150,40,.55);transform:scale(.94)}
+  .controls{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:14px;pointer-events:none}
+  .controls.left{left:calc(14px + env(safe-area-inset-left))}
+  .controls.right{right:calc(14px + env(safe-area-inset-right));align-items:flex-end}
+  #steerL,#steerR{width:72px;height:72px;font-size:25px}
+  #gas{width:88px;height:88px;font-size:29px;background:rgba(20,80,55,.55)}
+  #brake{width:72px;height:72px;font-size:23px;background:rgba(90,25,22,.5)}
+  #horn{position:absolute;bottom:calc(122px + env(safe-area-inset-bottom));right:calc(20px + env(safe-area-inset-right));
+    width:52px;height:52px;font-size:21px}
+  #mute{position:absolute;top:calc(92px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));
+    width:42px;height:42px;font-size:18px;border-radius:12px}
+
+  #minimap{position:absolute;bottom:calc(104px + env(safe-area-inset-bottom));left:calc(14px + env(safe-area-inset-left));
+    width:88px;height:88px;border-radius:12px;border:1px solid var(--panel-line);opacity:.85;
+    background:rgba(8,14,20,.45)}
+
+  #toast{position:absolute;top:44%;right:50%;transform:translate(50%,-50%) scale(.9);opacity:0;
+    padding:12px 26px;border-radius:16px;font-size:19px;font-weight:700;
+    background:rgba(10,16,24,.82);border:1px solid rgba(255,180,70,.45);color:#ffd79a;
+    transition:opacity .22s ease,transform .22s ease;pointer-events:none;white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(50%,-50%) scale(1)}
+
+  /* ---------- start screen ---------- */
+  #start{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:16px;text-align:center;padding:26px;
+    background:radial-gradient(120% 90% at 50% 0%,#1d3242 0%,#0b1118 60%),
+               linear-gradient(180deg,#12222f,#0a1016 70%);}
+  #start.hidden{opacity:0;pointer-events:none;transition:opacity .45s ease}
+  #start h1{margin:0;font-size:clamp(28px,9vw,44px);letter-spacing:-.5px;color:#fff;
+    text-shadow:0 6px 30px rgba(255,140,50,.35)}
+  #start h1 span{color:var(--amber)}
+  #start p{margin:0;font-size:clamp(13px,3.8vw,16px);line-height:1.8;opacity:.8;max-width:30em}
+  #start .tag{display:inline-block;font-size:12px;padding:5px 12px;border-radius:999px;
+    background:rgba(255,176,46,.12);border:1px solid rgba(255,176,46,.35);color:#ffd79a}
+  #startBtn{margin-top:6px;padding:16px 46px;border-radius:999px;border:none;font-family:inherit;
+    font-size:20px;font-weight:800;color:#231000;
+    background:linear-gradient(180deg,#ffd06a,#ff9a2e);box-shadow:0 12px 30px rgba(255,140,40,.35);
+    cursor:pointer;transition:transform .1s ease,opacity .2s ease;opacity:.55}
+  #startBtn.ready{opacity:1}
+  #startBtn:active{transform:scale(.97)}
+  #startBtn:disabled{cursor:default}
+  #loadWrap{width:min(300px,72vw);height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+  #bar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ff9a2e,#ffd06a);transition:width .25s ease}
+  #startStatus{font-size:12.5px;opacity:.62;min-height:1.4em}
+  .hint{font-size:11.5px;opacity:.45;line-height:1.9}
+  .creditsLink{font-size:11.5px;opacity:.5;text-decoration:underline;cursor:pointer;pointer-events:auto;
+    background:none;border:none;color:inherit;font-family:inherit}
+
+  #startNameWrap{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0 2px}
+  #startName{width:200px;padding:7px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.09);color:#fff;font-size:14px;text-align:center;outline:none;direction:rtl}
+  #startPaint{display:flex;gap:10px;align-items:center;justify-content:center;margin:10px 0 4px;flex-wrap:wrap}
+  #startMenu{display:flex;gap:12px;align-items:center;justify-content:center;margin:2px 0 8px}
+  .startLabel{font-size:13px;opacity:.85}
+  #startPaint .sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.6);box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;padding:0}
+  #garBtn,#optBtn{padding:9px 22px;font-size:14px}
+  #layerWarn{display:none;margin:10px auto 0;max-width:520px;padding:8px 12px;border-radius:12px;background:rgba(120,60,20,.5);border:1px solid rgba(255,190,120,.5);color:#ffe2c0;font-size:12px;line-height:1.7}
+  #verBadge{position:fixed;top:10px;inset-inline-end:12px;z-index:60;pointer-events:none;background:#e8a33d;color:#1a1208;font-weight:800;font-size:14px;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);letter-spacing:.3px}
+  #failBox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#0b1118;padding:18px}
+  #failBox .fb-card{max-width:560px;width:100%;background:#131c26;border:1px solid rgba(255,160,90,.5);border-radius:16px;padding:18px 20px;color:#ffe6cc;direction:rtl;text-align:right}
+  #failBox .fb-title{font-size:19px;font-weight:800;color:#ffb066;margin-bottom:8px}
+  #failBox .fb-sub{font-size:13.5px;line-height:1.7;opacity:.9;margin-bottom:12px}
+  #fbLog{font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-all;background:#0a1017;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 11px;color:#9fd0ff;max-height:34vh;overflow:auto;direction:ltr;text-align:left;font-family:ui-monospace,monospace}
+  #fbReload{margin-top:12px;padding:9px 22px;border-radius:10px;border:0;background:#e8a33d;color:#1a1208;font-weight:800;font-size:14px}
+  /* ---------- credits ---------- */
+  #creditsPanel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:22px;
+    background:rgba(4,8,12,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #creditsPanel.show{display:flex}
+  #creditsPanel .card{max-width:520px;max-height:80vh;overflow:auto;background:#0e161f;border:1px solid var(--panel-line);
+    border-radius:18px;padding:20px 22px;text-align:right;font-size:13px;line-height:2}
+  #creditsPanel h3{margin:0 0 8px;font-size:16px;color:var(--amber)}
+  #creditsPanel a{color:#9fd0ff}
+  .cr-block{margin-top:12px;padding-top:10px;border-top:1px solid var(--panel-line)}
+  #creditsPanel .cr-note{font-size:11.5px;opacity:.6;margin:2px 0 8px}
+  #creditsPanel .cr-item{font-size:12px;line-height:1.65;margin:0 0 8px}
+  #creditsClose{margin-top:12px;padding:9px 20px;border-radius:10px;border:1px solid var(--panel-line);
+    background:#16202b;color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
+
+  @media (min-width:820px){
+    #steerL,#steerR{width:64px;height:64px}
+    #gas{width:78px;height:78px}
+    #brake{width:64px;height:64px}
+    #minimap{width:120px;height:120px;bottom:calc(96px + env(safe-area-inset-bottom))}
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="hud">
+  <div class="topbar">
+    <div id="moneyWrap" class="panel">
+      <span class="lbl">الأجرة</span>
+      <span class="val"><span id="money">0</span><span class="unit">جنيه</span></span>
+    </div>
+    <div class="compassWrap">
+      <div id="compassBox"><div id="compass">▲</div></div>
+      <div id="dist">0 م</div>
+    </div>
+    <div id="timerWrap" class="panel">
+      <span class="lbl">الوقت</span>
+      <span id="timer">--:--</span>
+    </div>
+  </div>
+
+  <div class="job"><span id="jobText">يلا نبدأ</span></div>
+  <div class="speedo"><span id="speed">0</span><span class="unit">كم/س</span></div>
+
+  <div class="controls left">
+    <button id="steerL" class="btn" aria-label="شمال">◀</button>
+    <button id="steerR" class="btn" aria-label="يمين">▶</button>
+  </div>
+  <div class="controls right">
+    <button id="brake" class="btn" aria-label="فرامل">▼</button>
+    <button id="gas" class="btn" aria-label="بنزين">▲</button>
+  </div>
+  <button id="horn" class="btn" aria-label="كلاكس">📣</button>
+  <button id="mute" class="btn" aria-label="صوت">🔊</button>
+  <canvas id="minimap" width="128" height="128"></canvas>
+  <div id="toast"></div>
+</div>
+
+<div id="start">
+  <div id="verBadge">الإصدار v1.2.3</div>
+  <span class="tag">ديمو · بيشتغل على الموبايل</span>
+  <h1>ميكروباص <span>الأقصر</span></h1>
+  <p>سواقة في شوارع الأقصر: كورنيش ونخل ومعابد، وعربيات وكارو وموتوسيكلات.
+     اركب الراكب ووصّله قبل ما الوقت يخلص.</p>
+  <div id="loadWrap"><div id="bar"></div></div>
+  <div id="startStatus">بنحمّل المدينة…</div>
+
+  <div id="startNameWrap">
+    <span class="startLabel">اسم السواق</span>
+    <input id="startName" type="text" maxlength="18" placeholder="اكتب اسمك (اختياري)" autocomplete="off">
+  </div>
+
+  <div id="startPaint">
+    <span class="startLabel">لون الميكروباص</span>
+    <button class="sw" data-paint="0" title="أبيض" style="background:#f2f2ee"></button>
+    <button class="sw" data-paint="1" title="أحمر" style="background:#b3201a"></button>
+    <button class="sw" data-paint="2" title="أخضر" style="background:#1f6b3a"></button>
+    <button class="sw" data-paint="3" title="أزرق" style="background:#1c4f8a"></button>
+    <button class="sw" data-paint="4" title="أصفر" style="background:#d8a020"></button>
+    <button class="sw" data-paint="5" title="تركواز" style="background:#1a8f96"></button>
+  </div>
+
+  <div id="startMenu">
+    <button id="garBtn" class="btn">الورشة</button>
+    <button id="optBtn" class="btn">الخيارات</button>
+  </div>
+
+  <button id="startBtn" disabled>ابدأ السواقة</button>
+  <div class="hint">على الموبايل: الدريكسيون شمال، البنزين والفرامل يمين.<br>على الكمبيوتر: الأسهم أو WASD، ومسافة للفرامل اليد، و H للكلاكس.</div>
+  <div id="buildTag" style="font-size:11px;opacity:.4;letter-spacing:.5px">v1.2.3</div>
+  <button id="creditsBtn" class="creditsLink">الأصول والتراخيص</button>
+  <div id="layerWarn">النسخة الكاملة (الموديلات والخرايط الإضافية) مش اتحملت على المتصفح ده، فالصفحة شغالة بالنسخة الأساسية. جرّب تحديث الصفحة أو متصفح أحدث.</div>
+</div>
+
+
+<div id="failBox">
+  <div class="fb-card">
+    <div class="fb-title">النسخة الجديدة مش اتحملت على المتصفح ده</div>
+    <div class="fb-sub">اللعبة مش هتشتغل لحد ما الملفات توصل. خد سكرين شوت من الشاشة دي وابعتها.</div>
+    <pre id="fbLog"></pre>
+    <button id="fbReload">جرّب تاني</button>
+  </div>
+</div>
+
+<div id="creditsPanel">
+  <div class="card">
+    <h3>الأصول والتراخيص</h3>
+    <p>
+      <b>محرك العرض:</b> three.js — رخصة MIT.<br>
+      <b>عربيات ومشاة أساسية:</b> Kenney Car Kit و Kenney Blocky Characters — CC0.<br>
+      <b>الخامات (أسفلت، رصف، حوائط، زجاج):</b> ambientCG — CC0.<br>
+      <b>السماء والإضاءة (HDRI):</b> Poly Haven — CC0.<br>
+      <b>صور الإعلانات:</b> صور CC0 من Openverse / Wikimedia Commons.
+    </p>
+
+    <div class="cr-block">
+      <b>موديلات من Sketchfab — رخصة CC BY 4.0</b>
+      <div class="cr-note">مع كل موديل: المؤلف ورابط ملفه، رابط المصدر، رابط الرخصة، والتغيير اللي اتعمل فيه.</div>
+
+      <div class="cr-item">
+        <b>ميكروباص بورسعيد «الخط ٥٠٠٠»</b> (Toyota Hiace Microbus Port Said Al-5000 Line) —
+        Abdelrahman Elbaqsawi (<a href="https://sketchfab.com/abdelrahmanbesso82" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/toyota-hiace-microbus-port-said-al-5000-line-59dcb878d0a540f59bafd7d48eb8bea0" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: تقليل المثلثات من 1,000,028 إلى 35,670.
+      </div>
+
+      <div class="cr-item">
+        <b>هايس ١٩٩٠</b> (1990 Toyota Hiace H100) —
+        ImperialBlue (<a href="https://sketchfab.com/ImperialBlue3D" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/1990-toyota-hiace-h100-1764351001194f66b85c495dd8ce2d71" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: تصغير الخامة إلى 512 بكسل (الهندسة زي ما هي).
+      </div>
+
+      <div class="cr-item">
+        <b>هايس ٢٠٠٥</b> (2005 Toyota Hiace) —
+        DisneyCars (<a href="https://sketchfab.com/supercarmodels" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/2005-toyota-hiace-a066fa74844c43878f7174d3ade85773" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: تصغير الخامات إلى 512 و256 بكسل (الهندسة زي ما هي).
+      </div>
+
+      <div class="cr-item">
+        <b>بيجو ٥٠٤</b> (Peugeot 504) —
+        3d_engineer (<a href="https://sketchfab.com/3d_engineer" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/peugeot-504-2bf330a3c92c4b89959fe1fbb1b197d9" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: تقليل المثلثات من 481,777 إلى 27,061 وتصغير الخامات إلى 256 بكسل.
+      </div>
+
+      <div class="cr-item">
+        <b>لادا تاكسي</b> (LADA Taxi) —
+        abbmo (<a href="https://sketchfab.com/abbmo" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/lada-taxi-e75073fa0888469b89cb5c9bae48a4ba" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: دهان تاكسي الأقصر (ألوان) فوق الموديل الأصلي، والهندسة زي ما هي.
+      </div>
+
+      <div class="cr-item">
+        <b>Low-poly Man / Low-poly Woman / Low-poly Girl</b> —
+        SingleWayArt (<a href="https://sketchfab.com/singlewayart" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/low-poly-man-7b93db2d46d847f191cf5e841b322856" target="_blank" rel="noopener">رجل</a>،
+        <a href="https://sketchfab.com/3d-models/low-poly-woman-752778128b9a4b578586dbce40c0366f" target="_blank" rel="noopener">ست</a>،
+        <a href="https://sketchfab.com/3d-models/low-poly-girl-3e79fef9da5f4db7b6a46f3e0ff89328" target="_blank" rel="noopener">بنت</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: ظبط المقاس على طول الإنسان في اللعبة (الموديلات بألوان مواد، من غير خامات).
+      </div>
+    </div>
+
+    <div class="cr-block">
+      <b>موديلات اتعملت بـ Tripo AI من صور المستخدم</b>
+      <div class="cr-item">
+        <b>الكارو بالحمار</b> و<b>الموتوسيكل</b> — اتعملوا بـ
+        <a href="https://www.tripo3d.ai/" target="_blank" rel="noopener">Tripo AI</a>
+        من صور المستخدم نفسه.<br>
+        الخطة المجانية في Tripo: المخرجات بتبقى عامة (public) ومش للاستخدام التجاري.
+        <a href="https://www.tripo3d.ai/terms" target="_blank" rel="noopener">شروط Tripo</a>.<br>
+        التغيير: تقليل المثلثات (الكارو من 395,462 إلى 11,438 — الموتوسيكل من 420,906 إلى 8,204) وتصغير الخامات إلى 512 بكسل.
+      </div>
+    </div>
+
+    <p style="margin-top:10px">الإعلانات نفسها (أسماء المحلات والأسعار) وهمية للعرض — اللوحة الأخيرة فاضية ومكتوب عليها «إعلانك هنا».</p>
+    <button id="creditsClose">تمام</button>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+<script type="module" src="extra.js"></script>
+<script>
+(function(){
+  var t0 = Date.now(), log = [];
+  function add(line){
+    log.push(line);
+    var el = document.getElementById('fbLog');
+    if(el) el.textContent = log.join('\n');
+  }
+  var failed = false;
+  function fail(reason){
+    if(window.__cityExtra && window.__cityExtra.done) return;
+    if(failed) return;
+    failed = true;
+    add('reason: ' + reason);
+    add('ua: ' + navigator.userAgent);
+    add('online: ' + navigator.onLine);
+    add('waited: ' + Math.round((Date.now()-t0)/1000) + 's');
+    var box = document.getElementById('failBox'); if(box) box.style.display = 'flex';
+    var st = document.getElementById('start'); if(st) st.style.display = 'none';
+    var hud = document.getElementById('hud'); if(hud) hud.style.display = 'none';
+  }
+  window.__layerFail = fail;
+  window.addEventListener('error', function(e){
+    if(e && e.target && e.target.tagName === 'SCRIPT'){
+      add('script failed: ' + (e.target.src || ''));
+      fail('script-error');
+      return;
+    }
+    add('error: ' + (e && e.message ? e.message : '?') + ' @ ' + (e && e.filename ? e.filename : '') + ':' + (e && e.lineno ? e.lineno : ''));
+  }, true);
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e && e.reason;
+    add('rejection: ' + (r && (r.message || r.stack) ? (r.message || r.stack) : String(r)));
+  });
+  function timing(){
+    try{
+      var list = performance.getEntriesByType ? performance.getEntriesByType('resource') : [];
+      for(var i=0;i<list.length;i++){
+        if(/extra\.js/.test(list[i].name)){
+          add('extra.js: status=' + (list[i].responseStatus || '?') + ' ' + Math.round(list[i].duration) + 'ms ' + (list[i].transferSize || 0) + 'B');
+        }
+      }
+    }catch(err){ add('timing error: ' + err); }
+  }
+  window.addEventListener('load', function(){ setTimeout(timing, 600); });
+  setTimeout(function(){
+    if(window.__cityExtra && window.__cityExtra.done) return;
+    timing();
+    fail('timeout');
+  }, 12000);
+  document.addEventListener('DOMContentLoaded', function(){
+    var b = document.getElementById('fbReload');
+    if(b) b.addEventListener('click', function(){ location.reload(); });
+  });
+})();
+</script>
+
+</body>
+</html>
