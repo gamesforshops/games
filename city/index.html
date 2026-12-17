@@ -121,6 +121,9 @@
     border-radius:18px;padding:20px 22px;text-align:right;font-size:13px;line-height:2}
   #creditsPanel h3{margin:0 0 8px;font-size:16px;color:var(--amber)}
   #creditsPanel a{color:#9fd0ff}
+  .cr-block{margin-top:12px;padding-top:10px;border-top:1px solid var(--panel-line)}
+  #creditsPanel .cr-note{font-size:11.5px;opacity:.6;margin:2px 0 8px}
+  #creditsPanel .cr-item{font-size:12px;line-height:1.65;margin:0 0 8px}
   #creditsClose{margin-top:12px;padding:9px 20px;border-radius:10px;border:1px solid var(--panel-line);
     background:#16202b;color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
 
@@ -177,7 +180,7 @@
   <div id="startStatus">بنحمّل المدينة…</div>
   <button id="startBtn" disabled>ابدأ السواقة</button>
   <div class="hint">على الموبايل: الدريكسيون شمال، البنزين والفرامل يمين.<br>على الكمبيوتر: الأسهم أو WASD، ومسافة للفرامل اليد، و H للكلاكس.</div>
-  <div id="buildTag" style="font-size:11px;opacity:.4;letter-spacing:.5px">v1.1.0</div>
+  <div id="buildTag" style="font-size:11px;opacity:.4;letter-spacing:.5px">v1.2.0</div>
   <button id="creditsBtn" class="creditsLink">الأصول والتراخيص</button>
 </div>
 
@@ -185,18 +188,86 @@
   <div class="card">
     <h3>الأصول والتراخيص</h3>
     <p>
-      <b>ثلاثي الأبعاد:</b> three.js — رخصة MIT.<br>
-      <b>العربيات:</b> Kenney “Car Kit” — CC0.<br>
-      <b>المشاة:</b> Kenney “Blocky Characters” — CC0.<br>
+      <b>محرك العرض:</b> three.js — رخصة MIT.<br>
+      <b>عربيات ومشاة أساسية:</b> Kenney Car Kit و Kenney Blocky Characters — CC0.<br>
       <b>الخامات (أسفلت، رصف، حوائط، زجاج):</b> ambientCG — CC0.<br>
       <b>السماء والإضاءة (HDRI):</b> Poly Haven — CC0.<br>
-      <b>صور الإعلانات:</b> صور CC0 من Openverse / Wikimedia Commons، مركّبة هنا كنماذج لعرض فكرة اللوحات.
+      <b>صور الإعلانات:</b> صور CC0 من Openverse / Wikimedia Commons.
     </p>
-    <p>الإعلانات نفسها (أسماء المحلات والأسعار) وهمية للعرض — اللوحة الأخيرة فاضية ومكتوب عليها «إعلانك هنا».</p>
+
+    <div class="cr-block">
+      <b>موديلات من Sketchfab — رخصة CC BY 4.0</b>
+      <div class="cr-note">مع كل موديل: المؤلف ورابط ملفه، رابط المصدر، رابط الرخصة، والتغيير اللي اتعمل فيه.</div>
+
+      <div class="cr-item">
+        <b>ميكروباص بورسعيد «الخط ٥٠٠٠»</b> (Toyota Hiace Microbus Port Said Al-5000 Line) —
+        Abdelrahman Elbaqsawi (<a href="https://sketchfab.com/abdelrahmanbesso82" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/toyota-hiace-microbus-port-said-al-5000-line-59dcb878d0a540f59bafd7d48eb8bea0" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: تقليل المثلثات من 1,000,028 إلى 35,670.
+      </div>
+
+      <div class="cr-item">
+        <b>هايس ١٩٩٠</b> (1990 Toyota Hiace H100) —
+        ImperialBlue (<a href="https://sketchfab.com/ImperialBlue3D" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/1990-toyota-hiace-h100-1764351001194f66b85c495dd8ce2d71" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: تصغير الخامة إلى 512 بكسل (الهندسة زي ما هي).
+      </div>
+
+      <div class="cr-item">
+        <b>هايس ٢٠٠٥</b> (2005 Toyota Hiace) —
+        DisneyCars (<a href="https://sketchfab.com/supercarmodels" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/2005-toyota-hiace-a066fa74844c43878f7174d3ade85773" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: تصغير الخامات إلى 512 و256 بكسل (الهندسة زي ما هي).
+      </div>
+
+      <div class="cr-item">
+        <b>بيجو ٥٠٤</b> (Peugeot 504) —
+        3d_engineer (<a href="https://sketchfab.com/3d_engineer" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/peugeot-504-2bf330a3c92c4b89959fe1fbb1b197d9" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: تقليل المثلثات من 481,777 إلى 27,061 وتصغير الخامات إلى 256 بكسل.
+      </div>
+
+      <div class="cr-item">
+        <b>لادا تاكسي</b> (LADA Taxi) —
+        abbmo (<a href="https://sketchfab.com/abbmo" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/lada-taxi-e75073fa0888469b89cb5c9bae48a4ba" target="_blank" rel="noopener">المصدر</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: دهان تاكسي الأقصر (ألوان) فوق الموديل الأصلي، والهندسة زي ما هي.
+      </div>
+
+      <div class="cr-item">
+        <b>Low-poly Man / Low-poly Woman / Low-poly Girl</b> —
+        SingleWayArt (<a href="https://sketchfab.com/singlewayart" target="_blank" rel="noopener">الملف</a>) —
+        <a href="https://sketchfab.com/3d-models/low-poly-man-7b93db2d46d847f191cf5e841b322856" target="_blank" rel="noopener">رجل</a>،
+        <a href="https://sketchfab.com/3d-models/low-poly-woman-752778128b9a4b578586dbce40c0366f" target="_blank" rel="noopener">ست</a>،
+        <a href="https://sketchfab.com/3d-models/low-poly-girl-3e79fef9da5f4db7b6a46f3e0ff89328" target="_blank" rel="noopener">بنت</a> —
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+        التغيير: ظبط المقاس على طول الإنسان في اللعبة (الموديلات بألوان مواد، من غير خامات).
+      </div>
+    </div>
+
+    <div class="cr-block">
+      <b>موديلات اتعملت بـ Tripo AI من صور المستخدم</b>
+      <div class="cr-item">
+        <b>الكارو بالحمار</b> و<b>الموتوسيكل</b> — اتعملوا بـ
+        <a href="https://www.tripo3d.ai/" target="_blank" rel="noopener">Tripo AI</a>
+        من صور المستخدم نفسه.<br>
+        الخطة المجانية في Tripo: المخرجات بتبقى عامة (public) ومش للاستخدام التجاري.
+        <a href="https://www.tripo3d.ai/terms" target="_blank" rel="noopener">شروط Tripo</a>.<br>
+        التغيير: تقليل المثلثات (الكارو من 395,462 إلى 11,438 — الموتوسيكل من 420,906 إلى 8,204) وتصغير الخامات إلى 512 بكسل.
+      </div>
+    </div>
+
+    <p style="margin-top:10px">الإعلانات نفسها (أسماء المحلات والأسعار) وهمية للعرض — اللوحة الأخيرة فاضية ومكتوب عليها «إعلانك هنا».</p>
     <button id="creditsClose">تمام</button>
   </div>
 </div>
 
 <script type="module" src="game.js"></script>
+<script type="module" src="extra.js"></script>
 </body>
 </html>
