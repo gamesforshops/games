@@ -252,8 +252,7 @@ h1{font-size:34px;line-height:1.15;margin:6px 0 0;font-weight:800;letter-spacing
     $('step').textContent = ar(state.done+1) + ' / ' + ar(totalRounds());
     $('hcount').textContent = ar(state.done);
     $('bg').innerHTML = sceneSVG(state.lvl, L.tone);
-    $('ground').style.background = 'linear-gradient(180deg,'+L.tone+'1f 0%,'+L.tone+'45 100%)';
-    $('ground').style.borderTop = '2px solid '+L.tone+'3d';
+    $('ground').style.background = 'linear-gradient(180deg,'+L.tone+'00 0%,'+L.tone+'22 55%,'+L.tone+'3d 100%)';
     $('need').textContent = '«' + p.say + '»';
     $('bubble').querySelector('.who').textContent = p.who;
     $('person').innerHTML = personSVG(kindFor(), L.tone, false);
