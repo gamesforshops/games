@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f3b30">
+<title>الناس للناس — لعبة صغيرة</title>
+<link rel="icon" href="logo.webp">
+<style>
+:root{
+  --sand:#f6ecdd; --sand2:#efdfc8; --ink:#231d16; --green:#0f3b30; --green2:#17594a;
+  --gold:#e2b23c; --clay:#c2603a; --soft:#6b5b4a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Segoe UI","Noto Kufi Arabic","Tahoma",system-ui,-apple-system,sans-serif;
+  background:var(--sand); color:var(--ink); overflow:hidden;
+  -webkit-user-select:none;user-select:none; touch-action:manipulation;
+}
+#app{height:100dvh;width:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:calc(14px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));
+  opacity:0;pointer-events:none;transition:opacity .35s ease}
+.screen.on{opacity:1;pointer-events:auto}
+
+/* ---------- start ---------- */
+#start{background:radial-gradient(120% 90% at 50% 0%,#1b5c4b 0%,#0f3b30 55%,#0a2b23 100%);color:#fdf7ec;align-items:center;text-align:center}
+.logo{width:74px;height:auto;margin-top:6px;background:#fbf4e6;border-radius:50%;padding:11px;box-shadow:0 10px 24px rgba(0,0,0,.32)}
+.kicker{font-size:13px;letter-spacing:.14em;color:#e9c979;margin:10px 0 2px;font-weight:700}
+h1{font-size:34px;line-height:1.15;margin:6px 0 0;font-weight:800;letter-spacing:-.01em}
+.sub{font-size:14.5px;line-height:1.75;color:#e7ddcb;margin:12px 4px 0;max-width:330px}
+.hero{position:relative;flex:1;width:100%;min-height:0;margin:14px 0 0;display:flex;align-items:flex-end;justify-content:center}
+.hero img{width:100%;max-height:100%;object-fit:cover;object-position:50% 42%;
+  border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.hero .tag{position:absolute;bottom:10px;right:10px;background:rgba(9,32,26,.72);
+  backdrop-filter:blur(6px);color:#f6e7c6;font-size:11.5px;padding:5px 10px;border-radius:999px}
+.btn{border:0;font-family:inherit;font-weight:800;font-size:18px;border-radius:999px;
+  padding:16px 30px;background:var(--gold);color:#2a1f07;box-shadow:0 10px 22px rgba(226,178,60,.32);
+  transition:transform .12s ease,filter .12s ease}
+.btn:active{transform:scale(.97);filter:brightness(.96)}
+.btn.wide{width:100%;margin-top:14px}
+.credit{font-size:11px;color:#b9ac96;line-height:1.6;margin-top:10px}
+.credit b{color:#d8c9ad;font-weight:600}
+
+/* ---------- play ---------- */
+#play{background:linear-gradient(180deg,#fbf3e6 0%,#f2e3cd 100%)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.levelname{font-size:13px;font-weight:800;color:var(--green);opacity:.85}
+.dots{display:flex;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#d9c6a8}
+.dot.done{background:var(--gold)}
+.dot.now{background:var(--green);transform:scale(1.35)}
+.hearts{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--clay)}
+.scene{flex:1;min-height:0;display:block;position:relative;margin-top:6px;overflow:hidden}
+.bg{position:absolute;left:-6%;right:-6%;bottom:0;width:112%;height:64%;pointer-events:none}
+.ground{position:absolute;left:-6%;right:-6%;bottom:0;width:112%;height:16%;pointer-events:none}
+.bubble{position:absolute;top:11%;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;z-index:3;background:#fff;border-radius:18px 18px 18px 6px;padding:12px 16px;font-size:16.5px;font-weight:700;
+  box-shadow:0 8px 20px rgba(120,90,50,.14);text-align:center;line-height:1.5;
+  border:1px solid #efe0c9;transition:transform .2s ease,opacity .2s ease}
+.bubble .who{display:block;font-size:11px;font-weight:700;color:var(--soft);margin-bottom:3px;letter-spacing:.02em}
+.person{position:absolute;bottom:3%;left:0;right:0;margin:0 auto;z-index:2;width:172px;height:196px;transition:transform .35s ease,opacity .35s ease}
+.person.happy{transform:translateY(-8px) scale(1.05)}
+.person svg{width:100%;height:100%;overflow:visible}
+.traywrap{background:#fffaf1;border:1px solid #ecdcbf;border-radius:22px;padding:12px 12px 10px;
+  box-shadow:0 -6px 24px rgba(120,90,50,.08)}
+.trayhead{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+.trayhead span{font-size:12px;font-weight:800;color:var(--soft)}
+#step{direction:ltr;unicode-bidi:isolate}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.item{background:#fff;border:1.5px solid #ecdcbf;border-radius:18px;padding:10px 6px 8px;display:flex;
+  flex-direction:column;align-items:center;gap:5px;transition:transform .12s ease,box-shadow .15s ease,border-color .15s}
+.item:active{transform:scale(.95)}
+.item svg{width:44px;height:44px}
+.item b{font-size:12.5px;font-weight:800;color:var(--ink)}
+.item.good{border-color:#4a9d6a;box-shadow:0 0 0 3px rgba(74,157,106,.18);animation:pop .4s ease}
+.item.bad{border-color:#c2603a;animation:shake .38s ease}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.fly{position:fixed;z-index:40;width:52px;height:52px;pointer-events:none;transition:transform .55s cubic-bezier(.4,0,.6,1),opacity .55s ease}
+.heartpop{position:fixed;z-index:41;font-size:26px;pointer-events:none;animation:up .9s ease forwards}
+@keyframes up{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translateY(-70px) scale(1.15);opacity:0}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 52px);
+  background:rgba(35,29,22,.92);color:#fff;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:999px;
+  opacity:0;transition:opacity .25s ease;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+
+/* ---------- end ---------- */
+#end{background:radial-gradient(120% 80% at 50% 0%,#1b5c4b 0%,#0f3b30 60%,#0a2b23 100%);color:#fdf7ec;align-items:center;text-align:center;justify-content:center}
+#end .big{font-size:40px;font-weight:900;letter-spacing:-.02em;margin:8px 0 0;
+  background:linear-gradient(180deg,#ffe9a8,#e2b23c);-webkit-background-clip:text;background-clip:text;color:transparent}
+#end .msg{font-size:15px;line-height:1.85;color:#e9dfcc;margin:14px 6px 0;max-width:330px}
+#end .logo{width:64px;margin:0}
+.endphoto{width:100%;height:150px;object-fit:cover;object-position:50% 40%;border-radius:18px;margin-top:18px;
+  box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.share{margin-top:18px;width:100%;background:#fff;color:var(--green);box-shadow:0 10px 22px rgba(0,0,0,.22)}
+.replay{background:none;border:1.5px solid rgba(255,255,255,.35);color:#f0e6d3;font-size:14.5px;
+  padding:12px 22px;border-radius:999px;margin-top:10px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ======== START ======== -->
+  <section class="screen on" id="start">
+    <img class="logo" src="logo.webp" alt="شعار قلبي اطمأن" width="78" height="68">
+    <div class="kicker">هدية صغيرة من القلب</div>
+    <h1>الناس للناس</h1>
+    <p class="sub">إنت غيث. الحقيبة على ضهرك، وفيها حاجات ناس مستنياها. وصّل كل حاجة لصاحبها.</p>
+    <div class="hero">
+      <img src="ghaith.webp" alt="غيث بالحقيبة" fetchpriority="high">
+      <span class="tag">غيث في الطريق</span>
+    </div>
+    <button class="btn wide" id="go">يلا نبدأ</button>
+    <p class="credit">لعبة من صنع معجب بالبرنامج، مش موقع رسمي. <b>قلبي اطمأن</b> — غيث.</p>
+  </section>
+
+  <!-- ======== PLAY ======== -->
+  <section class="screen" id="play">
+    <div class="topbar">
+      <div class="levelname" id="lvlname">المرحلة ١</div>
+      <div class="dots" id="dots"></div>
+      <div class="hearts"><span id="hcount">٠</span> <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12C19.5 16.4 12 21 12 21z" fill="#c2603a"/></svg></div>
+    </div>
+    <div class="scene">
+      <div class="bg" id="bg"></div>
+      <div class="ground" id="ground"></div>
+      <div class="bubble" id="bubble"><span class="who">على الرصيف</span><span id="need">محتاج حاجة</span></div>
+      <div class="person" id="person"></div>
+    </div>
+    <div class="traywrap">
+      <div class="trayhead"><span>شنطة غيث</span><span id="step">١ / ٩</span></div>
+      <div class="tray" id="tray"></div>
+    </div>
+  </section>
+
+  <!-- ======== END ======== -->
+  <section class="screen" id="end">
+    <img class="logo" src="logo.webp" alt="قلبي اطمأن">
+    <div class="big">الناس للناس</div>
+    <p class="msg" id="endmsg">وصلت ٩ حاجات لـ٩ ناس. الدنيا ماشية بالحاجات الصغيرة دي.</p>
+    <img class="endphoto" src="ghaith-wide.webp" alt="غيث ماشي بالشنطة">
+    <button class="btn share" id="share">شارك اللعبة</button>
+    <button class="replay" id="again">العب تاني</button>
+    <p class="credit">هدية لبرنامج <b>قلبي اطمأن</b> — تقديم غيث. الصور والشعار من الموقع الرسمي للبرنامج.</p>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var ITEMS = {
+    bread:{n:'رغيف', svg:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="27" rx="17" ry="12" fill="#d8a15a"/><ellipse cx="24" cy="25" rx="17" ry="12" fill="#e8bb78"/><path d="M14 22c3 4 3 8 1 11M22 19c3 5 3 10 1 14M30 19c3 5 3 10 1 14" stroke="#b57d3c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'},
+    water:{n:'ميّة', svg:'<svg viewBox="0 0 48 48"><rect x="17" y="6" width="14" height="6" rx="2" fill="#7fc6d8"/><path d="M17 12h14c3 0 5 2 5 5v22c0 3-2 5-5 5H17c-3 0-5-2-5-5V17c0-3 2-5 5-5z" fill="#bfe6ef"/><path d="M14 26h20v13c0 3-2 5-5 5H19c-3 0-5-2-5-5z" fill="#63b8cf"/></svg>'},
+    blanket:{n:'بطانية', svg:'<svg viewBox="0 0 48 48"><rect x="8" y="12" width="32" height="26" rx="5" fill="#c2603a"/><rect x="8" y="12" width="32" height="8" rx="4" fill="#d97a52"/><path d="M15 22v14M24 22v14M33 22v14" stroke="#a94a2b" stroke-width="2.4" stroke-linecap="round"/></svg>'},
+    med:{n:'دوا', svg:'<svg viewBox="0 0 48 48"><rect x="7" y="17" width="34" height="22" rx="5" fill="#f3f1ea" stroke="#d9d2c3" stroke-width="2"/><rect x="7" y="17" width="34" height="8" rx="4" fill="#cfe3d3"/><path d="M24 27v9M19.5 31.5h9" stroke="#c2603a" stroke-width="3.4" stroke-linecap="round"/></svg>'},
+    book:{n:'كتاب', svg:'<svg viewBox="0 0 48 48"><path d="M9 10h13c2 0 3 1 3 3v24c0-2-1-3-3-3H9z" fill="#e2b23c"/><path d="M39 10H26c-2 0-3 1-3 3v24c0-2 1-3 3-3h13z" fill="#f0c95f"/><path d="M24 13v24" stroke="#b58a1f" stroke-width="2"/></svg>'}
+  };
+
+  var LEVELS = [
+    {name:'المرحلة ١ — الشارع', ground:'على الرصيف', sky:['#fdf6e9','#f1e0c6'], tone:'#c98b4b',
+     people:[{need:'bread',say:'مفيش أكل من الصبح',who:'راجل قاعد على الرصيف'},
+             {need:'water',say:'نفسي في شربة ميّة',who:'ست واقفة في الشمس'},
+             {need:'blanket',say:'البرد شاربني بالليل',who:'شاب نايم على الكرتون'}]},
+    {name:'المرحلة ٢ — الصحرا', ground:'على الطريق الصحراوي', sky:['#fdf0d8','#f3d9ae'], tone:'#d99a3f',
+     people:[{need:'water',say:'العطش خلّصني',who:'عيل ماشي في الرمل'},
+             {need:'med',say:'عندي سخونية ومحتاج دوا',who:'أم شايلة طفلها'},
+             {need:'bread',say:'مش لاقيين أكل',who:'أسرة قاعدة على جنب'}]},
+    {name:'المرحلة ٣ — البلد', ground:'عند بيت العيلة', sky:['#fbf3e6','#e8dcc6'], tone:'#a88b63',
+     people:[{need:'book',say:'نفسي أتعلم وأقرا',who:'ولد بيبيع منديل'},
+             {need:'med',say:'الدوا غالي ومش قادر',who:'راجل كبير في السن'},
+             {need:'blanket',say:'بننام في الشارع',who:'أب وأمه'}]}
+  ];
+
+  var order = ['bread','water','blanket','med','book'];
+  var state = {lvl:0, idx:0, done:0, busy:false};
+
+  var $ = function(id){return document.getElementById(id)};
+  var app = $('app'), startS = $('start'), playS = $('play'), endS = $('end');
+
+  function show(el){
+    [startS,playS,endS].forEach(function(s){s.classList.toggle('on', s===el)});
+  }
+
+  function personSVG(kind, tone, happy){
+    var SKIN='#d7a172', INK='#3b3229';
+    var s='<svg viewBox="0 0 150 170" aria-hidden="true">';
+    s+='<ellipse cx="75" cy="158" rx="40" ry="6" fill="rgba(90,60,30,.13)"/>';
+    s+='<rect x="63" y="116" width="10" height="38" rx="5" fill="#4a4038"/><rect x="77" y="116" width="10" height="38" rx="5" fill="#4a4038"/>';
+    s+='<path d="M75 68c-16 0-26 10-28 26l-4 25c-.5 4 2 6 6 6h52c4 0 6.5-2 6-6l-4-25c-2-16-12-26-28-26z" fill="'+tone+'"/>';
+    s+='<path d="M50 86c-6 8-8 17-7 26" stroke="'+tone+'" stroke-width="9" stroke-linecap="round" fill="none"/>';
+    s+= happy ? '<path d="M100 86c8-4 13-12 12-21" stroke="'+tone+'" stroke-width="9" stroke-linecap="round" fill="none"/>'
+              : '<path d="M100 86c6 8 8 17 7 26" stroke="'+tone+'" stroke-width="9" stroke-linecap="round" fill="none"/>';
+    s+='<circle cx="75" cy="44" r="19" fill="'+SKIN+'"/>';
+    if(kind==='woman') s+='<path d="M75 20c-14 0-24 10-24 25 0 6 2 11 5 15 1-11 5-19 19-19s18 8 19 19c3-4 5-9 5-15 0-15-10-25-24-25z" fill="'+tone+'"/>';
+    else if(kind==='child') s+='<path d="M57 41a18 18 0 0 1 36 0z" fill="#e2b23c"/><rect x="52" y="38" width="27" height="5" rx="2.5" fill="#c99a2a"/>';
+    else if(kind==='elder') s+='<path d="M57 41a18 18 0 0 1 36 0z" fill="#efe6d6"/><path d="M61 56c5 7 9 9 14 9s9-2 14-9c-2 10-8 15-14 15s-12-5-14-15z" fill="#f4efe6"/>';
+    else s+='<path d="M57 41a18 18 0 0 1 36 0c-6-4-12-6-18-6s-12 2-18 6z" fill="'+INK+'"/>';
+    s+='<circle cx="68" cy="45" r="2.1" fill="'+INK+'"/><circle cx="82" cy="45" r="2.1" fill="'+INK+'"/>';
+    s+= happy ? '<path d="M68 52c4 5 10 5 14 0" stroke="'+INK+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+              : '<path d="M69 54h12" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>';
+    return s+'</svg>';
+  }
+
+  function sceneSVG(i, tone){
+    var s='<svg viewBox="0 0 390 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">';
+    s+='<circle cx="322" cy="44" r="30" fill="#e9c979" opacity=".5"/>';
+    if(i===0){
+      s+='<rect x="6" y="96" width="86" height="144" fill="'+tone+'" opacity=".16"/><rect x="102" y="64" width="72" height="176" fill="'+tone+'" opacity=".24"/><rect x="184" y="108" width="98" height="132" fill="'+tone+'" opacity=".14"/><rect x="292" y="78" width="92" height="162" fill="'+tone+'" opacity=".2"/>';
+      for(var x=16;x<80;x+=28){ for(var y=112;y<222;y+=36){ s+='<rect x="'+x+'" y="'+y+'" width="13" height="17" rx="2" fill="#fff" opacity=".45"/>'; } }
+      for(var x2=114;x2<164;x2+=26){ for(var y2=84;y2<222;y2+=38){ s+='<rect x="'+x2+'" y="'+y2+'" width="12" height="16" rx="2" fill="#fff" opacity=".4"/>'; } }
+      s+='<rect x="0" y="232" width="390" height="10" fill="'+tone+'" opacity=".28"/>';
+    } else if(i===1){
+      s+='<path d="M0 188c60-26 112-26 172 0s130 26 218 0v52H0z" fill="'+tone+'" opacity=".2"/>';
+      s+='<path d="M0 212c70-18 132-18 202 2s120 16 188-2v28H0z" fill="'+tone+'" opacity=".3"/>';
+      s+='<rect x="58" y="150" width="5" height="54" fill="#7a5a33"/>';
+      s+='<path d="M60 152c-16-4-23-15-23-29 14 2 21 12 23 29zM60 152c16-4 23-15 23-29-14 2-21 12-23 29z" fill="#4d7a45"/>';
+    } else {
+      s+='<path d="M16 240v-72h66v72z" fill="'+tone+'" opacity=".24"/><path d="M100 240v-54h56v54z" fill="'+tone+'" opacity=".18"/><path d="M176 240v-66h72v66z" fill="'+tone+'" opacity=".26"/>';
+      s+='<path d="M196 174a16 16 0 0 1 32 0z" fill="'+tone+'" opacity=".38"/>';
+      s+='<rect x="300" y="196" width="7" height="44" fill="#7a5a33"/>';
+      s+='<path d="M303 198c-18-2-27-14-27-30 17 2 25 12 27 30zM303 198c18-2 27-14 27-30-17 2-25 12-27 30z" fill="#4d7a45"/>';
+    }
+    return s+'</svg>';
+  }
+
+  function ar(n){
+    return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});
+  }
+
+  function totalRounds(){ return LEVELS.reduce(function(a,l){return a+l.people.length},0) }
+
+  function renderDots(){
+    var n = LEVELS.length, html='';
+    for(var i=0;i<n;i++){
+      html += '<span class="dot '+(i<state.lvl?'done':(i===state.lvl?'now':''))+'"></span>';
+    }
+    $('dots').innerHTML = html;
+    $('lvlname').textContent = LEVELS[state.lvl].name;
+  }
+
+  var KINDS = ['man','woman','child','child','woman','elder','child','elder','man'];
+  function kindFor(){ return KINDS[state.lvl*3 + state.idx] || 'man' }
+
+  function currentPerson(){ return LEVELS[state.lvl].people[state.idx] }
+
+  function renderRound(){
+    var p = currentPerson(), L = LEVELS[state.lvl];
+    state.busy = false;
+    renderDots();
+    $('step').textContent = ar(state.done+1) + ' / ' + ar(totalRounds());
+    $('hcount').textContent = ar(state.done);
+    $('bg').innerHTML = sceneSVG(state.lvl, L.tone);
+    $('ground').style.background = 'linear-gradient(180deg,'+L.tone+'1f 0%,'+L.tone+'45 100%)';
+    $('ground').style.borderTop = '2px solid '+L.tone+'3d';
+    $('need').textContent = '«' + p.say + '»';
+    $('bubble').querySelector('.who').textContent = p.who;
+    $('person').innerHTML = personSVG(kindFor(), L.tone, false);
+    $('person').classList.remove('happy');
+    playS.style.background = 'linear-gradient(180deg,'+L.sky[0]+' 0%,'+L.sky[1]+' 100%)';
+
+    var pool = order.filter(function(k){return k!==p.need});
+    pool.sort(function(){return Math.random()-.5});
+    var opts = [p.need, pool[0], pool[1]].sort(function(){return Math.random()-.5});
+    var html='';
+    opts.forEach(function(k){
+      html += '<button class="item" data-k="'+k+'">'+ITEMS[k].svg+'<b>'+ITEMS[k].n+'</b></button>';
+    });
+    $('tray').innerHTML = html;
+    Array.prototype.forEach.call($('tray').children, function(b){
+      b.addEventListener('click', function(){ pick(b, b.getAttribute('data-k')) });
+    });
+  }
+
+  function toast(msg){
+    var t=$('toast'); t.textContent=msg; t.classList.add('on');
+    clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on')},1200);
+  }
+
+  function beep(ok){
+    try{
+      var C = window.AudioContext||window.webkitAudioContext; if(!C) return;
+      if(!window._ac) window._ac = new C();
+      var ac = window._ac, o = ac.createOscillator(), g = ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      o.type='sine'; o.frequency.value = ok?660:220;
+      g.gain.setValueAtTime(.0001, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.14, ac.currentTime+.02);
+      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+.28);
+      o.start(); o.stop(ac.currentTime+.3);
+      if(ok){ var o2=ac.createOscillator(), g2=ac.createGain(); o2.connect(g2); g2.connect(ac.destination);
+        o2.type='sine'; o2.frequency.value=990; g2.gain.setValueAtTime(.0001,ac.currentTime+.08);
+        g2.gain.exponentialRampToValueAtTime(.1,ac.currentTime+.11);
+        g2.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.34); o2.start(ac.currentTime+.08); o2.stop(ac.currentTime+.36); }
+    }catch(e){}
+  }
+
+  function pick(btn, key){
+    if(state.busy) return;
+    var p = currentPerson();
+    if(key !== p.need){
+      btn.classList.add('bad');
+      beep(false);
+      toast('لأ، ده مش اللي محتاجه');
+      setTimeout(function(){btn.classList.remove('bad')}, 420);
+      return;
+    }
+    state.busy = true;
+    btn.classList.add('good');
+    beep(true);
+
+    // flying item
+    var r = btn.getBoundingClientRect(), pr = $('person').getBoundingClientRect();
+    var fly = document.createElement('div');
+    fly.className='fly'; fly.innerHTML = ITEMS[key].svg;
+    fly.style.left = r.left + r.width/2 - 26 + 'px';
+    fly.style.top  = r.top + r.height/2 - 26 + 'px';
+    document.body.appendChild(fly);
+    var dx = (pr.left + pr.width/2) - (r.left + r.width/2);
+    var dy = (pr.top + pr.height*0.45) - (r.top + r.height/2);
+    requestAnimationFrame(function(){
+      fly.style.transform = 'translate('+dx+'px,'+dy+'px) scale(.6)';
+      fly.style.opacity = '.2';
+    });
+    setTimeout(function(){ fly.remove() }, 600);
+
+    var hp = document.createElement('div');
+    hp.className='heartpop'; hp.textContent='♥';
+    hp.style.left = (pr.left + pr.width/2 - 12) + 'px';
+    hp.style.top = (pr.top + 10) + 'px';
+    hp.style.color = '#c2603a';
+    document.body.appendChild(hp);
+    setTimeout(function(){hp.remove()}, 950);
+
+    $('person').innerHTML = personSVG(kindFor(), LEVELS[state.lvl].tone, true);
+    $('person').classList.add('happy');
+    state.done++;
+    $('hcount').textContent = ar(state.done);
+
+    setTimeout(next, 760);
+  }
+
+  function next(){
+    state.idx++;
+    if(state.idx >= LEVELS[state.lvl].people.length){
+      state.idx = 0; state.lvl++;
+    }
+    if(state.lvl >= LEVELS.length){ finish(); return; }
+    renderRound();
+  }
+
+  function finish(){
+    $('endmsg').textContent = 'وصلت ' + ar(state.done) + ' حاجات لـ' + ar(state.done) + ' ناس. مفيش حاجة كبيرة، كله حاجات صغيرة، وهي اللي بتفرق.';
+    show(endS);
+  }
+
+  $('go').addEventListener('click', function(){
+    state = {lvl:0, idx:0, done:0, busy:false};
+    show(playS); renderRound();
+  });
+
+  $('again').addEventListener('click', function(){
+    state = {lvl:0, idx:0, done:0, busy:false};
+    show(playS); renderRound();
+  });
+
+  $('share').addEventListener('click', function(){
+    var url = location.href.split('#')[0];
+    var data = {title:'الناس للناس', text:'لعبة صغيرة على قد القلب — من قلبي اطمأن', url:url};
+    if(navigator.share){ navigator.share(data).catch(function(){}); }
+    else {
+      var ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); toast('اللينك اتنسخ، ابعته لحد'); }catch(e){ toast(url); }
+      ta.remove();
+    }
+  });
+
+  // keep viewport stable on mobile keyboards/scroll
+  window.addEventListener('touchmove', function(e){ if(!e.target.closest('.scroll')) e.preventDefault() }, {passive:false});
+})();
+</script>
+</body>
+</html>
