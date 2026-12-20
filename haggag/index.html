@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>المقاول حجاج — المواقع والعمال والفلوس</title>
+<style>
+  :root{
+    --bg:#EDF1F6; --card:#fff; --ink:#0B1220; --muted:#5C6B80;
+    --ok:#12A150; --okbg:#E4F7EA; --bad:#D92D20; --badbg:#FDECEA;
+    --gold:#A96A10; --line:#D6DEE8; --shadow:0 2px 0 rgba(11,18,32,.05), 0 8px 24px rgba(11,18,32,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Cairo","Tajawal","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    direction:rtl; -webkit-text-size-adjust:100%;
+  }
+  button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  svg{display:block}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 48px}
+  @media(min-width:900px){ .wrap{max-width:920px} }
+
+  .bar{display:flex;align-items:center;gap:10px;margin:6px 2px 14px}
+  .bar h1{font-size:24px;font-weight:900;margin:0;line-height:1.2}
+  .bar .sub{font-size:13px;color:var(--muted);font-weight:700;margin-top:2px}
+  .spacer{flex:1}
+  .pill{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;background:#0B1220;color:#fff}
+  .iconbtn{width:48px;height:48px;border-radius:15px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;color:#33465F}
+  .back{width:58px;height:58px;border-radius:18px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+  .speak{width:58px;height:58px;border-radius:18px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;color:#33465F}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
+  .stat .lbl{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--muted)}
+  .stat .num{font-size:34px;font-weight:900;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+  .stat .num small{font-size:14px;font-weight:800;color:var(--muted)}
+  .num.ok{color:var(--ok)} .num.gold{color:var(--gold)} .num.bad{color:var(--bad)}
+
+  .seclabel{font-size:14px;font-weight:900;color:var(--muted);margin:4px 4px 10px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:900px){ .grid{grid-template-columns:repeat(5,1fr)} }
+  .tile{
+    position:relative;display:flex;flex-direction:column;min-height:168px;padding:14px;
+    border-radius:24px;color:#fff;text-align:right;overflow:hidden;
+    box-shadow:0 10px 22px rgba(11,18,32,.16);
+  }
+  .tile:active{transform:scale(.985)}
+  .tile .top{display:flex;align-items:center;gap:8px}
+  .tile .ic{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+  .tile .nm{font-size:14.5px;font-weight:900;line-height:1.25;margin-top:10px;min-height:36px;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .tile .nums{display:flex;align-items:flex-end;gap:4px;margin-top:auto;flex-wrap:nowrap;white-space:nowrap}
+  .tile .big{font-size:34px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .tile .of{font-size:14px;font-weight:800;opacity:.85;padding-bottom:4px;white-space:nowrap}
+  .tile .money{position:absolute;top:14px;left:14px;font-size:13px;font-weight:900;background:rgba(0,0,0,.22);padding:5px 9px;border-radius:999px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px}
+  @media(max-width:360px){ .tile .big{font-size:30px} .tile .money{font-size:12px;padding:4px 7px} }
+  .tile .money.neg{background:rgba(0,0,0,.42)}
+
+  .tile.ghost{background:#fff;color:var(--ink);border:3px dashed #A9B6C7;box-shadow:none;align-items:center;justify-content:center;text-align:center}
+  .tile.ghost .q{font-size:46px;font-weight:900;color:#A9B6C7;line-height:1}
+  .tile.ghost .nm{color:var(--ink);min-height:0;text-shadow:none;margin-top:6px}
+  .tile.ghost .hint{font-size:11px;font-weight:800;color:var(--muted);margin-top:4px}
+
+  .band{border-radius:26px;padding:18px;color:#fff;display:flex;align-items:center;gap:14px;box-shadow:0 10px 22px rgba(11,18,32,.16)}
+  .band .ic{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+  .band .t{font-size:25px;font-weight:900;line-height:1.2}
+  .band .s{font-size:13px;font-weight:800;opacity:.92;margin-top:3px}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
+  .card .lbl{font-size:13px;font-weight:900;color:var(--muted);display:flex;gap:7px;align-items:center}
+  .card .num{font-size:44px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:2px}
+
+  .bigbtn{
+    width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:12px;
+    background:var(--card);border:3px solid var(--line);border-radius:26px;box-shadow:var(--shadow);
+    font-size:22px;font-weight:900;
+  }
+  .bigbtn:active{transform:scale(.99);background:#F7FAFD}
+  .bigbtn .bi{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:#EEF3F9;flex:none;color:#33465F}
+  .bigbtn .bt{display:flex;flex-direction:column;gap:3px;text-align:right;flex:1}
+  .bigbtn .bt small{font-size:12px;font-weight:800;color:var(--muted)}
+  .bigbtn .chev{font-size:26px;color:#9AA8BA;font-weight:900}
+  .bigbtn.green .bi{background:var(--okbg);color:var(--ok)}
+  .bigbtn.red .bi{background:var(--badbg);color:var(--bad)}
+  .bigbtn.gold .bi{background:#FBF1DC;color:var(--gold)}
+
+  .counter{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .counter .n{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ok)}
+  .counter .n span{color:var(--muted);font-size:20px}
+  .track{flex:1;height:14px;border-radius:999px;background:#E3E9F1;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .25s}
+
+  .wrow{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
+  .wrow .num{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:25px;font-weight:900;background:#EEF3F9;color:#33465F;flex:none;font-variant-numeric:tabular-nums}
+  .wrow .who{flex:1;min-width:0}
+  .wrow .nm{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wrow .tr{font-size:12px;font-weight:800;color:var(--muted);margin-top:3px}
+  .wrow.present{border-color:#B7E6C6;background:#F6FDF8}
+  .wrow.present .num{background:var(--ok);color:#fff}
+  .wrow.absent{border-color:#F3C4BF;background:#FFFAF9}
+  .wrow.absent .num{background:var(--bad);color:#fff}
+
+  @media(max-width:360px){ .wrow .nm{font-size:14px} .wrow .num{width:48px;height:48px;font-size:22px} .tog{width:86px;height:60px} }
+  .tog{width:100px;height:66px;border-radius:20px;display:grid;place-items:center;flex:none;border:3px solid}
+  .tog.on{background:var(--okbg);border-color:#8FD8A8;color:var(--ok)}
+  .tog.off{background:var(--badbg);border-color:#F1B7B1;color:var(--bad)}
+
+  .bal{border-radius:26px;padding:18px;color:#fff;box-shadow:0 10px 22px rgba(11,18,32,.16)}
+  .bal .lbl{font-size:14px;font-weight:900;opacity:.95;display:flex;gap:8px;align-items:center}
+  .bal .n{font-size:46px;font-weight:900;line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums}
+  .bal .n small{font-size:18px;font-weight:800;opacity:.9}
+  .bal.pos{background:linear-gradient(160deg,#12803F,#16A34A)}
+  .bal.neg{background:linear-gradient(160deg,#9F1B12,#D92D20)}
+
+  .tx{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .tx .ti{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#EEF3F9;flex:none;color:#33465F}
+  .tx .tn{flex:1;font-size:15px;font-weight:900}
+  .tx .tn small{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-top:3px}
+  .tx .amt{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+  .tx .amt.in{color:var(--ok)} .tx .amt.out{color:var(--bad)}
+
+  .scrim{position:fixed;inset:0;background:rgba(11,18,32,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .sheet{width:100%;max-width:560px;background:var(--bg);border-radius:28px 28px 0 0;padding:16px 16px 24px;max-height:92vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  @media(min-width:900px){ .sheet{max-width:520px} }
+  .sheet h2{font-size:22px;font-weight:900;margin:6px 0 14px;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px}
+  .padamt{font-size:52px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px;margin-bottom:12px}
+  .padamt small{font-size:18px;color:var(--muted);font-weight:800}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .keys button{height:66px;border-radius:18px;background:#fff;border:2px solid var(--line);font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+  .keys button:active{background:#E7EDF5}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .chips button{height:52px;border-radius:16px;background:#fff;border:2px solid var(--line);font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+  .confirm{width:100%;height:74px;border-radius:22px;background:var(--ok);color:#fff;font-size:24px;font-weight:900;margin-top:12px}
+  .cancel{width:100%;height:58px;border-radius:18px;background:#fff;border:2px solid var(--line);font-size:18px;font-weight:900;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pick button{min-height:104px;border-radius:22px;background:#fff;border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:900;box-shadow:var(--shadow);color:#33465F}
+  .pick button span{color:var(--ink)}
+  .pick button:active{background:#F2F7FC}
+
+  .note{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin-top:18px;line-height:1.7}
+  .ph{background:#FFF9E8;border:3px dashed #E3B341;border-radius:24px;padding:20px;text-align:center;margin:6px 0 4px}
+  .ph .q{font-size:60px;font-weight:900;color:#B7791F;line-height:1}
+  .ph h3{margin:8px 0 6px;font-size:21px;font-weight:900}
+  .ph p{margin:0;font-size:13px;font-weight:800;color:#6B5A2E;line-height:1.7}
+  .absentline{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #F3C4BF;border-radius:18px;padding:10px 12px;margin-bottom:8px}
+  .absentline .num{width:46px;height:46px;border-radius:15px;background:var(--bad);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+  .absentline .nm{font-size:15px;font-weight:900}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="sheetRoot"></div>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- icons ---------------- */
+  var P = {
+    people:'<circle cx="9" cy="8" r="3.2"/><path d="M2.8 19.4c0-3.3 2.8-5.4 6.2-5.4s6.2 2.1 6.2 5.4"/><circle cx="17.2" cy="9.2" r="2.4"/><path d="M15.8 13.8c3 .3 5.4 2.3 5.4 5.1"/>',
+    hardhat:'<path d="M3.5 17.5h17"/><path d="M6.5 17.5v-3a5.5 5.5 0 0 1 11 0v3"/><path d="M9.6 7.4h4.8"/>',
+    check:'<path d="M4.5 12.6l5 5L20 6.4"/>',
+    x:'<path d="M5.8 5.8l12.4 12.4"/><path d="M18.2 5.8L5.8 18.2"/>',
+    wallet:'<rect x="3" y="6.4" width="18" height="13" rx="3.2"/><path d="M3 10.6h18"/><circle cx="17" cy="15" r="1.3"/>',
+    plus:'<path d="M12 5.2v13.6"/><path d="M5.2 12h13.6"/>',
+    minus:'<path d="M5.2 12h13.6"/>',
+    chart:'<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8.5 16.5v-5"/><path d="M13 16.5v-9"/><path d="M17.5 16.5v-3"/>',
+    speaker:'<path d="M4 9.6v4.8h3.2L12 18.4V5.6L7.2 9.6H4z"/><path d="M15.4 9.4a3.6 3.6 0 0 1 0 5.2"/><path d="M18 6.6a7.4 7.4 0 0 1 0 10.8"/>',
+    gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/>',
+    building:'<rect x="4" y="3.4" width="16" height="17.2" rx="2.2"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2M10.4 20.6v-4.2h3.2v4.2"/>',
+    hotel:'<rect x="3.4" y="4" width="17.2" height="16.6" rx="2.2"/><path d="M3.4 8.6h17.2"/><path d="M7.2 12.4h2.4M14.4 12.4h2.4M7.2 16.4h2.4M14.4 16.4h2.4"/>',
+    mountain:'<path d="M2.6 19.2l6.1-9.4 3.6 5.3 2.6-3.6 6.5 7.7z"/>',
+    sun:'<circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>',
+    crane:'<path d="M6 21V4"/><path d="M6 4.2h13.4"/><path d="M6 4.2L3.2 8.4"/><path d="M15.4 4.2v4.4"/><rect x="13.2" y="8.6" width="4.4" height="3.4" rx=".8"/>',
+    person:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c0-3.7 3.1-6 7-6s7 2.3 7 6"/>',
+    receipt:'<path d="M6.2 3.4h11.6v17.2l-2.9-1.9-2.9 1.9-2.9-1.9-2.9 1.9z"/><path d="M9.4 8h5.2M9.4 12h5.2"/>',
+    bus:'<rect x="3.4" y="4.8" width="17.2" height="11.2" rx="2.6"/><path d="M3.4 11h17.2"/><circle cx="7.6" cy="18.4" r="1.6"/><circle cx="16.4" cy="18.4" r="1.6"/>',
+    bread:'<path d="M4 14.2c0-4 3.6-7.2 8-7.2s8 3.2 8 7.2c0 2-1.5 3.2-3.6 3.2H7.6C5.5 17.4 4 16.2 4 14.2z"/>',
+    toolbox:'<rect x="3" y="8.2" width="18" height="11.4" rx="2.2"/><path d="M8.6 8.2V6.2a2 2 0 0 1 2-2h2.8a2 2 0 0 1 2 2v2"/><path d="M3 13.4h18"/>',
+    arrow:'<path d="M9 5l7 7-7 7"/>'
+  };
+  function ic(name, size){
+    size = size || 26;
+    return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+(P[name]||P.person)+'</svg>';
+  }
+
+  /* ---------------- data ---------------- */
+  var TRADES = {
+    carpenter:{ar:"نجار", ic:"toolbox"},
+    steel:{ar:"حداد", ic:"toolbox"},
+    mason:{ar:"عامل", ic:"hardhat"},
+    painter:{ar:"نقاش", ic:"toolbox"},
+    electric:{ar:"كهربائي", ic:"toolbox"},
+    plumber:{ar:"سباك", ic:"toolbox"},
+    super:{ar:"مشرف", ic:"person"}
+  };
+
+  var SEED = [
+    { id:"sky", name:"سكاي الجلالة", color:"#0E7490", icon:"mountain",
+      workers:[
+        {n:1,name:"محمد سيد",trade:"carpenter",present:true},
+        {n:2,name:"أحمد عبد الله",trade:"steel",present:true},
+        {n:3,name:"مصطفى كامل",trade:"mason",present:true},
+        {n:4,name:"رمضان سالم",trade:"mason",present:false},
+        {n:5,name:"عبد الرحمن فتحي",trade:"electric",present:true},
+        {n:6,name:"سيد إبراهيم",trade:"super",present:true},
+        {n:7,name:"كريم منصور",trade:"painter",present:true},
+        {n:8,name:"حسن علي",trade:"mason",present:true},
+        {n:9,name:"طارق نبيل",trade:"carpenter",present:true},
+        {n:10,name:"إبراهيم رجب",trade:"plumber",present:false}
+      ],
+      tx:[
+        {type:"in",cat:"company",amount:8000,ts:"2026-12-18T09:10:00"},
+        {type:"out",cat:"wages",amount:4200,ts:"2026-12-18T17:30:00"},
+        {type:"out",cat:"transport",amount:600,ts:"2026-12-19T07:20:00"},
+        {type:"out",cat:"food",amount:800,ts:"2026-12-19T13:05:00"}
+      ]
+    },
+    { id:"capital", name:"لا كابيتال سويت لاجونز", color:"#4338CA", icon:"sun",
+      workers:[
+        {n:1,name:"عمرو زكي",trade:"mason",present:true},
+        {n:2,name:"شعبان محمود",trade:"carpenter",present:true},
+        {n:3,name:"يوسف حمدي",trade:"steel",present:false},
+        {n:4,name:"صابر جابر",trade:"mason",present:true},
+        {n:5,name:"أيمن رشاد",trade:"painter",present:true},
+        {n:6,name:"خالد سعيد",trade:"super",present:true},
+        {n:7,name:"وليد فؤاد",trade:"electric",present:true},
+        {n:8,name:"ناصر عبده",trade:"mason",present:true},
+        {n:9,name:"جمال شاكر",trade:"plumber",present:true}
+      ],
+      tx:[
+        {type:"in",cat:"company",amount:6500,ts:"2026-12-17T10:00:00"},
+        {type:"out",cat:"wages",amount:5100,ts:"2026-12-17T18:00:00"},
+        {type:"out",cat:"tools",amount:450,ts:"2026-12-18T11:40:00"}
+      ]
+    },
+    { id:"tagamoa", name:"فندق التجمع الخامس", color:"#B45309", icon:"hotel",
+      workers:[
+        {n:1,name:"هشام أنور",trade:"mason",present:true},
+        {n:2,name:"سامح عدلي",trade:"carpenter",present:true},
+        {n:3,name:"رضا حسانين",trade:"mason",present:true},
+        {n:4,name:"عماد صبري",trade:"steel",present:true},
+        {n:5,name:"تامر لطفي",trade:"painter",present:false},
+        {n:6,name:"بدر الدين علي",trade:"electric",present:true},
+        {n:7,name:"فتحي مسعود",trade:"mason",present:true},
+        {n:8,name:"مجدي عبد العال",trade:"super",present:true},
+        {n:9,name:"عصام حسين",trade:"plumber",present:true},
+        {n:10,name:"عماد داود",trade:"mason",present:true},
+        {n:11,name:"ياسر منير",trade:"carpenter",present:true},
+        {n:12,name:"سعيد جودة",trade:"mason",present:true}
+      ],
+      tx:[
+        {type:"in",cat:"company",amount:12000,ts:"2026-12-16T09:00:00"},
+        {type:"in",cat:"contractor",amount:3000,ts:"2026-12-19T12:00:00"},
+        {type:"out",cat:"wages",amount:7600,ts:"2026-12-19T18:10:00"},
+        {type:"out",cat:"food",amount:1100,ts:"2026-12-19T13:30:00"}
+      ]
+    },
+    { id:"october", name:"أكتوبر الجديد", color:"#15803D", icon:"crane",
+      workers:[
+        {n:1,name:"علاء فتح الباب",trade:"mason",present:true},
+        {n:2,name:"سمير جابر",trade:"steel",present:true},
+        {n:3,name:"حمدي السيد",trade:"carpenter",present:true},
+        {n:4,name:"عادل رمضان",trade:"mason",present:true},
+        {n:5,name:"نبيل شوقي",trade:"painter",present:true},
+        {n:6,name:"أنور خليل",trade:"mason",present:true},
+        {n:7,name:"ممدوح عيد",trade:"super",present:true},
+        {n:8,name:"أشرف زينهم",trade:"electric",present:false},
+        {n:9,name:"شريف عادل",trade:"mason",present:true},
+        {n:10,name:"عمرو جمال",trade:"plumber",present:true}
+      ],
+      tx:[
+        {type:"in",cat:"company",amount:9500,ts:"2026-12-15T08:30:00"},
+        {type:"out",cat:"wages",amount:6300,ts:"2026-12-18T18:00:00"},
+        {type:"out",cat:"transport",amount:500,ts:"2026-12-19T07:00:00"}
+      ]
+    }
+  ];
+
+  var CATS = {
+    in:  {company:{ic:"building",ar:"دفعة من الشركة"}, contractor:{ic:"person",ar:"دفعة من المقاول"}, other:{ic:"receipt",ar:"حاجة تانية"}},
+    out: {wages:{ic:"hardhat",ar:"يوميات عمال"}, transport:{ic:"bus",ar:"مواصلات"}, food:{ic:"bread",ar:"أكل"}, tools:{ic:"toolbox",ar:"أدوات"}}
+  };
+
+  var KEY = "haggag.v1";
+  var state = load();
+  var view = { name:"home", data:{} };
+  var stack = [];
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ var s = JSON.parse(raw); if(s && s.sites && s.sites.length===4) return s; }
+    }catch(e){}
+    return { sites: JSON.parse(JSON.stringify(SEED)) };
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  function site(id){ return state.sites.filter(function(s){return s.id===id;})[0]; }
+  function present(s){ return s.workers.filter(function(w){return w.present;}).length; }
+  function balance(s){ return s.tx.reduce(function(a,t){ return a + (t.type==="in"? t.amount : -t.amount); },0); }
+  function totalPresent(){ return state.sites.reduce(function(a,s){return a+present(s);},0); }
+  function totalWorkers(){ return state.sites.reduce(function(a,s){return a+s.workers.length;},0); }
+  function totalBalance(){ return state.sites.reduce(function(a,s){return a+balance(s);},0); }
+  function nf(n){ return n.toLocaleString("en-US"); }
+
+  /* ---------------- feedback ---------------- */
+  var actx=null;
+  function beep(kind){
+    try{
+      if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+      var o=actx.createOscillator(), g=actx.createGain();
+      o.type="sine";
+      o.frequency.value = kind==="bad" ? 230 : kind==="money" ? 680 : 540;
+      g.gain.value=0.06;
+      o.connect(g); g.connect(actx.destination);
+      o.start();
+      if(kind==="bad") o.frequency.setValueAtTime(160, actx.currentTime+0.09);
+      o.stop(actx.currentTime+0.18);
+    }catch(e){}
+  }
+  function speak(text){
+    try{
+      if(!window.speechSynthesis || !text) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang="ar-EG"; u.rate=0.95;
+      var vs = window.speechSynthesis.getVoices() || [];
+      for(var i=0;i<vs.length;i++){ if((vs[i].lang||"").indexOf("ar")===0){ u.voice=vs[i]; break; } }
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------------- render ---------------- */
+  var app = document.getElementById("app");
+  var sheetRoot = document.getElementById("sheetRoot");
+
+  function go(name, data){
+    stack.push({name:view.name, data:view.data});
+    view = { name:name, data:data||{} };
+    render();
+  }
+  function back(){ view = stack.pop() || {name:"home", data:{}}; render(); }
+
+  function render(){
+    closeSheet();
+    if(view.name==="site") app.innerHTML = siteView(site(view.data.siteId));
+    else if(view.name==="workers") app.innerHTML = workersView(site(view.data.siteId));
+    else if(view.name==="money") app.innerHTML = moneyView(site(view.data.siteId));
+    else if(view.name==="report") app.innerHTML = reportView(site(view.data.siteId));
+    else app.innerHTML = homeView();
+    window.scrollTo(0,0);
+  }
+
+  function homeView(){
+    var tp=totalPresent(), tw=totalWorkers(), tb=totalBalance();
+    var html = ''
+      + '<div class="bar">'
+      +   '<div><h1>المقاول حجاج</h1><div class="sub">توريد عمال — '+state.sites.length+' مواقع</div></div>'
+      +   '<div class="spacer"></div>'
+      +   '<div class="pill">نسخة تجريبية</div>'
+      +   '<button class="iconbtn" data-act="settings" aria-label="إعدادات">'+ic("gear",24)+'</button>'
+      + '</div>'
+      + '<div class="stats">'
+      +   '<div class="stat"><div class="lbl">'+ic("hardhat",18)+' حاضرين النهارده</div><div class="num ok"><bdi>'+tp+'</bdi> <small>من <bdi>'+tw+'</bdi></small></div></div>'
+      +   '<div class="stat"><div class="lbl">'+ic("wallet",18)+' الخزنة</div><div class="num '+(tb>=0?"gold":"bad")+'"><bdi>'+(tb<0?"-":"+")+nf(Math.abs(tb))+'</bdi> <small>ج.م</small></div></div>'
+      + '</div>'
+      + '<div class="seclabel">المواقع — اضغط على موقع</div>'
+      + '<div class="grid">';
+    state.sites.forEach(function(s){
+      var p=present(s), t=s.workers.length, b=balance(s);
+      html += '<button class="tile" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')" data-act="site" data-id="'+s.id+'" aria-label="'+s.name+'">'
+        + '<div class="top"><span class="ic">'+ic(s.icon,24)+'</span></div>'
+        + '<div class="nm">'+s.name+'</div>'
+        + '<span class="money'+(b<0?" neg":"")+'">'+ic("wallet",13)+'<bdi>'+nf(Math.abs(b))+'</bdi></span>'
+        + '<div class="nums"><span class="big">'+p+'</span><span class="of">من <bdi>'+t+'</bdi></span></div>'
+        + '</button>';
+    });
+    html += '<button class="tile ghost" data-act="seraki" aria-label="السراكي">'
+      + '<div class="q">؟</div>'
+      + '<div class="nm">السراكي</div>'
+      + '<div class="hint">مستنية توضيح</div>'
+      + '</button>';
+    html += '</div>'
+      + '<div class="note">بيانات تجريبية عشان تشوف الشكل. أي تعديل بيتحفظ على الجهاز ده لوحده.</div>';
+    return html;
+  }
+
+  function shade(hex){
+    var c=hex.replace("#","");
+    var r=parseInt(c.substr(0,2),16), g=parseInt(c.substr(2,2),16), b=parseInt(c.substr(4,2),16);
+    r=Math.max(0,Math.round(r*0.72)); g=Math.max(0,Math.round(g*0.72)); b=Math.max(0,Math.round(b*0.72));
+    return "#"+[r,g,b].map(function(x){return ("0"+x.toString(16)).slice(-2);}).join("");
+  }
+
+  function siteView(s){
+    var p=present(s), t=s.workers.length, b=balance(s);
+    return ''
+      + '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">'+ic("arrow",26)+'</button><div class="spacer"></div>'
+      + '<button class="speak" data-act="speak" data-text="'+s.name+'، حاضرين '+p+' من '+t+'" aria-label="اسمع">'+ic("speaker",24)+'</button></div>'
+      + '<div class="band" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')">'
+      +   '<div class="ic">'+ic(s.icon,30)+'</div>'
+      +   '<div><div class="t">'+s.name+'</div><div class="s">'+t+' عمال في الموقع</div></div>'
+      + '</div>'
+      + '<div class="two">'
+      +   '<div class="card"><div class="lbl">'+ic("check",17)+' حاضرين</div><div class="num ok">'+p+'</div></div>'
+      +   '<div class="card"><div class="lbl">'+ic("x",17)+' غايبين</div><div class="num bad">'+(t-p)+'</div></div>'
+      + '</div>'
+      + '<button class="bigbtn green" data-act="workers" data-id="'+s.id+'"><span class="bi">'+ic("people",30)+'</span><span class="bt">العمال والحضور<small>اضغط على العامل تحضّره أو تغيّبه</small></span><span class="chev">‹</span></button>'
+      + '<button class="bigbtn gold" data-act="money" data-id="'+s.id+'"><span class="bi">'+ic("wallet",30)+'</span><span class="bt">الفلوس<small>'+(b<0?"عليه ":"معاه ")+'<bdi>'+nf(Math.abs(b))+'</bdi> ج.م</small></span><span class="chev">‹</span></button>'
+      + '<button class="bigbtn" data-act="report" data-id="'+s.id+'"><span class="bi">'+ic("chart",30)+'</span><span class="bt">تقرير النهارده<small>ملخص سريع</small></span><span class="chev">‹</span></button>';
+  }
+
+  function workersView(s){
+    var p=present(s), t=s.workers.length;
+    var pct = Math.round(p/t*100);
+    var html = ''
+      + '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">'+ic("arrow",26)+'</button><div class="spacer"></div>'
+      + '<button class="speak" data-act="speak" data-text="حاضرين '+p+' من '+t+'" aria-label="اسمع">'+ic("speaker",24)+'</button></div>'
+      + '<div class="counter"><div class="n"><bdi>'+p+' / '+t+'</bdi></div><div class="track"><i style="width:'+pct+'%"></i></div></div>';
+    s.workers.forEach(function(w){
+      var tr = TRADES[w.trade] || {ar:"عامل", ic:"hardhat"};
+      html += '<div class="wrow '+(w.present?"present":"absent")+'" data-act="toggle" data-id="'+s.id+'" data-n="'+w.n+'">'
+        + '<div class="num">'+w.n+'</div>'
+        + '<div class="who"><div class="nm">'+w.name+'</div><div class="tr">'+tr.ar+'</div></div>'
+        + '<div class="tog '+(w.present?"on":"off")+'">'+ic(w.present?"check":"x",34)+'</div>'
+        + '</div>';
+    });
+    return html;
+  }
+
+  function moneyView(s){
+    var b=balance(s);
+    var html = ''
+      + '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">'+ic("arrow",26)+'</button><div class="spacer"></div>'
+      + '<button class="speak" data-act="speak" data-text="الخزنة '+(b<0?"عليها ":"معاها ")+nf(Math.abs(b))+' جنيه" aria-label="اسمع">'+ic("speaker",24)+'</button></div>'
+      + '<div class="bal '+(b>=0?"pos":"neg")+'">'
+      +   '<div class="lbl">'+ic("wallet",18)+' خزنة '+s.name+'</div>'
+      +   '<div class="n"><bdi>'+(b<0?"-":"+")+nf(Math.abs(b))+'</bdi> <small>ج.م</small></div>'
+      + '</div>'
+      + '<div style="height:14px"></div>'
+      + '<button class="bigbtn green" data-act="addmoney" data-id="'+s.id+'" data-type="in"><span class="bi">'+ic("plus",30)+'</span><span class="bt">فلوس داخلة<small>استلمت فلوس</small></span><span class="chev">‹</span></button>'
+      + '<button class="bigbtn red" data-act="addmoney" data-id="'+s.id+'" data-type="out"><span class="bi">'+ic("minus",30)+'</span><span class="bt">فلوس خارجة<small>صرفت فلوس</small></span><span class="chev">‹</span></button>'
+      + '<div class="seclabel" style="margin-top:20px">آخر الحركة</div>';
+    var list = s.tx.slice().sort(function(a,b){ return a.ts<b.ts?1:-1; });
+    if(!list.length) html += '<div class="note">مفيش حركة لسه.</div>';
+    list.forEach(function(t){
+      var c = CATS[t.type][t.cat] || {ic:"receipt",ar:"حركة"};
+      html += '<div class="tx"><div class="ti">'+ic(c.ic,24)+'</div>'
+        + '<div class="tn">'+c.ar+'<small><bdi>'+fmtDate(t.ts)+'</bdi></small></div>'
+        + '<div class="amt '+(t.type==="in"?"in":"out")+'"><bdi>'+(t.type==="in"?"+":"-")+nf(t.amount)+'</bdi></div></div>';
+    });
+    return html;
+  }
+
+  function reportView(s){
+    var p=present(s), t=s.workers.length;
+    var b=balance(s);
+    var absent = s.workers.filter(function(w){return !w.present;});
+    var html = ''
+      + '<div class="bar"><button class="back" data-act="back" aria-label="رجوع">'+ic("arrow",26)+'</button><div class="spacer"></div>'
+      + '<button class="speak" data-act="speak" data-text="تقرير '+s.name+'، حاضرين '+p+' من '+t+'" aria-label="اسمع">'+ic("speaker",24)+'</button></div>'
+      + '<div class="band" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')">'
+      +   '<div class="ic">'+ic("chart",30)+'</div><div><div class="t">تقرير النهارده</div><div class="s">'+s.name+' — <bdi>'+fmtDay()+'</bdi></div></div>'
+      + '</div>'
+      + '<div class="two">'
+      +   '<div class="card"><div class="lbl">'+ic("check",17)+' حاضرين</div><div class="num ok">'+p+'</div></div>'
+      +   '<div class="card"><div class="lbl">'+ic("x",17)+' غايبين</div><div class="num bad">'+(t-p)+'</div></div>'
+      + '</div>'
+      + '<div class="card" style="margin-bottom:14px"><div class="lbl">'+ic("wallet",17)+' الخزنة</div><div class="num '+(b>=0?"gold":"bad")+'"><bdi>'+(b<0?"-":"+")+nf(Math.abs(b))+'</bdi> <small style="font-size:16px">ج.م</small></div></div>'
+      + '<div class="seclabel">الغايبين</div>';
+    if(!absent.length){ html += '<div class="note" style="text-align:right">كل العمال حاضرين</div>'; }
+    absent.forEach(function(w){
+      html += '<div class="absentline"><div class="num">'+w.n+'</div><div class="nm">'+w.name+'</div></div>';
+    });
+    return html;
+  }
+
+  function fmtDate(iso){
+    try{
+      var d=new Date(iso);
+      return d.getDate()+"/"+(d.getMonth()+1)+" — "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+    }catch(e){ return ""; }
+  }
+  function fmtDay(){
+    try{ var d=new Date(); return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear(); }catch(e){ return ""; }
+  }
+
+  /* ---------------- sheets ---------------- */
+  function closeSheet(){ sheetRoot.innerHTML=""; }
+  function openSheet(html){
+    sheetRoot.innerHTML = '<div class="scrim" data-act="closescrim"><div class="sheet" data-stop="1">'+html+'</div></div>';
+  }
+
+  function serakiSheet(){
+    openSheet(
+      '<div class="ph"><div class="q">؟</div><h3>السراكي</h3>'
+      + '<p>الكلمة دي لسه مش مفهومة.<br>مستنيين المقاول حجاج يوضّحها، وبعدها بنحطها في البرنامج.</p></div>'
+      + '<button class="cancel" data-act="closesheet">تمام</button>'
+    );
+  }
+
+  function settingsSheet(){
+    openSheet(
+      '<h2>إعدادات</h2>'
+      + '<button class="cancel" data-act="reset">رجّع البيانات التجريبية</button>'
+      + '<button class="cancel" data-act="closesheet">تمام</button>'
+      + '<div class="note">النسخة دي تجريبية: ٤ مواقع وعمال وأرقام على سبيل المثال.</div>'
+    );
+  }
+
+  function pickSheet(s, type){
+    var cats = CATS[type];
+    var html = '<h2>'+(type==="in"?"فلوس داخلة":"فلوس خارجة")+'</h2><div class="pick">';
+    Object.keys(cats).forEach(function(k){
+      html += '<button data-act="amount" data-id="'+s.id+'" data-type="'+type+'" data-cat="'+k+'">'+ic(cats[k].ic,32)+'<span>'+cats[k].ar+'</span></button>';
+    });
+    html += '</div><button class="cancel" data-act="closesheet">إلغاء</button>';
+    openSheet(html);
+  }
+
+  var amount = "";
+  function amountSheet(s, type, cat){
+    amount = "";
+    var c = CATS[type][cat];
+    openSheet(
+      '<h2>'+ic(c.ic,26)+' '+c.ar+'</h2>'
+      + '<div class="padamt" id="padamt">0 <small>ج.م</small></div>'
+      + '<div class="chips">'
+      +   ['100','200','500','1000'].map(function(v){ return '<button data-act="chip" data-v="'+v+'">'+v+'</button>'; }).join('')
+      + '</div>'
+      + '<div class="keys">'
+      +   ['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(function(k){ return '<button data-act="key" data-v="'+k+'">'+k+'</button>'; }).join('')
+      + '</div>'
+      + '<button class="confirm" data-act="saveamt" data-id="'+s.id+'" data-type="'+type+'" data-cat="'+cat+'">تم</button>'
+      + '<button class="cancel" data-act="closesheet">إلغاء</button>'
+    );
+  }
+  function paintAmount(){
+    var el = document.getElementById("padamt");
+    if(el) el.innerHTML = (amount===""?"0":nf(parseInt(amount,10))) + ' <small>ج.م</small>';
+  }
+
+  /* ---------------- actions ---------------- */
+  document.addEventListener("click", function(e){
+    var el = e.target.closest ? e.target.closest("[data-act]") : null;
+    if(!el) return;
+    var act = el.getAttribute("data-act");
+    var s;
+
+    if(act==="closescrim"){ if(e.target===el) closeSheet(); return; }
+    if(act==="closesheet"){ closeSheet(); return; }
+
+    if(act==="site"){ go("site", {siteId:el.getAttribute("data-id")}); return; }
+    if(act==="back"){ back(); return; }
+    if(act==="workers"){ go("workers", {siteId:el.getAttribute("data-id")}); return; }
+    if(act==="money"){ go("money", {siteId:el.getAttribute("data-id")}); return; }
+    if(act==="report"){ go("report", {siteId:el.getAttribute("data-id")}); return; }
+    if(act==="speak"){ speak(el.getAttribute("data-text")||""); return; }
+    if(act==="seraki"){ serakiSheet(); return; }
+    if(act==="settings"){ settingsSheet(); return; }
+
+    if(act==="toggle"){
+      s = site(el.getAttribute("data-id"));
+      var n = parseInt(el.getAttribute("data-n"),10);
+      s.workers.forEach(function(w){ if(w.n===n) w.present=!w.present; });
+      var w2 = s.workers.filter(function(w){return w.n===n;})[0];
+      beep(w2.present?"ok":"bad");
+      save(); render();
+      return;
+    }
+
+    if(act==="addmoney"){ pickSheet(site(el.getAttribute("data-id")), el.getAttribute("data-type")); return; }
+    if(act==="amount"){ amountSheet(site(el.getAttribute("data-id")), el.getAttribute("data-type"), el.getAttribute("data-cat")); return; }
+
+    if(act==="chip"){ amount = el.getAttribute("data-v"); paintAmount(); return; }
+    if(act==="key"){
+      var k = el.getAttribute("data-v");
+      if(k==="⌫") amount = amount.slice(0,-1);
+      else if(amount.length<7) amount = amount + k;
+      paintAmount();
+      return;
+    }
+    if(act==="saveamt"){
+      var val = parseInt(amount||"0",10);
+      if(!val) return;
+      s = site(el.getAttribute("data-id"));
+      s.tx.push({ type: el.getAttribute("data-type"), cat: el.getAttribute("data-cat"), amount: val, ts: new Date().toISOString() });
+      save(); closeSheet(); beep("money"); render();
+      return;
+    }
+
+    if(act==="reset"){
+      state = { sites: JSON.parse(JSON.stringify(SEED)) };
+      save(); stack=[]; view={name:"home", data:{}}; render(); beep("ok");
+      return;
+    }
+  });
+
+  // deep links: #site/sky  #workers/sky  #money/sky  #report/sky
+  function bootFromHash(){
+    var h = (location.hash||"").replace("#","");
+    if(!h) return;
+    var p = h.split("/");
+    var ids = state.sites.map(function(s){return s.id;});
+    if(p.length===2 && ids.indexOf(p[1])>=0 && ["site","workers","money","report"].indexOf(p[0])>=0){
+      view = { name:p[0], data:{siteId:p[1]} };
+    }
+  }
+  bootFromHash();
+  render();
+})();
+</script>
+</body>
+</html>
