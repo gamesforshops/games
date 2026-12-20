@@ -1134,7 +1134,7 @@ function reportsView(){
   return html;
 }
 /* ---------------- reading names off a photo ---------------- */
-var OCR = {loading:null, worker:null, busy:false};
+var OCR = {loading:null, worker:null, busy:false, mode:'hour'};
 
 function ocrLoadLib(){
   if(window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -1332,7 +1332,12 @@ function ocrReviewSheet(siteId, names, rawText){
     return;
   }
   var html = '<h2>'+ic('check',24)+' '+names.length+' اسم</h2>'
-    + '<div class="note" style="margin:0 0 12px;text-align:right;font-size:13px">شوف الأسماء، عدّل اللي غلط، وشيل علامة اللي مش عايزه. هينزلوا تحت '+esc(st.name)+'.</div>'
+    + '<div class="note" style="margin:0 0 10px;text-align:right;font-size:13px">شوف الأسماء، عدّل اللي غلط، وشيل علامة اللي مش عايزه. هينزلوا تحت '+esc(st.name)+'.</div>'
+    + '<label class="flabel">السعر في الورقة ده</label>'
+    + '<div class="moderow" id="ocrMode">'
+    +   '<button class="modebtn'+(OCR.mode==='hour'?' on':'')+'" data-act="ocrsetmode" data-v="hour">'+ic('clock',22)+' بالساعة</button>'
+    +   '<button class="modebtn'+(OCR.mode==='day'?' on':'')+'" data-act="ocrsetmode" data-v="day">'+ic('calendar',22)+' باليوم</button>'
+    + '</div>'
     + '<div class="ocrlist">';
   names.forEach(function(x, i){
     html += '<div class="ocrrow">'
@@ -1359,7 +1364,7 @@ function ocrAdd(siteId){
     nm = cleanName(nm);
     if(nm.length < 2){ skipped++; return; }
     if(siteWorkersByName(siteId, nm)){ skipped++; return; }
-    var w = addWorker(siteId, {name:nm, rate:(isNaN(rt)?0:Math.abs(rt)), mode:'hour', trade:'mason'});
+    var w = addWorker(siteId, {name:nm, rate:(isNaN(rt)?0:Math.abs(rt)), mode:(OCR.mode||'hour'), trade:'mason'});
     ids.push(w.id);
   });
   if(!ids.length){
@@ -1656,6 +1661,12 @@ document.addEventListener('click', function(e){
   if(act==='workeradd'){ workerSheet(null, id); return; }
   if(act==='ocrpick'){ ocrSheet(id); return; }
   if(act==='ocradd'){ ocrAdd(id); return; }
+  if(act==='ocrsetmode'){
+    OCR.mode = el.getAttribute('data-v');
+    var wrap = el.parentNode;
+    if(wrap){ [].forEach.call(wrap.children, function(b){ b.className = 'modebtn' + (b===el ? ' on' : ''); }); }
+    return;
+  }
   if(act==='ocrundo'){ ocrUndo(); return; }
   if(act==='workeredit'){ workerSheet(id, null); return; }
   if(act==='pickmode' || act==='picktrade'){
