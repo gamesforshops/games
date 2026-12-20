@@ -95,7 +95,7 @@
   .track{flex:1;height:14px;border-radius:999px;background:#E3E9F1;overflow:hidden}
   .track i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .25s}
 
-  .wrow{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
+  .wrow{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
   .wrow .num{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:25px;font-weight:900;background:#EEF3F9;color:#33465F;flex:none;font-variant-numeric:tabular-nums}
   .wrow .who{flex:1;min-width:0}
   .wrow .nm{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -423,11 +423,11 @@
       + '<div class="counter"><div class="n"><bdi>'+p+' / '+t+'</bdi></div><div class="track"><i style="width:'+pct+'%"></i></div></div>';
     s.workers.forEach(function(w){
       var tr = TRADES[w.trade] || {ar:"عامل", ic:"hardhat"};
-      html += '<div class="wrow '+(w.present?"present":"absent")+'" data-act="toggle" data-id="'+s.id+'" data-n="'+w.n+'">'
+      html += '<button type="button" class="wrow '+(w.present?"present":"absent")+'" data-act="toggle" data-id="'+s.id+'" data-n="'+w.n+'" aria-label="'+w.name+' — '+(w.present?"حاضر":"غايب")+'">'
         + '<div class="num">'+w.n+'</div>'
         + '<div class="who"><div class="nm">'+w.name+'</div><div class="tr">'+tr.ar+'</div></div>'
         + '<div class="tog '+(w.present?"on":"off")+'">'+ic(w.present?"check":"x",34)+'</div>'
-        + '</div>';
+        + '</button>';
     });
     return html;
   }
