@@ -225,6 +225,15 @@
   .filebtn span{display:flex;flex-direction:column;gap:2px;color:var(--ink)}
   .filebtn small{font-size:11.5px;font-weight:800;color:var(--muted)}
   .filebtn.green{background:var(--okbg);border-color:#B7E4C7}
+
+  .ocrlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:46vh;overflow:auto}
+  .ocrrow{display:flex;align-items:center;gap:8px}
+  .ocrrow .ck{width:26px;height:26px;flex:none;accent-color:#12A150}
+  .ocrrow .txt{height:52px;font-size:16px;padding:0 10px}
+  .ocrrow .nm{flex:1;min-width:0}
+  .ocrrow .rt{width:84px;flex:none;font-size:17px;text-align:center}
+  .raw{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;margin:10px 0;font-size:12px}
+  .raw pre{white-space:pre-wrap;margin:6px 0 0;font-size:12px;color:var(--muted);max-height:180px;overflow:auto}
 </style>
 </head>
 <body>
@@ -892,7 +901,8 @@ function workersView(s){
     +   statCard('أجر النهارده','coins', nf(d.wages),'ج.م','gold')
     +   statCard('عمال الموقع','people', nf(d.total),'عامل','blue')
     + '</div>'
-    + '<button class="bigbtn green" data-act="workeradd" data-id="'+s.id+'"><span class="bi">'+ic('plus',28)+'</span><span class="bt">ضيف عامل<small>اسمه وسعره</small></span></button>';
+    + '<button class="bigbtn green" data-act="workeradd" data-id="'+s.id+'"><span class="bi">'+ic('plus',28)+'</span><span class="bt">ضيف عامل<small>اسمه وسعره</small></span></button>'
+    + '<button class="bigbtn gold" data-act="ocrpick" data-id="'+s.id+'"><span class="bi">'+ic('camera',28)+'</span><span class="bt">اقرا ورقة الأسماء<small>صوّر الورقة والأسماء تنزل لوحدها</small></span></button>';
   var ws = siteWorkers(s.id);
   if(!ws.length) html += '<div class="wlist">'+emptyRow('مفيش عمال هنا لسه. اضغط «ضيف عامل».')+'</div>';
   ws.forEach(function(w){
@@ -1122,6 +1132,256 @@ function reportsView(){
   });
   html += '</div>';
   return html;
+}
+/* ---------------- reading names off a photo ---------------- */
+var OCR = {loading:null, worker:null, busy:false};
+
+function ocrLoadLib(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(OCR.loading) return OCR.loading;
+  OCR.loading = new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload = function(){ window.Tesseract ? res(window.Tesseract) : rej(new Error('lib')); };
+    s.onerror = function(){ rej(new Error('net')); };
+    document.head.appendChild(s);
+  });
+  return OCR.loading;
+}
+
+function ocrGetWorker(onProgress){
+  if(OCR.worker) return Promise.resolve(OCR.worker);
+  return ocrLoadLib().then(function(T){
+    return T.createWorker('ara+eng', 1, {
+      workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+      corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0/',
+      langPath:'https://tessdata.projectnaptha.com/4.0.0',
+      logger: function(m){ if(onProgress) onProgress(m); }
+    });
+  }).then(function(w){ OCR.worker = w; return w; });
+}
+
+/* make the photo easier to read: grey, big enough, clean black and white, and drop table lines */
+function ocrPrep(file){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onerror = function(){ rej(fr.error); };
+    fr.onload = function(){
+      var img = new Image();
+      img.onerror = function(){ rej(new Error('img')); };
+      img.onload = function(){
+        var maxW = 1700;
+        var scale = Math.min(3, Math.max(1, maxW / img.width));
+        var w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var cx = cv.getContext('2d');
+        cx.drawImage(img, 0, 0, w, h);
+        var data;
+        try{ data = cx.getImageData(0, 0, w, h); }catch(e){ rej(e); return; }
+        var d = data.data, i, x, y, n = d.length;
+
+        // grey + histogram
+        var hist = new Array(256);
+        for(i=0;i<256;i++) hist[i] = 0;
+        for(i=0; i<n; i+=4){
+          var g = (d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114) | 0;
+          d[i] = d[i+1] = d[i+2] = g;
+          hist[g]++;
+        }
+
+        // otsu
+        var total = (n/4), sum = 0;
+        for(i=0;i<256;i++) sum += i*hist[i];
+        var sumB = 0, wB = 0, best = 0, thr = 150;
+        for(i=0;i<256;i++){
+          wB += hist[i];
+          if(!wB) continue;
+          var wF = total - wB;
+          if(!wF) break;
+          sumB += i*hist[i];
+          var mB = sumB / wB, mF = (sum - sumB) / wF;
+          var between = wB * wF * (mB - mF) * (mB - mF);
+          if(between > best){ best = between; thr = i; }
+        }
+        thr = Math.min(210, Math.max(90, thr));
+
+        var dark = new Uint8Array(w*h);
+        for(y=0; y<h; y++){
+          for(x=0; x<w; x++){
+            var idx = (y*w + x) * 4;
+            var v = d[idx] < thr ? 1 : 0;
+            dark[y*w + x] = v;
+          }
+        }
+
+        // drop long horizontal rules
+        var rowMin = w * 0.5;
+        for(y=0; y<h; y++){
+          var c = 0;
+          for(x=0; x<w; x++) c += dark[y*w + x];
+          if(c >= rowMin){
+            for(x=0; x<w; x++){ var k1 = (y*w+x)*4; d[k1] = d[k1+1] = d[k1+2] = 255; dark[y*w+x] = 0; }
+          }
+        }
+        // drop long vertical rules
+        var colMin = h * 0.5;
+        for(x=0; x<w; x++){
+          var c2 = 0;
+          for(y=0; y<h; y++) c2 += dark[y*w + x];
+          if(c2 >= colMin){
+            for(y=0; y<h; y++){ var k2 = (y*w+x)*4; d[k2] = d[k2+1] = d[k2+2] = 255; dark[y*w+x] = 0; }
+          }
+        }
+
+        // write black/white
+        for(i=0; i<n; i+=4){
+          var val = dark[(i/4)] ? 0 : 255;
+          d[i] = d[i+1] = d[i+2] = val;
+        }
+        cx.putImageData(data, 0, 0);
+        res(cv.toDataURL('image/png'));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+var AR_LETTER = /[\u0621-\u064A\u0671-\u06D3]/;
+var STOP_WORDS = ['اسم','الاسم','اسامي','أسماء','السعر','سعر','الاجر','أجر','اجر','رقم','الموقع','موقع','التاريخ','تاريخ','اجمالي','إجمالي','العدد','عدد','اليوم','شهر','شركة','مقاول','ورقة','سركي','سيركي','سراكي','عمال','عامل','جنيه','ج.م'];
+var BIDI = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+function cleanName(s){
+  s = String(s||'').replace(BIDI,'');
+  s = s.replace(/[\.\|\[\]\{\}\(\)\/\\\-–—_+=<>*#"'`~^:;!?؟،,«»]/g,' ');
+  s = s.replace(/[0-9\u0660-\u0669\u06F0-\u06F9]/g,' ');
+  s = s.replace(/\b[A-Za-z]{1,6}\b/g,' ');
+  s = s.replace(/\s+/g,' ').trim();
+  return s;
+}
+function latinOnly(s){ return /[A-Za-z]/.test(s) && !AR_LETTER.test(s); }
+
+function parseNames(text){
+  var out = [];
+  var seen = {};
+  String(text||'').split(/\r?\n/).forEach(function(raw){
+    var line = String(raw).replace(BIDI,'').trim();
+    if(!line) return;
+    var rate = 0;
+    var m = line.match(/([0-9\u0660-\u0669]{2,5})\s*$/);
+    if(m){
+      var num = parseInt(toAscii(m[1]), 10);
+      if(num >= 10 && num <= 3000){ rate = num; line = line.slice(0, m.index); }
+    }
+    var nm = cleanName(line);
+    if(nm.length < 3) return;
+    if(!AR_LETTER.test(nm) || latinOnly(nm)) return;
+    var words = nm.split(' ').filter(function(x){ return x.length > 1; });
+    if(!words.length) return;
+    if(words.length === 1 && words[0].length < 4) return;
+    if(words.length > 4) words = words.slice(0,4);
+    nm = words.join(' ');
+    var key = nameKey(nm);
+    if(!key || seen[key]) return;
+    var stop = false;
+    STOP_WORDS.forEach(function(w){
+      var wk = nameKey(w);
+      if(key === wk || (wk.length > 2 && key.indexOf(wk) >= 0)) stop = true;
+    });
+    if(stop) return;
+    seen[key] = 1;
+    out.push({name:nm, rate:rate});
+  });
+  return out;
+}
+
+function ocrProgress(txt, pct){
+  var el = document.getElementById('ocrprog');
+  if(el) el.textContent = txt + (pct ? ' ' + Math.round(pct*100) + '%' : '');
+  var bar = document.getElementById('ocrbar');
+  if(bar) bar.style.width = Math.round((pct||0)*100) + '%';
+}
+
+function ocrSheet(siteId){
+  var st = site(siteId);
+  openSheet('<h2>'+ic('camera',24)+' اقرا ورقة العمال</h2>'
+    + '<div class="note" style="margin:0 0 14px;text-align:right;font-size:13.5px">'
+    +   'صوّر ورقة فيها أسماء عمال '+esc(st.name)+'، والبرنامج هيطلعلك الأسماء وتضيفها انت بعد ما تشوفها.'
+    + '</div>'
+    + '<label class="filebtn green">'+ic('camera',24)+'<span>صوّر الورقة أو اختار صورة<small>أول مرة بيحمّل القارئ — محتاج نت</small></span>'
+    +   '<input type="file" accept="image/*" capture="environment" hidden data-ocr="'+siteId+'"></label>'
+    + '<div class="note" style="margin:0 0 10px;text-align:right;font-size:12.5px">لو الخط مش واضح ممكن يغلط في اسم أو اتنين. هتشوفهم قبل ما ينزلوا وتعدّل اللي عايزه.</div>'
+    + '<button class="cancel" data-act="closesheet">إلغاء</button>');
+}
+
+function ocrBusySheet(siteId){
+  openSheet('<h2>'+ic('camera',24)+' بيقرا الصورة</h2>'
+    + '<div class="padamt" id="ocrprog" style="font-size:22px">بيحمّل القارئ…</div>'
+    + '<div class="track" style="height:16px"><i id="ocrbar" style="width:0%"></i></div>'
+    + '<div class="note">ممكن ياخد من نص دقيقة لدقيقتين على الموبايل.</div>');
+}
+
+function ocrReviewSheet(siteId, names, rawText){
+  var st = site(siteId);
+  if(!names.length){
+    openSheet('<h2>مفيش أسماء طلعت</h2>'
+      + '<div class="note" style="text-align:right">مش عارف أقرا أسماء من الصورة دي. جرّب صورة أوضح، أو ضيف الأسماء بإيدك.</div>'
+      + (rawText ? '<details class="raw"><summary>اللي اتقرا</summary><pre>'+esc(rawText.slice(0,600))+'</pre></details>' : '')
+      + '<button class="cancel" data-act="closesheet">تمام</button>');
+    return;
+  }
+  var html = '<h2>'+ic('check',24)+' '+names.length+' اسم</h2>'
+    + '<div class="note" style="margin:0 0 12px;text-align:right;font-size:13px">شوف الأسماء، عدّل اللي غلط، وشيل علامة اللي مش عايزه. هينزلوا تحت '+esc(st.name)+'.</div>'
+    + '<div class="ocrlist">';
+  names.forEach(function(x, i){
+    html += '<div class="ocrrow">'
+      + '<input type="checkbox" class="ck" checked data-i="'+i+'">'
+      + '<input class="txt nm" type="text" value="'+esc(x.name)+'" data-i="'+i+'">'
+      + '<input class="txt rt num" type="number" inputmode="numeric" min="0" value="'+(x.rate||'')+'" placeholder="السعر" data-i="'+i+'">'
+      + '</div>';
+  });
+  html += '</div>'
+    + '<button class="confirm" data-act="ocradd" data-id="'+siteId+'">ضيفهم للموقع</button>'
+    + '<button class="cancel" data-act="closesheet">إلغاء</button>';
+  openSheet(html);
+}
+
+function ocrAdd(siteId){
+  var rows = [].slice.call(document.querySelectorAll('.ocrrow'));
+  var ids = [];
+  var skipped = 0;
+  rows.forEach(function(row){
+    var ck = row.querySelector('.ck');
+    if(!ck || !ck.checked) return;
+    var nm = (row.querySelector('.nm')||{}).value || '';
+    var rt = parseFloat((row.querySelector('.rt')||{}).value || '0');
+    nm = cleanName(nm);
+    if(nm.length < 2){ skipped++; return; }
+    if(siteWorkersByName(siteId, nm)){ skipped++; return; }
+    var w = addWorker(siteId, {name:nm, rate:(isNaN(rt)?0:Math.abs(rt)), mode:'hour', trade:'mason'});
+    ids.push(w.id);
+  });
+  if(!ids.length){
+    openSheet('<h2>مفيش حد اتضاف</h2><div class="note">الأسماء كانت فاضية أو موجودة قبل كده.</div><button class="cancel" data-act="closesheet">تمام</button>');
+    return;
+  }
+  DB.lastBatch = {ids:ids, ts:Date.now(), site:siteId};
+  save();
+  closeSheet(); beep('ok'); render();
+  openSheet('<h2>'+ic('check',24)+' اتضافوا '+ids.length+'</h2>'
+    + (skipped?'<div class="note">'+skipped+' سطر اتخطى (فاضي أو موجود قبل كده).</div>':'')
+    + '<div class="note" style="text-align:right;font-size:13px">الأسماء نزلت بالسعر اللي في الورقة. راجع سعر كل واحد من شاشة العامل.</div>'
+    + '<button class="danger" data-act="ocrundo">'+ic('x',20)+' تراجع — شيلهم كلهم</button>'
+    + '<button class="cancel" data-act="closesheet">تمام</button>');
+}
+
+function ocrUndo(){
+  var b = DB.lastBatch;
+  if(!b || !b.ids) { closeSheet(); return; }
+  b.ids.forEach(function(id){ delWorker(id); });
+  DB.lastBatch = null; save();
+  closeSheet(); beep('bad'); render();
 }
 /* ---------------- sheets ---------------- */
 function closeSheet(){ sheetRoot.innerHTML = ''; }
@@ -1394,6 +1654,9 @@ document.addEventListener('click', function(e){
   }
 
   if(act==='workeradd'){ workerSheet(null, id); return; }
+  if(act==='ocrpick'){ ocrSheet(id); return; }
+  if(act==='ocradd'){ ocrAdd(id); return; }
+  if(act==='ocrundo'){ ocrUndo(); return; }
   if(act==='workeredit'){ workerSheet(id, null); return; }
   if(act==='pickmode' || act==='picktrade'){
     var pn = (document.getElementById('f-name')||{}).value;
@@ -1507,6 +1770,33 @@ document.addEventListener('change', function(e){
     return;
   }
 
+  if(inp.hasAttribute('data-ocr')){
+    var ocrSite = inp.getAttribute('data-ocr');
+    filePick(inp, function(f){
+      if(OCR.busy) return;
+      OCR.busy = true;
+      ocrBusySheet(ocrSite);
+      ocrPrep(f).then(function(dataUrl){
+        return ocrGetWorker(function(m){
+          if(m.status==='recognizing text') ocrProgress('بيقرا الأسماء…', m.progress);
+          else if(m.status==='loading language traineddata') ocrProgress('بيحمّل اللغة…', m.progress);
+          else if(m.status==='initializing api') ocrProgress('بيجهّز…', m.progress);
+        }).then(function(w){ return w.recognize(dataUrl); });
+      }).then(function(r){
+        OCR.busy = false;
+        var text = (r && r.data && r.data.text) || '';
+        ocrReviewSheet(ocrSite, parseNames(text), text);
+      }).catch(function(err){
+        OCR.busy = false;
+        var msg = String(err && err.message);
+        openSheet('<h2>مش عارف يقرا</h2><div class="note" style="text-align:right">'
+          + (msg==='net' || msg==='lib' ? 'محتاج نت عشان ينزّل القارئ أول مرة. جرّب تاني وانت متصل.' : 'حصلت مشكلة في القراءة. جرّب صورة أوضح، أو ضيف الأسماء بإيدك.')
+          + '</div><button class="cancel" data-act="closesheet">تمام</button>');
+      });
+    });
+    return;
+  }
+
   if(inp.hasAttribute('data-import')){
     filePick(inp, function(f){
       var fr = new FileReader();
@@ -1582,11 +1872,13 @@ if(location.search.indexOf('debug=1') >= 0){
       allOwed: allOwed, allToday: allToday, allTreasury: allTreasury,
       treasury: treasury, hoursOn: hoursOn, TD: TD, TM: TM, monthLabel: monthLabel,
       importData: importData, addWorker: addWorker, addTx: addTx, addSite: addSite
-    }
+    },
+    ocr: {prep: ocrPrep, parse: parseNames, worker: ocrGetWorker}
   };
   if(/sheet=siteadd/.test(location.search)) siteSheet(null);
   if(/sheet=workeradd/.test(location.search)) workerSheet(null, DB.sites[0].id);
   if(/sheet=settings/.test(location.search)) settingsSheet();
+  if(/sheet=ocr$/.test(location.search)) ocrSheet(DB.sites[0].id);
 }
 })();
 </script>
