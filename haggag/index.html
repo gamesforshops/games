@@ -1217,9 +1217,7 @@ function ledgerSheet(id){
 
 function settingsSheet(){
   openSheet('<h2>'+ic('gear',22)+' إعدادات</h2>'
-    + '<label class="filebtn green">'+ic('download',22)+'<span>حفظ نسخة على الجهاز<small>ملف فيه كل بياناتك وصورك</small></span>'
-    +   '<input type="file" hidden data-backup-out></label>'
-    + '<button class="filebtn" data-act="backup">'+ic('download',22)+'<span>حفظ نسخة<small>ملف تنزّله وتحتفظ بيه</small></span></button>'
+    + '<button class="filebtn green" data-act="backup">'+ic('download',22)+'<span>حفظ نسخة<small>ملف فيه بياناتك وصورك تنزّله وتحتفظ بيه</small></span></button>'
     + '<label class="filebtn">'+ic('upload',22)+'<span>استرجاع نسخة<small>ترجّع ملف حفظته قبل كده</small></span>'
     +   '<input type="file" accept="application/json,.json" hidden data-restore></label>'
     + '<label class="filebtn">'+ic('people',22)+'<span>استيراد أسماء عمال<small>ملف فيه أسماء وسعار</small></span>'
