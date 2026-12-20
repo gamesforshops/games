@@ -35,6 +35,7 @@
   .speak{width:58px;height:58px;border-radius:18px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;color:#33465F}
 
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .stats>*{min-width:0}
   .stat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
   .stat .lbl{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--muted)}
   .stat .num{font-size:32px;font-weight:900;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -44,6 +45,7 @@
   .seclabel{font-size:14px;font-weight:900;color:var(--muted);margin:4px 4px 10px;display:flex;align-items:center;gap:8px}
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid>*{min-width:0}
   @media(min-width:900px){ .grid{grid-template-columns:repeat(4,1fr)} }
   .tile{position:relative;display:flex;flex-direction:column;min-height:172px;padding:14px;border-radius:24px;color:#fff;text-align:right;overflow:hidden;box-shadow:0 10px 22px rgba(11,18,32,.16)}
   .tile:active{transform:scale(.985)}
@@ -261,8 +263,10 @@ function buildSeed(){
   SITES.forEach(function(s){
     NAMES[s.id].forEach(function(nm,i){
       var trade = CYCLE[i % CYCLE.length];
-      var rate = TRADES[trade].rate + Math.round(rnd()*5);
-      db.workers.push({id:s.id+'-'+(i+1), site:s.id, n:i+1, name:nm, trade:trade, rate:rate});
+      var mode = (trade==='super' || rnd()<0.18) ? 'day' : 'hour';
+      var rate = mode==='day' ? (trade==='super' ? 520 + Math.round(rnd()*6)*10 : 360 + Math.round(rnd()*5)*10)
+                              : TRADES[trade].rate + Math.round(rnd()*5);
+      db.workers.push({id:s.id+'-'+(i+1), site:s.id, n:i+1, name:nm, trade:trade, mode:mode, rate:rate});
     });
   });
   for(var d=20; d>=0; d--){
@@ -273,6 +277,7 @@ function buildSeed(){
       var h;
       if(d===0){ h = r<0.08 ? 0 : 8; }
       else { h = r<0.13 ? 0 : (r<0.70 ? 8 : (r<0.88 ? 9 : 6)); }
+      if(w.mode==='day'){ h = h>0 ? 1 : 0; }
       db.hours[dk][w.id] = h;
     });
   }
@@ -298,9 +303,10 @@ function buildSeed(){
     if(advBySite[s.id]) db.tx.push({id:'adv-'+s.id, date:d2, site:s.id, type:'out', cat:'advance', amount:advBySite[s.id]});
   });
   SITES.forEach(function(s){
-    db.tx.push({id:'in-a-'+s.id, date:dateKey(addDays(TODAY,-13)), site:s.id, type:'in', cat:'company', amount:30000});
-    db.tx.push({id:'in-b-'+s.id, date:dateKey(addDays(TODAY,-2)), site:s.id, type:'in', cat:'company', amount:22000});
+    db.tx.push({id:'in-a-'+s.id, date:dateKey(addDays(TODAY,-13)), site:s.id, type:'in', cat:'company', amount:45000});
+    db.tx.push({id:'in-b-'+s.id, date:dateKey(addDays(TODAY,-2)), site:s.id, type:'in', cat:'company', amount:35000});
     db.tx.push({id:'ex-'+s.id, date:dateKey(addDays(TODAY,-1)), site:s.id, type:'out', cat:'transport', amount:600});
+    db.tx.push({id:'fd-'+s.id, date:dateKey(addDays(TODAY,-6)), site:s.id, type:'out', cat:'food', amount:850});
   });
   return db;
 }
@@ -318,6 +324,7 @@ function site(id){ for(var i=0;i<DB.sites.length;i++) if(DB.sites[i].id===id) re
 function worker(id){ for(var i=0;i<DB.workers.length;i++) if(DB.workers[i].id===id) return DB.workers[i]; return null; }
 function siteWorkers(siteId){ return DB.workers.filter(function(w){ return w.site===siteId; }); }
 
+function unitLabel(w){ return w.mode==='day' ? 'يوم' : 'ساعة'; }
 function hoursOn(dk, wid){ return (DB.hours[dk] && DB.hours[dk][wid]) || 0; }
 function setHours(dk, wid, h){
   h = Math.max(0, Math.min(16, h));
@@ -329,17 +336,17 @@ function monthKeys(mk){
   return Object.keys(DB.hours).filter(function(d){ return d.slice(0,7)===mk; }).sort();
 }
 function workerMonth(w, mk){
-  var hrs=0, days=0;
+  var units=0, nDays=0;
   monthKeys(mk).forEach(function(dk){
-    var h = DB.hours[dk][w.id] || 0;
-    if(h>0){ hrs += h; days++; }
+    var u = DB.hours[dk][w.id] || 0;
+    if(u>0){ units += u; nDays++; }
   });
-  var total = hrs * w.rate;
+  var total = units * w.rate;
   var paid = 0;
   DB.ledger.forEach(function(l){
     if(l.worker===w.id && l.date.slice(0,7)===mk) paid += l.amount;
   });
-  return {hours:hrs, days:days, total:total, paid:paid, owed:total-paid};
+  return {units:units, hours:(w.mode==='day'?0:units), days2:(w.mode==='day'?units:0), days:nDays, total:total, paid:paid, owed:total-paid};
 }
 function lastDays(n){
   var out=[];
@@ -349,20 +356,21 @@ function lastDays(n){
 function workerToday(w){ var h = hoursOn(TD, w.id); return {hours:h, wage:h*w.rate}; }
 
 function siteDay(siteId, dk){
-  var hours=0, wages=0, ws=siteWorkers(siteId);
+  var hours=0, days=0, wages=0, ws=siteWorkers(siteId);
   ws.forEach(function(w){
-    var h = hoursOn(dk, w.id);
-    hours += h; wages += h*w.rate;
+    var u = hoursOn(dk, w.id);
+    if(w.mode==='day') days += u; else hours += u;
+    wages += u*w.rate;
   });
-  return {total:ws.length, hours:hours, wages:wages};
+  return {total:ws.length, hours:hours, days:days, wages:wages};
 }
 function siteMonth(siteId, mk){
-  var hours=0, wages=0, paid=0, owed=0, ws=siteWorkers(siteId);
+  var hours=0, days=0, wages=0, paid=0, owed=0, ws=siteWorkers(siteId);
   ws.forEach(function(w){
     var m = workerMonth(w, mk);
-    hours += m.hours; wages += m.total; paid += m.paid; owed += m.owed;
+    hours += m.hours; days += m.days2; wages += m.total; paid += m.paid; owed += m.owed;
   });
-  return {hours:hours, wages:wages, paid:paid, owed:owed};
+  return {hours:hours, days:days, wages:wages, paid:paid, owed:owed};
 }
 function treasury(siteId, mk){
   var bal=0, inSum=0, outSum=0;
@@ -396,21 +404,22 @@ function addTreasury(siteId, cat, amount){
   else { DB.tx.push({id:'x'+Date.now()+Math.floor(Math.random()*1000), date:TD, site:siteId, type:'out', cat:cat, amount:amount}); }
 }
 function allToday(){
-  var total=0,hours=0,wages=0;
+  var total=0,hours=0,days=0,wages=0;
   DB.workers.forEach(function(w){
     total++;
-    var h = hoursOn(TD, w.id);
-    hours += h; wages += h*w.rate;
+    var u = hoursOn(TD, w.id);
+    if(w.mode==='day') days += u; else hours += u;
+    wages += u*w.rate;
   });
-  return {total:total, hours:hours, wages:wages};
+  return {total:total, hours:hours, days:days, wages:wages};
 }
 function allOwed(mk){
-  var owed=0, total=0, paid=0, hours=0;
+  var owed=0, total=0, paid=0, hours=0, days=0;
   DB.workers.forEach(function(w){
     var m = workerMonth(w, mk);
-    owed += m.owed; total += m.total; paid += m.paid; hours += m.hours;
+    owed += m.owed; total += m.total; paid += m.paid; hours += m.hours; days += m.days2;
   });
-  return {owed:owed, total:total, paid:paid, hours:hours};
+  return {owed:owed, total:total, paid:paid, hours:hours, days:days};
 }
 function allTreasury(mk){
   var bal=0,inSum=0,outSum=0;
@@ -487,7 +496,7 @@ var NAV = [
   {k:'home', act:'home', ic:'grid', label:'المواقع'},
   {k:'ts', act:'ts', ic:'clock', label:'السراكي'},
   {k:'money', act:'moneyIndex', ic:'wallet', label:'الفلوس'},
-  {k:'rep', act:'reports', ic:'chart', label:'التقارير'}
+  {k:'rep', act:'reports', ic:'chart', label:'الشهر'}
 ];
 function navFor(name){
   if(name==='home') return 'home';
@@ -507,6 +516,7 @@ function render(){
   closeSheet();
   var h;
   if(view.name==='tsIndex') h = tsIndexView();
+  else if(view.name==='site') h = siteView(site(view.data.siteId));
   else if(view.name==='workers') h = workersView(site(view.data.siteId));
   else if(view.name==='worker') h = workerView(worker(view.data.wid), view.data.date);
   else if(view.name==='moneyIndex') h = moneyIndexView();
@@ -523,12 +533,12 @@ function render(){
 function homeView(){
   var t = allToday(), ow = allOwed(TM), tr = allTreasury(TM);
   var html = ''
-    + '<div class="bar"><div><h1>المقاول حجاج</h1><div class="sub">توريد عمال — '+DB.sites.length+' مواقع</div></div>'
+    + '<div class="bar"><div><h1>المقاول حجاج</h1><div class="sub">'+monthLabel(TM)+' — '+DB.sites.length+' مواقع</div></div>'
     + '<div class="spacer"></div><div class="pill">تجريبي</div>'
     + '<button class="iconbtn" data-act="settings" aria-label="إعدادات">'+ic('gear',22)+'</button></div>'
     + '<div class="stats">'
+    +   statCard('مصروف الشهر','receipt', nf(tr.outSum),'ج.م','bad')
     +   statCard('أجر النهارده','coins', nf(t.wages),'ج.م','gold')
-    +   statCard('ساعات النهارده','clock', nf(t.hours),'ساعة','blue')
     +   statCard('الباقي للعمال','wallet', nf(ow.owed),'ج.م','bad')
     +   statCard('خزنة المواقع','building', nf(tr.bal),'ج.م', tr.bal<0?'bad':'ok')
     + '</div>'
@@ -536,9 +546,9 @@ function homeView(){
     + '<div class="grid">';
   DB.sites.forEach(function(s){
     var d = siteDay(s.id, TD);
-    var m = siteMonth(s.id, TM);
+    var tr2 = treasury(s.id, TM);
     html += '<button class="tile" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')" data-act="site" data-id="'+s.id+'" aria-label="'+s.name+'">'
-      + '<span class="money">'+ic('wallet',13)+'<bdi>'+nf(m.owed)+'</bdi></span>'
+      + '<span class="money">'+ic('receipt',13)+'<bdi>'+nf(tr2.outSum)+'</bdi></span>'
       + '<div class="ic">'+ic(s.icon,24)+'</div>'
       + '<div class="nm">'+s.name+'</div>'
       + '<div class="tlab">أجر النهارده</div>'
@@ -546,115 +556,109 @@ function homeView(){
       + '</button>';
   });
   html += '</div>'
-    + '<div class="note">أرقام تجريبية للعرض. أي تعديل بيتحفظ على الجهاز ده لوحده.</div>';
+    + '<div class="note">الرقم اللي فوق في البلاطة = مصروف الموقع الشهر ده. وتحت = أجر النهارده.</div>';
   return html;
 }
-
-/* ---------------- site ---------------- */
 function siteView(s){
   var d = siteDay(s.id, TD);
   var m = siteMonth(s.id, TM);
   var tr = treasury(s.id, TM);
   return ''
-    + barBack(s.name+'، أجر النهارده '+nf(d.wages)+' جنيه')
+    + barBack(s.name+'، مصروف الشهر '+nf(tr.outSum)+' جنيه')
     + '<div class="band" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')">'
     +   '<div class="ic">'+ic(s.icon,30)+'</div>'
-    +   '<div><div class="t">'+s.name+'</div><div class="s">'+d.total+' عمال على الموقع</div></div>'
+    +   '<div><div class="t">'+s.name+'</div><div class="s">'+d.total+' عمال · أجر النهارده '+nf(d.wages)+' ج.م</div></div>'
     + '</div>'
     + '<div class="stats" style="margin-top:14px">'
+    +   statCard('مصروف الشهر','receipt', nf(tr.outSum),'ج.م','bad')
     +   statCard('أجر النهارده','coins', nf(d.wages),'ج.م','gold')
-    +   statCard('ساعات النهارده','clock', nf(d.hours),'ساعة','blue')
     +   statCard('الباقي للعمال','wallet', nf(m.owed),'ج.م','bad')
     +   statCard('خزنة الموقع','building', nf(tr.bal),'ج.م', tr.bal<0?'bad':'ok')
     + '</div>'
-    + '<button class="bigbtn green" data-act="workers" data-id="'+s.id+'"><span class="bi">'+ic('clock',28)+'</span><span class="bt">العمال والسراكي<small>'+d.total+' عامل · '+nf(d.hours)+' ساعة النهارده · '+nf(d.wages)+' ج.م</small></span><span class="chev">‹</span></button>'
-    + '<button class="bigbtn gold" data-act="money" data-id="'+s.id+'"><span class="bi">'+ic('wallet',28)+'</span><span class="bt">الفلوس<small>داخل وخارج — '+nf(tr.bal)+' ج.م</small></span><span class="chev">‹</span></button>'
+    + '<button class="bigbtn green" data-act="workers" data-id="'+s.id+'"><span class="bi">'+ic('clock',28)+'</span><span class="bt">العمال والسراكي<small>'+d.total+' عامل · '+nf(d.hours)+' ساعة · '+nf(d.days)+' يوم</small></span><span class="chev">‹</span></button>'
+    + '<button class="bigbtn gold" data-act="money" data-id="'+s.id+'"><span class="bi">'+ic('wallet',28)+'</span><span class="bt">فلوس الموقع<small>داخل '+nf(tr.inSum)+' · خارج '+nf(tr.outSum)+'</small></span><span class="chev">‹</span></button>'
     + '<button class="bigbtn" data-act="report" data-id="'+s.id+'"><span class="bi">'+ic('chart',28)+'</span><span class="bt">تقرير الموقع<small>الشهر والحسابات</small></span><span class="chev">‹</span></button>';
 }
-
-/* ---------------- timesheet index ---------------- */
 function tsIndexView(){
-  var html = '<div class="bar"><div><h1>السراكي</h1><div class="sub">ساعات النهارده — '+shortDate(TD)+'</div></div></div>';
+  var html = '<div class="bar"><div><h1>السراكي</h1><div class="sub">ساعات وأيام النهارده — '+shortDate(TD)+'</div></div></div>';
   DB.sites.forEach(function(s){
     var d = siteDay(s.id, TD);
     html += '<button class="bigbtn" data-act="workers" data-id="'+s.id+'">'
       + '<span class="bi" style="background:'+s.color+'1a;color:'+s.color+'">'+ic(s.icon,28)+'</span>'
-      + '<span class="bt">'+s.name+'<small>'+nf(d.hours)+' ساعة · '+nf(d.wages)+' ج.م</small></span>'
+      + '<span class="bt">'+s.name+'<small>أجر النهارده '+nf(d.wages)+' ج.م · '+nf(d.hours)+' ساعة · '+nf(d.days)+' يوم</small></span>'
       + '<span class="chev">‹</span></button>';
   });
   var t = allToday();
   html += '<div class="stats" style="margin-top:8px">'
-    + statCard('كل الساعات','clock', nf(t.hours),'ساعة','blue')
-    + statCard('كل الأجور','coins', nf(t.wages),'ج.م','gold')
+    + statCard('أجر النهارده — كل المواقع','coins', nf(t.wages),'ج.م','gold')
+    + statCard('عمال','people', nf(t.total),'عامل','blue')
     + '</div>'
-    + '<div class="note">كل عامل له ساعاته وسعر ساعته، والحساب بيتراكم على الشهر لوحده.</div>';
+    + '<div class="note">كل عامل له ساعاته أو أيامه وسعرها، والحساب بيتراكم على الشهر لوحده.</div>';
   return html;
 }
-
-/* ---------------- workers (site) ---------------- */
 function workersView(s){
   var d = siteDay(s.id, TD);
   var html = ''
-    + barBack(s.name+'، '+nf(d.hours)+' ساعة، '+nf(d.wages)+' جنيه')
+    + barBack(s.name+'، أجر النهارده '+nf(d.wages)+' جنيه')
     + '<div class="band" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')">'
     +   '<div class="ic">'+ic('clock',28)+'</div>'
-    +   '<div><div class="t">'+s.name+'</div><div class="s">سراكي النهارده — '+shortDate(TD)+'</div></div>'
+    +   '<div><div class="t">'+s.name+'</div><div class="s">سراكي النهارده — '+shortDate(TD)+' · '+nf(d.hours)+' ساعة · '+nf(d.days)+' يوم</div></div>'
     + '</div>'
     + '<div class="stats" style="margin-top:14px">'
-    +   statCard('ساعات النهارده','clock', nf(d.hours),'ساعة','blue')
     +   statCard('أجر النهارده','coins', nf(d.wages),'ج.م','gold')
+    +   statCard('عمال الموقع','people', nf(d.total),'عامل','blue')
     + '</div>';
   siteWorkers(s.id).forEach(function(w){
     var h = hoursOn(TD, w.id);
     var tr = TRADES[w.trade] || {ar:'عامل'};
     html += '<button class="wrow '+(h>0?'':'zero')+'" data-act="worker" data-id="'+w.id+'" aria-label="'+w.name+'">'
       +   '<span class="num">'+w.n+'</span>'
-      +   '<span class="who"><span class="nm">'+w.name+'</span><span class="tr">'+tr.ar+' · '+w.rate+' ج.م/ساعة</span></span>'
-      +   '<span class="hcell"><span class="h '+(h>0?'':'muted')+'">'+h+'</span><span class="u">ساعة</span></span>'
+      +   '<span class="who"><span class="nm">'+w.name+'</span><span class="tr">'+tr.ar+' · '+w.rate+' ج.م/'+unitLabel(w)+'</span></span>'
+      +   '<span class="hcell"><span class="h '+(h>0?'':'muted')+'">'+h+'</span><span class="u">'+unitLabel(w)+'</span></span>'
       + '</button>';
   });
-  html += '<div class="note">اضغط على العامل تظبط ساعاته في اليوم وتشوف حسابه.</div>';
+  html += '<div class="note">اضغط على العامل تظبط ساعاته أو أيامه وتشوف حسابه.</div>';
   return html;
 }
-
-/* ---------------- worker ---------------- */
 function workerView(w, selDate){
   var s = site(w.site);
   var date = selDate || TD;
-  var h = hoursOn(date, w.id);
+  var u = hoursOn(date, w.id);
   var m = workerMonth(w, TM);
+  var unit = unitLabel(w);
   var tr = TRADES[w.trade] || {ar:'عامل'};
   var ledger = DB.ledger.filter(function(l){ return l.worker===w.id && l.date.slice(0,7)===curMonth; })
     .sort(function(a,b){ return a.date<b.date?1:-1; });
   var days = lastDays(7);
+  var chips = (w.mode==='day') ? [0,1,2,3] : [0,4,6,8,10,12];
   var html = ''
-    + barBack(w.name+'، '+m.hours+' ساعة، الباقي '+nf(m.owed)+' جنيه')
+    + barBack(w.name+'، '+m.units+' '+unit+'، الباقي '+nf(m.owed)+' جنيه')
     + '<div class="band" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')">'
     +   '<div class="ic" style="font-size:23px;font-weight:900">'+w.n+'</div>'
-    +   '<div><div class="t">'+w.name+'</div><div class="s">'+tr.ar+' · '+s.name+' · '+w.rate+' ج.م/ساعة</div></div>'
+    +   '<div><div class="t">'+w.name+'</div><div class="s">'+tr.ar+' · '+s.name+' · '+w.rate+' ج.م/'+unit+'</div></div>'
     + '</div>'
     + '<div class="seclabel" style="margin-top:16px">سيركي العامل — آخر ٧ أيام</div>'
     + '<div class="days">'
     +   days.map(function(dk){
-          var dh = hoursOn(dk, w.id);
+          var du = hoursOn(dk, w.id);
           var on = dk===date;
           return '<button class="day'+(on?' on':'')+'" data-act="day" data-d="'+dk+'">'
             + '<span class="dd">'+parseInt(dk.split('-')[2],10)+'</span>'
-            + '<span class="dh">'+dh+'</span></button>';
+            + '<span class="dh">'+du+'</span></button>';
         }).join('')
     + '</div>'
-    + '<div class="seclabel">ساعات '+shortDate(date)+(date===TD?' (النهارده)':'')+'</div>'
+    + '<div class="seclabel">'+(unit==='يوم'?'أيام':'ساعات')+' '+shortDate(date)+(date===TD?' — النهارده':'')+'</div>'
     + '<div class="hbox">'
     +   '<button class="hbtn plus" data-act="hstep" data-d="1" aria-label="أكتر">'+ic('plus',32)+'</button>'
-    +   '<div class="hval"><bdi>'+h+'</bdi><small>ساعة = '+nf(h*w.rate)+' ج.م</small></div>'
+    +   '<div class="hval"><bdi>'+u+'</bdi><small>'+nf(u*w.rate)+' ج.م</small></div>'
     +   '<button class="hbtn minus" data-act="hstep" data-d="-1" aria-label="أقل">'+ic('minus',32)+'</button>'
     + '</div>'
-    + '<div class="chips">'
-    +   [0,4,6,8,10,12].map(function(v){ return '<button class="'+(h===v?'on':'')+'" data-act="hset" data-h="'+v+'">'+v+'</button>'; }).join('')
+    + '<div class="chips" style="grid-template-columns:repeat('+chips.length+',1fr)">'
+    +   chips.map(function(v){ return '<button class="'+(u===v?'on':'')+'" data-act="hset" data-h="'+v+'">'+v+'</button>'; }).join('')
     + '</div>'
     + '<div class="seclabel" style="margin-top:18px">حساب '+monthLabel(curMonth)+'</div>'
     + '<div class="stats">'
-    +   statCard('ساعات الشهر','clock', nf(m.hours),'ساعة','blue')
+    +   statCard(unit==='يوم'?'أيام الشهر':'ساعات الشهر','clock', nf(m.units), unit==='يوم'?'يوم':'ساعة','blue')
     +   statCard('أجر الشهر','coins', nf(m.total),'ج.م','gold')
     +   statCard('اتدفع','check', nf(m.paid),'ج.م','ok')
     +   statCard('الباقي','wallet', nf(m.owed),'ج.م', m.owed>0?'bad':'ok')
@@ -671,8 +675,6 @@ function workerView(w, selDate){
   });
   return html;
 }
-
-/* ---------------- money ---------------- */
 function moneyIndexView(){
   var html = '<div class="bar"><div><h1>الفلوس</h1><div class="sub">خزنة كل موقع — '+monthLabel(TM)+'</div></div></div>';
   DB.sites.forEach(function(s){
@@ -724,7 +726,7 @@ function reportView(s){
     +   '<div><div class="t">تقرير '+s.name+'</div><div class="s">'+monthLabel(curMonth)+'</div></div>'
     + '</div>'
     + '<div class="stats" style="margin-top:14px">'
-    +   statCard('ساعات','clock', nf(m.hours),'ساعة','blue')
+    +   statCard('مصروف','receipt', nf(tr.outSum),'ج.م','bad')
     +   statCard('أجور','coins', nf(m.wages),'ج.م','gold')
     +   statCard('اتدفع','check', nf(m.paid),'ج.م','ok')
     +   statCard('الباقي','wallet', nf(m.owed),'ج.م', m.owed>0?'bad':'ok')
@@ -755,7 +757,7 @@ function reportView(s){
     html += '<button class="wli" data-act="worker" data-id="'+x.w.id+'">'
       + '<span class="num">'+x.w.n+'</span>'
       + '<span class="nm">'+x.w.name+'</span>'
-      + '<span class="v '+(x.m.owed>0?'bad':'ok')+'"><bdi>'+nf(x.m.owed)+'</bdi><small>'+x.m.hours+' ساعة</small></span>'
+      + '<span class="v '+(x.m.owed>0?'bad':'ok')+'"><bdi>'+nf(x.m.owed)+'</bdi><small>'+x.m.units+' '+unitLabel(x.w)+'</small></span>'
       + '</button>';
   });
   html += '</div>';
@@ -765,37 +767,47 @@ function reportView(s){
 function reportsView(){
   var all = allOwed(curMonth);
   var tr = allTreasury(curMonth);
+  var left = tr.bal - all.owed;
   var html = ''
-    + '<div class="bar"><div><h1>التقارير</h1><div class="sub">كل المواقع</div></div></div>'
+    + '<div class="bar"><div><h1>الشهر</h1><div class="sub">الفلوس — كل المواقع</div></div></div>'
     + '<div class="bar" style="margin:0 2px 14px"><div class="spacer"></div>'+monthChip()+'</div>'
-    + '<div class="stats">'
-    +   statCard('ساعات','clock', nf(all.hours),'ساعة','blue')
-    +   statCard('أجور','coins', nf(all.total),'ج.م','gold')
-    +   statCard('اتدفع','check', nf(all.paid),'ج.م','ok')
-    +   statCard('الباقي','wallet', nf(all.owed),'ج.م', all.owed>0?'bad':'ok')
+    + '<div class="bal '+(left>=0?'pos':'neg')+'">'
+    +   '<div class="lbl">'+ic('wallet',18)+' تصفية '+monthLabel(curMonth)+'</div>'
+    +   '<div class="n"><bdi>'+sgn(left)+'</bdi> <small>ج.م</small></div>'
+    +   '<div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:6px">بعد ما يخلص حق العمال</div>'
     + '</div>'
-    + '<div class="card" style="margin-bottom:16px"><div class="lbl">'+ic('building',17)+' خزائن المواقع</div>'
-    +   '<div class="num '+(tr.bal<0?'bad':'ok')+'" style="font-size:32px"><bdi>'+nf(tr.bal)+'</bdi> <small>ج.م</small></div>'
-    +   '<div style="font-size:12.5px;font-weight:800;color:var(--muted);margin-top:4px">داخل <bdi>'+nf(tr.inSum)+'</bdi> · خارج <bdi>'+nf(tr.outSum)+'</bdi></div>'
+    + '<div class="stats" style="margin-top:14px">'
+    +   statCard('الداخل','plus', nf(tr.inSum),'ج.م','ok')
+    +   statCard('المصروف','receipt', nf(tr.outSum),'ج.م','bad')
+    +   statCard('أجور الشهر','coins', nf(all.total),'ج.م','gold')
+    +   statCard('الباقي للعمال','wallet', nf(all.owed),'ج.م','bad')
     + '</div>'
-    + '<div class="seclabel">المواقع</div>';
+    + '<div class="card" style="margin-bottom:16px">'
+    +   '<div class="lbl">'+ic('chart',17)+' حساب الشهر</div>'
+    +   '<div style="font-size:13px;font-weight:800;color:var(--muted);line-height:2;margin-top:6px">'
+    +     'داخل <bdi>'+nf(tr.inSum)+'</bdi> — مصروف <bdi>'+nf(tr.outSum)+'</bdi> = صافي <bdi>'+nf(tr.bal)+'</bdi><br>'
+    +     'ناقص الباقي للعمال <bdi>'+nf(all.owed)+'</bdi> = <bdi>'+nf(left)+'</bdi>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="seclabel">مصروف كل موقع — '+monthLabel(curMonth)+'</div>';
   DB.sites.forEach(function(s){
     var m = siteMonth(s.id, curMonth);
+    var t2 = treasury(s.id, curMonth);
     html += '<button class="bigbtn" data-act="report" data-id="'+s.id+'">'
       + '<span class="bi" style="background:'+s.color+'1a;color:'+s.color+'">'+ic(s.icon,26)+'</span>'
-      + '<span class="bt">'+s.name+'<small>'+nf(m.wages)+' أجور · '+nf(m.owed)+' باقي</small></span>'
+      + '<span class="bt">'+s.name+'<small>مصروف '+nf(t2.outSum)+' · أجور '+nf(m.wages)+' · باقي '+nf(m.owed)+'</small></span>'
       + '<span class="chev">‹</span></button>';
   });
   var top = DB.workers.map(function(w){ return {w:w, m:workerMonth(w, curMonth)}; })
     .filter(function(x){ return x.m.owed > 0; })
-    .sort(function(a,b){ return b.m.owed - a.m.owed; }).slice(0,12);
+    .sort(function(a,b){ return b.m.owed - a.m.owed; }).slice(0,10);
   html += '<div class="seclabel" style="margin-top:8px">أكبر مبالغ لسه بتتحسب للعمال</div><div class="wlist">';
   if(!top.length) html += '<div class="wli"><span class="nm">مفيش مبالغ مفتوحة</span></div>';
   top.forEach(function(x){
     html += '<button class="wli" data-act="worker" data-id="'+x.w.id+'">'
       + '<span class="num">'+x.w.n+'</span>'
       + '<span class="nm">'+x.w.name+' <small style="color:var(--muted);font-size:11px">· '+site(x.w.site).name+'</small></span>'
-      + '<span class="v bad"><bdi>'+nf(x.m.owed)+'</bdi><small>'+x.m.hours+' ساعة</small></span>'
+      + '<span class="v bad"><bdi>'+nf(x.m.owed)+'</bdi><small>'+x.m.units+' '+unitLabel(x.w)+'</small></span>'
       + '</button>';
   });
   html += '</div>';
