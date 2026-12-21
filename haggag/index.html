@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المقاول حجاج">
+<meta name="application-name" content="المقاول حجاج">
+<meta name="description" content="المواقع والعمال والسراكي والفلوس — يفتح من غير نت">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>المقاول حجاج — السراكي والحسابات</title>
 <style>
   :root{
@@ -243,6 +251,14 @@
 <script>
 (function(){
 "use strict";
+
+/* ---------------- app install (PWA) ---------------- */
+var installPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault(); installPrompt = e;
+  try{ if(view && view.name==="home") render(); }catch(err){}
+});
+window.addEventListener("appinstalled", function(){ installPrompt = null; try{ render(); }catch(err){} });
 
 /* ---------------- icons ---------------- */
 var P = {
@@ -826,6 +842,10 @@ function homeView(){
     + '<div class="spacer"></div>'
     + '<button class="iconbtn" data-act="settings" aria-label="إعدادات">'+ic('gear',22)+'</button></div>';
 
+  if(installPrompt){
+    html += '<button class="bigbtn blue" data-act="install" style="margin-bottom:16px"><span class="bi">'+ic('download',28)+'</span><span class="bt">ثبّت التطبيق على الموبايل<small>أيقونة على الشاشة ويفتح من غير نت</small></span></button>';
+  }
+
   if(!DB.workers.length){
     html += '<div class="onboard">'
       +   '<div class="ob-ic">'+ic('hardhat',34)+'</div>'
@@ -850,6 +870,10 @@ function homeView(){
   });
   html += '<button class="tile addtile" data-act="siteadd"><span class="plusbig">'+ic('plus',34)+'</span><span class="at">موقع جديد</span></button>';
   html += '</div>';
+
+  html += '<div class="seclabel" style="margin-top:18px">نسخة احتياطية</div>'
+    + '<button class="bigbtn green" data-act="backup"><span class="bi">'+ic('download',28)+'</span><span class="bt">احفظ نسخة<small>تنزّل ملف فيه كل بياناتك وصورك — احتفظ بيه</small></span></button>'
+    + '<label class="bigbtn blue" style="cursor:pointer"><span class="bi">'+ic('upload',28)+'</span><span class="bt">رجّع نسخة<small>تختار ملف حفظته قبل كده</small></span><input type="file" accept="application/json,.json" hidden data-restore></label>';
   return html;
 }
 
@@ -1746,6 +1770,16 @@ document.addEventListener('click', function(e){
     return;
   }
 
+  if(act==='install'){
+    if(installPrompt){
+      var ip = installPrompt;
+      installPrompt = null;
+      ip.prompt();
+      if(ip.userChoice) ip.userChoice.then(function(){ try{ render(); }catch(err){} });
+    }
+    return;
+  }
+
   if(act==='backup'){
     var photos = {};
     pAll().then(function(all){
@@ -1870,6 +1904,15 @@ function bootFromHash(){
   if(p[0]==='report' && p[1] && ids.indexOf(p[1])>=0){ view = {name:'report', data:{siteId:p[1]}}; return; }
   if(p[0]==='site' && p[1] && ids.indexOf(p[1])>=0){ view = {name:'site', data:{siteId:p[1]}}; return; }
   if(p[0]==='worker' && p[1] && worker(p[1])){ view = {name:'worker', data:{wid:p[1], date:(p[2]||TD)}}; return; }
+}
+
+/* ---------------- service worker (offline app) ---------------- */
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      try{ reg.update(); }catch(err){}
+    }).catch(function(){});
+  });
 }
 
 bootFromHash();
