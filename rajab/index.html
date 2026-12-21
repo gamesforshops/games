@@ -6,6 +6,10 @@
 <title>رجب يوسف كامل — صدقة جارية</title>
 <meta name="description" content="صفحة صدقة جارية للراحل رجب يوسف كامل: ختمة القرآن، أذكار، ودعاء. اقرأ له جزءًا وادعُ له.">
 <meta name="theme-color" content="#F6F2E9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="صدقة جارية">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="رجب يوسف كامل — صدقة جارية">
 <meta property="og:description" content="اقرأ له جزءًا، وادعُ له. ختمة قرآن وأذكار ودعاء.">
 <meta property="og:type" content="website">
@@ -133,6 +137,10 @@ nav#nav a.on svg{color:var(--green)}
 #player select{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:9px;padding:6px;font-size:12px;font-weight:700;max-width:120px}
 #toast{position:fixed;bottom:calc(120px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:#22332C;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:88vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.install{background:linear-gradient(180deg,#FFFFFF,#FBF8F1);border-color:#DCCBA4}
+.install b{font-size:15.5px}
+.install .muted{margin-top:4px}
+#offbar{position:fixed;top:0;left:0;right:0;z-index:70;background:#8A4B12;color:#fff;text-align:center;font-size:12.5px;font-weight:700;padding:6px 10px}
 .note{background:#FBF7EC;border:1px dashed #DCCBA4;border-radius:14px;padding:12px;font-size:12.5px;color:#6B5B39;line-height:1.7}
 .foot{text-align:center;font-size:12px;color:#8A968F;margin:22px 0 6px;line-height:1.9}
 .search{width:100%;border-radius:13px;border:1.5px solid var(--line);padding:11px 13px;font:inherit;background:#fff}
@@ -173,6 +181,8 @@ function pad(n){ return n<10 ? '0'+n : ''+n; }
 function p3(n){ return ('00'+n).slice(-3); }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 var app = document.getElementById('app');
+var offbar = document.createElement('div');
+offbar.id='offbar'; offbar.hidden=true; offbar.textContent='مفيش نت — اللي فتحته قبل كده بس هو اللي متاح'; document.body.appendChild(offbar);
 var nav = document.getElementById('nav');
 var toastEl = document.getElementById('toast');
 var toastT;
@@ -194,6 +204,35 @@ var IC = {
   share:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v5.5h14V14"/></svg>'
 };
 var PHOTO = '<svg class="ph" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="pg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#E4D7BB"/></radialGradient><pattern id="pp" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 3.6l2.1 6.3 6.3 2.1-6.3 2.1L12 20.4l-2.1-6.3L3.6 12l6.3-2.1z" fill="none" stroke="#C9A961" stroke-width=".5" opacity=".45"/></pattern></defs><rect width="120" height="120" fill="url(#pg)"/><rect width="120" height="120" fill="url(#pp)" opacity=".45"/><path d="M33 106V62a27 27 0 0 1 54 0v44" fill="none" stroke="#A6802F" stroke-width="1.2" opacity=".45"/><circle cx="60" cy="60" r="13.5" fill="none" stroke="#A6802F" stroke-width="1.3" opacity=".85"/><circle cx="60" cy="60" r="6" fill="#EBCB7C"/><g stroke="#A6802F" stroke-width="1.1" opacity=".65" stroke-linecap="round"><path d="M60 41.5v-6"/><path d="M60 78.5v6"/><path d="M41.5 60h-6"/><path d="M78.5 60h6"/><path d="M47 47l-4.2-4.2"/><path d="M73 47l4.2-4.2"/><path d="M47 73l-4.2 4.2"/><path d="M73 73l4.2 4.2"/></g><circle cx="60" cy="60" r="20" fill="#EBCB7C" opacity=".13"/></svg>';
+
+/* ---------------- install (PWA) ---------------- */
+var deferredPrompt=null, installedFlag=false;
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true;
+}
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream; }
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; applyInstall(); });
+window.addEventListener('appinstalled', function(){ deferredPrompt=null; installedFlag=true; applyInstall(); });
+function applyInstall(){
+  var box=document.getElementById('installBox'); if(!box) return;
+  var show = !isStandalone() && !installedFlag && (!!deferredPrompt || isIOS());
+  box.hidden = !show;
+}
+function doInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(res){ if(res && res.outcome==='accepted'){ installedFlag=true; applyInstall(); } deferredPrompt=null; applyInstall(); }).catch(function(){});
+  } else if(isIOS()){
+    toast('من سفاري: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»');
+  } else {
+    toast('من قايمة المتصفح: «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»');
+  }
+}
+function updateOnline(){
+  offbar.hidden = navigator.onLine !== false;
+}
+window.addEventListener('online', updateOnline);
+window.addEventListener('offline', updateOnline);
 
 /* ---------------- state ---------------- */
 var SKEY = 'rajab.v1';
@@ -357,6 +396,11 @@ function viewHome(){
     '</div>'+
     '<p class="q verse">'+esc(D.v156s)+'</p>'+
   '</section>'+
+  '<section class="card install" id="installBox" hidden>'+
+    '<b>خلّي الصفحة تطبيق على الموبايل</b>'+
+    '<div class="muted">تفتح من الشاشة الرئيسية زي أي تطبيق، وبتشتغل من غير نت.</div>'+
+    '<button class="btn" id="installBtn">ثبّت على الموبايل</button>'+
+  '</section>'+
   '<section class="card">'+
     '<div class="kh-head"><h2>الختمة</h2><div class="spacer"></div><span class="pill">'+ar(done)+' من ٣٠</span></div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
@@ -385,6 +429,9 @@ function viewHome(){
   '</section>'+
   '<p class="foot">الختمة والدعوات محفوظة على جهازك أنت.<br>مفيش إعلانات ولا تتبّع.<br><span style="opacity:.8">صفحة من عمل Mohamed Hagag</span></p>';
   navSet('home');
+  var ib=document.getElementById('installBtn');
+  if(ib) ib.onclick=doInstall;
+  applyInstall();
 }
 
 /* ---------------- khatma ---------------- */
@@ -434,7 +481,7 @@ function viewReader(kind, n){
     renderReader();
   }).catch(function(){
     var lb=document.getElementById('loadBox');
-    if(lb) lb.outerHTML = '<div class="err"><p style="margin-bottom:12px">مش قادر أجيب النص دلوقتي.</p><p class="muted" style="margin-bottom:14px">اتأكد إن فيه نت وجرّب تاني.</p><button class="btn" id="retry">جرّب تاني</button></div>';
+    if(lb) lb.outerHTML = '<div class="err"><p style="margin-bottom:10px;font-weight:800">الجزء ده محتاج نت أول مرة</p><p class="muted" style="margin-bottom:14px">النص بيتحمّل من النت أول ما تفتحه، وبعد كده بيتحفظ على جهازك ويفتح من غير نت. جرّب تاني لما يكون فيه نت.</p><button class="btn" id="retry">جرّب تاني</button></div>';
     var r=document.getElementById('retry'); if(r) r.onclick=function(){ viewReader(kind,n); };
   });
 }
@@ -492,7 +539,7 @@ function viewMushaf(){
   topbar('القرآن الكريم')+
   '<input class="search" id="q" type="search" placeholder="دوّر على سورة…" aria-label="بحث">'+
   '<div class="card" id="list" style="padding:4px 10px">'+rows+'</div>'+
-  '<p class="foot">٣٠ جزءًا · ١١٤ سورة — التحميل عند الطلب</p>';
+  '<p class="foot">٣٠ جزءًا · ١١٤ سورة — التحميل عند الطلب.<br>السور اللي بتفتحها بتتحفظ على جهازك وبتفتح من غير نت، واللي ما فتحتهاش قبل كده محتاجة نت.</p>';
   navSet('mushaf');
   var q=document.getElementById('q');
   q.addEventListener('input', function(){
@@ -577,7 +624,7 @@ function renderQuranAdhkar(tab){
     Q=all;
     var pa=document.getElementById('pAll'); if(pa) pa.onclick=function(){ playAt(0); };
   }).catch(function(){
-    box.innerHTML='<div class="err"><p style="margin-bottom:12px">مش قادر أجيب النص دلوقتي.</p><button class="btn" id="retry2">جرّب تاني</button></div>';
+    box.innerHTML='<div class="err"><p style="margin-bottom:10px;font-weight:800">ده محتاج نت أول مرة</p><p class="muted" style="margin-bottom:12px">بعد أول فتح بيتحفظ على جهازك.</p><button class="btn" id="retry2">جرّب تاني</button></div>';
     var r=document.getElementById('retry2'); if(r) r.onclick=function(){ renderQuranAdhkar(tab); };
   });
 }
@@ -686,7 +733,10 @@ document.addEventListener('click', function(e){
   if(act){ ST.juz=[]; stSave(); viewKhatma(); return; }
 });
 window.addEventListener('hashchange', route);
-stLoad(); navSet('home'); route();
+stLoad(); navSet('home'); updateOnline(); route();
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
 })();
 </script>
 </body>

@@ -1,16 +1,20 @@
 {
-  "name": "رجب يوسف كامل — صدقة جارية",
+  "name": "صدقة جارية — رجب يوسف كامل",
   "short_name": "صدقة جارية",
-  "start_url": ".",
-  "scope": ".",
-  "display": "standalone",
-  "background_color": "#F6F2E9",
-  "theme_color": "#15453A",
+  "description": "ختمة قرآن وأذكار ودعاء للراحل رجب يوسف كامل — تفتح من غير نت.",
   "lang": "ar",
   "dir": "rtl",
+  "start_url": "/games/rajab/",
+  "scope": "/games/rajab/",
+  "id": "/games/rajab/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F2E9",
+  "theme_color": "#15453A",
+  "categories": ["lifestyle", "books"],
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
