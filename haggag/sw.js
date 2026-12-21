@@ -1,7 +1,8 @@
 /* المقاول حجاج — service worker
-   النسخة تتغيّر لما الملفات تتغيّر، والكاش القديم يتمسح لوحده. */
-var SHELL_VERSION = 'haggag-shell-v1';
+   كل مرة الملفات تتغيّر، غيّر رقم النسخة تحت. الكاش القديم يتمسح لوحده. */
+var SHELL_VERSION = 'haggag-shell-v2';
 var CDN_CACHE = 'haggag-cdn-v1';
+var NAV_TIMEOUT = 3500; /* لو النت بطيء: افتح من الكاش على طول وحدّث في الخلفية */
 
 var SHELL = [
   './',
@@ -29,31 +30,31 @@ self.addEventListener('activate', function(e){
     caches.keys().then(function(keys){
       return Promise.all(keys.map(function(k){
         if(k !== SHELL_VERSION && k !== CDN_CACHE) return caches.delete(k);
-        if(k.indexOf('haggag-shell-') === 0 && k !== SHELL_VERSION) return caches.delete(k);
       }));
     }).then(function(){ return self.clients.claim(); })
   );
 });
 
+function offlinePage(){
+  return new Response(
+    '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>المقاول حجاج</title><body style="font-family:system-ui;padding:24px;text-align:center">' +
+    '<h1>محتاج نت</h1><p>افتح التطبيق أول مرة وانت متصل عشان ينزل على الجهاز.</p></body></html>',
+    {status:200, headers:{'Content-Type':'text/html; charset=utf-8'}});
+}
+
 function networkFirst(req){
-  var cache;
-  return caches.open(SHELL_VERSION).then(function(c){
-    cache = c;
-    return fetch(req).then(function(res){
+  return caches.open(SHELL_VERSION).then(function(cache){
+    var netP = fetch(req).then(function(res){
       if(res && res.status === 200) cache.put('index.html', res.clone());
       return res;
-    }).catch(function(){
+    });
+    var slow = new Promise(function(_, reject){ setTimeout(function(){ reject(new Error('slow')); }, NAV_TIMEOUT); });
+    return Promise.race([netP, slow]).catch(function(){
       return cache.match('index.html', {ignoreSearch:true})
         .then(function(hit){ return hit || cache.match('./'); })
-        .then(function(hit){
-          if(hit) return hit;
-          return new Response(
-            '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
-            '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-            '<title>المقاول حجاج</title><body style="font-family:system-ui;padding:24px;text-align:center">' +
-            '<h1>محتاج نت</h1><p>افتح التطبيق أول مرة وانت متصل عشان ينزل على الجهاز.</p></body></html>',
-            {status:200, headers:{'Content-Type':'text/html; charset=utf-8'}});
-        });
+        .then(function(hit){ return hit || offlinePage(); });
     });
   });
 }
