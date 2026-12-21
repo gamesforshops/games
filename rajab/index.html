@@ -57,8 +57,8 @@ p{margin:0}
 .portrait .inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#EFE7D6;position:relative}
 .portrait img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2}
 .portrait svg.ph{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-.name{font-size:31px;letter-spacing:.2px;margin:10px 0 6px;color:#16302A;line-height:1.9}
-.rahma{font-size:14px;color:#B08A3A;font-weight:700;letter-spacing:.3px;margin-top:4px}
+.name{font-size:31px;letter-spacing:.2px;margin:12px 0 12px;color:#16302A;line-height:2.15}
+.rahma{font-size:14px;color:#B08A3A;font-weight:700;letter-spacing:.3px;margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0 2px}
 .chips span{font-size:12.5px;font-weight:700;color:#4A5B53;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
 .dates{display:flex;gap:8px;margin:14px 0 0;justify-content:center;flex-wrap:wrap}
@@ -307,8 +307,8 @@ function sharedHit(key){
 function paintShared(v){
   var line=document.getElementById('shline');
   if(!line) return;
-  if(v>0) line.innerHTML='<b style="color:var(--green-d)">'+ar(v)+'</b> جزءًا علّمها زوار تانيين على نفس اللينك.';
-  else line.textContent='لسه محدش علّم جزء غيرك.';
+  if(v>0) line.innerHTML='الزوار علّموا <b style="color:var(--green-d)">'+ar(v)+'</b> جزءًا على نفس اللينك.';
+  else line.textContent='لسه محدش علّم جزء على اللينك ده.';
 }
 function loadShared(){
   var c=ssGet('rajab-total');
@@ -397,7 +397,7 @@ function viewKhatma(){
     '<p class="muted" id="shline">بنجيب أرقام الزوار…</p>'+
     '<div class="juzgrid">'+tiles+'</div>'+
     (full? '<button class="btn" data-act="reset">ابدأ ختمة جديدة</button>' : '')+
-    '<p class="note" style="margin-top:14px">العلامات محفوظة على جهازك أنت — لو فتحت الصفحة من موبايل تاني هتبدأ من الأول. رقم «زوار تانيين» بيتجاب من خدمة عدّ مجانية خارجية (بدون كوكيز وبدون أي بيانات شخصية). عشان كل زاير يشوف مين خد أنهي جزء بالظبط، محتاجين سيرفر.</p>'+
+    '<p class="note" style="margin-top:14px">العلامات محفوظة على جهازك أنت (لو فتحت من موبايل تاني هتبدأ من الأول). رقم الزوار بيتجاب من خدمة عدّ مجانية خارجية، بدون كوكيز وبدون بيانات شخصية. عشان كل زاير يشوف مين خد أنهي جزء بالظبط محتاجين سيرفر.</p>'+
   '</section>'+
   '<p class="foot">دوس على أي جزء تفتحه وتقرأه، وبعد ما تخلص علّمه مقروء.</p>';
   navSet('khatma');
