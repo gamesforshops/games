@@ -286,7 +286,7 @@ function showWarn(msg){
 
 function buildAll(){
   var d = collect();
-  if(d.err){ showWarn(d.err); return Promise.reject(new Error(d.err)); }
+  if(d.err){ showWarn(d.err); return Promise.reject({friendly:d.err}); }
   showWarn('');
   return loadTpl().then(function(t){
     var photoFile = $('fPhoto').files[0];
