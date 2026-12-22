@@ -1,0 +1,32 @@
+{
+  "name": "صدقة جارية — سسسس",
+  "short_name": "صدقة جارية",
+  "description": "ختمة قرآن وأذكار ودعاء للراحل سسسس.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/games/s/sadaqa/",
+  "scope": "/games/s/sadaqa/",
+  "id": "/games/s/sadaqa/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F2E9",
+  "theme_color": "#15453A",
+  "categories": [
+    "lifestyle",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
