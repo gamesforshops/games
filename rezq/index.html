@@ -312,6 +312,22 @@ pRec.value=ST.rec;
 pToggle.innerHTML=IC.play; pClose.innerHTML=IC.close;
 function surahName(n){ for(var i=0;i<D.surahs.length;i++) if(D.surahs[i].n===n) return D.surahs[i].name; return ''; }
 function audioUrl(v){ return 'https://everyayah.com/data/'+ST.rec+'/'+p3(v.s)+p3(v.a)+'.mp3'; }
+function audioAlt(v){ return 'https://mirrors.quranicaudio.com/everyayah/'+ST.rec+'/'+p3(v.s)+p3(v.a)+'.mp3'; }
+var CDN='https://cdn.islamic.network/quran/audio/';
+var RECCDN={'Alafasy_128kbps':[128,'ar.alafasy'],'Husary_128kbps':[128,'ar.husary'],'Abdul_Basit_Murattal_192kbps':[192,'ar.abdulbasitmurattal']};
+var CUM=null;
+function gIdx(s,a){ if(!CUM){ CUM=[0]; var t=0; for(var i=0;i<D.surahs.length;i++){ t+=D.surahs[i].ayahs; CUM.push(t); } } return (CUM[s-1]||0)+a; }
+function audioCdn(v){ var c=RECCDN[ST.rec]; return c ? (CDN+c[0]+'/'+c[1]+'/'+gIdx(v.s,v.a)+'.mp3') : audioUrl(v); }
+var aUs=[], aK=0;
+function aGo(){
+  au.src=aUs[aK];
+  var p=au.play();
+  if(p&&p.catch) p.catch(function(e){
+    if(e && (e.name==='NotAllowedError' || e.name==='SecurityError')){ pToggle.innerHTML=IC.play; wantPlay=false; toast('الصوت مش راضي يشتغل. جرّب تاني.'); return; }
+    if(aK+1<aUs.length){ aK++; aGo(); return; }
+    pToggle.innerHTML=IC.play; toast('الصوت مش راضي يشتغل. جرّب تاني.');
+  });
+}
 function markVerse(i){
   var nodes=document.querySelectorAll('.mushaf .v');
   for(var k=0;k<nodes.length;k++) nodes[k].classList.remove('on');
@@ -321,12 +337,12 @@ function hidePlayer(){ player.hidden=true; }
 function playAt(i){
   if(!Q || !Q[i]) return;
   qi=i; wantPlay=true;
-  au.src=audioUrl(Q[i]);
+  aUs=[audioUrl(Q[i]), audioAlt(Q[i]), audioCdn(Q[i])]; aK=0;
   player.hidden=false;
   pTitle.textContent = surahName(Q[i].s)+' · آية '+ar(Q[i].a);
   pToggle.innerHTML=IC.pause;
   markVerse(i);
-  var p=au.play(); if(p&&p.catch) p.catch(function(){ pToggle.innerHTML=IC.play; toast('الصوت مش راضي يشتغل. جرّب تاني.'); });
+  aGo();
 }
 function stopAudio(){
   wantPlay=false; au.pause();
@@ -334,7 +350,7 @@ function stopAudio(){
   pToggle.innerHTML=IC.play; markVerse(-1); hidePlayer();
 }
 au.addEventListener('ended', function(){ if(wantPlay && Q && qi+1<Q.length){ playAt(qi+1); } else { stopAudio(); } });
-au.addEventListener('error', function(){ if(wantPlay && au.getAttribute('src')){ toast('مش قادر أجيب الصوت دلوقتي.'); stopAudio(); } });
+au.addEventListener('error', function(){ if(wantPlay && au.getAttribute('src')){ if(aK+1<aUs.length){ aK++; aGo(); return; } toast('مش قادر أجيب الصوت دلوقتي.'); stopAudio(); } });
 pToggle.addEventListener('click', function(){
   if(!au.getAttribute('src')){ if(Q&&Q.length) playAt(Math.max(qi,0)); return; }
   if(au.paused){ au.play(); pToggle.innerHTML=IC.pause; wantPlay=true; }
