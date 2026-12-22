@@ -171,6 +171,7 @@ nav#nav a.on svg{color:var(--green)}
   <button id="pDiag" aria-label="تشخيص الصوت">؟</button>
 </div>
 <audio id="au" preload="none"></audio>
+<audio id="au2" preload="auto"></audio>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="diag" hidden><div class="dbox"><b style="font-size:13.5px">تشخيص الصوت</b><pre id="diagOut"></pre><div class="drow"><button id="diagRun" type="button">اختبر المصادر</button><button id="diagClose" type="button">إغلاق</button></div></div></div>
 <script>
@@ -376,15 +377,28 @@ function markVerse(i){
   var el=document.querySelector('.mushaf .v[data-i="'+i+'"]'); if(el) el.classList.add('on');
 }
 function hidePlayer(){ player.hidden=true; }
-var srcList=[], srcK=0, wdog=null, agen=0, lastGood=0;
+var elA=au, elB=document.getElementById('au2');
+var srcList=[], srcK=0, wdog=null, agen=0, lastGood=0, cur=null, curIsBas=false, preUrl='', preEl=null;
 function clearWdog(){ if(wdog){ clearTimeout(wdog); wdog=null; } }
-function playAt(i,k){
+function basNeeded(){ return !!(Q && Q[0] && Q[0].a===1 && Q[0].s!==1 && Q[0].s!==9); }
+function elOther(){ return au===elA ? elB : elA; }
+function setTitle(t){ pTitle.textContent=t; }
+function playAt(i,k,noBas){
   if(!Q || !Q[i]) return;
-  qi=i; wantPlay=true; srcList=audioUrls(Q[i]); srcK=(k!==undefined?k:lastGood)||0; if(srcK>=srcList.length) srcK=0;
-  player.hidden=false;
-  pTitle.textContent = surahName(Q[i].s)+' · آية '+ar(Q[i].a);
-  pToggle.innerHTML=IC.pause;
+  if(i===0 && k===undefined && !noBas && basNeeded()){ playBas(); return; }
+  qi=i; cur=Q[i]; curIsBas=false; wantPlay=true; preUrl='';
+  srcList=audioUrls(cur); srcK=(k!==undefined?k:lastGood)||0; if(srcK>=srcList.length) srcK=0;
+  player.hidden=false; pToggle.innerHTML=IC.pause;
+  setTitle(surahName(cur.s)+' · آية '+ar(cur.a));
   markVerse(i);
+  loadSrc();
+}
+function playBas(){
+  wantPlay=true; curIsBas=true; qi=0; cur={s:1,a:1}; preUrl='';
+  srcList=audioUrls(cur); srcK=(lastGood||0); if(srcK>=srcList.length) srcK=0;
+  player.hidden=false; pToggle.innerHTML=IC.pause;
+  setTitle('البسملة');
+  markVerse(-1);
   loadSrc();
 }
 function loadSrc(){
@@ -406,27 +420,66 @@ function nextSrc(g){
   if(!wantPlay) return;
   if(srcK+1<srcList.length){ srcK++; loadSrc(); return; }
   wantPlay=false; pToggle.innerHTML=IC.play;
-  var e2=au.error; lastErr=(e2?('E'+e2.code+':'+e2.message):'E0')+' · '+String(srcList[srcK]||'').replace('https://','').split('/')[0];
-  toast('الصوت مش راضي يشتغل — '+(e2?('كود '+e2.code):'بدون كود')+' · '+String(srcList[srcK]||'').replace('https://','').split('/')[0]+' · اضغط ؟');
+  var e2=au.error, h=String(srcList[srcK]||'').replace('https://','').split('/')[0];
+  lastErr=(e2?('E'+e2.code+':'+e2.message):'E0')+' · '+h;
+  toast('الصوت مش راضي يشتغل — '+(e2?('كود '+e2.code):'بدون كود')+' · '+h+' · اضغط ؟');
+}
+function nextVerse(){
+  if(curIsBas) return (Q&&Q[0]) ? {v:Q[0], i:0} : null;
+  if(Q && qi+1<Q.length) return {v:Q[qi+1], i:qi+1};
+  return null;
+}
+function prefetchNext(){
+  var nx=nextVerse(); if(!nx || !nx.v) return;
+  var urls=audioUrls(nx.v), k=(lastGood<urls.length?lastGood:0), u=urls[k];
+  if(!u || u===preUrl) return;
+  preUrl=u;
+  try{ preEl=elOther(); preEl.preload='auto'; preEl.src=u; preEl.load(); }catch(e){}
+}
+function onEnded(){
+  if(!wantPlay) return;
+  var nx=nextVerse();
+  if(!nx || !nx.v){ stopAudio(); return; }
+  var urls=audioUrls(nx.v), k=(lastGood<urls.length?lastGood:0), u=urls[k];
+  if(preUrl===u && preEl===elOther() && preEl.readyState>=2 && !preEl.error){
+    var old=au; au=preEl; preEl=old; preUrl='';
+    try{ old.pause(); }catch(e){}
+    clearWdog(); agen++;
+    qi=nx.i; cur=nx.v; curIsBas=false; wantPlay=true;
+    player.hidden=false; pToggle.innerHTML=IC.pause;
+    setTitle(surahName(cur.s)+' · آية '+ar(cur.a));
+    markVerse(qi);
+    srcList=urls; srcK=k;
+    au.onerror=function(){ nextSrc(); };
+    var p=au.play(); if(p&&p.catch) p.catch(function(){ nextSrc(); });
+    setTimeout(prefetchNext, 250);
+    return;
+  }
+  playAt(nx.i, undefined, true);
 }
 function stopAudio(){
-  clearWdog(); agen++; wantPlay=false; au.pause();
+  clearWdog(); agen++; wantPlay=false; preUrl='';
+  try{ au.pause(); }catch(e){}
+  try{ if(preEl) preEl.pause(); }catch(e){}
   try{ au.removeAttribute('src'); au.load(); }catch(e){}
+  try{ if(preEl){ preEl.removeAttribute('src'); preEl.load(); } }catch(e){}
   pToggle.innerHTML=IC.play; markVerse(-1); hidePlayer();
 }
-au.addEventListener('ended', function(){ if(wantPlay && Q && qi+1<Q.length){ playAt(qi+1); } else { stopAudio(); } });
-au.addEventListener('playing', function(){ clearWdog(); lastGood=srcK; });
-au.addEventListener('canplay', clearWdog);
+[elA,elB].forEach(function(el){
+  el.addEventListener('ended', function(){ if(el!==au) return; onEnded(); });
+  el.addEventListener('playing', function(){ if(el!==au) return; clearWdog(); lastGood=srcK; prefetchNext(); });
+  el.addEventListener('canplay', function(){ if(el!==au) return; clearWdog(); });
+});
 pToggle.addEventListener('click', function(){
   if(!au.getAttribute('src')){ if(Q&&Q.length) playAt(Math.max(qi,0)); return; }
-  if(au.paused){ wantPlay=true; pToggle.innerHTML=IC.pause; var pp=au.play(); if(pp&&pp.catch) pp.catch(function(){ if(qi>=0) playAt(qi,0); }); }
+  if(au.paused){ wantPlay=true; pToggle.innerHTML=IC.pause; var pp=au.play(); if(pp&&pp.catch) pp.catch(function(){ if(qi>=0) playAt(qi,0,true); }); }
   else { au.pause(); pToggle.innerHTML=IC.play; }
 });
 pClose.addEventListener('click', stopAudio);
-pRec.addEventListener('change', function(){ ST.rec=pRec.value; stSave(); if(wantPlay && qi>=0) playAt(qi); });
+pRec.addEventListener('change', function(){ ST.rec=pRec.value; stSave(); preUrl=''; if(wantPlay && qi>=0) playAt(qi,0,true); });
 
 /* ---------------- تشخيص الصوت ---------------- */
-var AUDIO_V=3, lastErr='';
+var AUDIO_V=4, lastErr='';
 function probeUrl(u){
   return new Promise(function(res){
     var t0=Date.now(), a=new Audio(), done=false;
