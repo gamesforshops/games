@@ -351,16 +351,29 @@ var RECCDN={'Alafasy_128kbps':[128,'ar.alafasy'],'Husary_128kbps':[128,'ar.husar
 var CUM=null;
 function gIdx(s,a){ if(!CUM){ CUM=[0]; var t=0; for(var i=0;i<D.surahs.length;i++){ t+=D.surahs[i].ayahs; CUM.push(t); } } return (CUM[s-1]||0)+a; }
 function audioCdn(v){ var c=RECCDN[ST.rec]; return c ? (CDN+c[0]+'/'+c[1]+'/'+gIdx(v.s,v.a)+'.mp3') : audioUrl(v); }
-var aUs=[], aK=0;
+var aUs=[], aK=0, aG=0, aW=null;
+function aClear(){ if(aW){ clearTimeout(aW); aW=null; } }
 function aGo(){
+  aClear();
+  var g=++aG;
   au.src=aUs[aK];
   var p=au.play();
   if(p&&p.catch) p.catch(function(e){
-    if(e && (e.name==='NotAllowedError' || e.name==='SecurityError')){ pToggle.innerHTML=IC.play; wantPlay=false; toast('الصوت مش راضي يشتغل. جرّب تاني.'); return; }
-    if(aK+1<aUs.length){ aK++; aGo(); return; }
-    pToggle.innerHTML=IC.play; toast('الصوت مش راضي يشتغل. جرّب تاني.');
+    if(g!==aG) return;
+    if(e && (e.name==='NotAllowedError' || e.name==='SecurityError')){ aClear(); pToggle.innerHTML=IC.play; wantPlay=false; toast('الصوت مش راضي يشتغل. جرّب تاني.'); return; }
+    aNext(g);
   });
+  aW=setTimeout(function(){ if(g===aG && wantPlay && au.currentTime<0.05) aNext(g); }, 4000);
 }
+function aNext(g){
+  if(g!==undefined && g!==aG) return;
+  aClear(); aG++;
+  if(!wantPlay) return;
+  if(aK+1<aUs.length){ aK++; aGo(); return; }
+  pToggle.innerHTML=IC.play; toast('الصوت مش راضي يشتغل. جرّب تاني.');
+}
+au.addEventListener('playing', function(){ aClear(); });
+au.addEventListener('timeupdate', function(){ if(au.currentTime>0.05) aClear(); });
 function markVerse(i){
   var nodes=document.querySelectorAll('.mushaf .v');
   for(var k=0;k<nodes.length;k++) nodes[k].classList.remove('on');
@@ -370,7 +383,7 @@ function hidePlayer(){ player.hidden=true; }
 function playAt(i){
   if(!Q || !Q[i]) return;
   qi=i; wantPlay=true;
-  aUs=[audioUrl(Q[i]), audioAlt(Q[i]), audioCdn(Q[i])]; aK=0;
+  aUs=[audioCdn(Q[i]), audioAlt(Q[i]), audioUrl(Q[i])]; aK=0;
   player.hidden=false;
   pTitle.textContent = surahName(Q[i].s)+' · آية '+ar(Q[i].a);
   pToggle.innerHTML=IC.pause;
@@ -378,12 +391,12 @@ function playAt(i){
   aGo();
 }
 function stopAudio(){
-  wantPlay=false; au.pause();
+  aClear(); aG++; wantPlay=false; au.pause();
   try{ au.removeAttribute('src'); au.load(); }catch(e){}
   pToggle.innerHTML=IC.play; markVerse(-1); hidePlayer();
 }
 au.addEventListener('ended', function(){ if(wantPlay && Q && qi+1<Q.length){ playAt(qi+1); } else { stopAudio(); } });
-au.addEventListener('error', function(){ if(wantPlay && au.getAttribute('src')){ if(aK+1<aUs.length){ aK++; aGo(); return; } toast('مش قادر أجيب الصوت دلوقتي.'); stopAudio(); } });
+au.addEventListener('error', function(){ if(wantPlay && au.getAttribute('src')){ if(aK+1<aUs.length){ aNext(); return; } toast('مش قادر أجيب الصوت دلوقتي.'); stopAudio(); } });
 pToggle.addEventListener('click', function(){
   if(!au.getAttribute('src')){ if(Q&&Q.length) playAt(Math.max(qi,0)); return; }
   if(au.paused){ au.play(); pToggle.innerHTML=IC.pause; wantPlay=true; }
