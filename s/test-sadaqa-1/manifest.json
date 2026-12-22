@@ -1,0 +1,32 @@
+{
+  "name": "صدقة جارية — صفحة تجربة",
+  "short_name": "صدقة جارية",
+  "description": "ختمة قرآن وأذكار ودعاء للراحل صفحة تجربة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/games/s/test-sadaqa-1/",
+  "scope": "/games/s/test-sadaqa-1/",
+  "id": "/games/s/test-sadaqa-1/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F2E9",
+  "theme_color": "#15453A",
+  "categories": [
+    "lifestyle",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
