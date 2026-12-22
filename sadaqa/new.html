@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صفحة صدقة جارية جديدة</title>
+<meta name="theme-color" content="#F6F2E9">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/games/sadaqa/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/games/sadaqa/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#F6F2E9; --card:#FFFDF7; --ink:#1D2B26; --muted:#6E7C74;
+  --green:#1F5B4A; --green-d:#15453A; --green-l:#E8F1EB;
+  --gold:#A6802F; --gold-l:#F4EAD4; --line:#E5DCC9;
+  --sh:0 1px 2px rgba(29,43,38,.05),0 10px 26px rgba(29,43,38,.055);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:linear-gradient(180deg,#F9F6EF 0%,#F4EFE4 55%,#F6F2E9 100%);
+  color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,-apple-system,Arial,sans-serif;
+  font-size:16px;line-height:1.65;
+}
+.wrap{max-width:620px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:23px;margin:6px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:16px;margin:14px 0}
+label{display:block;font-size:13px;font-weight:800;color:#3C4E46;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],input[type=date]{
+  width:100%;font:inherit;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;
+  background:#fff;color:var(--ink);min-height:48px
+}
+input:focus{outline:none;border-color:#9DBBA9;box-shadow:0 0 0 3px rgba(31,91,74,.10)}
+input[type=file]{width:100%;font:inherit;font-size:14px;padding:9px;border:1.5px dashed var(--line);border-radius:13px;background:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.btn{
+  display:block;width:100%;font:inherit;font-weight:800;color:#fff;background:var(--green);
+  border:1.5px solid var(--green-d);border-radius:14px;padding:14px;min-height:52px;cursor:pointer;margin-top:12px
+}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);border-color:#8C6A22}
+.btn.ghost{background:#fff;color:var(--green-d);border-color:var(--line)}
+.btn[disabled]{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phone{background:#EDE6D7;border-radius:22px;padding:8px;margin-top:6px}
+.phone iframe{width:100%;height:520px;border:0;border-radius:16px;background:#F6F2E9;display:block}
+.url{
+  font-size:13px;background:var(--green-l);border:1px solid #BFD8C8;color:#15453A;
+  border-radius:12px;padding:11px 12px;margin-top:12px;word-break:break-all;font-weight:700;direction:ltr;text-align:left
+}
+.steps{font-size:13.5px;color:#3C4E46;margin:10px 0 0;padding-inline-start:18px}
+.steps li{margin:5px 0}
+.warn{font-size:13px;background:#FDF3E3;border:1px solid #EBD3A8;color:#7A5A17;border-radius:12px;padding:10px 12px;margin-top:12px}
+.hidden{display:none!important}
+.btn.sm{min-height:44px;font-size:14px;padding:10px 12px}
+.pub-ok{background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:13.5px;font-weight:700}
+.pub-err{background:#FBECEC;border:1px solid #E7BDBD;color:#7A2626;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:13.5px;font-weight:700}
+.help{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.help summary{cursor:pointer;font-weight:800;color:var(--green-d);font-size:14.5px;list-style:none}
+.help summary::-webkit-details-marker{display:none}
+.help summary:before{content:"؟ ";color:var(--gold);font-weight:900}
+.help[open] summary{margin-bottom:6px}
+.tok-state{font-size:12.5px;color:var(--muted);margin-top:8px;direction:ltr;text-align:left}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
+code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>صفحة صدقة جارية جديدة</h1>
+  <p class="sub">اكتب الاسم، حط الصورة والتاريخ، وشوف المعاينة. الباقي جاهز.</p>
+
+  <section class="card">
+    <label for="fName">الاسم زي ما تحب يتكتب</label>
+    <input id="fName" type="text" placeholder="مثال: رزق حفظي ابو العلا" autocomplete="off">
+
+    <label for="fDate">تاريخ الوفاة (ميلادي)</label>
+    <input id="fDate" type="date">
+    <p class="hint">الهجري بيتحسب لوحده بطريقة أم القرى.</p>
+
+    <label for="fPhoto">الصورة</label>
+    <input id="fPhoto" type="file" accept="image/*">
+    <p class="hint">هتتقصّ في دايرة بإطار ذهبي تلقائي. لو مفيش صورة، بتظهر صورة رمزية.</p>
+
+    <label for="fChips">حاجات تحب تظهر عنه (اختياري)</label>
+    <input id="fChips" type="text" placeholder="مثال: مدرس، الرياينة — أرمنت" autocomplete="off">
+    <p class="hint">افصل بينهم بفاصلة.</p>
+
+    <label for="fSlug">اسم اللينك (بالإنجليزي)</label>
+    <input id="fSlug" type="text" placeholder="مثال: rezq" autocomplete="off" dir="ltr" style="text-align:left">
+    <p class="hint">حروف إنجليزي صغيرة وأرقام وشرطة. اللينك هيبقى <code>gamesforshops.github.io/games/s/&lt;الاسم&gt;/</code></p>
+
+    <div class="row2">
+      <button class="btn ghost" id="btnPreview" type="button">معاينة</button>
+      <button class="btn" id="btnMake" type="button">جهّز الصفحة</button>
+    </div>
+    <div class="warn hidden" id="warnBox"></div>
+  </section>
+
+  <section class="card hidden" id="previewCard">
+    <b>المعاينة</b>
+    <div class="phone"><iframe id="pv" title="معاينة"></iframe></div>
+  </section>
+
+  <section class="card hidden" id="outCard">
+    <b>الصفحة جاهزة</b>
+    <p class="hint" style="margin-top:8px">نزّل التلات ملفات وابعتهملي هنا، وأنا أرفعهم وأرجّعلك اللينك النهائي في دقايق.</p>
+    <button class="btn gold" id="btnDownload" type="button">نزّل الملفات التلاتة</button>
+    <div class="url" id="urlBox"></div>
+    <ol class="steps">
+      <li>نزّل الملفات: <code>index.html</code> و<code>manifest.json</code> و<code>icon-512.png</code></li>
+      <li>ابعتهملي في رسالة واحدة هنا.</li>
+      <li>هيوصلك اللينك النهائي، ويبقى دائم.</li>
+    </ol>
+  </section>
+
+  <section class="card" id="pubCard">
+    <b>النشر المباشر على GitHub</b>
+    <p class="hint" style="margin-top:8px">حط توكن GitHub مرة واحدة، وبعدها تنشر أي صفحة من هنا على طول من غير ما تبعت حاجة لحد.</p>
+
+    <label for="fToken">GitHub token</label>
+    <input id="fToken" type="password" autocomplete="off" spellcheck="false" dir="ltr" style="text-align:left" placeholder="github_pat_...">
+    <p class="hint">بيتحفظ على المتصفح ده بس، ومش بيتبعت لأي حتة غير GitHub.</p>
+    <div class="row2">
+      <button class="btn ghost sm" id="btnSaveToken" type="button">احفظ التوكن</button>
+      <button class="btn ghost sm" id="btnClearToken" type="button">امسحه من الجهاز</button>
+    </div>
+    <p class="tok-state" id="tokState">مفيش توكن محفوظ</p>
+
+    <button class="btn" id="btnPublish" type="button">انشر الصفحة</button>
+    <div id="pubStatus" class="hidden"></div>
+
+    <details class="help" id="helpBox">
+      <summary id="btnHelp">إزاي أجيب المفتاح؟</summary>
+      <ol class="steps">
+        <li>افتح <b>github.com</b> وادخل بحسابك.</li>
+        <li>دوس على صورتك فوق على اليمين، واختار <b>Settings</b>.</li>
+        <li>انزل لآخر القايمة على الشمال، ودوس <b>Developer settings</b>.</li>
+        <li>اختار <b>Personal access tokens</b> ← <b>Fine-grained tokens</b>.</li>
+        <li>دوس <b>Generate new token</b>.</li>
+        <li><b>Token name</b>: اكتب أي اسم تعرفه، مثلًا <code>sadaqa-pages</code>. و<b>Expiration</b>: خليها <b>90 days</b>.</li>
+        <li><b>Repository access</b>: اختار <b>Only select repositories</b> واختار <code>games</code> بس.</li>
+        <li>انزل لـ<b>Permissions</b> ← <b>Repository permissions</b> ← <b>Contents</b> وخليها <b>Read and write</b>.</li>
+        <li>دوس <b>Generate token</b>، وهتلاقي المفتاح ظهر — انسخه والصقه في الخانة اللي فوق. المفتاح بيظهر مرة واحدة بس.</li>
+      </ol>
+    </details>
+
+    <div class="warn" style="margin-top:12px">
+      <b>خد بالك:</b> المفتاح ده زي كلمة السر. متبعتهوش لأي حد، ومتحفظهوش في مكان عام، ومتحطهوش في صورة أو رسالة. لو حسّيت إنه ضاع أو حد شافه، امسحه من GitHub فورًا واعمل غيره.
+    </div>
+  </section>
+
+  <p class="foot">صفحة من عمل Mohamed Hagag</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var tpl = null, made = null;
+
+function loadTpl(){
+  if(tpl) return Promise.resolve(tpl);
+  return fetch('/games/sadaqa/index.html', {cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('تعذّر تحميل القالب');
+    return r.text();
+  }).then(function(t){ tpl = t; return t; });
+}
+
+function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function slugify(v){
+  return String(v||'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+}
+
+function readFile(file){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){ res(fr.result); };
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
+}
+
+function loadImg(src){
+  return new Promise(function(res, rej){
+    var im = new Image();
+    im.onload = function(){ res(im); };
+    im.onerror = rej;
+    im.src = src;
+  });
+}
+
+/* قص الصورة في مربع والوش في النص */
+function squarePortrait(img){
+  var S = 720, c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var x = c.getContext('2d');
+  var iw = img.naturalWidth, ih = img.naturalHeight;
+  // ناخد مربع بعرض الصورة، مركزه أعلى قليلًا (مكان الوش)
+  var side = Math.min(iw, ih * 0.92);
+  var sx = (iw - side) / 2;
+  var sy = Math.max(0, Math.min(ih - side, ih * 0.42 - side / 2));
+  // خلفية مموّهة بسيطة
+  x.fillStyle = '#EFE7D6'; x.fillRect(0,0,S,S);
+  x.save();
+  x.filter = 'blur(18px)';
+  x.drawImage(img, 0, 0, iw, ih, -S*0.1, -S*0.1, S*1.2, S*1.2);
+  x.restore();
+  x.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+  return c;
+}
+
+function iconFrom(portrait){
+  var S = 512, c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var x = c.getContext('2d');
+  x.fillStyle = '#F6F2E9'; x.fillRect(0,0,S,S);
+  var cx = S/2, cy = S/2, r = S*0.3875, ring = r*0.068;
+  x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fillStyle = '#DBC79D'; x.fill();
+  x.beginPath(); x.arc(cx,cy,r-ring*0.35,0,Math.PI*2); x.fillStyle = '#967028'; x.fill();
+  x.beginPath(); x.arc(cx,cy,r-ring,0,Math.PI*2); x.save(); x.clip();
+  if(portrait) x.drawImage(portrait, cx-(r-ring), cy-(r-ring), (r-ring)*2, (r-ring)*2);
+  else { x.fillStyle = '#E8F1EB'; x.fillRect(0,0,S,S); }
+  x.restore();
+  return c;
+}
+
+function headBlock(name, slug){
+  var base = 'https://gamesforshops.github.io/games/s/' + slug + '/';
+  return '<!--HEAD_START-->\n'
+    + '<title>' + esc(name) + ' — صدقة جارية</title>\n'
+    + '<meta name="description" content="صفحة صدقة جارية للراحل ' + esc(name) + ': ختمة القرآن، أذكار، ودعاء. اقرأ له جزءًا وادعُ له.">\n'
+    + '<meta property="og:title" content="' + esc(name) + ' — صدقة جارية">\n'
+    + '<meta property="og:description" content="اقرأ له جزءًا، وادعُ له. ختمة قرآن وأذكار ودعاء.">\n'
+    + '<meta property="og:type" content="website">\n'
+    + '<meta property="og:url" content="' + base + '">\n'
+    + '<meta property="og:image" content="' + base + 'icon-512.png">\n'
+    + '<meta property="og:image:width" content="512">\n'
+    + '<meta property="og:image:height" content="512">\n'
+    + '<meta property="og:locale" content="ar_EG">\n'
+    + '<meta name="twitter:card" content="summary">\n'
+    + '<link rel="canonical" href="' + base + '">\n'
+    + '<!--HEAD_END-->';
+}
+
+function pageBlock(name, slug, date, chips, photo){
+  var o = {
+    name: name,
+    slug: slug,
+    deathG: date,
+    chips: chips,
+    photo: photo || ''
+  };
+  return '/*__PAGE_START__*/\nvar PAGE = ' + JSON.stringify(o) + ';\n/*__PAGE_END__*/';
+}
+
+function build(tplText, opts){
+  var t = tplText;
+  t = t.replace(/<!--HEAD_START-->[\s\S]*?<!--HEAD_END-->/, headBlock(opts.name, opts.slug));
+  t = t.replace(/\/\*__PAGE_START__\*\/[\s\S]*?\/\*__PAGE_END__\*\//, pageBlock(opts.name, opts.slug, opts.date, opts.chips, opts.photo));
+  return t;
+}
+
+function collect(){
+  var name = $('fName').value.trim();
+  var date = $('fDate').value;
+  var slug = slugify($('fSlug').value) || 'sadaqa';
+  var chipsRaw = $('fChips').value.trim();
+  var chips = chipsRaw ? chipsRaw.split(/[,،]/).map(function(s){return s.trim();}).filter(Boolean) : [];
+  if(!name) return {err:'اكتب الاسم الأول.'};
+  if(!date) return {err:'حط تاريخ الوفاة.'};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return {err:'التاريخ مش مظبوط.'};
+  return {name:name, date:date, slug:slug, chips:chips};
+}
+
+function showWarn(msg){
+  var w = $('warnBox');
+  if(!msg){ w.classList.add('hidden'); w.textContent=''; return; }
+  w.textContent = msg; w.classList.remove('hidden');
+}
+
+function buildAll(){
+  var d = collect();
+  if(d.err){ showWarn(d.err); return Promise.reject(new Error(d.err)); }
+  showWarn('');
+  return loadTpl().then(function(t){
+    var photoFile = $('fPhoto').files[0];
+    if(!photoFile){
+      return {html: build(t, {name:d.name, slug:d.slug, date:d.date, chips:d.chips, photo:''}),
+              icon: iconFrom(null), opts:d};
+    }
+    return readFile(photoFile).then(loadImg).then(function(img){
+      var portrait = squarePortrait(img);
+      var dataUrl = portrait.toDataURL('image/jpeg', 0.88);
+      return {html: build(t, {name:d.name, slug:d.slug, date:d.date, chips:d.chips, photo:dataUrl}),
+              icon: iconFrom(portrait), opts:d};
+    });
+  });
+}
+
+function preview(){
+  var btn = $('btnPreview'); btn.disabled = true;
+  buildAll().then(function(r){
+    made = r;
+    var f = $('pv');
+    f.srcdoc = r.html;
+    $('previewCard').classList.remove('hidden');
+    $('previewCard').scrollIntoView({behavior:'smooth', block:'start'});
+  }).catch(function(e){ if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
+    .then(function(){ btn.disabled = false; });
+}
+
+function make(){
+  var btn = $('btnMake'); btn.disabled = true;
+  buildAll().then(function(r){
+    made = r;
+    var f = $('pv');
+    f.srcdoc = r.html;
+    $('previewCard').classList.remove('hidden');
+    $('outCard').classList.remove('hidden');
+    $('urlBox').textContent = 'https://gamesforshops.github.io/games/s/' + r.opts.slug + '/';
+    $('outCard').scrollIntoView({behavior:'smooth', block:'start'});
+  }).catch(function(e){ if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
+    .then(function(){ btn.disabled = false; });
+}
+
+function save(blob, name){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+function download(){
+  if(!made){ showWarn('اضغط «جهّز الصفحة» الأول.'); return; }
+  var o = made.opts;
+  var man = manifestFor(o);
+  save(new Blob([made.html], {type:'text/html;charset=utf-8'}), 'index.html');
+  setTimeout(function(){ save(new Blob([JSON.stringify(man,null,2)], {type:'application/json'}), 'manifest.json'); }, 400);
+  setTimeout(function(){
+    made.icon.toBlob(function(b){ save(b, 'icon-512.png'); }, 'image/png');
+  }, 800);
+  showWarn('');
+}
+
+function manifestFor(o){
+  return {
+    name: 'صدقة جارية — ' + o.name,
+    short_name: 'صدقة جارية',
+    description: 'ختمة قرآن وأذكار ودعاء للراحل ' + o.name + '.',
+    lang: 'ar', dir: 'rtl',
+    start_url: '/games/s/' + o.slug + '/',
+    scope: '/games/s/' + o.slug + '/',
+    id: '/games/s/' + o.slug + '/',
+    display: 'standalone', orientation: 'portrait',
+    background_color: '#F6F2E9', theme_color: '#15453A',
+    categories: ['lifestyle','books'],
+    icons: [
+      {src:'icon-512.png', sizes:'512x512', type:'image/png', purpose:'any'},
+      {src:'icon-512.png', sizes:'512x512', type:'image/png', purpose:'maskable'}
+    ]
+  };
+}
+
+/* ---------------- publish to GitHub ---------------- */
+var GH = {owner:'gamesforshops', repo:'games', branch:'main', api:'https://api.github.com'};
+var TOKEN_KEY = 'gh_pat_v1';
+
+function getToken(){ try{ return localStorage.getItem(TOKEN_KEY) || ''; }catch(e){ return ''; } }
+function setToken(t){ try{ localStorage.setItem(TOKEN_KEY, t); }catch(e){} }
+function dropToken(){ try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+
+function refreshTokenState(){
+  var t = getToken();
+  $('tokState').textContent = t ? ('محفوظ على الجهاز: ' + t.slice(0,4) + '…' + t.slice(-4)) : 'مفيش توكن محفوظ';
+}
+
+function pubStatus(msg, kind){
+  var el = $('pubStatus');
+  if(!msg){ el.className = 'hidden'; el.textContent = ''; return; }
+  el.className = kind === 'err' ? 'pub-err' : (kind === 'ok' ? 'pub-ok' : 'warn');
+  el.textContent = msg;
+}
+
+function b64utf8(str){
+  var bytes = new TextEncoder().encode(str), bin = '';
+  for(var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function ghFetch(path, opts){
+  opts = opts || {};
+  var h = {'Accept':'application/vnd.github+json'};
+  var t = getToken();
+  if(t) h['Authorization'] = 'Bearer ' + t;
+  if(opts.body) h['Content-Type'] = 'application/json';
+  return fetch(GH.api + path, {method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined})
+    .then(function(r){
+      return r.text().then(function(txt){ var j = null; try{ j = JSON.parse(txt); }catch(e){} return {status:r.status, ok:r.ok, json:j}; });
+    })
+    .catch(function(){ return {status:0, ok:false, net:true}; });
+}
+
+function ghError(st){
+  if(st.net) return 'مفيش اتصال بالنت. اتأكد من الشبكة وجرّب تاني.';
+  if(st.status === 401) return 'التوكن غلط أو انتهت صلاحيته. اعمل توكن جديد وحطه تاني.';
+  if(st.status === 403) return 'التوكن مش عنده صلاحية الكتابة على المستودع. لازم Contents = Read and write.';
+  if(st.status === 404) return 'المستودع مش موجود أو التوكن مش شايفه. اتأكد إنك اخترت مستودع games في صلاحيات التوكن.';
+  if(st.status === 422) return 'GitHub رفض الملف. جرّب اسم لينك تاني.';
+  if(st.status === 409) return 'في تعارض على الملف. جرّب تاني.';
+  return 'GitHub رجّع خطأ (' + st.status + '). جرّب تاني.';
+}
+
+function publish(){
+  if(!getToken()){ pubStatus('حط التوكن الأول واحفظه.', 'err'); return; }
+  var btn = $('btnPublish'); btn.disabled = true;
+  var opts = null, icon = null;
+  buildAll().then(function(r){
+    opts = r.opts; icon = r.icon;
+    var dir = 's/' + opts.slug;
+    pubStatus('بنتأكد من المستودع…');
+    return ghFetch('/repos/' + GH.owner + '/' + GH.repo).then(function(rep){
+      if(!rep.ok) throw {friendly: ghError(rep)};
+      pubStatus('بنتأكد إن اللينك فاضي…');
+      return ghFetch('/repos/' + GH.owner + '/' + GH.repo + '/contents/' + dir + '?ref=' + GH.branch);
+    }).then(function(st){
+      if(st.status === 200) throw {friendly:'اللينك «' + opts.slug + '» مستخدم قبل كده. غيّر اسم اللينك في الخانة فوق.'};
+      if(st.status !== 404) throw {friendly: ghError(st)};
+      var files = [
+        {path: dir + '/index.html', content: b64utf8(r.html)},
+        {path: dir + '/manifest.json', content: b64utf8(JSON.stringify(manifestFor(opts), null, 2))},
+        {path: dir + '/icon-512.png', content: icon.toDataURL('image/png').split(',')[1]}
+      ];
+      var i = 0;
+      function step(){
+        if(i >= files.length) return Promise.resolve();
+        var f = files[i];
+        pubStatus('برفع ' + f.path.split('/').pop() + ' (' + (i+1) + ' من ' + files.length + ')…');
+        return ghFetch('/repos/' + GH.owner + '/' + GH.repo + '/contents/' + f.path, {
+          method:'PUT',
+          body: {message:'صفحة صدقة جارية: ' + opts.name, content: f.content, branch: GH.branch}
+        }).then(function(st2){
+          if(!st2.ok) throw {friendly: ghError(st2)};
+          i++;
+          return step();
+        });
+      }
+      return step();
+    });
+  }).then(function(){
+    var url = 'https://gamesforshops.github.io/games/s/' + opts.slug + '/';
+    pubStatus('اترفعت ✓ — اللينك: ' + url + '\nالصفحة بتتنشر على GitHub Pages، وممكن تاخد من دقيقة لدقيقتين قبل ما تفتح.');
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'افتح الصفحة';
+    a.style.cssText = 'display:block;margin-top:10px;text-align:center;padding:12px;border-radius:12px;background:#fff;border:1.5px solid #BFD8C8;color:#15453A;font-weight:800;text-decoration:none';
+    $('pubStatus').appendChild(a);
+  }).catch(function(e){
+    if(window.console) console.error('publish failed:', e && (e.friendly || e.message || e));
+    pubStatus((e && e.friendly) || 'حصلت مشكلة مش متوقعة. جرّب تاني.', 'err');
+  }).then(function(){ btn.disabled = false; });
+}
+
+$('btnSaveToken').addEventListener('click', function(){
+  var v = $('fToken').value.trim();
+  if(!v){ pubStatus('الصق التوكن الأول.', 'err'); return; }
+  setToken(v); $('fToken').value = ''; refreshTokenState();
+  pubStatus('اتحفظ على المتصفح ده بس.', 'ok');
+});
+$('btnClearToken').addEventListener('click', function(){
+  dropToken(); refreshTokenState(); pubStatus('اتمسح من الجهاز.');
+});
+$('btnPublish').addEventListener('click', publish);
+refreshTokenState();
+
+$('btnPreview').addEventListener('click', preview);
+$('btnMake').addEventListener('click', make);
+$('btnDownload').addEventListener('click', download);
+loadTpl().catch(function(){});
+})();
+</script>
+</body>
+</html>
