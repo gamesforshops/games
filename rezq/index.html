@@ -347,8 +347,20 @@ function markVerse(i){
   var el=document.querySelector('.mushaf .v[data-i="'+i+'"]'); if(el) el.classList.add('on');
 }
 function hidePlayer(){ player.hidden=true; }
-function playAt(i){
+var basNext=false;
+function needBas(){ return !!(Q && Q[0] && Q[0].a===1 && Q[0].s!==1 && Q[0].s!==9); }
+function startBas(){
+  wantPlay=true;
+  var v={s:1,a:1};
+  aUs=[audioCdn(v), audioAlt(v), audioUrl(v)]; aK=0;
+  player.hidden=false;
+  pToggle.innerHTML=IC.pause;
+  aGo();
+}
+function playAt(i,skipBas){
   if(!Q || !Q[i]) return;
+  if(i===0 && !skipBas && needBas()){ qi=0; basNext=true; startBas(); return; }
+  basNext=false;
   qi=i; wantPlay=true;
   aUs=[audioCdn(Q[i]), audioAlt(Q[i]), audioUrl(Q[i])]; aK=0;
   player.hidden=false;
@@ -358,11 +370,11 @@ function playAt(i){
   aGo();
 }
 function stopAudio(){
-  aClear(); aG++; wantPlay=false; au.pause();
+  aClear(); aG++; wantPlay=false; basNext=false; au.pause();
   try{ au.removeAttribute('src'); au.load(); }catch(e){}
   pToggle.innerHTML=IC.play; markVerse(-1); hidePlayer();
 }
-au.addEventListener('ended', function(){ if(wantPlay && Q && qi+1<Q.length){ playAt(qi+1); } else { stopAudio(); } });
+au.addEventListener('ended', function(){ if(!wantPlay) return; if(basNext){ basNext=false; playAt(qi,true); return; } if(Q && qi+1<Q.length){ playAt(qi+1); } else { stopAudio(); } });
 au.addEventListener('error', function(){ if(wantPlay && au.getAttribute('src')){ if(aK+1<aUs.length){ aNext(); return; } toast('مش قادر أجيب الصوت دلوقتي.'); stopAudio(); } });
 pToggle.addEventListener('click', function(){
   if(!au.getAttribute('src')){ if(Q&&Q.length) playAt(Math.max(qi,0)); return; }
