@@ -132,6 +132,8 @@ nav#nav a.on svg{color:var(--green)}
 #player .t{flex:1;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #player button{color:#fff;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.14)}
 #player select{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:9px;padding:6px;font-size:12px;font-weight:700;max-width:120px}
+#pBar{position:absolute;left:12px;right:12px;top:4px;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+#pBar i{display:block;height:100%;width:0;background:#E7C77A;transition:width .25s}
 #toast{position:fixed;bottom:calc(120px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:#22332C;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:88vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #pDiag{font-size:15px;font-weight:900}
@@ -164,6 +166,7 @@ nav#nav a.on svg{color:var(--green)}
 <div class="wrap" id="app"></div>
 <nav id="nav"></nav>
 <div id="player" hidden>
+  <div id="pBar"><i></i></div>
   <button id="pToggle" aria-label="تشغيل أو إيقاف"></button>
   <div class="t" id="pTitle">—</div>
   <select id="pRec" aria-label="القارئ"></select>
@@ -365,6 +368,19 @@ function audioUrls(v){
   out.push('https://mirrors.quranicaudio.com/everyayah/'+ST.rec+'/'+p3(v.s)+p3(v.a)+'.mp3');
   return out;
 }
+
+var SREC={
+  'Alafasy_128kbps':{q:'mishary-alafasy/r1', d:'mishari_al_afasy/murattal', n:'128/ar.alafasy'},
+  'Husary_128kbps':{q:'mahmoud-husary/r1', d:'khalil_al_husary/murattal', n:''},
+  'Abdul_Basit_Murattal_192kbps':{q:'abdulbasit-abdulsamad/r3', d:'abdul_baset/murattal', n:'128/ar.abdulbasitmurattal'}
+};
+function surahUrls(n){
+  var r=SREC[ST.rec]||SREC.Alafasy_128kbps, out=[];
+  if(r.d) out.push('https://download.quranicaudio.com/qdc/'+r.d+'/'+n+'.mp3');
+  if(r.n) out.push('https://cdn.islamic.network/quran/audio-surah/'+r.n+'/'+n+'.mp3');
+  if(r.q) out.push('https://cdn.mp3quran.net/audio/'+r.q+'/'+p3(n)+'.mp3');
+  return out;
+}
 function markVerse(i){
   var nodes=document.querySelectorAll('.mushaf .v');
   for(var k=0;k<nodes.length;k++) nodes[k].classList.remove('on');
@@ -373,6 +389,24 @@ function markVerse(i){
 function hidePlayer(){ player.hidden=true; }
 var elA=au, elB=document.getElementById('au2');
 var srcList=[], srcK=0, wdog=null, agen=0, lastGood=0, cur=null, curIsBas=false, preUrl='', preEl=null;
+var mode='ayah', sIdx=1;
+function fmtT(s){ s=Math.max(0,Math.floor(s||0)); var m=Math.floor(s/60), x=s%60; return (m<10?'0':'')+m+':'+(x<10?'0':'')+x; }
+function paintProg(){
+  var bar=document.querySelector('#pBar i');
+  if(mode==='surah'){
+    var d=au.duration||0, t=au.currentTime||0;
+    if(bar) bar.style.width=(d?Math.min(100,t/d*100):0)+'%';
+    setTitle('سورة '+surahName(sIdx)+' · '+fmtT(t)+' / '+(d?fmtT(d):'…'));
+  } else if(bar){ bar.style.width='0%'; }
+}
+function playSurah(n,k){
+  mode='surah'; sIdx=n; wantPlay=true; preUrl=''; cur=null; curIsBas=false;
+  srcList=surahUrls(n); srcK=(k!==undefined?k:0)||0;
+  player.hidden=false; pToggle.innerHTML=IC.pause;
+  setTitle('سورة '+surahName(n));
+  markVerse(-1);
+  loadSrc();
+}
 function clearWdog(){ if(wdog){ clearTimeout(wdog); wdog=null; } }
 function basNeeded(){ return !!(Q && Q[0] && Q[0].a===1 && Q[0].s!==1 && Q[0].s!==9); }
 function elOther(){ return au===elA ? elB : elA; }
@@ -380,7 +414,7 @@ function setTitle(t){ pTitle.textContent=t; }
 function playAt(i,k,noBas){
   if(!Q || !Q[i]) return;
   if(i===0 && k===undefined && !noBas && basNeeded()){ playBas(); return; }
-  qi=i; cur=Q[i]; curIsBas=false; wantPlay=true; preUrl='';
+  mode='ayah'; qi=i; cur=Q[i]; curIsBas=false; wantPlay=true; preUrl='';
   srcList=audioUrls(cur); srcK=(k!==undefined?k:lastGood)||0; if(srcK>=srcList.length) srcK=0;
   player.hidden=false; pToggle.innerHTML=IC.pause;
   setTitle(surahName(cur.s)+' · آية '+ar(cur.a));
@@ -406,7 +440,7 @@ function loadSrc(){
     if(err && (err.name==='NotAllowedError' || err.name==='SecurityError')){ wantPlay=false; clearWdog(); pToggle.innerHTML=IC.play; toast('اضغط زر التشغيل تاني.'); return; }
     nextSrc(g);
   });
-  wdog=setTimeout(function(){ if(g===agen && wantPlay && au.readyState<1) nextSrc(g); }, 10000);
+  wdog=setTimeout(function(){ if(g===agen && wantPlay && au.readyState<1) nextSrc(g); }, mode==='surah'?18000:10000);
 }
 function nextSrc(g){
   if(g!==undefined && g!==agen) return;
@@ -424,6 +458,7 @@ function nextVerse(){
   return null;
 }
 function prefetchNext(){
+  if(mode!=='ayah') return;
   var nx=nextVerse(); if(!nx || !nx.v) return;
   var urls=audioUrls(nx.v), k=(lastGood<urls.length?lastGood:0), u=urls[k];
   if(!u || u===preUrl) return;
@@ -432,6 +467,7 @@ function prefetchNext(){
 }
 function onEnded(){
   if(!wantPlay) return;
+  if(mode==='surah'){ stopAudio(); return; }
   var nx=nextVerse();
   if(!nx || !nx.v){ stopAudio(); return; }
   var urls=audioUrls(nx.v), k=(lastGood<urls.length?lastGood:0), u=urls[k];
@@ -457,12 +493,14 @@ function stopAudio(){
   try{ if(preEl) preEl.pause(); }catch(e){}
   try{ au.removeAttribute('src'); au.load(); }catch(e){}
   try{ if(preEl){ preEl.removeAttribute('src'); preEl.load(); } }catch(e){}
+  var bar=document.querySelector('#pBar i'); if(bar) bar.style.width='0%';
   pToggle.innerHTML=IC.play; markVerse(-1); hidePlayer();
 }
 [elA,elB].forEach(function(el){
   el.addEventListener('ended', function(){ if(el!==au) return; onEnded(); });
   el.addEventListener('playing', function(){ if(el!==au) return; clearWdog(); lastGood=srcK; prefetchNext(); });
   el.addEventListener('canplay', function(){ if(el!==au) return; clearWdog(); });
+  el.addEventListener('timeupdate', function(){ if(el!==au) return; paintProg(); });
 });
 pToggle.addEventListener('click', function(){
   if(!au.getAttribute('src')){ if(Q&&Q.length) playAt(Math.max(qi,0)); return; }
@@ -473,7 +511,7 @@ pClose.addEventListener('click', stopAudio);
 pRec.addEventListener('change', function(){ ST.rec=pRec.value; stSave(); preUrl=''; if(wantPlay && qi>=0) playAt(qi,0,true); });
 
 /* ---------------- تشخيص الصوت ---------------- */
-var AUDIO_V=4, lastErr='';
+var AUDIO_V=5, lastErr='';
 function probeUrl(u){
   return new Promise(function(res){
     var t0=Date.now(), a=new Audio(), done=false;
@@ -674,7 +712,7 @@ function renderReader(){
     '<div style="margin:18px 0 10px">'+foot+'</div>'+
     '<p class="foot">'+esc(sourceLine())+'</p>';
   navSet(kind==='juz'?'khatma':'mushaf');
-  var pa=document.getElementById('playAll'); if(pa) pa.onclick=function(){ playAt(0); };
+  var pa=document.getElementById('playAll'); if(pa) pa.onclick=function(){ if(kind==='surah') playSurah(n); else playAt(0); };
   var mb=document.getElementById('markBtn');
   if(mb) mb.onclick=function(){ toggleJuz(n); renderReader(); toast(ST.juz.indexOf(n)>=0? 'تم تعليم الجزء '+ar(n)+' كمقروء':'اتشال تعليم الجزء'); };
   var mb2=document.getElementById('markBtn2');
