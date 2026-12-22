@@ -405,7 +405,7 @@ function paintProg(){
   if(mode==='surah'){
     var d=au.duration||0, t=au.currentTime||0;
     if(bar) bar.style.width=(d?Math.min(100,t/d*100):0)+'%';
-    setTitle('سورة '+surahName(sIdx)+' · '+fmtT(t)+' / '+(d?fmtT(d):'…'));
+    setTitle('سورة '+surahName(sIdx)+' · '+fmtT(t)+(d && d>=t ? ' / '+fmtT(d) : ''));
   } else if(bar){ bar.style.width='0%'; }
 }
 var lastBlob='';
@@ -593,7 +593,7 @@ pClose.addEventListener('click', stopAudio);
 pRec.addEventListener('change', function(){ ST.rec=pRec.value; stSave(); preUrl=''; if(wantPlay && qi>=0) playAt(qi,0,true); });
 
 /* ---------------- تشخيص الصوت ---------------- */
-var AUDIO_V=7, lastErr='';
+var AUDIO_V=8, lastErr='';
 function probeUrl(u){
   return new Promise(function(res){
     var t0=Date.now(), a=new Audio(), done=false;
