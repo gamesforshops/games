@@ -2,7 +2,7 @@
    بيخزّن هيكل الصفحة بس (HTML/الصورة/الخط/الأيقونات).
    نص القرآن بيتخزّن في IndexedDB جوّه الصفحة نفسها لكل جزء/سورة الزاير فتحها،
    ومش بنخزّن المصحف كله في الكاش. */
-const V = 'rajab-v4';
+const V = 'rajab-v5';
 const SHELL = [
   './',
   './index.html',
@@ -58,6 +58,17 @@ self.addEventListener('fetch', function (e) {
 
   e.respondWith((async function () {
     const cache = await caches.open(V);
+    /* صفحات HTML: الشبكة الأول عشان أي تحديث يوصل فورًا، والكاش احتياطي للأوفلاين */
+    if (req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0) {
+      try {
+        const r = await fetch(req, { cache: 'no-store' });
+        if (r && r.ok) cleanPut(cache, req, r.clone());
+        return r;
+      } catch (err) {
+        const c = await cache.match(req, { ignoreSearch: true }) || await cache.match('./index.html');
+        if (c) return c;
+      }
+    }
     const hit = await cache.match(req, { ignoreSearch: true });
     const net = fetch(req).then(function (r) {
       if (r && r.ok) cleanPut(cache, req, r.clone());
