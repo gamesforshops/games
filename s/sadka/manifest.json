@@ -1,0 +1,32 @@
+{
+  "name": "صدقة جارية — عبد الرحيم احمد كامل",
+  "short_name": "صدقة جارية",
+  "description": "ختمة قرآن وأذكار ودعاء للراحل عبد الرحيم احمد كامل.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/games/s/sadka/",
+  "scope": "/games/s/sadka/",
+  "id": "/games/s/sadka/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F2E9",
+  "theme_color": "#15453A",
+  "categories": [
+    "lifestyle",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
