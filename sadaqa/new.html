@@ -268,11 +268,12 @@ function build(tplText, opts){
 function collect(){
   var name = $('fName').value.trim();
   var date = $('fDate').value;
-  var slug = slugify($('fSlug').value) || 'sadaqa';
+  var slug = slugify($('fSlug').value);
   var chipsRaw = $('fChips').value.trim();
   var chips = chipsRaw ? chipsRaw.split(/[,،]/).map(function(s){return s.trim();}).filter(Boolean) : [];
   if(!name) return {err:'اكتب الاسم الأول.'};
   if(!date) return {err:'حط تاريخ الوفاة.'};
+  if(!slug) return {err:'اكتب اسم اللينك (بالإنجليزي) — هو اللي هيبقى آخر اللينك.'};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return {err:'التاريخ مش مظبوط.'};
   return {name:name, date:date, slug:slug, chips:chips};
 }
@@ -410,48 +411,73 @@ function ghError(st){
   if(st.net) return 'مفيش اتصال بالنت. اتأكد من الشبكة وجرّب تاني.';
   if(st.status === 401) return 'التوكن غلط أو انتهت صلاحيته. اعمل توكن جديد وحطه تاني.';
   if(st.status === 403) return 'التوكن مش عنده صلاحية الكتابة على المستودع. لازم Contents = Read and write.';
-  if(st.status === 404) return 'المستودع مش موجود أو التوكن مش شايفه. اتأكد إنك اخترت مستودع games في صلاحيات التوكن.';
+  if(st.status === 404) return 'التوكن مش شايف مستودع games. افتح GitHub → الإعدادات → التوكن، وتأكد إن Repository access فيه gamesforshops/games.';
   if(st.status === 422) return 'GitHub رفض الملف. جرّب اسم لينك تاني.';
   if(st.status === 409) return 'في تعارض على الملف. جرّب تاني.';
   return 'GitHub رجّع خطأ (' + st.status + '). جرّب تاني.';
 }
 
+function slugTaken(sl){
+  return ghFetch('/repos/' + GH.owner + '/' + GH.repo + '/contents/s/' + sl + '?ref=' + GH.branch).then(function(st){
+    return st.status === 200;
+  });
+}
+function suggestFreeSlug(base){
+  var year = String(new Date().getFullYear());
+  var cands = [], i;
+  for(i = 2; i <= 9; i++) cands.push(base + '-' + i);
+  cands.push(base + '-' + year);
+  var k = 0;
+  function next(){
+    if(k >= cands.length) return Promise.resolve(base + '-' + Date.now().toString().slice(-4));
+    var c = cands[k++];
+    return slugTaken(c).then(function(taken){ return taken ? next() : c; });
+  }
+  return next();
+}
+
 function publish(){
   if(!getToken()){ pubStatus('حط التوكن الأول واحفظه.', 'err'); return; }
   var btn = $('btnPublish'); btn.disabled = true;
-  var opts = null, icon = null;
+  var opts = null, icon = null, pageHtml = '';
   buildAll().then(function(r){
-    opts = r.opts; icon = r.icon;
+    opts = r.opts; icon = r.icon; pageHtml = r.html;
     var dir = 's/' + opts.slug;
     pubStatus('بنتأكد من المستودع…');
     return ghFetch('/repos/' + GH.owner + '/' + GH.repo).then(function(rep){
       if(!rep.ok) throw {friendly: ghError(rep)};
       pubStatus('بنتأكد إن اللينك فاضي…');
       return ghFetch('/repos/' + GH.owner + '/' + GH.repo + '/contents/' + dir + '?ref=' + GH.branch);
-    }).then(function(st){
-      if(st.status === 200) throw {friendly:'اللينك «' + opts.slug + '» مستخدم قبل كده. غيّر اسم اللينك في الخانة فوق.'};
-      if(st.status !== 404) throw {friendly: ghError(st)};
-      var files = [
-        {path: dir + '/index.html', content: b64utf8(r.html)},
-        {path: dir + '/manifest.json', content: b64utf8(JSON.stringify(manifestFor(opts), null, 2))},
-        {path: dir + '/icon-512.png', content: icon.toDataURL('image/png').split(',')[1]}
-      ];
-      var i = 0;
-      function step(){
-        if(i >= files.length) return Promise.resolve();
-        var f = files[i];
-        pubStatus('برفع ' + f.path.split('/').pop() + ' (' + (i+1) + ' من ' + files.length + ')…');
-        return ghFetch('/repos/' + GH.owner + '/' + GH.repo + '/contents/' + f.path, {
-          method:'PUT',
-          body: {message:'صفحة صدقة جارية: ' + opts.name, content: f.content, branch: GH.branch}
-        }).then(function(st2){
-          if(!st2.ok) throw {friendly: ghError(st2)};
-          i++;
-          return step();
-        });
-      }
-      return step();
     });
+  }).then(function(st){
+    if(st.status === 200){
+      return suggestFreeSlug(opts.slug).then(function(alt){
+        throw {friendly:'الاسم «' + opts.slug + '» محجوز — فيه صفحة قبله على نفس اللينك. حطيتلك «' + alt + '» في خانة اسم اللينك، دوس «انشر الصفحة» تاني وهينشر بيه.',
+               suggest: alt};
+      });
+    }
+    if(st.status !== 404) throw {friendly: ghError(st)};
+    var dir = 's/' + opts.slug;
+    var files = [
+      {path: dir + '/index.html', content: b64utf8(pageHtml)},
+      {path: dir + '/manifest.json', content: b64utf8(JSON.stringify(manifestFor(opts), null, 2))},
+      {path: dir + '/icon-512.png', content: icon.toDataURL('image/png').split(',')[1]}
+    ];
+    var i = 0;
+    function step(){
+      if(i >= files.length) return Promise.resolve();
+      var f = files[i];
+      pubStatus('برفع ' + f.path.split('/').pop() + ' (' + (i+1) + ' من ' + files.length + ')…');
+      return ghFetch('/repos/' + GH.owner + '/' + GH.repo + '/contents/' + f.path, {
+        method:'PUT',
+        body: {message:'صفحة صدقة جارية: ' + opts.name, content: f.content, branch: GH.branch}
+      }).then(function(st2){
+        if(!st2.ok) throw {friendly: ghError(st2)};
+        i++;
+        return step();
+      });
+    }
+    return step();
   }).then(function(){
     var url = 'https://gamesforshops.github.io/games/s/' + opts.slug + '/';
     pubStatus('اترفعت ✓ — اللينك: ' + url + '\nالصفحة بتتنشر على GitHub Pages، وممكن تاخد من دقيقة لدقيقتين قبل ما تفتح.');
@@ -462,6 +488,7 @@ function publish(){
     $('pubStatus').appendChild(a);
   }).catch(function(e){
     if(window.console) console.error('publish failed:', e && (e.friendly || e.message || e));
+    if(e && e.suggest){ $('fSlug').value = e.suggest; }
     pubStatus((e && e.friendly) || 'حصلت مشكلة مش متوقعة. جرّب تاني.', 'err');
   }).then(function(){ btn.disabled = false; });
 }
