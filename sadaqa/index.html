@@ -350,33 +350,65 @@ D.reciters.forEach(function(r){ var o=document.createElement('option'); o.value=
 pRec.value=ST.rec;
 pToggle.innerHTML=IC.play; pClose.innerHTML=IC.close;
 function surahName(n){ for(var i=0;i<D.surahs.length;i++) if(D.surahs[i].n===n) return D.surahs[i].name; return ''; }
-function audioUrl(v){ return 'https://everyayah.com/data/'+ST.rec+'/'+p3(v.s)+p3(v.a)+'.mp3'; }
+var CDN='https://cdn.islamic.network/quran/audio/';
+var RECCDN={'Alafasy_128kbps':[128,'ar.alafasy'],'Husary_128kbps':[128,'ar.husary'],'Abdul_Basit_Murattal_192kbps':[192,'ar.abdulbasitmurattal']};
+var CUM=null;
+function gIdx(s,a){ if(!CUM){ CUM=[0]; var t=0; for(var i=0;i<D.surahs.length;i++){ t+=D.surahs[i].ayahs; CUM.push(t); } } return (CUM[s-1]||0)+a; }
+function audioUrls(v){
+  var out=[], c=RECCDN[ST.rec];
+  if(c) out.push(CDN+c[0]+'/'+c[1]+'/'+gIdx(v.s,v.a)+'.mp3');
+  out.push('https://everyayah.com/data/'+ST.rec+'/'+p3(v.s)+p3(v.a)+'.mp3');
+  return out;
+}
 function markVerse(i){
   var nodes=document.querySelectorAll('.mushaf .v');
   for(var k=0;k<nodes.length;k++) nodes[k].classList.remove('on');
   var el=document.querySelector('.mushaf .v[data-i="'+i+'"]'); if(el) el.classList.add('on');
 }
 function hidePlayer(){ player.hidden=true; }
-function playAt(i){
+var srcList=[], srcK=0, wdog=null, agen=0, lastGood=0;
+function clearWdog(){ if(wdog){ clearTimeout(wdog); wdog=null; } }
+function playAt(i,k){
   if(!Q || !Q[i]) return;
-  qi=i; wantPlay=true;
-  au.src=audioUrl(Q[i]);
+  qi=i; wantPlay=true; srcList=audioUrls(Q[i]); srcK=(k!==undefined?k:lastGood)||0; if(srcK>=srcList.length) srcK=0;
   player.hidden=false;
   pTitle.textContent = surahName(Q[i].s)+' · آية '+ar(Q[i].a);
   pToggle.innerHTML=IC.pause;
   markVerse(i);
-  var p=au.play(); if(p&&p.catch) p.catch(function(){ pToggle.innerHTML=IC.play; toast('الصوت مش راضي يشتغل. جرّب تاني.'); });
+  loadSrc();
+}
+function loadSrc(){
+  clearWdog();
+  var g=++agen;
+  au.onerror=function(){ if(g===agen) nextSrc(g); };
+  try{ au.src=srcList[srcK]; }catch(e){ nextSrc(g); return; }
+  var p=au.play();
+  if(p&&p.catch) p.catch(function(err){
+    if(g!==agen) return;
+    if(err && (err.name==='NotAllowedError' || err.name==='SecurityError')){ wantPlay=false; clearWdog(); pToggle.innerHTML=IC.play; toast('اضغط زر التشغيل تاني.'); return; }
+    nextSrc(g);
+  });
+  wdog=setTimeout(function(){ if(g===agen && wantPlay && au.readyState<1) nextSrc(g); }, 10000);
+}
+function nextSrc(g){
+  if(g!==undefined && g!==agen) return;
+  clearWdog(); agen++;
+  if(!wantPlay) return;
+  if(srcK+1<srcList.length){ srcK++; loadSrc(); return; }
+  wantPlay=false; pToggle.innerHTML=IC.play;
+  toast('الصوت مش راضي يشتغل. جرّب تاني.');
 }
 function stopAudio(){
-  wantPlay=false; au.pause();
+  clearWdog(); agen++; wantPlay=false; au.pause();
   try{ au.removeAttribute('src'); au.load(); }catch(e){}
   pToggle.innerHTML=IC.play; markVerse(-1); hidePlayer();
 }
 au.addEventListener('ended', function(){ if(wantPlay && Q && qi+1<Q.length){ playAt(qi+1); } else { stopAudio(); } });
-au.addEventListener('error', function(){ if(wantPlay && au.getAttribute('src')){ toast('مش قادر أجيب الصوت دلوقتي.'); stopAudio(); } });
+au.addEventListener('playing', function(){ clearWdog(); lastGood=srcK; });
+au.addEventListener('canplay', clearWdog);
 pToggle.addEventListener('click', function(){
   if(!au.getAttribute('src')){ if(Q&&Q.length) playAt(Math.max(qi,0)); return; }
-  if(au.paused){ au.play(); pToggle.innerHTML=IC.pause; wantPlay=true; }
+  if(au.paused){ wantPlay=true; pToggle.innerHTML=IC.pause; var pp=au.play(); if(pp&&pp.catch) pp.catch(function(){ if(qi>=0) playAt(qi,0); }); }
   else { au.pause(); pToggle.innerHTML=IC.play; }
 });
 pClose.addEventListener('click', stopAudio);
