@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1F5B4A"/><stop offset="1" stop-color="#10382E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="55%">
+      <stop offset="0" stop-color="#F6DFA8" stop-opacity=".55"/><stop offset="1" stop-color="#F6DFA8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="pat" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M32 6l7 19 19 7-19 7-7 19-7-19-19-7 19-7z" fill="none" stroke="#C9A961" stroke-width="1.2" opacity=".16"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#pat)"/>
+  <circle cx="256" cy="236" r="190" fill="url(#glow)"/>
+  <path d="M136 404V262a120 120 0 0 1 240 0v142" fill="none" stroke="#D9BC72" stroke-width="7" opacity=".85"/>
+  <path d="M256 112v34" stroke="#D9BC72" stroke-width="7" stroke-linecap="round"/>
+  <path d="M206 168h100l22 44-22 130H206l-22-44z" fill="#0F332A" stroke="#D9BC72" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="256" cy="248" r="34" fill="#F0D08A"/>
+  <circle cx="256" cy="248" r="52" fill="#F0D08A" opacity=".18"/>
+  <path d="M196 342h120" stroke="#D9BC72" stroke-width="7" stroke-linecap="round"/>
+  <path d="M256 396v-26" stroke="#D9BC72" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+</svg>
