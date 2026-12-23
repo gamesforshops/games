@@ -281,26 +281,26 @@ function blockPlan(ctx,D,o){
     return out;
   }
   function add(kind,txt,px,weight){
-    if(kind==='div'){ rows.push({kind:'div',h:px*1.5}); return; }
+    if(kind==='div'){ rows.push({kind:'div',h:px*1.7}); return; }
     if(kind==='names'){
       if(!D.groom && !D.bride) return;
-      rows.push({kind:'names',px:px,h:px*1.45});
+      rows.push({kind:'names',px:px,h:px*1.6});
       return;
     }
     if(!txt) return;
     var font=(weight||'400')+' '+Math.round(px)+'px '+fam;
     var lines=wrap(txt,font);
     if(!lines.length) return;
-    rows.push({kind:kind,lines:lines,font:font,px:px,h:lines.length*px*1.45});
+    rows.push({kind:kind,lines:lines,font:font,px:px,h:lines.length*px*1.62});
   }
-  add('verse', D.verse, size*0.40, '700');
+  add('verse', D.verse, size*0.36, '700');
   add('div', null, size*0.36);
   add('names', null, size);
-  add('invite', D.invite, size*0.33, '400');
+  add('invite', D.invite, size*0.32, '400');
   add('div', null, size*0.32);
-  add('day', D.dayAr, size*0.32, '400');
-  add('date', D.dateAr, size*0.36, '400');
-  add('time', D.timeAr, size*0.32, '400');
+  add('day', D.dayAr, size*0.33, '400');
+  add('date', D.dateAr, size*0.38, '400');
+  add('time', D.timeAr, size*0.33, '400');
   add('hall', D.hall, size*0.29, '400');
   return rows;
 }
@@ -329,10 +329,17 @@ function block(ctx,D,y,p,o){
   if(p<=0) return;
   o=o||{};
   var ink=!!o.ink;
+  var maxH=o.maxH||H*0.31;
   var rows=blockPlan(ctx,D,o);
   if(!rows.length) return;
-  var total=0, i;
-  for(i=0;i<rows.length;i++) total+=rows[i].h;
+  var total=0, i, guard=0;
+  function sumRows(rs){ var t=0; for(var k=0;k<rs.length;k++) t+=rs[k].h; return t; }
+  total=sumRows(rows);
+  while(total>maxH && guard++<8){
+    o=Object.assign({},o,{size:o.size*0.92});
+    rows=blockPlan(ctx,D,o); total=sumRows(rows);
+    if(!rows.length) return;
+  }
   var cy=y-total/2;
   if(o.scrim!==false) scrim(ctx,W/2,y,W*.74,total*1.35,.62*eo(p*2.2));
   for(i=0;i<rows.length;i++){
@@ -343,7 +350,7 @@ function block(ctx,D,y,p,o){
       else if(r.kind==='names'){ names(ctx,D,cy+r.h/2,r.px,a,0,ink); }
       else {
         for(var li=0;li<r.lines.length;li++){
-          var ly=cy+r.px*0.78+li*r.px*1.45;
+          var ly=cy+r.px*0.82+li*r.px*1.62;
           blockText(ctx,r.lines[li],ly,r.font,blockColor(r.kind,ink),a,ink);
         }
       }
@@ -641,7 +648,7 @@ T.push({id:'sea', premium:true, name:'غروب البحر', loop:16, draw:functi
   ctx.beginPath(); ctx.moveTo(mm,H*.28); ctx.lineTo(mm,H*.72); ctx.moveTo(W-mm,H*.28); ctx.lineTo(W-mm,H*.72); ctx.stroke();
   ctx.restore();
   photoInset(ctx,A,W/2,H*.245,W*.32,W*.32,eo((t-1.5)/1.2),W*.16);
-  block(ctx,D,H*.625,eo((t-.9)/1.8),{size:112,dhalf:260,dsize:44,hsize:34,scrim:true,ink:false});
+  block(ctx,D,H*.625,eo((t-.9)/1.8),{size:112,dhalf:260,dsize:44,hsize:34,scrim:true,ink:false,maxH:H*.38});
   dust(ctx,t,10,.10); vignette(ctx,.46); grain(ctx,.024);
 }});
 
@@ -655,7 +662,7 @@ T.push({id:'chandelier', premium:true, name:'قاعة النجفة', loop:16, dr
   ctx.strokeStyle='rgba(255,253,240,.60)'; ctx.lineWidth=1.3; ctx.strokeRect(m+8,m+8,W-2*m-16,H-2*m-16);
   ctx.restore();
   photoInset(ctx,A,W/2,H*.345,W*.44,W*.48,eo((t-1.2)/1.2),10);
-  block(ctx,D,H*.665,eo((t-.8)/1.8),{size:118,dhalf:280,dsize:46,hsize:34,scrim:true,ink:false});
+  block(ctx,D,H*.665,eo((t-.8)/1.8),{size:118,dhalf:280,dsize:46,hsize:34,scrim:true,ink:false,maxH:H*.38});
   dust(ctx,t,18,.16); vignette(ctx,.50); grain(ctx,.026);
 }});
 
@@ -1048,7 +1055,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
   var topY=wy+wh+18, botY=H-m-40;
-  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:70,dhalf:150,scrim:false,ink:false,maxW:W*0.72});
+  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:74,dhalf:150,scrim:false,ink:false,maxW:W*0.72,maxH:(botY-topY-14)});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
 }});
@@ -1539,7 +1546,7 @@ T.push({id:'arch', premium:true, name:'قوس القصر', loop:16, draw:functio
   ctx.strokeStyle=goldVivid(ctx,m,top,W-m,H*.80); ctx.lineWidth=3.4; ctx.stroke();
   ctx.restore();
   photoInset(ctx,A,W/2,H*.44,W*.40,W*.44,eo((t-1.2)/1.2),W*.20);
-  block(ctx,D,H*.71,eo((t-.8)/1.8),{size:110,dhalf:250,dsize:44,hsize:33,scrim:true,ink:false});
+  block(ctx,D,H*.71,eo((t-.8)/1.8),{size:110,dhalf:250,dsize:44,hsize:33,scrim:true,ink:false,maxH:H*.38});
   dust(ctx,t,12,.12); vignette(ctx,.46); grain(ctx,.024);
 }});
 
@@ -1556,7 +1563,7 @@ T.push({id:'blossom', premium:true, name:'قاعة الورد', loop:16, draw:fu
   ctx.save(); ctx.globalAlpha=p; ctx.strokeStyle=goldVivid(ctx,cx-cw/2,cy-ch/2,cx+cw/2,cy+ch/2); ctx.lineWidth=3;
   ctx.beginPath(); ctx.moveTo(cx-cw*.40,cy-ch/2-2); ctx.lineTo(cx+cw*.40,cy-ch/2-2); ctx.stroke(); ctx.restore();
   photoInset(ctx,A,cx,cy-ch*.52,W*.30,W*.30,eo((t-1.4)/1.2),W*.15);
-  block(ctx,D,cy-ch*.14,eo((t-1.0)/1.8),{size:104,dhalf:230,dsize:40,hsize:31,scrim:false,ink:true});
+  block(ctx,D,cy-ch*.14,eo((t-1.0)/1.8),{size:104,dhalf:230,dsize:40,hsize:31,scrim:false,ink:true,maxH:H*.38});
   dust(ctx,t,10,.10); vignette(ctx,.40); grain(ctx,.022);
 }});
 
@@ -1570,7 +1577,7 @@ T.push({id:'table', premium:true, name:'ترابيزة البحر', loop:16, dra
   ctx.strokeStyle=goldVivid(ctx,W*.12,by,W*.88,by); ctx.lineWidth=2.2;
   ctx.beginPath(); ctx.moveTo(W*.12,by+2); ctx.lineTo(W*.88,by+2); ctx.moveTo(W*.12,by+bh-2); ctx.lineTo(W*.88,by+bh-2); ctx.stroke();
   ctx.restore();
-  block(ctx,D,by+bh*.40,eo((t-.9)/1.8),{size:102,dhalf:220,dsize:40,hsize:31,scrim:false,ink:false});
+  block(ctx,D,by+bh*.40,eo((t-.9)/1.8),{size:102,dhalf:220,dsize:40,hsize:31,scrim:false,ink:false,maxH:H*.38});
   dust(ctx,t,10,.10); vignette(ctx,.48); grain(ctx,.024);
 }});
 
@@ -1587,7 +1594,7 @@ T.push({id:'olive', premium:true, name:'شاطئ بنفسجي', loop:16, draw:fu
   ctx.strokeStyle='rgba(255,253,240,.55)'; ctx.lineWidth=1.2;
   ctx.beginPath(); ctx.arc(W/2,cy,R*.90,0,TAU); ctx.stroke();
   ctx.restore();
-  if(hasM) block(ctx,D,H*.72,eo((t-.9)/1.8),{size:106,dhalf:240,dsize:42,hsize:32,scrim:true,ink:false});
+  if(hasM) block(ctx,D,H*.72,eo((t-.9)/1.8),{size:106,dhalf:240,dsize:42,hsize:32,scrim:true,ink:false,maxH:H*.38});
   else block(ctx,D,cy-R*.06,eo((t-.9)/1.8),{size:84,dhalf:170,dsize:32,hsize:26,scrim:false,ink:false});
   dust(ctx,t,12,.12); vignette(ctx,.46); grain(ctx,.024);
 }});
