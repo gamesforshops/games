@@ -186,6 +186,9 @@
   .sheet{width:100%;max-width:560px;background:var(--bg);border-radius:28px 28px 0 0;padding:16px 16px 24px;max-height:92vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
   @media(min-width:900px){ .sheet{max-width:520px} }
   .sheet h2{font-size:21px;font-weight:900;margin:6px 0 14px;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px}
+  .setbtn{display:inline-flex;align-items:center;gap:5px;height:42px;padding:0 11px;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:12px;font-weight:900;color:var(--muted);flex:0 0 auto}
+  .setbtn span{line-height:1}
+  .setbtn:active{background:#EEF3F9}
   .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(10px);background:#0B1220;color:#fff;padding:13px 22px;border-radius:16px;font-weight:900;font-size:15px;opacity:0;transition:.25s;z-index:9999;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .padamt{font-size:50px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px;margin-bottom:12px}
@@ -338,6 +341,9 @@ var P = {
   calendar:'<rect x="3.4" y="5.4" width="17.2" height="15.2" rx="2.6"/><path d="M3.4 10h17.2"/><path d="M8 3.4v4M16 3.4v4"/>',
   tag:'<path d="M11.4 3.4H20v8.6l-8.6 8.6-8.6-8.6z"/><circle cx="16.2" cy="7.6" r="1.3"/>'
 };
+function setBtn(){
+  return '<button class="setbtn" data-act="settings" aria-label="إعدادات">'+ic('gear',19)+'<span>إعدادات</span></button>';
+}
 function ic(name,size){
   size = size || 26;
   return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+(P[name]||P.person)+'</svg>';
@@ -1092,7 +1098,7 @@ function homeView(){
   var html = ''
     + '<div class="bar"><div><h1>كشف العمال</h1><div class="sub">'+monthLabel(mk)+' · '+rows.length+' عامل</div></div>'
     +   '<div class="spacer"></div>'
-    +   '<button class="iconbtn" data-act="settings" aria-label="إعدادات">'+ic('gear',22)+'</button></div>'
+    +   setBtn()+'</div>'
     + '<button class="bigbtn green" data-act="newworker" style="margin-bottom:14px"><span class="bi">'+ic('plus',28)+'</span><span class="bt">عامل جديد<small>اكتب اسمه وخلاص</small></span></button>';
 
   if(!rows.length){
@@ -1127,7 +1133,7 @@ function sitesView(){
   var html = ''
     + '<div class="bar"><div><h1>المقاول حجاج</h1><div class="sub">'+monthLabel(TM)+' — '+DB.sites.length+' مواقع</div></div>'
     + '<div class="spacer"></div>'
-    + '<button class="iconbtn" data-act="settings" aria-label="إعدادات">'+ic('gear',22)+'</button></div>';
+    + setBtn()+'</div>';
 
   if(installPrompt){
     html += '<button class="bigbtn blue" data-act="install" style="margin-bottom:16px"><span class="bi">'+ic('download',28)+'</span><span class="bt">ثبّت التطبيق على الموبايل<small>أيقونة على الشاشة ويفتح من غير نت</small></span></button>';
@@ -1189,20 +1195,16 @@ function siteView(s){
 
 function sheetView(s){
   var mk = curMonth;
-  var rows = siteWorkers(s.id).map(function(w){ return {w:w, m:workerMonth(w, mk), t:workerTotals(w)}; });
-  var sum = {days:0, hours:0, ot:0, adv:0, left:0};
+  var rows = siteWorkers(s.id).map(function(w){ return {w:w, g:monGet(w, mk), b:workerBalance(w)}; });
+  var sum = {days:0, hours:0, adv:0, left:0};
   rows.forEach(function(r){
-    sum.days += r.m.days;
-    sum.hours += (r.w.mode==='hour' ? r.m.units : 0) + r.m.ot;
-    sum.ot += r.m.ot;
-    sum.adv += r.m.adv;
-    sum.left += r.t.left;
+    sum.days += r.g.d; sum.hours += r.g.h; sum.adv += r.g.adv; sum.left += r.b.left;
   });
   var html = ''
     + '<div class="bar"><div><h1>كشف العمال</h1><div class="sub">'+s.name+' · '+rows.length+' عامل</div></div>'
     +   '<div class="spacer"></div>'
     +   '<button class="iconbtn" data-act="site" data-id="'+s.id+'" aria-label="الموقع">'+ic('building',22)+'</button>'
-    +   '<button class="iconbtn" data-act="settings" aria-label="إعدادات" style="margin-right:8px">'+ic('gear',22)+'</button>'
+    +   setBtn()
     + '</div>'
     + '<div class="bar" style="margin:0 2px 12px"><div class="spacer"></div>'+monthChip()+'</div>';
 
@@ -1214,26 +1216,22 @@ function sheetView(s){
     return html;
   }
 
-  html += '<button class="bigbtn green" data-act="daylist" data-id="'+s.id+'" style="margin-bottom:14px"><span class="bi">'+ic('clock',28)+'</span><span class="bt">سراكي النهارده<small>كل العمال — '+shortDate(TD)+'</small></span><span class="chev">‹</span></button>';
-
   html += '<div class="ksheet">'
-    + '<div class="kh"><span class="nm">الاسم</span><span>أيام</span><span>ساعات</span><span>أضافي</span><span>سلف</span><span>الباقي</span></div>';
+    + '<div class="kh"><span class="nm">الاسم</span><span>أيام</span><span>ساعات</span><span>سلف</span><span>الباقي</span></div>';
   rows.forEach(function(r){
-    var w = r.w, m = r.m, t = r.t;
-    var hrs = (w.mode==='hour' ? m.units : 0) + m.ot;
-    html += '<div class="kr">'
-      + '<button class="nm" data-act="worker" data-id="'+w.id+'" style="background:none;text-align:right">'+w.name+'</button>'
-      + '<button class="cell '+(m.days?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(m.days)+'</button>'
-      + '<button class="cell '+(hrs?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(hrs)+'</button>'
-      + '<button class="cell '+(m.ot?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(m.ot)+'</button>'
-      + '<button class="cell money '+(m.adv?'':'zero')+'" data-act="wpay" data-id="'+w.id+'" data-type="advance">'+nf(m.adv)+'</button>'
-      + '<button class="cell money '+(t.left>0?'good':(t.left<0?'bad':'zero'))+'" data-act="worker" data-id="'+w.id+'">'+nf(t.left)+'</button>'
+    var w = r.w, g = r.g, b = r.b;
+    html += '<div class="kr" data-wid="'+w.id+'">'
+      + '<button class="nm" data-act="worker" data-id="'+w.id+'">'+w.name+'</button>'
+      + '<button class="cell '+(g.d?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="d">'+nf(g.d)+'</button>'
+      + '<button class="cell '+(g.h?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="h">'+nf(g.h)+'</button>'
+      + '<button class="cell money '+(g.adv?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="adv">'+nf(g.adv)+'</button>'
+      + '<span class="cell money '+(b.left>0?'good':(b.left<0?'bad':'zero'))+'">'+nf(b.left)+'</span>'
       + '</div>';
   });
   html += '</div>'
-    + '<div class="ktotal"><span class="nm">الإجمالي</span><span>'+nf(sum.days)+'</span><span>'+nf(sum.hours)+'</span><span>'+nf(sum.ot)+'</span><span>'+nf(sum.adv)+'</span><span>'+nf(sum.left)+'</span></div>'
-    + '<div class="note" style="text-align:right;margin:10px 4px 0">أيام وساعات وأضافي وسلف = شهر '+monthLabel(mk)+'. الباقي = حسابه من أول الشغل. اضغط على اسم العامل تشوف أيامه وتكتب أرقامها.</div>'
-    + '<button class="bigbtn green" data-act="workeradd" data-id="'+s.id+'" style="margin-top:16px"><span class="bi">'+ic('plus',28)+'</span><span class="bt">ضيف عامل<small>اسمه وسعره</small></span></button>'
+    + '<div class="ktotal"><span class="nm">الإجمالي</span><span>'+nf(sum.days)+'</span><span>'+nf(sum.hours)+'</span><span>'+nf(sum.adv)+'</span><span>'+nf(sum.left)+'</span></div>'
+    + '<div class="note" style="text-align:right;margin:10px 4px 0">اضغط على أي رقم وغيّره.</div>'
+    + '<button class="bigbtn green" data-act="workeradd" data-id="'+s.id+'" style="margin-top:16px"><span class="bi">'+ic('plus',28)+'</span><span class="bt">ضيف عامل<small>اكتب اسمه وخلاص</small></span></button>'
     + '<button class="bigbtn gold" data-act="ocrpick" data-id="'+s.id+'"><span class="bi">'+ic('camera',28)+'</span><span class="bt">اقرا ورقة الأسماء<small>صوّر الورقة والأسماء تنزل لوحدها</small></span></button>';
   return html;
 }
@@ -2529,7 +2527,7 @@ function bootFromHash(){
 
 /* ---------------- service worker (offline app) ---------------- */
 /* ---------------- تحديث التطبيق لوحده ---------------- */
-var APP_VERSION = '2026-12-24g';
+var APP_VERSION = '2026-12-24h';
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false;
