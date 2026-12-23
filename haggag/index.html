@@ -122,6 +122,16 @@
   .chips{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
   .chips button{height:58px;border-radius:16px;background:#fff;border:2px solid var(--line);font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
   .chips button.on{background:#0B1220;color:#fff;border-color:#0B1220}
+  .hbox.sm{padding:9px;gap:10px}
+  .hbox.sm .hbtn{width:64px;height:64px;border-radius:18px}
+  .hbox.sm .hval{font-size:38px}
+  .hbox.sm .hval small{font-size:13px}
+  .balrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 8px;box-shadow:var(--shadow)}
+  .balrow>div{text-align:center;min-width:0}
+  .balrow .l{font-size:12.5px;font-weight:900;color:var(--muted)}
+  .balrow .n{font-size:23px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.15}
+  .balrow .n.ok{color:var(--ok)} .balrow .n.bad{color:var(--bad)} .balrow .n.gold{color:var(--gold)}
+  .balrow .n small{font-size:11px;font-weight:800;color:var(--muted)}
 
   .mchip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:6px 8px;box-shadow:var(--shadow)}
   .mchip .mv{font-size:15px;font-weight:900;min-width:96px;text-align:center}
@@ -324,6 +334,15 @@ var TRADES = [
   {k:'painter', ar:'نقاش'}, {k:'electric', ar:'كهربائي'}, {k:'plumber', ar:'سباك'},
   {k:'super', ar:'مشرف'}, {k:'other', ar:'تاني'}
 ];
+var REASONS = [
+  {k:'cash', ic:'coins', ar:'سلفة كاش'},
+  {k:'debt', ic:'receipt', ar:'دين'},
+  {k:'food', ic:'bread', ar:'أكل'},
+  {k:'transport', ic:'bus', ar:'مواصلات'},
+  {k:'deduct', ic:'minus', ar:'خصم'},
+  {k:'other', ic:'tag', ar:'حاجة تانية'}
+];
+function reasonOf(k){ for(var i=0;i<REASONS.length;i++) if(REASONS[i].k===k) return REASONS[i]; return REASONS[0]; }
 var ICONS = ['mountain','sun','hotel','crane','building','hardhat'];
 var COLORS = ['#0E7490','#4338CA','#B45309','#15803D','#BE123C','#7C3AED','#0F766E','#B91C1C'];
 var CATS = {
@@ -335,12 +354,25 @@ var CATS = {
 var KEY = "haggag.v4";
 
 function freshDB(){
-  return {v:4, sites:SITES.map(function(s){ return {id:s.id, name:s.name, color:s.color, icon:s.icon}; }), workers:[], hours:{}, ledger:[], tx:[]};
+  return {v:5, sites:SITES.map(function(s){ return {id:s.id, name:s.name, color:s.color, icon:s.icon}; }), workers:[], hours:{}, ot:{}, ledger:[], tx:[]};
 }
 function load(){
   try{
     var raw = localStorage.getItem(KEY);
-    if(raw){ var s = JSON.parse(raw); if(s && s.sites) return s; }
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s && s.sites){
+        var need = (s.v!==5 || !s.ot || !s.workers || !s.ledger || !s.tx || !s.hours);
+        if(!s.ot || typeof s.ot!=='object') s.ot = {};   /* ترقية من نسخة قديمة */
+        if(!s.workers) s.workers = [];
+        if(!s.ledger) s.ledger = [];
+        if(!s.tx) s.tx = [];
+        if(!s.hours) s.hours = {};
+        s.v = 5;
+        if(need){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+        return s;
+      }
+    }
   }catch(e){}
   return freshDB();
 }
@@ -473,6 +505,7 @@ function updateWorker(id, patch){
 function delWorker(id){
   DB.workers = DB.workers.filter(function(w){ return w.id!==id; });
   Object.keys(DB.hours).forEach(function(d){ delete DB.hours[d][id]; });
+  Object.keys(DB.ot).forEach(function(d){ delete DB.ot[d][id]; if(!Object.keys(DB.ot[d]).length) delete DB.ot[d]; });
   DB.ledger = DB.ledger.filter(function(l){ return l.worker!==id; });
   save(); pDelPrefix(id+'|');
 }
@@ -487,8 +520,20 @@ function setUnits(dk, wid, u){
   if(!Object.keys(DB.hours[dk]).length) delete DB.hours[dk];
   save();
 }
+function otOn(dk, wid){ return (DB.ot[dk] && DB.ot[dk][wid]) || 0; }
+function setOt(dk, wid, v){
+  v = Math.max(0, Math.min(12, Math.round(v*100)/100));
+  if(!DB.ot[dk]) DB.ot[dk] = {};
+  if(v<=0) delete DB.ot[dk][wid]; else DB.ot[dk][wid] = v;
+  if(!Object.keys(DB.ot[dk]).length) delete DB.ot[dk];
+  save();
+}
+function otRate(w){ return w.mode==='day' ? (w.rate/8) : w.rate; }
 function monthKeys(mk){
-  return Object.keys(DB.hours).filter(function(d){ return d.slice(0,7)===mk; }).sort();
+  var set = {};
+  Object.keys(DB.hours).forEach(function(d){ if(d.slice(0,7)===mk) set[d]=1; });
+  Object.keys(DB.ot).forEach(function(d){ if(d.slice(0,7)===mk) set[d]=1; });
+  return Object.keys(set).sort();
 }
 
 /* ---------------- money rows ---------------- */
@@ -501,10 +546,10 @@ function setTxAmount(id, amount){
   DB.tx.forEach(function(t){ if(t.id===id) t.amount = Math.round(amount); });
   save();
 }
-function addLedger(wid, type, amount, date){
+function addLedger(wid, type, amount, date, note){
   var w = worker(wid); if(!w) return null;
   var id = uid('l');
-  DB.ledger.push({id:id, date:(date||TD), worker:wid, type:type, amount:Math.round(amount)});
+  DB.ledger.push({id:id, date:(date||TD), worker:wid, type:type, amount:Math.round(amount), note:(note||null)});
   var t = addTx(w.site, 'out', (type==='pay'?'wages':'advance'), amount, (date||TD));
   DB.ledger[DB.ledger.length-1].txId = t.id;
   save(); return id;
@@ -524,35 +569,79 @@ function setLedgerAmount(id, amount){
   });
   save();
 }
+function setLedgerNote(id, note){
+  DB.ledger.forEach(function(l){ if(l.id===id) l.note = note; });
+  save();
+}
 
 /* ---------------- derived ---------------- */
 function workerMonth(w, mk){
-  var units=0, nDays=0;
+  var units=0, nDays=0, ot=0;
   monthKeys(mk).forEach(function(dk){
-    var u = DB.hours[dk][w.id] || 0;
-    if(u>0){ units += u; nDays++; }
+    var u = (DB.hours[dk] && DB.hours[dk][w.id]) || 0;
+    var o = otOn(dk, w.id);
+    if(u>0 || o>0){ nDays++; }
+    units += u; ot += o;
   });
-  var total = units * w.rate;
-  var paid = 0;
+  var total = units * w.rate + ot * otRate(w);
+  var paid = 0, adv = 0;
   DB.ledger.forEach(function(l){
-    if(l.worker===w.id && l.date.slice(0,7)===mk) paid += l.amount;
+    if(l.worker!==w.id || l.date.slice(0,7)!==mk) return;
+    paid += l.amount;
+    if(l.type==='advance') adv += l.amount;
   });
-  return {units:units, hours:(w.mode==='day'?0:units), days2:(w.mode==='day'?units:0), days:nDays, total:total, paid:paid, owed:total-paid};
+  return {units:units, hours:(w.mode==='day'?0:units), days2:(w.mode==='day'?units:0), days:nDays, ot:ot,
+          total:total, paid:paid, adv:adv, owed:total-paid};
+}
+/* كل حسابات العامل من أول يوم — الأيام والساعات والرصيد */
+function workerTotals(w){
+  var units=0, ot=0, days=0, earned=0, paid=0, adv=0;
+  var dates = {};
+  Object.keys(DB.hours).forEach(function(d){ dates[d]=1; });
+  Object.keys(DB.ot).forEach(function(d){ dates[d]=1; });
+  Object.keys(dates).forEach(function(dk){
+    var u = (DB.hours[dk] && DB.hours[dk][w.id]) || 0;
+    var o = otOn(dk, w.id);
+    if(u>0 || o>0) days++;
+    units += u; ot += o;
+  });
+  earned = units*w.rate + ot*otRate(w);
+  DB.ledger.forEach(function(l){
+    if(l.worker!==w.id) return;
+    paid += l.amount;
+    if(l.type==='advance') adv += l.amount;
+  });
+  var hrs = (w.mode==='hour' ? units : 0) + ot;
+  return {days:days, units:units, ot:ot, hours:hrs, earned:earned, taken:paid, adv:adv, left:earned-paid};
+}
+function earnedThrough(w, dk){
+  var sum = 0;
+  Object.keys(DB.hours).forEach(function(d){ if(d<=dk){ sum += ((DB.hours[d][w.id]||0))*w.rate; } });
+  Object.keys(DB.ot).forEach(function(d){ if(d<=dk){ sum += (DB.ot[d][w.id]||0)*otRate(w); } });
+  return sum;
+}
+function runningBalances(w){
+  var rows = DB.ledger.filter(function(l){ return l.worker===w.id; }).slice()
+    .sort(function(a,b){ return a.date===b.date ? (a.id<b.id?-1:1) : (a.date<b.date?-1:1); });
+  var res = {}, taken = 0;
+  rows.forEach(function(l){ taken += l.amount; res[l.id] = earnedThrough(w, l.date) - taken; });
+  return res;
 }
 function siteDay(siteId, dk){
-  var hours=0, days=0, wages=0, ws=siteWorkers(siteId);
+  var hours=0, days=0, wages=0, ot=0, ws=siteWorkers(siteId);
   ws.forEach(function(w){
-    var u = hoursOn(dk, w.id);
+    var u = hoursOn(dk, w.id), o = otOn(dk, w.id);
     if(w.mode==='day') days += u; else hours += u;
-    wages += u*w.rate;
+    ot += o;
+    wages += u*w.rate + o*otRate(w);
   });
-  return {total:ws.length, hours:hours, days:days, wages:wages};
+  return {total:ws.length, hours:hours, days:days, ot:ot, wages:wages};
 }
 function siteMonth(siteId, mk){
   var hours=0, days=0, wages=0, paid=0, owed=0;
   siteWorkers(siteId).forEach(function(w){
     var m = workerMonth(w, mk);
-    hours += m.hours; days += m.days2; wages += m.total; paid += m.paid; owed += m.owed;
+    hours += m.hours + m.ot; days += m.days2; wages += m.total; paid += m.paid; owed += m.owed;
   });
   return {hours:hours, days:days, wages:wages, paid:paid, owed:owed};
 }
@@ -585,9 +674,10 @@ function allToday(){
   var total=0,hours=0,days=0,wages=0;
   DB.workers.forEach(function(w){
     total++;
-    var u = hoursOn(TD, w.id);
+    var u = hoursOn(TD, w.id), o = otOn(TD, w.id);
     if(w.mode==='day') days += u; else hours += u;
-    wages += u*w.rate;
+    hours += o;
+    wages += u*w.rate + o*otRate(w);
   });
   return {total:total, hours:hours, days:days, wages:wages};
 }
@@ -595,7 +685,7 @@ function allOwed(mk){
   var owed=0, total=0, paid=0, hours=0, days=0;
   DB.workers.forEach(function(w){
     var m = workerMonth(w, mk);
-    owed += m.owed; total += m.total; paid += m.paid; hours += m.hours; days += m.days2;
+    owed += m.owed; total += m.total; paid += m.paid; hours += m.hours + m.ot; days += m.days2;
   });
   return {owed:owed, total:total, paid:paid, hours:hours, days:days};
 }
@@ -934,7 +1024,7 @@ function workersView(s){
     var m = workerMonth(w, TM);
     html += '<button class="wrow '+(u>0?'':'zero')+'" data-act="worker" data-id="'+w.id+'" aria-label="'+w.name+'">'
       +   '<span class="num">'+w.n+'</span>'
-      +   '<span class="who"><span class="nm">'+w.name+'</span><span class="tr">'+tradeAr(w.trade)+' · '+nf(w.rate)+' ج.م/'+unitLabel(w)+(m.owed>0?' · باقي '+nf(m.owed):'')+'</span></span>'
+      +   '<span class="who"><span class="nm">'+w.name+'</span><span class="tr">'+tradeAr(w.trade)+' · '+m.days+' يوم · '+nf((w.mode==='hour'?m.units:0)+m.ot)+' ساعة'+(m.owed>0?' · باقي '+nf(m.owed):'')+'</span></span>'
       +   '<span class="hcell"><span class="h '+(u>0?'':'muted')+'">'+u+'</span><span class="u">'+unitLabel(w)+'</span></span>'
       + '</button>';
   });
@@ -964,13 +1054,17 @@ function workerView(w, selDate){
   var date = selDate || TD;
   if(date.slice(0,7)!==curMonth) curMonth = date.slice(0,7);
   var u = hoursOn(date, w.id);
+  var ot = otOn(date, w.id);
   var m = workerMonth(w, curMonth);
+  var tot = workerTotals(w);
+  var balances = runningBalances(w);
+  var mHours = (w.mode==='hour' ? m.units : 0) + m.ot;
   var unit = unitLabel(w);
   var ledger = DB.ledger.filter(function(l){ return l.worker===w.id && l.date.slice(0,7)===curMonth; })
     .sort(function(a,b){ return a.date<b.date?1:-1; });
   var chips = (w.mode==='day') ? [0,1,2,3] : [0,4,6,8,10,12];
   var html = ''
-    + barBack(w.name+'، '+m.units+' '+unit+'، الباقي '+nf(m.owed)+' جنيه',
+    + barBack(w.name+'، الباقي '+nf(tot.left)+' جنيه',
         '<button class="iconbtn" data-act="workeredit" data-id="'+w.id+'" aria-label="تعديل العامل">'+ic('edit',22)+'</button>')
     + '<div class="band" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')">'
     +   '<div class="ic" style="font-size:23px;font-weight:900">'+w.n+'</div>'
@@ -987,6 +1081,15 @@ function workerView(w, selDate){
     + '<div class="chips" style="grid-template-columns:repeat('+chips.length+',1fr)">'
     +   chips.map(function(v){ return '<button class="'+(u===v?'on':'')+'" data-act="hset" data-h="'+v+'">'+v+'</button>'; }).join('')
     + '</div>'
+    + '<div class="seclabel" style="margin-top:16px">أضافي '+shortDate(date)+(date===TD?' — النهارده':'')+'</div>'
+    + '<div class="hbox sm">'
+    +   '<button class="hbtn plus" data-act="otstep" data-d="1" aria-label="أضافي أكتر">'+ic('plus',26)+'</button>'
+    +   '<div class="hval"><bdi>'+ot+'</bdi><small>ساعة أضافي · '+nf(ot*otRate(w))+' ج.م</small></div>'
+    +   '<button class="hbtn minus" data-act="otstep" data-d="-1" aria-label="أضافي أقل">'+ic('minus',26)+'</button>'
+    + '</div>'
+    + '<div class="chips" style="grid-template-columns:repeat(4,1fr)">'
+    +   [0,1,2,3].map(function(v){ return '<button class="'+(ot===v?'on':'')+'" data-act="otset" data-h="'+v+'">'+v+'</button>'; }).join('')
+    + '</div>'
     + '<div class="photo" id="phCard" data-k="'+photoKey(w.id, date)+'">'
     +   '<label class="ph-empty"><input type="file" accept="image/*" capture="environment" data-photo="'+photoKey(w.id, date)+'" hidden>'
     +     ic('camera',30)+'<span>صوّر السيركي</span></label>'
@@ -995,11 +1098,22 @@ function workerView(w, selDate){
     + '</div>'
     + '<div class="seclabel" style="margin-top:18px">حساب '+monthLabel(curMonth)+'</div>'
     + '<div class="stats">'
-    +   statCard(unit==='يوم'?'أيام الشهر':'ساعات الشهر','clock', nf(m.units), unit==='يوم'?'يوم':'ساعة','blue')
+    +   statCard('أيام الحضور','calendar', nf(m.days),'يوم','blue')
+    +   (w.mode==='day'
+          ? statCard('أيام متسجلة','clock', nf(m.units),'يوم','blue')
+          : statCard('الساعات','clock', nf(m.units),'ساعة','blue'))
+    +   statCard('أضافي','sun', nf(m.ot),'ساعة','gold')
+    +   statCard('إجمالي الساعات','chart', nf(mHours),'ساعة','ok')
     +   statCard('أجر الشهر','coins', nf(m.total),'ج.م','gold')
     +   statCard('اتدفع','check', nf(m.paid),'ج.م','ok')
-    +   statCard('الباقي','wallet', nf(m.owed),'ج.م', m.owed>0?'bad':'ok')
     + '</div>'
+    + '<div class="seclabel">الرصيد كله — من أول الشغل</div>'
+    + '<div class="balrow">'
+    +   '<div><div class="l">له</div><div class="n ok"><bdi>'+nf(tot.earned)+'</bdi><small> ج.م</small></div></div>'
+    +   '<div><div class="l">عليه</div><div class="n bad"><bdi>'+nf(tot.taken)+'</bdi><small> ج.م</small></div></div>'
+    +   '<div><div class="l">'+(tot.left<0?'عليه كمان':'الباقي')+'</div><div class="n '+(tot.left<0?'bad':'gold')+'"><bdi>'+nf(Math.abs(tot.left))+'</bdi><small> ج.م</small></div></div>'
+    + '</div>'
+    + '<div class="note" style="margin:10px 0 16px">إجمالي الأيام '+nf(tot.days)+' · إجمالي الساعات '+nf(tot.hours)+' · أضافي '+nf(tot.ot)+'</div>'
     + '<button class="bigbtn green" data-act="wpay" data-id="'+w.id+'" data-type="pay"><span class="bi">'+ic('plus',28)+'</span><span class="bt">دفعة للعامل<small>تخصم من الباقي</small></span></button>'
     + '<button class="bigbtn gold" data-act="wpay" data-id="'+w.id+'" data-type="advance"><span class="bi">'+ic('coins',28)+'</span><span class="bt">سلفة<small>تتخصم من حسابه</small></span></button>'
     + '<div class="seclabel" style="margin-top:8px">الحركة — '+monthLabel(curMonth)+'</div>';
@@ -1007,11 +1121,13 @@ function workerView(w, selDate){
   else {
     html += '<div class="wlist">';
     ledger.forEach(function(l){
-      var c = l.type==='pay' ? {ic:'plus', ar:'دفعة'} : {ic:'coins', ar:'سلفة'};
+      var isPay = l.type==='pay';
+      var c = isPay ? {ic:'plus', ar:'دفعة'} : reasonOf(l.note);
+      var bal = balances[l.id];
       html += '<button class="wli" data-act="ledger" data-id="'+l.id+'">'
         + '<span class="num">'+ic(c.ic,18)+'</span>'
-        + '<span class="nm">'+c.ar+'<small style="display:block;font-size:11px;color:var(--muted);font-weight:800">'+shortDate(l.date)+'</small></span>'
-        + '<span class="v bad"><bdi>-'+nf(l.amount)+'</bdi><small>ج.م</small></span></button>';
+        + '<span class="nm">'+c.ar+'<small style="display:block;font-size:11px;color:var(--muted);font-weight:800">'+shortDate(l.date)+' · '+(isPay?'دفعة':'سلفة')+'</small></span>'
+        + '<span class="v bad"><bdi>-'+nf(l.amount)+'</bdi><small>الرصيد '+nf(bal)+'</small></span></button>';
     });
     html += '</div>';
   }
@@ -1496,9 +1612,14 @@ function ledgerSheet(id){
   var l = null;
   DB.ledger.forEach(function(x){ if(x.id===id) l = x; });
   if(!l) return;
-  openSheet('<h2>'+ic(l.type==='pay'?'plus':'coins',24)+' '+(l.type==='pay'?'دفعة':'سلفة')+'</h2>'
+  var w = worker(l.worker);
+  var isPay = l.type==='pay';
+  var c = isPay ? {ic:'plus', ar:'دفعة'} : reasonOf(l.note);
+  var bal = w ? runningBalances(w)[l.id] : 0;
+  openSheet('<h2>'+ic(c.ic,24)+' '+c.ar+'</h2>'
     + '<div class="padamt">-'+nf(l.amount)+' <small>ج.م</small></div>'
-    + '<div class="note" style="margin:0 0 12px">'+shortDate(l.date)+'</div>'
+    + '<div class="note" style="margin:0 0 4px">'+shortDate(l.date)+(isPay?' · دفعة':' · سلفة')+(w?' · '+w.name:'')+'</div>'
+    + '<div class="note" style="margin:0 0 12px">الرصيد بعد الحركة: <bdi>'+nf(bal)+'</bdi> ج.م</div>'
     + '<button class="confirm" data-act="ledgeredit" data-id="'+l.id+'">تعديل المبلغ</button>'
     + '<button class="danger" data-act="ledgerdelask" data-id="'+l.id+'">'+ic('trash',20)+' حذف</button>'
     + '<button class="cancel" data-act="closesheet">إغلاق</button>');
@@ -1516,6 +1637,16 @@ function settingsSheet(){
     + '<div class="note">البيانات محفوظة في المتصفح ده بس. لو مسحت بيانات المتصفح تروح، فاحفظ نسخة كل فترة.</div>');
 }
 
+function reasonSheet(w){
+  var html = '<h2>'+ic('coins',24)+' سبب السلفة</h2>'
+    + '<div class="note" style="margin:-6px 0 12px">'+w.name+'</div><div class="pick">';
+  REASONS.forEach(function(r){
+    html += '<button data-act="advreason" data-id="'+w.id+'" data-k="'+r.k+'">'+ic(r.ic,32)+'<span>'+r.ar+'</span></button>';
+  });
+  html += '</div><button class="cancel" data-act="closesheet">إلغاء</button>';
+  openSheet(html);
+}
+
 function pickSheet(s, type){
   var cats = CATS[type];
   var html = '<h2>'+(type==='in'?'فلوس داخلة':'فلوس خارجة')+'</h2><div class="pick">';
@@ -1528,13 +1659,14 @@ function pickSheet(s, type){
 
 var amount = '';
 var amountCtx = null;
+var amountReason = 'cash';
 function amountSheet(title, iconName){
   amount = '';
   openSheet(
     '<h2>'+ic(iconName||'wallet',24)+' '+title+'</h2>'
     + '<div class="padamt" id="padamt">0 <small>ج.م</small></div>'
-    + '<div class="kchips">'
-    +   ['100','200','500','1000'].map(function(v){ return '<button data-act="chip" data-v="'+v+'">'+v+'</button>'; }).join('')
+    + '<div class="kchips" style="grid-template-columns:repeat(5,1fr)">'
+    +   ['100','200','300','500','1000'].map(function(v){ return '<button data-act="chip" data-v="'+v+'">'+v+'</button>'; }).join('')
     + '</div>'
     + '<div class="keys">'
     +   ['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(function(k){ return '<button data-act="key" data-v="'+k+'">'+k+'</button>'; }).join('')
@@ -1656,6 +1788,25 @@ document.addEventListener('click', function(e){
     setUnits(view.data.date || TD, view.data.wid, parseInt(el.getAttribute('data-h'),10));
     beep('ok'); render(); return;
   }
+  if(act==='otstep'){
+    var odate = view.data.date || TD;
+    var odelta = parseInt(el.getAttribute('data-d'),10);
+    setOt(odate, view.data.wid, otOn(odate, view.data.wid) + odelta);
+    beep(odelta>0 ? 'ok' : 'bad');
+    render(); return;
+  }
+  if(act==='otset'){
+    setOt(view.data.date || TD, view.data.wid, parseInt(el.getAttribute('data-h'),10));
+    beep('ok'); render(); return;
+  }
+  if(act==='advreason'){
+    amountReason = el.getAttribute('data-k');
+    var aw = worker(id);
+    if(!aw) return;
+    amountCtx = {kind:'ledger', wid:aw.id, type:'advance'};
+    amountSheet('سلفة — '+reasonOf(amountReason).ar, reasonOf(amountReason).ic);
+    return;
+  }
 
   if(act==='siteadd'){ siteSheet(null); return; }
   if(act==='siteedit'){ siteSheet(id); return; }
@@ -1732,8 +1883,9 @@ document.addEventListener('click', function(e){
   if(act==='wpay'){
     w = worker(id);
     var t2 = el.getAttribute('data-type');
-    amountCtx = {kind:'ledger', wid:w.id, type:t2};
-    amountSheet(t2==='pay' ? 'دفعة لـ '+w.name : 'سلفة لـ '+w.name, t2==='pay'?'plus':'coins'); return;
+    if(t2==='advance'){ reasonSheet(w); return; }
+    amountCtx = {kind:'ledger', wid:w.id, type:'pay'};
+    amountSheet('دفعة لـ '+w.name, 'plus'); return;
   }
   if(act==='ledger'){ ledgerSheet(id); return; }
   if(act==='ledgeredit'){ amountCtx = {kind:'ledgeredit', id:id}; amountSheet('تعديل المبلغ','edit'); return; }
@@ -1752,7 +1904,7 @@ document.addEventListener('click', function(e){
     if(!val || !amountCtx) return;
     if(amountCtx.kind==='tx'){ addTx(amountCtx.siteId, amountCtx.type, amountCtx.cat, val); }
     else if(amountCtx.kind==='txedit'){ setTxAmount(amountCtx.id, val); }
-    else if(amountCtx.kind==='ledger'){ addLedger(amountCtx.wid, amountCtx.type, val); }
+    else if(amountCtx.kind==='ledger'){ addLedger(amountCtx.wid, amountCtx.type, val, null, amountCtx.type==='advance'?amountReason:null); }
     else if(amountCtx.kind==='ledgeredit'){ setLedgerAmount(amountCtx.id, val); }
     amountCtx = null; closeSheet(); beep('money'); render(); return;
   }
