@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>استوديو دعوات الفرح — فيديو من موبايلك</title>
+<meta name="theme-color" content="#2E1018">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#2E1018;--wine2:#4A1B26;--gold:#C9A45C;--gold2:#E7CE96;--cream:#FBF6EA;--ink:#3A2018}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--wine);color:#F4E9D6;font-family:Cairo,system-ui,sans-serif}
+body{background:radial-gradient(120% 60% at 50% 0%,#5C2230 0%,#2E1018 60%,#1B080E 100%);min-height:100dvh}
+.wrap{max-width:760px;margin:0 auto;padding:14px 12px calc(30px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:8px 0 4px}
+header h1{margin:0;font-family:"Aref Ruqaa",serif;font-size:26px;color:var(--gold2)}
+header p{margin:6px 0 0;font-size:12.5px;color:#C7B49A}
+.stage{display:flex;justify-content:center;margin:12px 0}
+canvas{width:min(100%,330px);height:auto;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px rgba(201,164,92,.4);background:#1B080E}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid rgba(201,164,92,.45);background:rgba(255,255,255,.04);color:#EADFC8;
+  border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3A2018;border-color:transparent}
+.card{background:rgba(255,255,255,.045);border:1px solid rgba(201,164,92,.28);border-radius:16px;padding:14px;margin:10px 0}
+.card h2{margin:0 0 10px;font-size:14px;color:var(--gold2);font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:#C7B49A;margin-bottom:5px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.28);border:1px solid rgba(201,164,92,.35);color:#F7EEDD;
+  border-radius:11px;padding:11px;font:inherit;font-size:14px}
+input[type=file]{padding:8px;font-size:12.5px}
+textarea{min-height:64px;resize:vertical}
+.full{grid-column:1/-1}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid rgba(201,164,92,.7);background:rgba(255,255,255,.06);color:#F7EEDD;border-radius:12px;
+  padding:12px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3A2018;border-color:transparent}
+.btn:disabled{opacity:.55}
+.prog{height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .2s}
+.note{font-size:12px;line-height:1.8;color:#C7B49A;margin:8px 0 0}
+.warn{font-size:12.5px;line-height:1.8;background:rgba(201,164,92,.12);border:1px solid rgba(201,164,92,.35);
+  border-radius:12px;padding:10px 12px;color:#F0E2C6;margin-top:10px}
+.out{display:none;margin-top:12px}
+.out a{color:#2E1018;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:12px;padding:12px 16px;
+  display:inline-block;font-weight:800;text-decoration:none;margin-top:8px}
+.muted{font-size:11.5px;color:#9C8874}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>استوديو دعوات الفرح</h1>
+    <p>اختار قالب، اكتب البيانات، وشوف المعاينة — والتصدير فيديو من موبايلك نفسه.</p>
+  </header>
+
+  <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="card">
+    <h2>بيانات الدعوة</h2>
+    <div class="grid">
+      <div><label>اسم العريس</label><input id="groom" value="أحمد"></div>
+      <div><label>اسم العروسة</label><input id="bride" value="هالة"></div>
+      <div><label>التاريخ</label><input id="date" type="date" value="2026-12-12"></div>
+      <div><label>الوقت</label><input id="time" type="time" value="20:00"></div>
+      <div class="full"><label>القاعة</label><input id="hall" value="قاعة قصر الملك"></div>
+      <div class="full"><label>نص الدعوة (اختياري)</label><textarea id="text">بكل الود والحب نتشرف بدعوتكم لحضور حفل زفاف</textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>صورتك أو فيديوك + الأغنية (اختياري)</h2>
+    <div class="grid">
+      <div class="full"><label>صورة أو فيديو للعروسين</label><input id="media" type="file" accept="image/*,video/*"></div>
+      <div class="full"><label>ملف الأغنية (mp3 / m4a)</label><input id="song" type="file" accept="audio/*"></div>
+    </div>
+    <p class="note">الصورة/الفيديو بيظهروا في المشهد. الأغنية بتتدمج في الفيديو نفسه.</p>
+  </div>
+
+  <div class="card">
+    <h2>التصدير</h2>
+    <div class="row">
+      <div style="flex:1;min-width:140px">
+        <label>الجودة</label>
+        <select id="q">
+          <option value="1080">1080 × 1920 (أعلى جودة)</option>
+          <option value="720">720 × 1280 (أسرع / أجهزة بطيئة)</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <label>المدة</label>
+        <select id="dur">
+          <option value="20">٢٠ ثانية</option>
+          <option value="30" selected>٣٠ ثانية</option>
+          <option value="40">٤٠ ثانية</option>
+          <option value="song">على قد الأغنية (حد أقصى ٦٠ ث)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="go">صدّر الفيديو</button>
+      <span class="muted" id="fmt"></span>
+    </div>
+    <div class="prog"><i id="bar"></i></div>
+    <p class="note" id="stat">جاهز.</p>
+    <div class="warn">سيب الشاشة مفتوحة والصفحة في المقدمة لحد ما التصدير يخلص — لو قفلت الشاشة أو خرجت من الصفحة، الكروم بيوقف التسجيل.</div>
+    <div class="out" id="out"><a id="dl" download>تحميل الفيديو</a></div>
+  </div>
+
+  <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
+</div>
+
+<audio id="song" preload="auto" crossorigin="anonymous"></audio>
+<script src="app.js"></script>
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var T=window.FARAH_TEMPLATES||[];
+var cur=0, q=1, t0=performance.now(), D={}, A={media:null}, exporting=false, exportDur=30;
+var chips=document.getElementById('chips');
+
+T.forEach(function(t,i){
+  var b=document.createElement('button'); b.className='chip'+(i===0?' on':''); b.textContent=t.name;
+  b.onclick=function(){ cur=i; Array.prototype.forEach.call(chips.children,function(c){c.classList.remove('on');}); b.classList.add('on'); };
+  chips.appendChild(b);
+});
+
+function arNum(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}); }
+function readData(){
+  var dv=document.getElementById('date').value||'2026-12-12';
+  var tv=document.getElementById('time').value||'20:00';
+  var dt=new Date(dv+'T'+tv+':00');
+  var gd, gt;
+  try{ gd=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(dt); }catch(e){ gd=dv; }
+  try{ gt=new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit'}).format(dt); }catch(e){ gt=tv; }
+  D={groom:document.getElementById('groom').value||'العريس',
+     bride:document.getElementById('bride').value||'العروسة',
+     dateAr:gd, timeAr:gt,
+     hall:document.getElementById('hall').value||'',
+     text:document.getElementById('text').value||''};
+}
+readData();
+['groom','bride','date','time','hall','text'].forEach(function(id){
+  document.getElementById(id).addEventListener('input', readData);
+});
+
+document.getElementById('media').addEventListener('change', function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var url=URL.createObjectURL(f);
+  if(f.type.indexOf('video')===0){
+    var v=document.createElement('video'); v.src=url; v.muted=true; v.loop=true; v.playsInline=true;
+    v.addEventListener('loadeddata', function(){ A.media=v; v.play().catch(function(){}); });
+  } else {
+    var im=new Image(); im.onload=function(){ A.media=im; }; im.src=url;
+  }
+});
+
+var songEl=document.getElementById('song');
+document.getElementById('song').addEventListener('change', function(e){
+  var f=e.target.files[0]; if(!f) return;
+  songEl.src=URL.createObjectURL(f);
+});
+
+/* كشف الصيغة */
+var MIME=(function(){
+  var list=['video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1','video/mp4',
+            'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(var i=0;i<list.length;i++){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i]; }
+  return '';
+})();
+document.getElementById('fmt').textContent = MIME ? ('الصيغة: '+(MIME.indexOf('mp4')>=0?'MP4':'WebM')) : 'المتصفح لا يدعم التسجيل';
+
+function render(){
+  var t=(performance.now()-t0)/1000;
+  var loop=(T[cur]&&T[cur].loop)||14;
+  var tt, ph=-1;
+  if(exporting){
+    var sc=Math.min(1, 7/(Math.max(6,exportDur)*0.7));
+    tt=t*sc;
+  } else { ph=(t%loop)/loop; tt=t%loop; }
+  ctx.setTransform(q,0,0,q,0,0);
+  ctx.clearRect(0,0,1080,1920);
+  try{ T[cur].draw(ctx, tt, D, A); }catch(e){ }
+  if(ph>=0){
+    var fade=1-Math.min(ph/0.05,(1-ph)/0.07);
+    if(fade>0){ ctx.fillStyle='rgba(20,6,11,'+Math.max(0,Math.min(1,fade)).toFixed(3)+')'; ctx.fillRect(0,0,1080,1920); }
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+
+/* التصدير */
+var ac=null, srcNode=null, destNode=null;
+document.getElementById('go').addEventListener('click', async function(){
+  var btn=this;
+  if(!MIME){ alert('المتصفح ده مش بيدعم تسجيل الفيديو. جرّب كروم على أندرويد.'); return; }
+  btn.disabled=true;
+  var bar=document.getElementById('bar'), stat=document.getElementById('stat'), out=document.getElementById('out');
+  out.style.display='none'; bar.style.width='0%';
+  q = (document.getElementById('q').value==='720') ? 720/1080 : 1;
+  cv.width=Math.round(1080*q); cv.height=Math.round(1920*q);
+
+  var durSel=document.getElementById('dur').value;
+  var dur=parseFloat(durSel)||30;
+  var hasSong=!!songEl.src;
+  if(durSel==='song' && hasSong){
+    await new Promise(function(r){ if(isFinite(songEl.duration)&&songEl.duration>0) return r(); songEl.addEventListener('loadedmetadata',r,{once:true}); setTimeout(r,1500); });
+    dur=Math.min(songEl.duration||30, 60);
+  }
+  dur=Math.max(6, Math.min(dur, 60));
+
+  var stream=cv.captureStream(30);
+  if(hasSong){
+    try{
+      ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+      if(!srcNode){ srcNode=ac.createMediaElementSource(songEl); destNode=ac.createMediaStreamDestination();
+        srcNode.connect(destNode); srcNode.connect(ac.destination); }
+      destNode.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+      songEl.currentTime=0;
+    }catch(e){}
+  }
+  var chunks=[], size=0;
+  var rec=new MediaRecorder(stream, {mimeType:MIME, videoBitsPerSecond: q<1?4000000:8000000, audioBitsPerSecond:128000});
+  rec.ondataavailable=function(e){ if(e.data&&e.data.size){ chunks.push(e.data); size+=e.data.size;
+    stat.textContent='بيسجّل… '+(size/1048576).toFixed(1)+' ميجا'; } };
+  var stopped=new Promise(function(r){ rec.onstop=r; });
+
+  exporting=true; exportDur=dur; t0=performance.now();
+  if(hasSong){ try{ await songEl.play(); }catch(e){} }
+  rec.start(1000);
+  var t1=performance.now();
+  var timer=setInterval(function(){
+    var p=Math.min(1,(performance.now()-t1)/(dur*1000));
+    bar.style.width=(p*100).toFixed(1)+'%';
+    stat.textContent='بيسجّل… '+(p*100).toFixed(0)+'% · '+(size/1048576).toFixed(1)+' ميجا';
+  },200);
+  setTimeout(function(){ try{ rec.stop(); }catch(e){} }, dur*1000);
+  await stopped;
+  clearInterval(timer);
+  exporting=false;
+  try{ songEl.pause(); }catch(e){}
+
+  var blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:MIME});
+  var ext = MIME.indexOf('mp4')>=0 ? 'mp4' : 'webm';
+  var url=URL.createObjectURL(blob);
+  var a=document.getElementById('dl');
+  a.href=url; a.download='invitation.'+ext; a.textContent='تحميل الفيديو ('+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' ميجا)';
+  out.style.display='block';
+  bar.style.width='100%';
+  stat.textContent = 'خلص ✓ — '+(blob.size/1048576).toFixed(1)+' ميجا · '+ext.toUpperCase()
+    + (ext==='webm' ? ' (متصفحك مش بيدعم MP4 — بعض التطبيقات زي واتساب/آيفون ممكن متعرضهوش)' : '');
+  btn.disabled=false;
+});
+})();
+</script>
+</body>
+</html>
