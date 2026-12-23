@@ -297,6 +297,7 @@ function photoImage(src){
 }
 function softCopy(img){
   // نسخة صغيرة (بلور رخيص)
+  if(!img||!img.complete||!img.naturalWidth) return null;
   if(img.__soft) return img.__soft;
   var c=document.createElement('canvas'); c.width=210; c.height=373;
   var x=c.getContext('2d'); x.imageSmoothingEnabled=true;
@@ -324,6 +325,7 @@ function sharpSlice(img,top,feather){
   return c;
 }
 function halfImg(img,side){
+  if(!img||!img.complete||!img.naturalWidth) return null;
   if(img.__halves && img.__halves[side]) return img.__halves[side];
   var c=document.createElement('canvas'); c.width=W; c.height=H;
   var x=c.getContext('2d');
@@ -344,7 +346,7 @@ function photoBg(ctx,src,opt){
   if(!img.complete||!img.naturalWidth){ ctx.fillStyle='#1B080E'; ctx.fillRect(0,0,W,H); }
   else {
     if(opt.blur===false) coverDraw(ctx,img,1);
-    else coverDraw(ctx,softCopy(img),1);
+    else { var sc=softCopy(img); if(sc) coverDraw(ctx,sc,1); else coverDraw(ctx,img,1); }
     if(opt.sharpBottom){
       // جزء حاد في المقدمة بتلاشي متدرج (مفيش خط قطع)
       var sl=sharpSlice(img, opt.sharpBottom, opt.feather==null?.17:opt.feather);
@@ -421,18 +423,75 @@ function leaf(ctx,x,y,len,ang,alpha){
 var T = [];
 
 /* 1) ورود بيضاء على مخمل — صورة حقيقية */
-T.push({id:'rose', name:'ورود بيضاء على مخمل', premium:true, loop:14, draw:function(ctx,t,D,A){
-  photoBg(ctx,'bg/rose.jpg',{sharpBottom:.60,tint:'rgba(84,16,36,.24)',top:'rgba(8,2,6,.42)',bottom:'rgba(8,2,6,.40)'});
-  var cx=W/2, cy=H*.41, cw=W*.76, chh=H*.31, p=eo((t-0.3)/1.5);
-  ctx.save(); ctx.globalAlpha=p;
-  card3d(ctx,cx,cy+lerp(44,0,p),cw,chh,{rot:-0.016,lift:p});
+T.push({id:'rose', premium:true, name:'ورود بيضاء', loop:14, draw:function(ctx,t,D,A){
+  var z=1.0+0.045*eo(t/14);
+  ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2);
+  photoBg(ctx,'bg/roses-table.jpg',{blur:false,tint:'rgba(46,26,12,.14)',top:'rgba(16,9,5,.50)',bottom:'rgba(16,9,5,.60)'});
   ctx.restore();
-  photoInset(ctx,A,cx,cy-chh*.30,cw*.34,cw*.30,eo((t-2.0)/1.0)*p,16);
-  block(ctx,D,cy-chh*.05,eo((t-0.9)/1.7),{size:96,dhalf:240,dsize:40,hsize:32,scrim:false,ink:true});
-  bokeh(ctx,W*.16,H*.24,180,'rgba(255,226,196,0.5)',.35);
-  bokeh(ctx,W*.86,H*.16,140,'rgba(255,214,180,0.45)',.3);
-  dust(ctx,t,16,.18);
-  vignette(ctx,.5); grain(ctx,.028);
+  // ستارة ضوء دافية في النص
+  ctx.fillStyle=rg(ctx,W/2,H*.44,20,W/2,H*.44,W*.62,[[0,'rgba(28,14,8,.62)'],[.55,'rgba(28,14,8,.30)'],[1,'rgba(28,14,8,0)']]);
+  ctx.fillRect(0,0,W,H);
+  // إطار ذهبي رفيع (خط مزدوج)
+  var p=eo((t-0.3)/1.4);
+  ctx.save(); ctx.globalAlpha=p;
+  var m=78, fw=3;
+  ctx.strokeStyle=gold(ctx,m,m,W-m,H-m); ctx.lineWidth=fw;
+  ctx.strokeRect(m,m,W-m*2,H-m*2);
+  ctx.strokeStyle='rgba(255,238,196,.35)'; ctx.lineWidth=1.2;
+  ctx.strokeRect(m+16,m+16,W-(m+16)*2,H-(m+16)*2);
+  ctx.restore();
+  // النص مذهّب على الصورة مباشرة
+  var tp=eo((t-0.6)/1.8);
+  ctx.save(); ctx.globalAlpha=tp;
+  ctx.translate(0,lerp(26,0,tp));
+  block(ctx,D,H*.36,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:false});
+  ctx.restore();
+  photoInset(ctx,A,W/2,H*.545,W*.40,W*.30,eo((t-2.2)/1.1),14);
+  // لمعة بتعدي على النص
+  var sw=eo((t-3.4)/2.2);
+  if(sw>0&&sw<1){
+    ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=.30*Math.sin(sw*Math.PI);
+    ctx.translate(lerp(-W*.7,W*.7,sw),0); ctx.rotate(-0.28);
+    ctx.fillStyle=g(ctx,0,0,W*.34,0,[[0,'rgba(255,240,200,0)'],[.5,'rgba(255,248,220,.9)'],[1,'rgba(255,240,200,0)']]);
+    ctx.fillRect(0,0,W*.34,H*1.6); ctx.restore();
+  }
+  dust(ctx,t,16,.16);
+  vignette(ctx,.55); grain(ctx,.026);
+}});
+
+/* رخام وذهب — نص محفور على رخام حقيقي */
+T.push({id:'marble', premium:true, name:'رخام وذهب', loop:14, draw:function(ctx,t,D,A){
+  var z=1.0+0.04*eo(t/14);
+  ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2);
+  photoBg(ctx,'bg/marble-gold.jpg',{blur:false,tint:'rgba(50,34,14,.16)',top:'rgba(30,20,10,.30)',bottom:'rgba(30,20,10,.45)'});
+  ctx.restore();
+  var p=eo((t-0.25)/1.2);
+  // إطار محفور: خط غامق + خط فاتح تحته
+  ctx.save(); ctx.globalAlpha=p;
+  var m=92;
+  ctx.strokeStyle='rgba(90,64,28,.45)'; ctx.lineWidth=4; ctx.strokeRect(m,m,W-m*2,H-m*2);
+  ctx.strokeStyle='rgba(255,248,224,.55)'; ctx.lineWidth=1.6; ctx.strokeRect(m+5,m+5,W-(m+5)*2,H-(m+5)*2);
+  ctx.strokeStyle=gold(ctx,m,m,W-m,H-m); ctx.lineWidth=2; ctx.strokeRect(m+22,m+22,W-(m+22)*2,H-(m+22)*2);
+  ctx.restore();
+  // النص محفور (ظل داخلي) ثم مذهّب
+  var tp=eo((t-0.6)/1.9);
+  ctx.save(); ctx.globalAlpha=tp*.55;
+  ctx.translate(0,4);
+  block(ctx,D,H*.36,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:true});
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha=tp;
+  block(ctx,D,H*.36,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:false});
+  ctx.restore();
+  photoInset(ctx,A,W/2,H*.545,W*.40,W*.30,eo((t-2.3)/1.1),14);
+  var sw=eo((t-3.2)/2.4);
+  if(sw>0&&sw<1){
+    ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=.34*Math.sin(sw*Math.PI);
+    ctx.translate(lerp(-W*.8,W*.8,sw),0); ctx.rotate(-0.35);
+    ctx.fillStyle=g(ctx,0,0,W*.3,0,[[0,'rgba(255,246,214,0)'],[.5,'rgba(255,250,228,.95)'],[1,'rgba(255,246,214,0)']]);
+    ctx.fillRect(0,0,W*.3,H*1.7); ctx.restore();
+  }
+  dust(ctx,t,12,.12);
+  vignette(ctx,.45); grain(ctx,.022);
 }});
 
 /* 1ب) ورود مرسومة (كلاسيك) */
@@ -757,7 +816,7 @@ T.push({id:'gate', premium:true, name:'باب قصر ذهبي', loop:15, draw:fu
   ctx.fillRect(0,0,W,H);
   if(img.complete&&img.naturalWidth){
     [0,1].forEach(function(side){
-      var h=halfImg(img,side);
+      var h=halfImg(img,side); if(!h) return;
       var shift=open*W*.215;
       ctx.save();
       var ax=side?W:0;
