@@ -1009,7 +1009,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
     var iw=el.videoWidth||el.naturalWidth, ih=el.videoHeight||el.naturalHeight;
     var sc=Math.max(ww/iw,wh/ih);
     var ox=wx+ww/2-iw*sc/2;
-    var oy=wy+(wh-ih*sc)*0.30;
+    var oy=wy+(wh-ih*sc)*0.04;
     ctx.drawImage(el,ox,oy,iw*sc,ih*sc);
     ctx.restore();
   }
