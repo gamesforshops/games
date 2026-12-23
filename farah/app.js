@@ -545,7 +545,7 @@ T.push({id:'rose', premium:true, name:'ورود بيضاء', loop:14, draw:funct
   photoBg(ctx,'bg/roses-table.jpg',{blur:false,tint:'rgba(28,16,8,.34)',top:'rgba(14,8,4,.55)',bottom:'rgba(14,8,4,.60)'});
   ctx.restore();
   // لوح زجاج مصنفر خلف النص
-  glassPanel(ctx,photoImage('bg/roses-table.jpg'),W/2,H*.42,W*.80,H*.36,40,.46);
+  glassPanel(ctx,photoImage('bg/roses-table.jpg'),W/2,H*.505,W*.82,H*.60,44,.50);
   // إطار ذهبي رفيع (خط مزدوج)
   var p=eo((t-0.3)/1.4);
   ctx.save(); ctx.globalAlpha=p;
@@ -559,9 +559,9 @@ T.push({id:'rose', premium:true, name:'ورود بيضاء', loop:14, draw:funct
   var tp=eo((t-0.6)/1.8);
   ctx.save(); ctx.globalAlpha=tp;
   ctx.translate(0,lerp(26,0,tp));
-  block(ctx,D,H*.655,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:false,maxH:H*.33});
+  block(ctx,D,H*.645,tp,{size:104,dhalf:240,dsize:42,hsize:34,scrim:false,ink:false,maxH:H*.30});
   ctx.restore();
-  photoInset(ctx,A,W/2,H*.315,W*.44,W*.30,eo((t-2.2)/1.1),14);
+  photoInset(ctx,A,W/2,H*.275,W*.40,W*.27,eo((t-2.2)/1.1),14);
   // لمعة بتعدي على النص
   var sw=eo((t-3.4)/2.2);
   if(sw>0&&sw<1){
@@ -580,7 +580,7 @@ T.push({id:'marble', premium:true, name:'رخام وذهب', loop:14, draw:funct
   ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2);
   photoBg(ctx,'bg/marble-gold.jpg',{blur:false,tint:'rgba(50,34,14,.06)',top:'rgba(30,20,10,.18)',bottom:'rgba(30,20,10,.34)'});
   ctx.restore();
-  glassPanel(ctx,photoImage('bg/marble-gold.jpg'),W/2,H*.42,W*.80,H*.36,40,.52);
+  glassPanel(ctx,photoImage('bg/marble-gold.jpg'),W/2,H*.505,W*.82,H*.60,44,.56);
   var p=eo((t-0.25)/1.2);
   // إطار محفور: خط غامق + خط فاتح تحته
   ctx.save(); ctx.globalAlpha=p;
@@ -593,12 +593,12 @@ T.push({id:'marble', premium:true, name:'رخام وذهب', loop:14, draw:funct
   var tp=eo((t-0.6)/1.9);
   ctx.save(); ctx.globalAlpha=tp*.55;
   ctx.translate(0,4);
-  block(ctx,D,H*.655,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:true,maxH:H*.33});
+  block(ctx,D,H*.645,tp,{size:104,dhalf:240,dsize:42,hsize:34,scrim:false,ink:true,maxH:H*.30});
   ctx.restore();
   ctx.save(); ctx.globalAlpha=tp;
-  block(ctx,D,H*.655,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:false,maxH:H*.33});
+  block(ctx,D,H*.645,tp,{size:104,dhalf:240,dsize:42,hsize:34,scrim:false,ink:false,maxH:H*.30});
   ctx.restore();
-  photoInset(ctx,A,W/2,H*.315,W*.44,W*.30,eo((t-2.3)/1.1),14);
+  photoInset(ctx,A,W/2,H*.275,W*.40,W*.27,eo((t-2.3)/1.1),14);
   var sw=eo((t-3.2)/2.4);
   if(sw>0&&sw<1){
     ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=.34*Math.sin(sw*Math.PI);
@@ -699,7 +699,7 @@ T.push({id:'env', premium:true, name:'ظرف بختم شمع', loop:15, draw:fun
     ctx.restore();
     ctx.strokeStyle='rgba(150,120,70,.55)'; ctx.lineWidth=1.8; deckle(cx,kyy,kw,kh); ctx.stroke();
     photoInset(ctx,A,cx,kyy-kh*.29,kw*.50,kw*.40,eo((t-5.2)/1.0)*up,12)
-    block(ctx,D,kyy+kh*.055,eo((t-4.5)/1.6),{size:86,dhalf:190,dsize:33,hsize:27,scrim:false,ink:true,maxH:kh*.42})
+    block(ctx,D,kyy+kh*.055,eo((t-4.5)/1.6),{size:86,dhalf:180,dsize:33,hsize:27,scrim:false,ink:true,maxH:kh*.42,maxW:kw*0.86})
     ctx.restore();
   }
   // ظل الظرف على المخمل
