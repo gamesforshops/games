@@ -167,13 +167,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v28 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v29 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=28"></script>
-<script src="app.js?v=28"></script>
+<script src="lib/mp4-muxer.min.js?v=29"></script>
+<script src="app.js?v=29"></script>
 <script>
 (function(){
 'use strict';
@@ -408,9 +408,8 @@ async function prepAudio(){
 async function exportWebCodecs(dur,q,hasSong,onProg){
   var Wc=Math.round(1080*q), Hc=Math.round(1920*q);
   var aCodec=WC.aac?'aac':'opus';
-  var parts=[], totalBytes=0;
-  var target=new Mp4Muxer.StreamTarget({onData:function(data,pos){ parts.push(data); totalBytes+=data.byteLength; }, chunked:true, chunkSize:1<<21});
-  var muxOpt={target:target, video:{codec:'avc',width:Wc,height:Hc,frameRate:30}, fastStart:false, firstTimestampBehavior:'offset'};
+  var target=new Mp4Muxer.ArrayBufferTarget();
+  var muxOpt={target:target, video:{codec:'avc',width:Wc,height:Hc,frameRate:30}, fastStart:'in-memory', firstTimestampBehavior:'offset'};
   var sr=48000;
   if(hasSong){ var d=await prepAudio(); sr=ac.sampleRate||48000;
     muxOpt.audio={codec:aCodec, sampleRate:sr, numberOfChannels:2}; }
@@ -476,8 +475,8 @@ async function exportWebCodecs(dur,q,hasSong,onProg){
   exporting=false; wcExport=false;
   if(vErr) throw vErr;
   muxer.finalize();
-  var blob=new Blob(parts,{type:'video/mp4'});
-  parts=null;
+  var blob=new Blob([target.buffer],{type:'video/mp4'});
+  target=null;
   return {blob:blob, ext:'mp4', frames:frames, label:(WC.aac?'MP4 · H.264 + AAC':'MP4 · H.264 + Opus')};
 }
 
