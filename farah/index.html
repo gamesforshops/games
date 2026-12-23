@@ -144,12 +144,12 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v24 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v25 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="lib/mp4-muxer.min.js?v=25"></script>
+<script src="app.js?v=25"></script>
 <script>
 (function(){
 'use strict';
@@ -310,17 +310,17 @@ async function exportWebCodecs(dur,q,hasSong,onProg){
   var Wc=Math.round(1080*q), Hc=Math.round(1920*q);
   var aCodec=WC.aac?'aac':'opus';
   var target=new Mp4Muxer.ArrayBufferTarget();
-  var muxOpt={target:target, video:{codec:'avc',width:Wc,height:Hc}, fastStart:'in-memory'};
+  var muxOpt={target:target, video:{codec:'avc',width:Wc,height:Hc}, fastStart:'in-memory', firstTimestampBehavior:'offset'};
   var sr=48000;
   if(hasSong){ var d=await prepAudio(); sr=ac.sampleRate||48000;
     muxOpt.audio={codec:aCodec, sampleRate:sr, numberOfChannels:2}; }
   var muxer=new Mp4Muxer.Muxer(muxOpt);
   var vErr=null;
-  var venc=new VideoEncoder({output:function(c,m){ try{ muxer.addVideoChunk(c,m,c.timestamp,c.duration||Math.round(1e6/30)); }catch(e){ vErr=e; } }, error:function(e){ vErr=e; }});
+  var venc=new VideoEncoder({output:function(c,m){ try{ muxer.addVideoChunk(c,m); }catch(e){ vErr=e; } }, error:function(e){ vErr=e; }});
   venc.configure({codec:'avc1.42002A', width:Wc, height:Hc, bitrate:(q<1?4000000:8000000), framerate:30, avc:{format:'avc'}});
   var aenc=null, reader=null;
   if(hasSong){
-    aenc=new AudioEncoder({output:function(c,m){ try{ muxer.addAudioChunk(c,m,c.timestamp,c.duration||Math.round(1024/48*1000)); }catch(e){} }, error:function(e){ }});
+    aenc=new AudioEncoder({output:function(c,m){ try{ muxer.addAudioChunk(c,m); }catch(e){} }, error:function(e){ }});
     aenc.configure({codec:(WC.aac?'mp4a.40.2':'opus'), sampleRate:sr, numberOfChannels:2, bitrate:128000});
     var proc=new MediaStreamTrackProcessor({track:destNode.stream.getAudioTracks()[0]});
     reader=proc.readable.getReader();
