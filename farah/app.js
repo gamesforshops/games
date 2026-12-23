@@ -1084,7 +1084,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
 }});
 
 /* 1ب) ورود مرسومة (كلاسيك) */
-T.push({id:'rose_drawn', name:'ورود (كلاسيك)', loop:14, draw:function(ctx,t,D,A){
+T.push({hidden:true,id:'rose_drawn', name:'ورود (كلاسيك)', loop:14, draw:function(ctx,t,D,A){
   velvet(ctx,'#6E1F30','#3A0F1B',11,t);
   var cx=W/2, cy=H*.45, cw=W*.78, chh=H*.34;
   // بريق خلفي
@@ -1114,7 +1114,7 @@ T.push({id:'rose_drawn', name:'ورود (كلاسيك)', loop:14, draw:function(
 }});
 
 /* 2) غروب البحر — خلفية فوتوغرافية */
-T.push({id:'sea', premium:true, name:'غروب البحر', loop:16, draw:function(ctx,t,D,A){
+T.push({hidden:true,id:'sea', premium:true, name:'غروب البحر', loop:16, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/sea-sunset.jpg',{sharpBottom:.50,feather:.24,top:'rgba(26,10,16,.40)',bottom:'rgba(16,6,10,.66)'});
   var gp=eo((t-.3)/1.7);
   ctx.fillStyle=rg(ctx,W*.62,H*.40,20,W*.62,H*.40,W*.90,[[0,'rgba(255,214,150,'+(.28*gp)+')'],[1,'rgba(255,214,150,0)']]);
@@ -1130,7 +1130,7 @@ T.push({id:'sea', premium:true, name:'غروب البحر', loop:16, draw:functi
 }});
 
 /* 4) قاعة النجفة — خلفية فوتوغرافية */
-T.push({id:'chandelier', premium:true, name:'قاعة النجفة', loop:16, draw:function(ctx,t,D,A){
+T.push({hidden:true,id:'chandelier', premium:true, name:'قاعة النجفة', loop:16, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/hall-empty.jpg',{warm:.16,top:'rgba(12,6,4,.46)',bottom:'rgba(10,4,2,.78)'});
   var gp=eo((t-.3)/1.8), e=lerp(0,1,gp), m=lerp(W*.015,W*.072,e);
   ctx.save(); ctx.globalAlpha=gp;
@@ -1143,7 +1143,7 @@ T.push({id:'chandelier', premium:true, name:'قاعة النجفة', loop:16, dr
   dust(ctx,t,18,.16); vignette(ctx,.50); grain(ctx,.026);
 }});
 
-T.push({id:'env', premium:true, name:'ظرف بختم شمع', loop:15, draw:function(ctx,t,D,A){
+T.push({hidden:true,id:'env', premium:true, name:'ظرف بختم شمع', loop:15, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/velvet-red.jpg',{warm:.22,tint:'rgba(46,8,16,.26)',top:'rgba(10,2,6,.50)',bottom:'rgba(10,2,6,.42)'});
   var cx=W/2, cy=H*.66, cw=W*.78, chh=H*.25;
   var crack=eo((t-1.90)/0.60), flap=eo((t-2.70)/1.15), up=eo((t-3.95)/1.70);
@@ -1254,7 +1254,7 @@ T.push({id:'env', premium:true, name:'ظرف بختم شمع', loop:15, draw:fun
 }});
 
 /* 6) باب قصر ذهبي — البابين بيتفتحوا على قاعة حقيقية */
-T.push({id:'gate', premium:true, name:'باب قصر ذهبي', loop:15, draw:function(ctx,t,D,A){
+T.push({hidden:true,id:'gate', premium:true, name:'باب قصر ذهبي', loop:15, draw:function(ctx,t,D,A){
   var img=photoImage('bg/palace-gold-gate.jpg');
   // القاعة اللي ورا الباب
   photoBg(ctx,'bg/hall-chandelier.jpg',{warm:.35,tint:'rgba(70,24,10,.22)',top:'rgba(12,4,6,.30)',bottom:'rgba(12,4,6,.60)'});
@@ -1317,7 +1317,7 @@ T.push({id:'gate', premium:true, name:'باب قصر ذهبي', loop:15, draw:fu
 }});
 
 /* 7) لفافة على حرير */
-T.push({id:'scroll', premium:true, name:'لفافة', loop:14, draw:function(ctx,t,D,A){
+T.push({hidden:true,id:'scroll', premium:true, name:'لفافة', loop:14, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.30,tint:'rgba(60,34,10,.16)',top:'rgba(24,14,6,.42)',bottom:'rgba(24,14,6,.50)'});
   var cx=W/2, top=H*.16, w=W*.66;
   var unroll=eio((t-0.6)/3.0);
@@ -1460,7 +1460,7 @@ function blendFlower(ctx,img,cx,cy,size,alpha,rot){
 }
 var _flcache={};
 var FRAME_DEMO=['demo/couple-main.jpg'];
-T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
+T.push({hidden:true,id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
   ctx.fillStyle=rg(ctx,W/2,H*.46,H*.10,W/2,H*.46,H*.98,[[0,'rgba(255,251,238,.46)'],[.42,'rgba(255,246,226,.20)'],[.74,'rgba(150,114,60,.12)'],[1,'rgba(88,62,26,.30)']]);
@@ -1622,5 +1622,5 @@ T.push({id:'olive', premium:true, name:'شاطئ بنفسجي', loop:16, draw:fu
   dust(ctx,t,12,.12); vignette(ctx,.46); grain(ctx,.024);
 }});
 
-window.FARAH_TEMPLATES = T.filter(function(x){ return x.premium; });
+window.FARAH_TEMPLATES = T.filter(function(x){ return x.premium && !x.hidden; });
 })();
