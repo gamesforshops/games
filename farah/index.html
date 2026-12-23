@@ -101,7 +101,8 @@ textarea{min-height:64px;resize:vertical}
       <div><label>التاريخ</label><input id="date" type="date" value="2026-12-12"></div>
       <div><label>الوقت</label><input id="time" type="time" value="20:00"></div>
       <div class="full"><label>القاعة</label><input id="hall" value="قاعة قصر الملك"></div>
-      <div class="full"><label>سطر آية أو دعاء (بيظهر في قالب الإطار المزخرف)</label><input id="verse" type="text" value="وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا"></div>
+      <div class="full"><label>الآية المكتوبة (تظهر أعلى الدعوة)</label><input id="verse" type="text" value="وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً"></div>
+      <div class="full"><label>سطر الدعوة</label><input id="invite" type="text" value="يتشرف السيد أحمد بدعوتكم لحضور حفل زفاف الآنسة هالة"></div>
       <div class="full"><label>نص الدعوة (اختياري)</label><textarea id="text">بكل الود والحب نتشرف بدعوتكم لحضور حفل زفاف</textarea></div>
     </div>
   </div>
@@ -167,13 +168,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v29 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v30 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="lib/mp4-muxer.min.js?v=30"></script>
+<script src="app.js?v=30"></script>
 <script>
 (function(){
 'use strict';
@@ -196,15 +197,19 @@ function readData(){
   var gd, gt;
   try{ gd=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(dt); }catch(e){ gd=dv; }
   try{ gt=new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit'}).format(dt); }catch(e){ gt=tv; }
+  var day='';
+  try{ day=new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(dt); }catch(e){ day=''; }
   D={groom:document.getElementById('groom').value||'العريس',
      bride:document.getElementById('bride').value||'العروسة',
      dateAr:gd, timeAr:gt,
      hall:document.getElementById('hall').value||'',
      text:document.getElementById('text').value||'',
-     verse:document.getElementById('verse').value||''};
+     verse:document.getElementById('verse').value||'',
+     invite:document.getElementById('invite').value||'',
+     dayAr:day};
 }
 readData();
-['groom','bride','date','time','hall','text','verse'].forEach(function(id){
+['groom','bride','date','time','hall','text','verse','invite'].forEach(function(id){
   document.getElementById(id).addEventListener('input', function(){ readData(); scheduleThumbs(); });
 });
 
@@ -394,6 +399,17 @@ function ui(){ return {
   btn:document.getElementById('go'), bar:document.getElementById('bar'),
   stat:document.getElementById('stat'), out:document.getElementById('out') }; }
 
+async function ensureFonts(){
+  try{
+    await Promise.all([
+      document.fonts.load('700 48px "Aref Ruqaa"'),
+      document.fonts.load('400 48px "Amiri"'),
+      document.fonts.load('700 48px "Amiri"'),
+      document.fonts.load('400 48px Cairo')
+    ]);
+    await document.fonts.ready;
+  }catch(e){}
+}
 async function prepAudio(){
   if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
   if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
@@ -406,6 +422,7 @@ async function prepAudio(){
 }
 
 async function exportWebCodecs(dur,q,hasSong,onProg){
+  await ensureFonts();
   var Wc=Math.round(1080*q), Hc=Math.round(1920*q);
   var aCodec=WC.aac?'aac':'opus';
   var target=new Mp4Muxer.ArrayBufferTarget();
@@ -481,6 +498,7 @@ async function exportWebCodecs(dur,q,hasSong,onProg){
 }
 
 async function exportRecorder(dur,q,hasSong,onProg){
+  await ensureFonts();
   var stream=cv.captureStream(30);
   if(hasSong){
     var d=await prepAudio();
