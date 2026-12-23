@@ -100,12 +100,16 @@ function names(ctx,D,y,size,alpha,dy,ink){
   var x=W/2-total/2, yy=y+(dy||0);
   var gr=ink? goldDark(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8)
             : goldText(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8);
-  ctx.shadowColor=ink?'rgba(255,250,235,.75)':'rgba(26,5,10,.8)';
-  ctx.shadowBlur=ink?6:size*.26; ctx.shadowOffsetY=ink?2:size*.05;
+  ctx.shadowColor=ink?'rgba(255,250,235,.8)':'rgba(20,4,8,.9)';
+  ctx.shadowBlur=ink?5:size*.14; ctx.shadowOffsetY=ink?2:size*.03;
+  ctx.lineJoin='round';
+  ctx.strokeStyle=ink?'rgba(255,252,242,.9)':'rgba(58,12,24,.85)';
+  ctx.lineWidth=size*.055;
+  ctx.strokeText(D.groom,x,yy);
   ctx.fillStyle=gr; ctx.fillText(D.groom,x,yy);
   ctx.font='400 '+Math.round(size*.62)+'px '+fam; ctx.fillStyle=ink?'#7A2437':'#F4E3B6';
   ctx.fillText('&', x+g1+size*.15, yy+size*.05);
-  ctx.font=f; ctx.fillStyle=gr; ctx.fillText(D.bride, x+g1+amp, yy);
+  ctx.font=f; ctx.strokeText(D.bride, x+g1+amp, yy); ctx.fillStyle=gr; ctx.fillText(D.bride, x+g1+amp, yy);
   ctx.restore();
 }
 function divider(ctx,y,alpha,half,ink){
@@ -181,7 +185,7 @@ T.push({id:'door', name:'باب القصر', loop:14, draw:function(ctx,t,D,A){
   ctx.strokeStyle='rgba(243,227,188,.5)'; ctx.lineWidth=3; arch(22); ctx.stroke(); ctx.restore();
 
   // الدرفتين — بتتفتح لجوه مع الحفاظ على عرض مرئي
-  var lw=dw/2*lerp(1,.36,open);
+  var lw=dw/2*lerp(1,.50,open);
   [0,1].forEach(function(side){
     var edge = side ? dx+dw : dx;               // الحرف الثابت
     var x0 = side ? edge-lw : edge;
@@ -209,16 +213,16 @@ T.push({id:'door', name:'باب القصر', loop:14, draw:function(ctx,t,D,A){
   // أرضية العتبة
   ctx.save(); ctx.globalAlpha=glow;
   var tg=ctx.createRadialGradient(W/2,dy+dh,10,W/2,dy+dh,dw*.7);
-  tg.addColorStop(0,'rgba(255,236,190,.55)'); tg.addColorStop(1,'rgba(255,236,190,0)');
+  tg.addColorStop(0,'rgba(255,236,190,.38)'); tg.addColorStop(1,'rgba(255,236,190,0)');
   ctx.fillStyle=tg; ctx.beginPath(); ctx.ellipse(W/2,dy+dh,dw*.42,dh*.055,0,0,TAU); ctx.fill();
   ctx.restore();
   // مقبضين
-  ctx.save(); ctx.globalAlpha=1-open*.9;
+  ctx.save();
   ctx.fillStyle=gold(ctx,W/2-60,0,W/2+60,0);
-  ctx.beginPath(); ctx.arc(dx+dw/2-lw+18,H*.60,14,0,TAU); ctx.arc(dx+dw/2+lw-18,H*.60,14,0,TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(dx+dw/2-lw+22,H*.58,15,0,TAU); ctx.arc(dx+dw/2+lw-22,H*.58,15,0,TAU); ctx.fill();
   ctx.restore();
 
-  block(ctx,D,H*.80,eo((t-2.0)/1.8),{size:118});
+  block(ctx,D,H*.865,eo((t-2.0)/1.8),{size:112});
   dust(ctx,t,24,.22); vignette(ctx,.5); grain(ctx,.035);
 }});
 
