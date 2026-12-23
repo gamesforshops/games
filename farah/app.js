@@ -984,7 +984,7 @@ var _flcache={};
 function verseTop(ctx,D,y,size,alpha,ink){
   if(!D.verse||alpha<=0) return;
   var fam='"Aref Ruqaa","Amiri",serif';
-  var maxW=W*0.86, font='700 '+Math.round(size)+'px '+fam;
+  var maxW=W*0.74, font='700 '+Math.round(size)+'px '+fam;
   ctx.save(); ctx.font=font;
   var words=String(D.verse).split(' '), line='', lines=[];
   for(var i=0;i<words.length;i++){
@@ -1007,10 +1007,10 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   ctx.fillStyle=rg(ctx,W/2,H*.46,H*.10,W/2,H*.46,H*.98,[[0,'rgba(255,251,238,.46)'],[.42,'rgba(255,246,226,.20)'],[.74,'rgba(150,114,60,.12)'],[1,'rgba(88,62,26,.30)']]);
   ctx.fillRect(0,0,W,H);
   // ===== الآية وحدها فوق الإطار =====
-  verseTop(ctx,D,H*.105,46,eo((t-0.2)/1.2),true);
+  verseTop(ctx,D,H*.152,44,eo((t-0.2)/1.2),true);
 
-  var m=74, archY=H*.21;
-  var wx=m+86, wy=archY+88, ww=W-(wx*2), wh=H*.30;
+  var m=74, archY=H*.235;
+  var wx=m+86, wy=archY+88, ww=W-(wx*2), wh=H*.28;
   function winPath(){
     ctx.beginPath();
     ctx.moveTo(wx,wy+wh); ctx.lineTo(wx,wy+ww/2);
@@ -1062,11 +1062,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   ctx.strokeStyle=goldVivid(ctx,0,archY-120,W,archY+40); ctx.lineWidth=18; ctx.stroke();
   ctx.strokeStyle='rgba(255,253,240,.85)'; ctx.lineWidth=2.6; ctx.stroke();
   ctx.restore();
-  ctx.save();
-  ctx.fillStyle=goldVivid(ctx,W/2-40,archY-120,W/2+40,archY-20);
-  ctx.beginPath(); ctx.moveTo(W/2,archY-104); ctx.lineTo(W/2+34,archY-46); ctx.lineTo(W/2,archY-6); ctx.lineTo(W/2-34,archY-46); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle='rgba(255,252,232,.65)'; ctx.lineWidth=2; ctx.stroke();
-  ctx.restore();
+
 
   // ===== ورد حقيقي بالـ multiply =====
   var rp=eo((t-0.35)/1.5);
@@ -1078,7 +1074,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
   var topY=wy+wh+58, botY=H-m-64;
-  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:128,dhalf:160,scrim:false,ink:false,maxW:W*0.82,maxH:(botY-topY-6),noVerse:true});
+  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:126,dhalf:160,scrim:false,ink:false,maxW:W*0.82,maxH:(botY-topY-6),noVerse:true});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
 }});
