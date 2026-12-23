@@ -977,12 +977,6 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
     hallLine(ctx,D,wy+wh+264,eo((t-1.55)/1.5),30,false);
   }
   // فاصل ذهبي رفيع فوق سطر الآية
-  ctx.save(); ctx.globalAlpha=rp; ctx.strokeStyle=goldVivid(ctx,W*.28,H*.845,W*.72,H*.845); ctx.lineWidth=3.6;
-  ctx.beginPath(); ctx.moveTo(W*.30,H*.845); ctx.lineTo(W*.43,H*.845); ctx.moveTo(W*.57,H*.845); ctx.lineTo(W*.70,H*.845); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W*.50,H*.830); ctx.lineTo(W*.52,H*.845); ctx.lineTo(W*.50,H*.860); ctx.lineTo(W*.48,H*.845); ctx.closePath();
-  ctx.fillStyle=goldVivid(ctx,W*.48,H*.830,W*.52,H*.860); ctx.fill();
-  ctx.restore();
-
   // ===== سطر آية =====
   var vp=eo((t-1.1)/1.5);
   ctx.save(); ctx.globalAlpha=vp; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -995,7 +989,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
     if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=words[wi]; } else line=test;
   }
   if(line) lines.push(line);
-  for(var li=0;li<lines.length;li++){ var ly=H*.884+li*46;
+  for(var li=0;li<lines.length;li++){ var ly=H*.866+li*46;
     ctx.strokeText(lines[li],W/2,ly); ctx.fillText(lines[li], W/2, ly); }
   ctx.restore();
 
