@@ -944,5 +944,152 @@ T.push({id:'scroll', premium:true, name:'لفافة', loop:14, draw:function(ctx
   vignette(ctx,.45); grain(ctx,.028);
 }});
 
+/* الإطار المزخرف — إطار كريمي/ذهبي بنافذة صور متغيرة */
+var _cut={};
+function cutRose(img,size){
+  if(!img||!img.complete||!img.naturalWidth) return null;
+  var k=size+'|'+(img.src||'').slice(-24);
+  if(_cut[k]) return _cut[k];
+  var c=document.createElement('canvas'); c.width=c.height=size;
+  var x=c.getContext('2d');
+  var sc=Math.max(size/img.width,size/img.height);
+  x.drawImage(img,(size-img.width*sc)/2,(size-img.height*sc)/2,img.width*sc,img.height*sc);
+  x.globalCompositeOperation='destination-in';
+  var G=x.createRadialGradient(size/2,size/2,size*.20,size/2,size/2,size*.50);
+  G.addColorStop(0,'rgba(0,0,0,1)'); G.addColorStop(.62,'rgba(0,0,0,.95)'); G.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=G; x.fillRect(0,0,size,size);
+  _cut[k]=c; return c;
+}
+function goldColumn(ctx,x,y0,y1,w){
+  // عمود ذهب: قاعدة + جسم + تاج
+  ctx.save();
+  ctx.fillStyle=g(ctx,x-w/2,y0,x+w/2,y0,[[0,'#6B4C1C'],[.22,'#E7CE96'],[.42,'#FFF8E4'],[.62,'#B08A42'],[.84,'#F3E0AE'],[1,'#5C4014']]);
+  ctx.fillRect(x-w/2,y0,w,y1-y0);
+  // تمويج الجسم
+  for(var i=0;i<4;i++){
+    var xx=x-w/2+w*(i+0.5)/4;
+    ctx.fillStyle=g(ctx,xx-6,y0,xx+6,y0,[[0,'rgba(90,62,20,0)'],[.5,'rgba(90,62,20,.30)'],[1,'rgba(90,62,20,0)']]);
+    ctx.fillRect(xx-6,y0,12,y1-y0);
+  }
+  // تاج وقاعدة
+  [y0,y1].forEach(function(yy,idx){
+    var hh=idx?26:34, dy=idx?0:-34;
+    ctx.fillStyle=g(ctx,x-w*.95,yy+dy,x+w*.95,yy+dy,[[0,'#5C4014'],[.3,'#F3E0AE'],[.5,'#FFF8E4'],[.7,'#C9A45C'],[1,'#5C4014']]);
+    ctx.beginPath(); ctx.roundRect(x-w*.95,yy+dy,w*1.9,hh,6); ctx.fill();
+    ctx.strokeStyle='rgba(90,62,20,.45)'; ctx.lineWidth=2; ctx.stroke();
+  });
+  // حلقات زخرفية
+  ctx.fillStyle=gold(ctx,x-w/2,y0,x+w/2,y1);
+  for(var j=1;j<4;j++){ ctx.beginPath(); ctx.arc(x,y0+(y1-y0)*j/4,w*.42,0,TAU); ctx.fill(); }
+  ctx.restore();
+}
+T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
+  // خلفية كريمي حريري
+  photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
+  ctx.fillStyle=rg(ctx,W/2,H*.45,40,W/2,H*.45,W*.9,[[0,'rgba(255,250,232,.30)'],[1,'rgba(255,250,232,0)']]);
+  ctx.fillRect(0,0,W,H);
+
+  var m=74;                       // هامش الإطار
+  var archY=H*.235;               // بداية القوس
+  // ===== النافذة (بتتغير) =====
+  var wx=m+86, wy=archY+40, ww=W-(wx*2), wh=H*.50;
+  function winPath(){
+    ctx.beginPath();
+    ctx.moveTo(wx,wy+wh);
+    ctx.lineTo(wx,wy+ww/2);
+    ctx.arc(wx+ww/2,wy+ww/2,ww/2,Math.PI,0);
+    ctx.lineTo(wx+ww,wy+wh);
+    ctx.closePath();
+  }
+  ctx.save();
+  winPath(); ctx.clip();
+  ctx.fillStyle='#1A0F08'; ctx.fillRect(wx,wy,ww,wh);
+  var list=(A&&A.list&&A.list.length)?A.list:(A&&A.media?[{type:'image',el:A.media}]:[]);
+  var seg=2.5, n=Math.max(1,list.length+1);   // +1 لشاشة الأسماء
+  var idx=Math.floor((t/seg))%n;
+  var ph=(t/seg)-Math.floor(t/seg);           // 0..1 داخل المقطع
+  var fadeIn=eo(ph/0.30), fadeOut=1-eo((ph-0.72)/0.28);
+  var al=Math.min(fadeIn,Math.max(0,fadeOut));
+  var slide=(1-eo(ph/0.55))*44;
+  ctx.globalAlpha=al;
+  if(idx<list.length && list[idx] && list[idx].el){
+    var it=list[idx], el=it.el;
+    var ok=el.complete===undefined?true:el.complete&&el.naturalWidth;
+    if(it.type==='video'&&el.readyState>=2){ ok=true; }
+    if(ok){
+      var iw=el.videoWidth||el.naturalWidth, ih=el.videoHeight||el.naturalHeight;
+      var sc=Math.max(ww/iw,wh/ih);
+      ctx.drawImage(el,(wx+ww/2-iw*sc/2),(wy+wh/2-ih*sc/2)+slide*0.5,iw*sc,ih*sc);
+    }
+  } else {
+    // شاشة الأسماء
+    ctx.fillStyle=g(ctx,wx,wy,wx+ww,wy+wh,[[0,'#2A1A10'],[.5,'#3A2414'],[1,'#1C1108']]);
+    ctx.fillRect(wx,wy,ww,wh);
+    ctx.fillStyle=rg(ctx,wx+ww/2,wy+wh*.42,20,wx+ww/2,wy+wh*.42,ww*.8,[[0,'rgba(255,232,180,.34)'],[1,'rgba(255,232,180,0)']]);
+    ctx.fillRect(wx,wy,ww,wh);
+    ctx.translate(0,slide);
+    block(ctx,D,wy+wh*.34,1,{size:100,dhalf:240,dsize:40,hsize:32,scrim:false,ink:false});
+    ctx.translate(0,-slide);
+  }
+  ctx.globalAlpha=1;
+  // ظل داخلي على النافذة
+  ctx.fillStyle=rg(ctx,wx+ww/2,wy+wh/2,ww*.30,wx+ww/2,wy+wh/2,ww*.78,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.42)']]);
+  ctx.fillRect(wx,wy,ww,wh);
+  ctx.restore();
+  // حرف النافذة المذهّب
+  ctx.save(); ctx.strokeStyle=gold(ctx,wx,wy,wx+ww,wy+wh); ctx.lineWidth=10; winPath(); ctx.stroke();
+  ctx.strokeStyle='rgba(255,250,226,.55)'; ctx.lineWidth=2.5; winPath(); ctx.stroke(); ctx.restore();
+
+  // ===== الإطار: أعمدة + قوس =====
+  var colW=44;
+  goldColumn(ctx,m+40,archY+30,H*.90,colW);
+  goldColumn(ctx,W-m-40,archY+30,H*.90,colW);
+  // قوس علوي
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(m+18,archY+40); ctx.lineTo(m+18,archY+10);
+  ctx.arc(W/2,archY+10,(W-m*2-36)/2,Math.PI,0);
+  ctx.lineTo(W-m-18,archY+40);
+  ctx.strokeStyle='rgba(90,62,20,.35)'; ctx.lineWidth=22; ctx.stroke();
+  ctx.strokeStyle=gold(ctx,0,archY-120,W,archY+40); ctx.lineWidth=18; ctx.stroke();
+  ctx.strokeStyle='rgba(255,250,226,.6)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.restore();
+  // حجر مفتاح
+  ctx.save();
+  ctx.fillStyle=gold(ctx,W/2-40,archY-120,W/2+40,archY-20);
+  ctx.beginPath(); ctx.moveTo(W/2,archY-104); ctx.lineTo(W/2+34,archY-46); ctx.lineTo(W/2,archY-6); ctx.lineTo(W/2-34,archY-46); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(255,252,232,.65)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.restore();
+
+  // ===== عناقيد ورد حقيقية في الأركان =====
+  var rp=eo((t-0.4)/1.6);
+  var rose=photoImage('bg/roses-white.jpg');
+  [[m+30,H*.10,300,0],[W-m-30,H*.13,270,.6],[m+56,H*.86,250,1.1],[W-m-56,H*.88,230,1.6]].forEach(function(c){
+    var img=cutRose(rose,c[2]);
+    if(!img) return;
+    ctx.save(); ctx.globalAlpha=rp; ctx.translate(c[0],c[1]); ctx.rotate(c[3]*.08);
+    ctx.shadowColor='rgba(60,30,10,.35)'; ctx.shadowBlur=26; ctx.shadowOffsetY=12;
+    ctx.drawImage(img,-c[2]/2,-c[2]/2,c[2],c[2]);
+    ctx.restore();
+  });
+  // فرع نباتي في النص
+  ctx.save(); ctx.globalAlpha=rp*.85; ctx.translate(W/2,H*.775);
+  ctx.strokeStyle='rgba(96,110,64,.55)'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(-150,0); ctx.quadraticCurveTo(0,-26,150,0); ctx.stroke();
+  for(var k=-3;k<=3;k++){ ctx.beginPath(); ctx.ellipse(k*44,-10- Math.abs(k)*2,16,7,k*0.3,0,TAU); ctx.fillStyle='rgba(120,132,80,.55)'; ctx.fill(); }
+  ctx.restore();
+
+  // ===== سطر آية/دعاء =====
+  var vp=eo((t-1.2)/1.6);
+  ctx.save(); ctx.globalAlpha=vp; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='700 '+(D.verseSize||46)+'px "Aref Ruqaa", serif';
+  ctx.fillStyle='rgba(90,62,24,.85)';
+  ctx.fillText(D.verse||'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا', W/2, H*.845);
+  ctx.restore();
+
+  dust(ctx,t,14,.14);
+  vignette(ctx,.42); grain(ctx,.024);
+}});
+
 window.FARAH_TEMPLATES = T.filter(function(x){ return x.premium; });
 })();
