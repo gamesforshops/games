@@ -1084,8 +1084,8 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
 
   // ===== الإطار =====
   var colW=44;
-  goldColumn(ctx,m+40,archY+30,H*.895,colW,true);
-  goldColumn(ctx,W-m-40,archY+30,H*.895,colW,true);
+  goldColumn(ctx,m+40,archY+30,H-m-34,colW);
+  goldColumn(ctx,W-m-40,archY+30,H-m-34,colW);
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(m+18,archY+40); ctx.lineTo(m+18,archY+10);
