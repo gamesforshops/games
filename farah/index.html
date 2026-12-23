@@ -46,6 +46,20 @@ textarea{min-height:64px;resize:vertical}
 .out a{color:#2E1018;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:12px;padding:12px 16px;
   display:inline-block;font-weight:800;text-decoration:none;margin-top:8px}
 .muted{font-size:11.5px;color:#9C8874}
+.gal{margin:12px 0 6px}
+.galhead{display:flex;align-items:baseline;justify-content:space-between;margin:0 3px 9px}
+.galhead h2{margin:0;font-size:15px;color:var(--gold2);font-weight:800}
+.galgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gcard{position:relative;padding:0;border-radius:14px;overflow:hidden;border:1px solid rgba(201,164,92,.30);
+  background:#1B080E;cursor:pointer;display:block;font:inherit}
+.gcard canvas{width:100%;height:auto;display:block;border-radius:0;box-shadow:none;background:#1B080E}
+.gcard .nm{position:absolute;bottom:0;left:0;right:0;padding:20px 8px 8px;font-size:12.5px;font-weight:700;
+  color:#FBF3E2;background:linear-gradient(0deg,rgba(10,3,6,.94),rgba(10,3,6,0));text-align:center}
+.gcard .num{position:absolute;top:6px;right:6px;background:rgba(10,3,6,.72);color:#E7CE96;border-radius:8px;
+  font-size:11px;padding:2px 7px;font-weight:700}
+.gcard.on{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(231,206,150,.6),0 12px 26px rgba(0,0,0,.5)}
+.stagetitle{display:flex;align-items:center;justify-content:space-between;margin:6px 3px 0}
+.stagetitle b{font-size:13px;color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -55,9 +69,15 @@ textarea{min-height:64px;resize:vertical}
     <p>اختار قالب، اكتب البيانات، وشوف المعاينة — والتصدير فيديو من موبايلك نفسه.</p>
   </header>
 
+  <section class="gal">
+    <div class="galhead"><h2>اختار قالب الدعوة</h2><span class="muted" id="galcount"></span></div>
+    <div class="galgrid" id="gallery"></div>
+  </section>
+
+  <div class="stagetitle" id="stage"><b>المعاينة</b><span class="muted" id="curname"></span></div>
   <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
 
-  <div class="chips" id="chips"></div>
+  <div class="chips" id="chips" style="display:none"></div>
 
   <div class="card">
     <h2>بيانات الدعوة</h2>
@@ -145,8 +165,40 @@ function readData(){
 }
 readData();
 ['groom','bride','date','time','hall','text'].forEach(function(id){
-  document.getElementById(id).addEventListener('input', readData);
+  document.getElementById(id).addEventListener('input', function(){ readData(); scheduleThumbs(); });
 });
+
+/* ---------- جاليري القوالب ---------- */
+var gal=document.getElementById('gallery'), galCards=[];
+var thumbTimer=null;
+function scheduleThumbs(){ clearTimeout(thumbTimer); thumbTimer=setTimeout(paintThumbs,260); }
+function paintThumbs(){
+  for(var i=0;i<galCards.length;i++){
+    var x=galCards[i].cv.getContext('2d');
+    x.setTransform(0.5,0,0,0.5,0,0); x.clearRect(0,0,1080,1920);
+    try{ T[i].draw(x, 4.8, D, {media:A.media}); }catch(e){}
+  }
+}
+function select(i,scroll){
+  if(i<0||i>=T.length) return;
+  cur=i; t0=performance.now();
+  for(var k=0;k<galCards.length;k++) galCards[k].btn.classList.toggle('on',k===i);
+  Array.prototype.forEach.call(chips.children,function(c,k){ c.classList.toggle('on',k===i); });
+  document.getElementById('curname').textContent=T[i].name;
+  if(scroll) document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'});
+}
+T.forEach(function(tpl,i){
+  var b=document.createElement('button'); b.className='gcard'+(i===0?' on':''); b.type='button';
+  var c=document.createElement('canvas'); c.width=540; c.height=960;
+  var nm=document.createElement('div'); nm.className='nm'; nm.textContent=tpl.name;
+  var num=document.createElement('div'); num.className='num'; num.textContent=arNum(i+1);
+  b.appendChild(c); b.appendChild(nm); b.appendChild(num);
+  b.onclick=function(){ select(i,true); };
+  gal.appendChild(b); galCards.push({btn:b,cv:c});
+});
+document.getElementById('galcount').textContent=arNum(T.length)+' قالب جاهز';
+document.getElementById('curname').textContent=T[0]?T[0].name:'';
+paintThumbs();
 
 document.getElementById('media').addEventListener('change', function(e){
   var f=e.target.files[0]; if(!f) return;
