@@ -114,6 +114,13 @@ textarea{min-height:64px;resize:vertical}
         </select>
       </div>
       <div style="flex:1;min-width:140px">
+        <label>الصيغة</label>
+        <select id="fmt2">
+          <option value="mp4" selected>MP4 (واتساب وآيفون)</option>
+          <option value="webm">WEBM (أخف)</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:140px">
         <label>المدة</label>
         <select id="dur">
           <option value="20">٢٠ ثانية</option>
@@ -137,7 +144,8 @@ textarea{min-height:64px;resize:vertical}
 </div>
 
 <audio id="song" preload="auto" crossorigin="anonymous"></audio>
-<script src="app.js?v=19"></script>
+<script src="lib/mp4-muxer.min.js?v=1"></script>
+<script src="app.js?v=20"></script>
 <script>
 (function(){
 'use strict';
@@ -233,16 +241,32 @@ document.getElementById('song').addEventListener('change', function(e){
   songEl.src=URL.createObjectURL(f);
 });
 
-/* كشف الصيغة */
+/* كشف القدرات */
 var MIME=(function(){
   var list=['video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1','video/mp4',
             'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
   for(var i=0;i<list.length;i++){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i]; }
   return '';
 })();
-document.getElementById('fmt').textContent = MIME ? ('الصيغة: '+(MIME.indexOf('mp4')>=0?'MP4':'WebM')) : 'المتصفح لا يدعم التسجيل';
+var WC={ve:(typeof VideoEncoder!=='undefined'), ae:(typeof AudioEncoder!=='undefined'), avc:false, aac:false, opus:false};
+var wcExport=false;
+(async function(){
+  if(WC.ve){ try{ WC.avc=(await VideoEncoder.isConfigSupported({codec:'avc1.42002A',width:720,height:1280,bitrate:4000000,framerate:30})).supported; }catch(e){} }
+  if(WC.ae){
+    try{ WC.aac=(await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:128000})).supported; }catch(e){}
+    try{ WC.opus=(await AudioEncoder.isConfigSupported({codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:128000})).supported; }catch(e){}
+  }
+  var f=document.getElementById('fmt');
+  if(f){
+    if(WC.ve&&WC.avc) f.textContent='MP4 مدعوم · صوت '+(WC.aac?'AAC':'Opus');
+    else if(MIME&&MIME.indexOf('mp4')>=0) f.textContent='MP4 (تسجيل المتصفح)';
+    else if(MIME) f.textContent='WEBM فقط على المتصفح ده';
+    else f.textContent='المتصفح لا يدعم التسجيل';
+  }
+})();
 
 function render(){
+  if(wcExport){ requestAnimationFrame(render); return; }
   var t=(performance.now()-t0)/1000;
   var loop=(T[cur]&&T[cur].loop)||14;
   var tt, ph=-1;
@@ -261,16 +285,124 @@ function render(){
 }
 requestAnimationFrame(render);
 
-/* التصدير */
+/* ===== التصدير ===== */
 var ac=null, srcNode=null, destNode=null;
+function ui(){ return {
+  btn:document.getElementById('go'), bar:document.getElementById('bar'),
+  stat:document.getElementById('stat'), out:document.getElementById('out') }; }
+
+async function prepAudio(){
+  if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended'){ try{ await ac.resume(); }catch(e){} }
+  if(!srcNode){
+    srcNode=ac.createMediaElementSource(songEl);
+    destNode=ac.createMediaStreamDestination();
+    srcNode.connect(destNode); srcNode.connect(ac.destination);
+  }
+  return destNode;
+}
+
+async function exportWebCodecs(dur,q,hasSong,onProg){
+  var Wc=Math.round(1080*q), Hc=Math.round(1920*q);
+  var aCodec=WC.aac?'aac':'opus';
+  var target=new Mp4Muxer.ArrayBufferTarget();
+  var muxOpt={target:target, video:{codec:'avc',width:Wc,height:Hc}, fastStart:'in-memory'};
+  var sr=48000;
+  if(hasSong){ var d=await prepAudio(); sr=ac.sampleRate||48000;
+    muxOpt.audio={codec:aCodec, sampleRate:sr, numberOfChannels:2}; }
+  var muxer=new Mp4Muxer.Muxer(muxOpt);
+  var vErr=null;
+  var venc=new VideoEncoder({output:function(c,m){ muxer.addVideoChunk(c,m); }, error:function(e){ vErr=e; }});
+  venc.configure({codec:'avc1.42002A', width:Wc, height:Hc, bitrate:(q<1?4000000:8000000), framerate:30, avc:{format:'avc'}});
+  var aenc=null, reader=null;
+  if(hasSong){
+    aenc=new AudioEncoder({output:function(c,m){ muxer.addAudioChunk(c,m); }, error:function(e){ }});
+    aenc.configure({codec:(WC.aac?'mp4a.40.2':'opus'), sampleRate:sr, numberOfChannels:2, bitrate:128000});
+    var proc=new MediaStreamTrackProcessor({track:destNode.stream.getAudioTracks()[0]});
+    reader=proc.readable.getReader();
+    (async function pump(){
+      try{
+        while(true){ var r=await reader.read(); if(r.done) break;
+          var ad=r.value;
+          try{ if(aenc.state==='configured') aenc.encode(ad); }catch(e){}
+          try{ ad.close(); }catch(e){}
+        }
+      }catch(e){}
+    })();
+  }
+  cv.width=Wc; cv.height=Hc;
+  exporting=true; exportDur=dur; wcExport=true; t0=performance.now();
+  if(hasSong){ try{ songEl.currentTime=0; await songEl.play(); }catch(e){} }
+  var t1=performance.now(), idx=0;
+  await new Promise(function(done){
+    function loop(){
+      var el=(performance.now()-t1)/1000;
+      if(vErr){ done(); return; }
+      if(el>=dur){ done(); return; }
+      var sc=Math.min(1, 7/(Math.max(6,dur)*0.7));
+      ctx.setTransform(q,0,0,q,0,0);
+      ctx.clearRect(0,0,1080,1920);
+      try{ T[cur].draw(ctx, el*sc, D, A); }catch(e){}
+      try{
+        var frame=new VideoFrame(cv,{timestamp:Math.round(el*1e6)});
+        venc.encode(frame,{keyFrame:(idx%60===0)});
+        frame.close();
+      }catch(e){}
+      idx++;
+      onProg(el/dur);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  });
+  try{ songEl.pause(); }catch(e){}
+  if(reader){ try{ await reader.cancel(); }catch(e){} }
+  if(aenc){ try{ await aenc.flush(); }catch(e){} try{ aenc.close(); }catch(e){} }
+  try{ await venc.flush(); }catch(e){}
+  try{ venc.close(); }catch(e){}
+  muxer.finalize();
+  exporting=false; wcExport=false;
+  if(vErr) throw vErr;
+  return {blob:new Blob([target.buffer],{type:'video/mp4'}), ext:'mp4', label:(WC.aac?'MP4 · H.264 + AAC':'MP4 · H.264 + Opus')};
+}
+
+async function exportRecorder(dur,q,hasSong,onProg){
+  var stream=cv.captureStream(30);
+  if(hasSong){
+    var d=await prepAudio();
+    d.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+    try{ songEl.currentTime=0; }catch(e){}
+  }
+  var chunks=[], size=0;
+  var rec=new MediaRecorder(stream, {mimeType:MIME, videoBitsPerSecond: q<1?4000000:8000000, audioBitsPerSecond:128000});
+  rec.ondataavailable=function(e){ if(e.data&&e.data.size){ chunks.push(e.data); size+=e.data.size; } };
+  var stopped=new Promise(function(r){ rec.onstop=r; });
+  exporting=true; exportDur=dur; t0=performance.now();
+  if(hasSong){ try{ await songEl.play(); }catch(e){} }
+  rec.start(1000);
+  var t1=performance.now();
+  await new Promise(function(done){
+    var timer=setInterval(function(){
+      var p=Math.min(1,(performance.now()-t1)/(dur*1000));
+      onProg(p);
+      if(p>=1){ clearInterval(timer); done(); }
+    },200);
+  });
+  try{ rec.stop(); }catch(e){}
+  await stopped;
+  exporting=false;
+  try{ songEl.pause(); }catch(e){}
+  var blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:MIME});
+  var ext=MIME.indexOf('mp4')>=0?'mp4':'webm';
+  return {blob:blob, ext:ext, label:ext.toUpperCase()+(ext==='mp4'?' (تسجيل المتصفح)':'')};
+}
+
 document.getElementById('go').addEventListener('click', async function(){
-  var btn=this;
-  if(!MIME){ alert('المتصفح ده مش بيدعم تسجيل الفيديو. جرّب كروم على أندرويد.'); return; }
+  var u=ui(), btn=u.btn;
+  if(!MIME && !(WC.ve&&WC.avc)){ alert('المتصفح ده مش بيدعم تسجيل الفيديو. جرّب كروم على أندرويد.'); return; }
   btn.disabled=true;
-  var bar=document.getElementById('bar'), stat=document.getElementById('stat'), out=document.getElementById('out');
-  out.style.display='none'; bar.style.width='0%';
-  q = (document.getElementById('q').value==='720') ? 720/1080 : 1;
-  cv.width=Math.round(1080*q); cv.height=Math.round(1920*q);
+  u.out.style.display='none'; u.bar.style.width='0%';
+  var q=(document.getElementById('q').value==='720')?720/1080:1;
+  var wantFmt=(document.getElementById('fmt2')||{value:'mp4'}).value;
 
   var durSel=document.getElementById('dur').value;
   var dur=parseFloat(durSel)||30;
@@ -281,46 +413,34 @@ document.getElementById('go').addEventListener('click', async function(){
   }
   dur=Math.max(6, Math.min(dur, 60));
 
-  var stream=cv.captureStream(30);
-  if(hasSong){
-    try{
-      ac = ac || new (window.AudioContext||window.webkitAudioContext)();
-      if(!srcNode){ srcNode=ac.createMediaElementSource(songEl); destNode=ac.createMediaStreamDestination();
-        srcNode.connect(destNode); srcNode.connect(ac.destination); }
-      destNode.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
-      songEl.currentTime=0;
-    }catch(e){}
+  var t0x=performance.now(), res=null, note='';
+  u.stat.textContent='بيصدّر…';
+  try{
+    if(wantFmt==='mp4' && WC.ve && WC.avc){
+      res=await exportWebCodecs(dur,q,hasSong,function(p){
+        u.bar.style.width=(p*100).toFixed(1)+'%';
+        u.stat.textContent='بيسجّل… '+(p*100).toFixed(0)+'%';
+      });
+      if(hasSong && !WC.aac) note=' · الصوت Opus (الجهاز ده مش بيدعم إنكودر AAC)';
+    } else {
+      if(!MIME){ throw new Error('لا يوجد مسار تصدير على المتصفح ده'); }
+      res=await exportRecorder(dur,q,hasSong,function(p){
+        u.bar.style.width=(p*100).toFixed(1)+'%';
+        u.stat.textContent='بيسجّل… '+(p*100).toFixed(0)+'%';
+      });
+    }
+  }catch(err){
+    exporting=false; wcExport=false; btn.disabled=false;
+    u.stat.textContent='فشل التصدير: '+(err&&err.message?err.message:err)+' — جرّب WEBM أو جودة 720.';
+    return;
   }
-  var chunks=[], size=0;
-  var rec=new MediaRecorder(stream, {mimeType:MIME, videoBitsPerSecond: q<1?4000000:8000000, audioBitsPerSecond:128000});
-  rec.ondataavailable=function(e){ if(e.data&&e.data.size){ chunks.push(e.data); size+=e.data.size;
-    stat.textContent='بيسجّل… '+(size/1048576).toFixed(1)+' ميجا'; } };
-  var stopped=new Promise(function(r){ rec.onstop=r; });
-
-  exporting=true; exportDur=dur; t0=performance.now();
-  if(hasSong){ try{ await songEl.play(); }catch(e){} }
-  rec.start(1000);
-  var t1=performance.now();
-  var timer=setInterval(function(){
-    var p=Math.min(1,(performance.now()-t1)/(dur*1000));
-    bar.style.width=(p*100).toFixed(1)+'%';
-    stat.textContent='بيسجّل… '+(p*100).toFixed(0)+'% · '+(size/1048576).toFixed(1)+' ميجا';
-  },200);
-  setTimeout(function(){ try{ rec.stop(); }catch(e){} }, dur*1000);
-  await stopped;
-  clearInterval(timer);
-  exporting=false;
-  try{ songEl.pause(); }catch(e){}
-
-  var blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:MIME});
-  var ext = MIME.indexOf('mp4')>=0 ? 'mp4' : 'webm';
-  var url=URL.createObjectURL(blob);
+  var secs=((performance.now()-t0x)/1000).toFixed(1);
+  var url=URL.createObjectURL(res.blob);
   var a=document.getElementById('dl');
-  a.href=url; a.download='invitation.'+ext; a.textContent='تحميل الفيديو ('+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' ميجا)';
-  out.style.display='block';
-  bar.style.width='100%';
-  stat.textContent = 'خلص ✓ — '+(blob.size/1048576).toFixed(1)+' ميجا · '+ext.toUpperCase()
-    + (ext==='webm' ? ' (متصفحك مش بيدعم MP4 — بعض التطبيقات زي واتساب/آيفون ممكن متعرضهوش)' : '');
+  a.href=url; a.download='invitation.'+res.ext;
+  a.textContent='تحميل الفيديو ('+res.ext.toUpperCase()+' · '+(res.blob.size/1048576).toFixed(1)+' ميجا)';
+  u.out.style.display='block'; u.bar.style.width='100%';
+  u.stat.textContent='خلص ✓ · '+res.label+' · '+(res.blob.size/1048576).toFixed(1)+' ميجا · تصدير '+secs+' ث'+(dur?(' لفيديو '+dur+' ث'):'')+note;
   btn.disabled=false;
 });
 })();
