@@ -297,7 +297,6 @@ function blockPlan(ctx,D,o){
     if(!lines.length) return;
     rows.push({kind:kind,lines:lines,font:font,px:px,h:lines.length*px*1.62});
   }
-  if(!o.noVerse) add('verse', D.verse, size*0.36, '700');
   add('invite', D.invite, size*0.34, '400', maxW*0.88);
   add('names', null, size);
   add('div', null, size*0.34);
@@ -310,7 +309,7 @@ function blockPlan(ctx,D,o){
 function blockColor(kind,ink){
   if(ink){
     if(kind==='verse') return '#33200A';
-    if(kind==='invite') return 'rgba(74,44,14,.92)';
+    if(kind==='invite') return '#3A2008';
     if(kind==='hall') return 'rgba(74,44,14,.78)';
     return 'rgba(74,44,14,.88)';
   }
@@ -333,6 +332,7 @@ function block(ctx,D,y,p,o){
   if(p<=0) return;
   o=o||{};
   var ink=!!o.ink;
+  if(!o.noVerse && D.verse) verseTop(ctx,D,o.verseY||H*.085,o.verseSize||36,eo(p*1.6),ink);
   var maxH=o.maxH||H*0.31;
   var rows=blockPlan(ctx,D,o);
   if(!rows.length) return;
@@ -997,11 +997,17 @@ function verseTop(ctx,D,y,size,alpha,ink){
     if(ctx.measureText(t).width>maxW && line){ lines.push(line); line=words[i]; } else line=t;
   }
   if(line) lines.push(line);
+  var bandH=lines.length*lh+size*1.1;
+  if(!ink){
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle=g(ctx,0,y-bandH/2,0,y+bandH/2,[[0,'rgba(12,6,3,0)'],[.30,'rgba(12,6,3,.42)'],[.70,'rgba(12,6,3,.42)'],[1,'rgba(12,6,3,0)']]);
+    ctx.fillRect(0,y-bandH/2,W,bandH);
+  }
   ctx.globalAlpha=alpha; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillStyle=ink?'#33200A':'#FBF0CE';
   ctx.shadowColor=ink?'rgba(255,253,244,.95)':'rgba(14,3,6,.95)';
   ctx.shadowBlur=3.5; ctx.shadowOffsetY=1;
-  var lh=size*1.5;
+  var lh=size*1.85;
   for(var k=0;k<lines.length;k++) ctx.fillText(lines[k],W/2,y+k*lh);
   ctx.restore();
 }
@@ -1011,8 +1017,6 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
   ctx.fillStyle=rg(ctx,W/2,H*.46,H*.10,W/2,H*.46,H*.98,[[0,'rgba(255,251,238,.46)'],[.42,'rgba(255,246,226,.20)'],[.74,'rgba(150,114,60,.12)'],[1,'rgba(88,62,26,.30)']]);
   ctx.fillRect(0,0,W,H);
-  // ===== الآية وحدها فوق الإطار =====
-  verseTop(ctx,D,H*.135,38,eo((t-0.2)/1.2),true);
 
   var m=74, archY=H*.235;
   var wx=m+86, wy=archY+88, ww=W-(wx*2), wh=H*.28;
@@ -1079,7 +1083,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
   var topY=wy+wh+58, botY=H-m-64;
-  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:126,dhalf:160,scrim:false,ink:false,maxW:W*0.82,maxH:(botY-topY-6),noVerse:true});
+  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:126,dhalf:160,scrim:false,ink:true,maxW:W*0.82,maxH:(botY-topY-6),verseY:H*.132,verseSize:42});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
 }});
