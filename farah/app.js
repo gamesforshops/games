@@ -255,6 +255,54 @@ function photoInset(ctx,A,cx,cy,w,h,alpha,round){
   ctx.beginPath(); ctx.roundRect(cx-w/2,cy-h/2,w,h,r); ctx.stroke(); ctx.restore();
 }
 
+/* ---------- خلفيات فوتوغرافية ---------- */
+var _pcache = {};
+function photoImage(src){
+  if(_pcache[src]) return _pcache[src];
+  var im=new Image(); im.crossOrigin='anonymous';
+  im.onload=function(){ if(window.FARAH_ONIMAGE) try{ window.FARAH_ONIMAGE(); }catch(e){} };
+  im.src=src; _pcache[src]=im; return im;
+}
+function softCopy(img){
+  // نسخة صغيرة (بلور رخيص)
+  if(img.__soft) return img.__soft;
+  var c=document.createElement('canvas'); c.width=120; c.height=214;
+  var x=c.getContext('2d'); x.imageSmoothingEnabled=true;
+  var s=Math.max(c.width/img.width,c.height/img.height);
+  x.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);
+  img.__soft=c; return c;
+}
+function coverDraw(ctx,src,cw,ch,ox,oy){
+  var s=Math.max(W/src.width,H/src.height)*(cw||1);
+  ctx.drawImage(src,(W-src.width*s)/2+(ox||0),(H-src.height*s)/2+(oy||0),src.width*s,src.height*s);
+}
+function photoBg(ctx,src,opt){
+  opt=opt||{};
+  var img=photoImage(src);
+  ctx.save();
+  if(!img.complete||!img.naturalWidth){ ctx.fillStyle='#1B080E'; ctx.fillRect(0,0,W,H); }
+  else {
+    if(opt.blur===false) coverDraw(ctx,img,1);
+    else coverDraw(ctx,softCopy(img),1);
+    if(opt.sharpBottom){
+      // جزء حاد في المقدمة مع تلاشي علوي
+      ctx.save();
+      var top=H*opt.sharpBottom;
+      ctx.beginPath(); ctx.rect(0,top,W,H-top); ctx.clip();
+      ctx.globalAlpha=1;
+      coverDraw(ctx,img,1);
+      ctx.restore();
+      ctx.fillStyle=g(ctx,0,top,0,top+H*.18,[[0,'rgba(20,6,12,.95)'],[1,'rgba(20,6,12,0)']]);
+      ctx.fillRect(0,top,W,H-top);
+    }
+  }
+  // تصحيح لون
+  if(opt.tint){ ctx.fillStyle=opt.tint; ctx.fillRect(0,0,W,H); }
+  ctx.fillStyle=g(ctx,0,0,0,H,[[0,(opt.top||'rgba(10,3,8,.55)')],[.45,'rgba(10,3,8,0)'],[1,(opt.bottom||'rgba(10,3,8,.75)')]]);
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+
 /* ---------- ورود مجسّمة ---------- */
 function petal(ctx,x,y,r,ang,col,alpha){
   ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.globalAlpha=alpha;
@@ -313,8 +361,23 @@ function leaf(ctx,x,y,len,ang,alpha){
 /* ---------- القوالب ---------- */
 var T = [];
 
-/* 1) ورود بيضاء على مخمل */
-T.push({id:'rose', name:'ورود بيضاء على مخمل', loop:14, draw:function(ctx,t,D,A){
+/* 1) ورود بيضاء على مخمل — صورة حقيقية */
+T.push({id:'rose', name:'ورود بيضاء على مخمل', premium:true, loop:14, draw:function(ctx,t,D,A){
+  photoBg(ctx,'bg/rose.jpg',{sharpBottom:.60,tint:'rgba(84,16,36,.24)',top:'rgba(8,2,6,.42)',bottom:'rgba(8,2,6,.40)'});
+  var cx=W/2, cy=H*.44, cw=W*.76, chh=H*.32, p=eo((t-0.3)/1.5);
+  ctx.save(); ctx.globalAlpha=p;
+  card3d(ctx,cx,cy+lerp(44,0,p),cw,chh,{rot:-0.016,lift:p});
+  ctx.restore();
+  photoInset(ctx,A,cx,cy-chh*.30,cw*.34,cw*.30,eo((t-2.0)/1.0)*p,16);
+  block(ctx,D,cy-chh*.05,eo((t-0.9)/1.7),{size:96,dhalf:240,dsize:40,hsize:32,scrim:false,ink:true});
+  bokeh(ctx,W*.16,H*.24,180,'rgba(255,226,196,0.5)',.35);
+  bokeh(ctx,W*.86,H*.16,140,'rgba(255,214,180,0.45)',.3);
+  dust(ctx,t,16,.18);
+  vignette(ctx,.5); grain(ctx,.028);
+}});
+
+/* 1ب) ورود مرسومة (كلاسيك) */
+T.push({id:'rose_drawn', name:'ورود (كلاسيك)', loop:14, draw:function(ctx,t,D,A){
   velvet(ctx,'#6E1F30','#3A0F1B',11,t);
   var cx=W/2, cy=H*.45, cw=W*.78, chh=H*.34;
   // بريق خلفي
