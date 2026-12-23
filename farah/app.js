@@ -211,11 +211,11 @@ function names(ctx,D,y,size,alpha,dy,ink){
   ctx.save(); ctx.globalAlpha=alpha;
   ctx.font=f; ctx.textBaseline='middle'; ctx.textAlign='left';
   var g1=ctx.measureText(D.groom).width, g2=ctx.measureText(D.bride).width;
-  var amp=size*.72, total=g1+amp+g2+size*.4, maxW=W*.90;
+  var amp=size*.88, total=g1+amp+g2+size*.4, maxW=W*.90;
   if(total>maxW){
     size=Math.max(40,Math.floor(size*maxW/total)); f='700 '+size+'px '+fam; ctx.font=f;
     g1=ctx.measureText(D.groom).width; g2=ctx.measureText(D.bride).width;
-    amp=size*.72; total=g1+amp+g2+size*.4;
+    amp=size*.88; total=g1+amp+g2+size*.4;
   }
   var x=W/2-total/2, yy=y+(dy||0);
   var gr=ink? goldDark(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8)
@@ -228,7 +228,7 @@ function names(ctx,D,y,size,alpha,dy,ink){
   ctx.strokeText(D.bride,x,yy);
   ctx.fillStyle=gr; ctx.fillText(D.bride,x,yy);
   ctx.font='400 '+Math.round(size*.62)+'px '+fam; ctx.fillStyle=ink?'#7A2437':'#F4E3B6';
-  ctx.fillText('&', x+g1+size*.15, yy+size*.05);
+  ctx.fillText('&', x+g1+size*.26, yy+size*.05);
   ctx.font=f; ctx.strokeText(D.groom, x+g1+amp, yy); ctx.fillStyle=gr; ctx.fillText(D.groom, x+g1+amp, yy);
   ctx.restore();
 }
