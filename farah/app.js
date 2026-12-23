@@ -27,6 +27,10 @@ function gold(ctx,x0,y0,x1,y1){
   return g(ctx,x0,y0,x1,y1,[[0,'#5A3E14'],[.12,'#C9A45C'],[.26,'#FFF8E2'],[.38,'#A8823C'],
     [.5,'#F3E0AE'],[.62,'#6E4E1C'],[.74,'#EBD39A'],[.86,'#8C6A2F'],[1,'#FBF3DA']]);
 }
+function goldVivid(ctx,x0,y0,x1,y1){
+  return g(ctx,x0,y0,x1,y1,[[0,'#2E1D05'],[.11,'#C08A2E'],[.21,'#FFFBEF'],[.33,'#7E5514'],
+    [.45,'#F7E4B0'],[.57,'#3F2A08'],[.68,'#E2C481'],[.80,'#5C3E10'],[.90,'#FFF6D6'],[1,'#6E4A12']]);
+}
 var _noise=null;
 function noisePattern(ctx){
   if(!_noise){
@@ -951,13 +955,20 @@ T.push({id:'scroll', premium:true, name:'لفافة', loop:14, draw:function(ctx
 }});
 
 /* الإطار المزخرف — إطار كريمي/ذهبي بنافذة صور متغيرة */
-function goldColumn(ctx,x,y0,y1,w,noBase){
+function goldColumn(ctx,x,y0,y1,w,noBase,vivid){
+  var st = vivid
+    ? [[0,'#2A1A04'],[.16,'#B57F26'],[.32,'#FFFCF0'],[.48,'#7E5514'],[.64,'#F2DC9E'],[.82,'#4A310C'],[1,'#E4C98C']]
+    : [[0,'#6B4C1C'],[.22,'#E7CE96'],[.42,'#FFF8E4'],[.62,'#B08A42'],[.84,'#F3E0AE'],[1,'#5C4014']];
+  var stCap = vivid
+    ? [[0,'#2A1A04'],[.26,'#E7C87F'],[.46,'#FFFCF0'],[.66,'#B0801F'],[1,'#3A2606']]
+    : [[0,'#5C4014'],[.3,'#F3E0AE'],[.5,'#FFF8E4'],[.7,'#C9A45C'],[1,'#5C4014']];
+  var gf = vivid?goldVivid:gold;
   ctx.save();
-  ctx.fillStyle=g(ctx,x-w/2,y0,x+w/2,y0,[[0,'#6B4C1C'],[.22,'#E7CE96'],[.42,'#FFF8E4'],[.62,'#B08A42'],[.84,'#F3E0AE'],[1,'#5C4014']]);
+  ctx.fillStyle=g(ctx,x-w/2,y0,x+w/2,y0,st);
   ctx.fillRect(x-w/2,y0,w,y1-y0);
   for(var i=0;i<4;i++){
     var xx=x-w/2+w*(i+0.5)/4;
-    ctx.fillStyle=g(ctx,xx-6,y0,xx+6,y0,[[0,'rgba(90,62,20,0)'],[.5,'rgba(90,62,20,.30)'],[1,'rgba(90,62,20,0)']]);
+    ctx.fillStyle=g(ctx,xx-6,y0,xx+6,y0,[[0,'rgba(90,62,20,0)'],[.5,(vivid?'rgba(46,28,6,.42)':'rgba(90,62,20,.30)')],[1,'rgba(90,62,20,0)']]);
     ctx.fillRect(xx-6,y0,12,y1-y0);
   }
   if(noBase){
@@ -965,11 +976,11 @@ function goldColumn(ctx,x,y0,y1,w,noBase){
     ctx.fillRect(x-w*1.1,y1-160,w*2.2,160);
   } else [y0,y1].forEach(function(yy,idx){
     var hh=idx?26:34, dy=idx?0:-34;
-    ctx.fillStyle=g(ctx,x-w*.95,yy+dy,x+w*.95,yy+dy,[[0,'#5C4014'],[.3,'#F3E0AE'],[.5,'#FFF8E4'],[.7,'#C9A45C'],[1,'#5C4014']]);
+    ctx.fillStyle=g(ctx,x-w*.95,yy+dy,x+w*.95,yy+dy,stCap);
     ctx.beginPath(); ctx.roundRect(x-w*.95,yy+dy,w*1.9,hh,6); ctx.fill();
-    ctx.strokeStyle='rgba(90,62,20,.45)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.strokeStyle=vivid?'rgba(42,26,4,.65)':'rgba(90,62,20,.45)'; ctx.lineWidth=2; ctx.stroke();
   });
-  ctx.fillStyle=gold(ctx,x-w/2,y0,x+w/2,y1);
+  ctx.fillStyle=gf(ctx,x-w/2,y0,x+w/2,y1);
   for(var j=1;j<4;j++){ ctx.beginPath(); ctx.arc(x,y0+(y1-y0)*j/4,w*.42,0,TAU); ctx.fill(); }
   ctx.restore();
 }
@@ -977,12 +988,12 @@ function cornerArt(ctx,cx,cy,size,sx,sy,alpha){
   ctx.save();
   ctx.translate(cx,cy); ctx.scale(sx,sy); ctx.globalAlpha=alpha;
   var G=ctx.createLinearGradient(0,0,size,size);
-  G.addColorStop(0,'#FFF6DC'); G.addColorStop(.32,'#C9A45C'); G.addColorStop(.62,'#8C6A2F'); G.addColorStop(1,'#F3E0AE');
+  G.addColorStop(0,'#FFFDF2'); G.addColorStop(.22,'#D9AE4F'); G.addColorStop(.48,'#6B4713'); G.addColorStop(.70,'#E8CE8A'); G.addColorStop(1,'#8A5F1C');
   ctx.strokeStyle=G; ctx.fillStyle=G; ctx.lineCap='round'; ctx.lineJoin='round';
-  ctx.lineWidth=size*0.030;
+  ctx.lineWidth=size*0.041;
   ctx.beginPath(); ctx.moveTo(0,0);
   ctx.bezierCurveTo(size*.46,size*.05,size*.64,size*.28,size*.88,size*.50); ctx.stroke();
-  ctx.lineWidth=size*0.021;
+  ctx.lineWidth=size*0.029;
   ctx.beginPath(); ctx.moveTo(size*.15,size*.01);
   ctx.bezierCurveTo(size*.30,size*.20,size*.31,size*.42,size*.46,size*.62); ctx.stroke();
   function leaf(x,y,len,ang,wd){
@@ -991,15 +1002,15 @@ function cornerArt(ctx,cx,cy,size,sx,sy,alpha){
     ctx.bezierCurveTo(len*.35,-wd,len*.85,-wd*.75,len,0);
     ctx.bezierCurveTo(len*.85,wd*.75,len*.35,wd,0,0);
     ctx.stroke();
-    ctx.lineWidth=size*0.011; ctx.beginPath(); ctx.moveTo(len*.06,0); ctx.lineTo(len*.90,0); ctx.stroke();
-    ctx.lineWidth=size*0.021; ctx.restore();
+    ctx.lineWidth=size*0.016; ctx.beginPath(); ctx.moveTo(len*.06,0); ctx.lineTo(len*.90,0); ctx.stroke();
+    ctx.lineWidth=size*0.029; ctx.restore();
   }
   leaf(size*.34,size*.09,size*.25,-0.30,size*.048);
   leaf(size*.54,size*.25,size*.29, 0.34,size*.054);
   leaf(size*.28,size*.33,size*.22, 1.15,size*.042);
   leaf(size*.67,size*.43,size*.25,-0.12,size*.048);
   leaf(size*.19,size*.19,size*.19,-0.85,size*.038);
-  ctx.lineWidth=size*0.016;
+  ctx.lineWidth=size*0.022;
   ctx.beginPath(); ctx.arc(size*.115,size*.115,size*.095,Math.PI*1.05,Math.PI*2.95); ctx.stroke();
   [[size*.80,size*.60,size*.019],[size*.45,size*.75,size*.015],[size*.09,size*.42,size*.013]].forEach(function(p){
     ctx.beginPath(); ctx.arc(p[0],p[1],p[2],0,TAU); ctx.fill();
@@ -1032,7 +1043,8 @@ var _flcache={};
 var FRAME_DEMO=['demo/couple-1.jpg','demo/rings.jpg','demo/couple-2.jpg','demo/couple-3.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
-  ctx.fillStyle=rg(ctx,W/2,H*.45,40,W/2,H*.45,W*.9,[[0,'rgba(255,250,232,.30)'],[1,'rgba(255,250,232,0)']]);
+  // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
+  ctx.fillStyle=rg(ctx,W/2,H*.46,H*.10,W/2,H*.46,H*.98,[[0,'rgba(255,251,238,.46)'],[.42,'rgba(255,246,226,.20)'],[.74,'rgba(150,114,60,.12)'],[1,'rgba(88,62,26,.30)']]);
   ctx.fillRect(0,0,W,H);
 
   var m=74, archY=H*.235;
@@ -1075,28 +1087,36 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   var nxt=(idx+1)%n;
   drawItem(nxt,0);
   drawItem(idx, (1-enter)*wh - exit*wh);
+  // ظل داخلي على الحرف
+  var ish=30;
+  ctx.fillStyle=g(ctx,wx,wy,wx,wy+ish,[[0,'rgba(0,0,0,.50)'],[1,'rgba(0,0,0,0)']]); ctx.fillRect(wx,wy,ww,ish);
+  ctx.fillStyle=g(ctx,wx,wy+wh,wx,wy+wh-ish,[[0,'rgba(0,0,0,.50)'],[1,'rgba(0,0,0,0)']]); ctx.fillRect(wx,wy+wh-ish,ww,ish);
+  ctx.fillStyle=g(ctx,wx,wy,wx+ish,wy,[[0,'rgba(0,0,0,.45)'],[1,'rgba(0,0,0,0)']]); ctx.fillRect(wx,wy,ish,wh);
+  ctx.fillStyle=g(ctx,wx+ww,wy,wx+ww-ish,wy,[[0,'rgba(0,0,0,.45)'],[1,'rgba(0,0,0,0)']]); ctx.fillRect(wx+ww-ish,wy,ish,wh);
   // ظل داخلي
-  ctx.fillStyle=rg(ctx,wx+ww/2,wy+wh/2,ww*.30,wx+ww/2,wy+wh/2,ww*.78,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.40)']]);
+  ctx.fillStyle=rg(ctx,wx+ww/2,wy+wh/2,ww*.30,wx+ww/2,wy+wh/2,ww*.78,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.34)']]);
   ctx.fillRect(wx,wy,ww,wh);
   ctx.restore();
-  ctx.save(); ctx.strokeStyle=gold(ctx,wx,wy,wx+ww,wy+wh); ctx.lineWidth=10; winPath(); ctx.stroke();
-  ctx.strokeStyle='rgba(255,250,226,.55)'; ctx.lineWidth=2.5; winPath(); ctx.stroke(); ctx.restore();
+  ctx.save();
+  ctx.strokeStyle='rgba(46,28,4,.55)'; ctx.lineWidth=12; winPath(); ctx.stroke();
+  ctx.strokeStyle=goldVivid(ctx,wx,wy,wx+ww,wy+wh); ctx.lineWidth=7; winPath(); ctx.stroke();
+  ctx.strokeStyle='rgba(255,253,240,.85)'; ctx.lineWidth=1.8; winPath(); ctx.stroke(); ctx.restore();
 
   // ===== الإطار =====
   var colW=44;
-  goldColumn(ctx,m+40,archY+30,H-m-34,colW);
-  goldColumn(ctx,W-m-40,archY+30,H-m-34,colW);
+  goldColumn(ctx,m+40,archY+30,H-m-34,colW,false,true);
+  goldColumn(ctx,W-m-40,archY+30,H-m-34,colW,false,true);
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(m+18,archY+40); ctx.lineTo(m+18,archY+10);
   ctx.arc(W/2,archY+10,(W-m*2-36)/2,Math.PI,0);
   ctx.lineTo(W-m-18,archY+40);
-  ctx.strokeStyle='rgba(90,62,20,.35)'; ctx.lineWidth=22; ctx.stroke();
-  ctx.strokeStyle=gold(ctx,0,archY-120,W,archY+40); ctx.lineWidth=18; ctx.stroke();
-  ctx.strokeStyle='rgba(255,250,226,.6)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='rgba(48,30,6,.50)'; ctx.lineWidth=24; ctx.stroke();
+  ctx.strokeStyle=goldVivid(ctx,0,archY-120,W,archY+40); ctx.lineWidth=18; ctx.stroke();
+  ctx.strokeStyle='rgba(255,253,240,.85)'; ctx.lineWidth=2.6; ctx.stroke();
   ctx.restore();
   ctx.save();
-  ctx.fillStyle=gold(ctx,W/2-40,archY-120,W/2+40,archY-20);
+  ctx.fillStyle=goldVivid(ctx,W/2-40,archY-120,W/2+40,archY-20);
   ctx.beginPath(); ctx.moveTo(W/2,archY-104); ctx.lineTo(W/2+34,archY-46); ctx.lineTo(W/2,archY-6); ctx.lineTo(W/2-34,archY-46); ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(255,252,232,.65)'; ctx.lineWidth=2; ctx.stroke();
   ctx.restore();
@@ -1109,17 +1129,17 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   cornerArt(ctx,m+16,H-m-16,cs,1,-1,rp);
   cornerArt(ctx,W-m-16,H-m-16,cs,-1,-1,rp);
   // فاصل ذهبي رفيع فوق سطر الآية
-  ctx.save(); ctx.globalAlpha=rp*.9; ctx.strokeStyle=gold(ctx,W*.28,H*.775,W*.72,H*.775); ctx.lineWidth=3;
+  ctx.save(); ctx.globalAlpha=rp; ctx.strokeStyle=goldVivid(ctx,W*.28,H*.775,W*.72,H*.775); ctx.lineWidth=3.6;
   ctx.beginPath(); ctx.moveTo(W*.30,H*.775); ctx.lineTo(W*.43,H*.775); ctx.moveTo(W*.57,H*.775); ctx.lineTo(W*.70,H*.775); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(W*.50,H*.760); ctx.lineTo(W*.52,H*.775); ctx.lineTo(W*.50,H*.790); ctx.lineTo(W*.48,H*.775); ctx.closePath();
-  ctx.fillStyle=gold(ctx,W*.48,H*.760,W*.52,H*.790); ctx.fill();
+  ctx.fillStyle=goldVivid(ctx,W*.48,H*.760,W*.52,H*.790); ctx.fill();
   ctx.restore();
 
   // ===== سطر آية =====
   var vp=eo((t-1.1)/1.5);
   ctx.save(); ctx.globalAlpha=vp; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.font='700 38px "Aref Ruqaa", "Amiri", serif';
-  ctx.fillStyle='rgba(88,60,22,.88)';
+  ctx.font='700 40px "Aref Ruqaa", "Amiri", serif';
+  ctx.fillStyle='#4A2C0E'; ctx.strokeStyle='#4A2C0E'; ctx.lineWidth=1.4; ctx.lineJoin='round';
   var vt=(D.verse||'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا');
   var maxW=W*.70, words=vt.split(' '), line='', lines=[];
   for(var wi=0;wi<words.length;wi++){
@@ -1127,11 +1147,12 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
     if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=words[wi]; } else line=test;
   }
   if(line) lines.push(line);
-  for(var li=0;li<lines.length;li++) ctx.fillText(lines[li], W/2, H*.812+li*50);
+  for(var li=0;li<lines.length;li++){ var ly=H*.812+li*52;
+    ctx.strokeText(lines[li],W/2,ly); ctx.fillText(lines[li], W/2, ly); }
   ctx.restore();
 
   dust(ctx,t,12,.12);
-  vignette(ctx,.42); grain(ctx,.024);
+  vignette(ctx,.34); grain(ctx,.024);
 }});
 
 window.FARAH_TEMPLATES = T.filter(function(x){ return x.premium; });
