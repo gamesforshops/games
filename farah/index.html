@@ -135,8 +135,8 @@ textarea{min-height:64px;resize:vertical}
       <div style="flex:1;min-width:140px">
         <label>الجودة</label>
         <select id="q">
-          <option value="1080">1080 × 1920 (أعلى جودة)</option>
-          <option value="720">720 × 1280 (أسرع / أجهزة بطيئة)</option>
+          <option value="720" selected>720 × 1280 (موصى به على الموبايل)</option>
+          <option value="1080">1080 × 1920 (أعلى جودة — أبطأ وأثقل)</option>
         </select>
       </div>
       <div style="flex:1;min-width:140px">
@@ -167,13 +167,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v26 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v27 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=26"></script>
-<script src="app.js?v=26"></script>
+<script src="lib/mp4-muxer.min.js?v=27"></script>
+<script src="app.js?v=27"></script>
 <script>
 (function(){
 'use strict';
@@ -335,6 +335,15 @@ var pickIdx=0;
   }
 })();
 
+window.addEventListener('error', function(e){
+  var st=document.getElementById('stat');
+  if(st && exporting){ st.textContent='حصل خطأ أثناء التصدير: '+(e.message||'خطأ غير معروف')+' — جرّب جودة 720.'; }
+});
+window.addEventListener('unhandledrejection', function(e){
+  var st=document.getElementById('stat');
+  if(st && exporting){ st.textContent='حصل خطأ أثناء التصدير: '+((e.reason&&e.reason.message)||e.reason||'')+' — جرّب جودة 720.'; }
+});
+
 /* كشف القدرات */
 var MIME=(function(){
   var list=['video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1','video/mp4',
@@ -399,15 +408,17 @@ async function prepAudio(){
 async function exportWebCodecs(dur,q,hasSong,onProg){
   var Wc=Math.round(1080*q), Hc=Math.round(1920*q);
   var aCodec=WC.aac?'aac':'opus';
-  var target=new Mp4Muxer.ArrayBufferTarget();
-  var muxOpt={target:target, video:{codec:'avc',width:Wc,height:Hc}, fastStart:'in-memory', firstTimestampBehavior:'offset'};
+  var parts=[], totalBytes=0;
+  var target=new Mp4Muxer.StreamTarget({onData:function(data,pos){ parts.push(data); totalBytes+=data.byteLength; }, chunked:true, chunkSize:1<<21});
+  var muxOpt={target:target, video:{codec:'avc',width:Wc,height:Hc,frameRate:30}, fastStart:false, firstTimestampBehavior:'offset'};
   var sr=48000;
   if(hasSong){ var d=await prepAudio(); sr=ac.sampleRate||48000;
     muxOpt.audio={codec:aCodec, sampleRate:sr, numberOfChannels:2}; }
   var muxer=new Mp4Muxer.Muxer(muxOpt);
   var vErr=null;
+  var bitrate=(q<1?2500000:5000000);
   var venc=new VideoEncoder({output:function(c,m){ try{ muxer.addVideoChunk(c,m); }catch(e){ vErr=e; } }, error:function(e){ vErr=e; }});
-  venc.configure({codec:'avc1.42002A', width:Wc, height:Hc, bitrate:(q<1?4000000:8000000), framerate:30, avc:{format:'avc'}});
+  venc.configure({codec:'avc1.42002A', width:Wc, height:Hc, bitrate:bitrate, framerate:30, avc:{format:'avc'}, hardwareAcceleration:'prefer-hardware'});
   var aenc=null, reader=null;
   if(hasSong){
     aenc=new AudioEncoder({output:function(c,m){ try{ muxer.addAudioChunk(c,m); }catch(e){} }, error:function(e){ }});
@@ -430,36 +441,42 @@ async function exportWebCodecs(dur,q,hasSong,onProg){
     try{ songEl.currentTime=0; }catch(e){}
     try{ await Promise.race([songEl.play().catch(function(){}), new Promise(function(r){ setTimeout(r,800); })]); }catch(e){}
   }
-  var t1=performance.now(), idx=0;
-  await new Promise(function(done){
-    function loop(){
-      var el=(performance.now()-t1)/1000;
-      if(vErr){ done(); return; }
-      if(el>=dur){ done(); return; }
+  var sleep=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
+  var raf=function(){ return new Promise(function(r){ requestAnimationFrame(function(){ r(); }); }); };
+  var t1=performance.now(), idx=0, frames=0;
+  while(true){
+    var el=(performance.now()-t1)/1000;
+    if(vErr) break;
+    if(el>=dur) break;
+    if(idx/30 < el-0.20){ idx=Math.floor(el*30); }
+    if(el >= idx/30){
+      var ft=idx/30;
       var sc=Math.min(1, 7/(Math.max(6,dur)*0.7));
       ctx.setTransform(q,0,0,q,0,0);
       ctx.clearRect(0,0,1080,1920);
-      try{ T[cur].draw(ctx, el*sc, D, A); }catch(e){}
+      try{ T[cur].draw(ctx, ft*sc, D, A); }catch(e){}
       try{
-        var frame=new VideoFrame(cv,{timestamp:Math.round(el*1e6), duration:Math.round(1e6/30)});
+        var frame=new VideoFrame(cv,{timestamp:Math.round(idx*1e6/30), duration:33333});
         venc.encode(frame,{keyFrame:(idx%60===0)});
         frame.close();
       }catch(e){}
-      idx++;
-      onProg(el/dur);
-      requestAnimationFrame(loop);
+      frames++; idx++;
+      onProg(Math.min(1, el/dur));
+      if(venc.encodeQueueSize>3){ await sleep(6); continue; }
     }
-    requestAnimationFrame(loop);
-  });
+    await raf();
+  }
   try{ songEl.pause(); }catch(e){}
   if(reader){ try{ await reader.cancel(); }catch(e){} }
   if(aenc){ try{ await aenc.flush(); }catch(e){} try{ aenc.close(); }catch(e){} }
   try{ await venc.flush(); }catch(e){}
   try{ venc.close(); }catch(e){}
-  muxer.finalize();
   exporting=false; wcExport=false;
   if(vErr) throw vErr;
-  return {blob:new Blob([target.buffer],{type:'video/mp4'}), ext:'mp4', label:(WC.aac?'MP4 · H.264 + AAC':'MP4 · H.264 + Opus')};
+  muxer.finalize();
+  var blob=new Blob(parts,{type:'video/mp4'});
+  parts=null;
+  return {blob:blob, ext:'mp4', frames:frames, label:(WC.aac?'MP4 · H.264 + AAC':'MP4 · H.264 + Opus')};
 }
 
 async function exportRecorder(dur,q,hasSong,onProg){
