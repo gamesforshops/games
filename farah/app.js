@@ -1084,7 +1084,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
   var topY=wy+wh+58, botY=H-m-64;
-  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:126,dhalf:160,scrim:false,ink:false,inviteInk:true,maxW:W*0.82,maxH:(botY-topY-6),verseY:H*.132,verseSize:42});
+  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:126,dhalf:160,scrim:false,ink:true,maxW:W*0.82,maxH:(botY-topY-6),verseY:H*.132,verseSize:42});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
 }});
