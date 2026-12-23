@@ -138,7 +138,7 @@
   .twobtn .bigbtn .bi{width:48px;height:48px;border-radius:16px}
   .twobtn .bigbtn .bt small{font-size:11px}
   .ksheet{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);padding-bottom:8px}
-  .ksheet .kh,.ksheet .kr,.ksheet .kt{display:grid;grid-template-columns:1fr 34px 40px 36px 50px 58px;gap:4px;align-items:center;padding:6px 7px}
+  .ksheet .kh,.ksheet .kr,.ksheet .kt{display:grid;grid-template-columns:1fr 46px 46px 56px 66px;gap:5px;align-items:center;padding:6px 7px}
   .ksheet .kh{background:#EEF3F9;font-size:11px;font-weight:900;color:var(--muted);text-align:center;padding:8px}
   .ksheet .kr{border-top:2px solid #EEF3F9;min-height:58px}
   .ksheet .kr .nm{font-size:13.5px;font-weight:900;text-align:right;line-height:1.25;padding-left:2px;word-break:break-word;min-width:0;overflow:hidden}
@@ -397,6 +397,10 @@ function fixDB(s){
   if(!s.tx) s.tx = [];
   if(!s.hours) s.hours = {};
   if(!s.mon || typeof s.mon!=='object') s.mon = {};
+  s.workers.forEach(function(w){
+    if(w.dayRate === undefined) w.dayRate = (w.mode==='day' ? (w.rate||0) : 0);
+    if(w.hourRate === undefined) w.hourRate = (w.mode==='hour' ? (w.rate||0) : DEF_HOUR_RATE);
+  });
   s.v = 5;
   return s;
 }
@@ -654,6 +658,12 @@ function workerTotals(w){
   var hrs = (w.mode==='hour' ? units : 0) + ot;
   return {days:days, units:units, ot:ot, hours:hrs, earned:earned, taken:paid, adv:adv, left:earned-paid};
 }
+/* ---------------- الأجر: يومية + ساعة ---------------- */
+var DEF_DAY_RATE = 350, DEF_HOUR_RATE = 30;   /* اليومية لحد ٤ العصر · الساعة بعد كده */
+function wDayRate(w){ return (w.dayRate !== undefined) ? w.dayRate : (w.mode==='day' ? (w.rate||0) : 0); }
+function wHourRate(w){ return (w.hourRate !== undefined) ? w.hourRate : (w.mode==='hour' ? (w.rate||0) : Math.round((w.rate||0)/8)); }
+function wHasPrice(w){ return (wDayRate(w) > 0 || wHourRate(w) > 0); }
+
 /* ---------------- أرقام الشهر — هو بيكتبها بإيده في الكشف ---------------- */
 function monRec(wid, mk){
   var m = DB.mon && DB.mon[mk];
@@ -662,17 +672,29 @@ function monRec(wid, mk){
 function monGet(w, mk){
   var r = monRec(w.id, mk);
   var base = workerMonth(w, mk);
-  var g = r ? {u:(r.u||0), d:(r.d||0), ot:(r.ot||0), adv:(r.adv||0)}
-            : {u:base.units, d:base.days, ot:base.ot, adv:base.adv};
-  var earned = g.u*w.rate + g.ot*otRate(w);
-  return {u:g.u, d:g.d, ot:g.ot, adv:g.adv, units:g.u, days:g.d,
-          total:earned, paid:g.adv, owed:earned-g.adv, typed:!!r};
+  var g;
+  if(r){
+    if(r.u !== undefined && r.h === undefined){          /* نسخة قديمة u/ot */
+      g = {d:(w.mode==='day' ? (r.u||0) : (r.d||0)), h:(r.ot||0) + (w.mode==='hour' ? (r.u||0) : 0), adv:(r.adv||0)};
+    } else {
+      g = {d:(r.d||0), h:(r.h||0), adv:(r.adv||0)};
+    }
+  } else {
+    g = {d:(w.mode==='day' ? base.units : base.days),
+         h:(w.mode==='hour' ? base.units : 0) + base.ot,
+         adv:base.adv};
+  }
+  var pay = 0;
+  DB.ledger.forEach(function(l){ if(l.worker===w.id && l.type==='pay' && l.date.slice(0,7)===mk) pay += l.amount; });
+  var earned = g.d*wDayRate(w) + g.h*wHourRate(w);
+  return {d:g.d, h:g.h, adv:g.adv, pay:pay, units:g.d, days:g.d, ot:g.h,
+          total:earned, paid:g.adv+pay, owed:earned-g.adv-pay, typed:!!r};
 }
 function monSet(w, mk, field, val){
   if(!DB.mon) DB.mon = {};
   if(!DB.mon[mk]) DB.mon[mk] = {};
   var r = DB.mon[mk][w.id];
-  if(!r){ var g = monGet(w, mk); r = {u:g.u, d:g.d, ot:g.ot, adv:g.adv}; }
+  if(!r){ var g = monGet(w, mk); r = {d:g.d, h:g.h, adv:g.adv}; }
   r[field] = val;
   DB.mon[mk][w.id] = r;
   save();
@@ -684,16 +706,15 @@ function workerBalance(w){
   Object.keys(DB.hours||{}).forEach(function(d){ mks[d.slice(0,7)]=1; });
   Object.keys(DB.ot||{}).forEach(function(d){ mks[d.slice(0,7)]=1; });
   DB.ledger.forEach(function(l){ if(l.worker===w.id) mks[l.date.slice(0,7)]=1; });
-  var earned=0, taken=0, days=0, ot=0;
+  var earned=0, taken=0, days=0, hours=0;
   Object.keys(mks).forEach(function(mk){
     var g = monGet(w, mk);
-    earned += g.u*w.rate + g.ot*otRate(w);
-    taken += g.adv;
-    days += (w.mode==='day' ? g.u : g.d);
-    ot += g.ot;
+    earned += g.total;
+    taken += g.paid;
+    days += g.d;
+    hours += g.h;
   });
-  return {earned:earned, taken:taken, left:earned-taken, days:days, ot:ot,
-          hours:(w.mode==='hour' ? 0 : 0)};
+  return {earned:earned, taken:taken, left:earned-taken, days:days, hours:hours, ot:hours};
 }
 /* الخانتين اللي فوق: أيام وساعات حسب نوع الأجر */
 function dispCells(w, g){
@@ -1023,12 +1044,10 @@ function homeView(){
     if(ai!==bi) return ai-bi;
     return (a.w.n||0) - (b.w.n||0);
   });
-  var sum = {days:0, hours:0, ot:0, adv:0, left:0};
+  var sum = {days:0, hours:0, adv:0, left:0};
   rows.forEach(function(r){
-    var dc = dispCells(r.w, r.g);
-    sum.days += dc.days;
-    sum.hours += dc.hours;
-    sum.ot += r.g.ot;
+    sum.days += r.g.d;
+    sum.hours += r.g.h;
     sum.adv += r.g.adv;
     sum.left += r.b.left;
   });
@@ -1047,16 +1066,14 @@ function homeView(){
   }
 
   html += '<div class="ksheet">'
-    + '<div class="kh"><span class="nm">الاسم</span><span>أيام</span><span>ساعات</span><span>أضافي</span><span>سلف</span><span>الباقي</span></div>';
+    + '<div class="kh"><span class="nm">الاسم</span><span>أيام</span><span>ساعات</span><span>سلف</span><span>الباقي</span></div>';
   rows.forEach(function(r){
     var w = r.w, g = r.g, b = r.b;
-    var dc = dispCells(w, g);
-    var noRate = !(w.rate > 0);
+    var noRate = !wHasPrice(w);
     html += '<div class="kr" data-wid="'+w.id+'">'
       + '<div class="nm">'+w.name+'<small>'+(r.s ? r.s.name : '')+'</small></div>'
-      + '<button class="cell '+(dc.days?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="days">'+nf(dc.days)+'</button>'
-      + '<button class="cell '+(dc.hours?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="hours">'+nf(dc.hours)+'</button>'
-      + '<button class="cell '+(g.ot?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="ot">'+nf(g.ot)+'</button>'
+      + '<button class="cell '+(g.d?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="d">'+nf(g.d)+'</button>'
+      + '<button class="cell '+(g.h?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="h">'+nf(g.h)+'</button>'
       + '<button class="cell money '+(g.adv?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="adv">'+nf(g.adv)+'</button>'
       + (noRate
           ? '<button class="cell money warn" data-act="goRate" data-id="'+w.id+'">سعر!</button>'
@@ -1064,7 +1081,7 @@ function homeView(){
       + '</div>';
   });
   html += '</div>'
-    + '<div class="ktotal"><span class="nm">الإجمالي</span><span>'+nf(sum.days)+'</span><span>'+nf(sum.hours)+'</span><span>'+nf(sum.ot)+'</span><span>'+nf(sum.adv)+'</span><span>'+nf(sum.left)+'</span></div>'
+    + '<div class="ktotal"><span class="nm">الإجمالي</span><span>'+nf(sum.days)+'</span><span>'+nf(sum.hours)+'</span><span>'+nf(sum.adv)+'</span><span>'+nf(sum.left)+'</span></div>'
     + '<div class="note" style="text-align:right;margin:10px 4px 0">اضغط على أي رقم تكتبه. الباقي = حسابه من أول الشغل. اضغط مطوّل على اسم العامل تشوف تفاصيله.</div>';
   return html;
 }
@@ -1279,19 +1296,19 @@ function workerView(w, selDate){
   var chips = (w.mode==='day') ? [0,0.5,1,1.5,2,3] : [0,4,6,8,10,12];
   var balCls = tot.left>0 ? '' : (tot.left<0 ? 'bad' : 'zero');
   var balLbl = tot.left>0 ? 'الباقي ليه' : (tot.left<0 ? 'عليه كمان' : 'حسابه متساوي');
-  var mHours = (w.mode==='hour' ? m.u : 0) + m.ot;
+  var mHours = m.h;
 
   var html = ''
     + barBack(w.name+'، الباقي '+nf(tot.left)+' جنيه',
         '<button class="iconbtn" data-act="workeredit" data-id="'+w.id+'" aria-label="تعديل العامل">'+ic('edit',22)+'</button>')
     + '<div class="band" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')">'
     +   '<div class="ic" style="font-size:23px;font-weight:900">'+w.n+'</div>'
-    +   '<div><div class="t">'+w.name+'</div><div class="s">'+tradeAr(w.trade)+' · '+s.name+' · '+nf(w.rate)+' ج.م/'+unit+'</div></div>'
+    +   '<div><div class="t">'+w.name+'</div><div class="s">'+tradeAr(w.trade)+' · '+s.name+' · يومية '+nf(wDayRate(w))+' · ساعة '+nf(wHourRate(w))+'</div></div>'
     + '</div>'
     + '<div class="bigbal '+balCls+'">'
     +   '<div class="lbl">'+balLbl+'</div>'
     +   '<div class="n"><bdi>'+nf(Math.abs(tot.left))+'</bdi> <small>ج.م</small></div>'
-    +   '<div class="sub">'+monthLabel(curMonth)+': '+nf(w.mode==='day'?m.u:m.d)+' يوم · '+nf(mHours)+' ساعة · أضافي '+nf(m.ot)+'</div>'
+    +   '<div class="sub">'+monthLabel(curMonth)+': '+nf(m.d)+' يوم · '+nf(mHours)+' ساعة · أجر '+nf(m.total)+' ج.م</div>'
     + '</div>'
     + '<div class="twobtn">'
     +   '<button class="bigbtn green" data-act="wpay" data-id="'+w.id+'" data-type="pay"><span class="bi">'+ic('plus',26)+'</span><span class="bt">دفعة<small>اتدفعله</small></span></button>'
@@ -1799,18 +1816,18 @@ function workerSheet(wid, siteId, pre){
   draft.siteIdForWorker = w ? w.site : siteId;
   draft.name = (pre.name!==undefined ? pre.name : (w ? w.name : ''));
   draft.rate = (pre.rate!==undefined ? pre.rate : (w ? w.rate : ''));
+  draft.dayRate = (pre.dayRate!==undefined ? pre.dayRate : (w ? wDayRate(w) : DEF_DAY_RATE));
+  draft.hourRate = (pre.hourRate!==undefined ? pre.hourRate : (w ? wHourRate(w) : DEF_HOUR_RATE));
   draft.trade = pre.trade || (w ? w.trade : 'mason');
   draft.mode = pre.mode || (w ? w.mode : 'hour');
   var html = '<h2>'+ic(w?'edit':'person',24)+' '+(w?'تعديل العامل':'عامل جديد')+'</h2>'
     + '<label class="flabel">الاسم</label>'
     + '<input class="txt" id="f-name" type="text" value="'+esc(draft.name)+'" placeholder="اسم العامل">'
-    + '<label class="flabel">بيتحسب إزاي</label>'
-    + '<div class="moderow">'
-    +   '<button class="modebtn'+(draft.mode==='hour'?' on':'')+'" data-act="pickmode" data-v="hour">'+ic('clock',22)+' بالساعة</button>'
-    +   '<button class="modebtn'+(draft.mode==='day'?' on':'')+'" data-act="pickmode" data-v="day">'+ic('calendar',22)+' باليوم</button>'
-    + '</div>'
-    + '<label class="flabel">السعر — جنيه لكل '+(draft.mode==='day'?'يوم':'ساعة')+'</label>'
-    + '<input class="txt num" id="f-rate" type="number" inputmode="numeric" min="0" step="1" value="'+(draft.rate)+'" placeholder="0">'
+    + '<label class="flabel">اليومية — جنيه في اليوم</label>'
+    + '<input class="txt num" id="f-dayrate" type="number" inputmode="numeric" min="0" step="1" value="'+(draft.dayRate)+'" placeholder="0">'
+    + '<label class="flabel">سعر الساعة — جنيه في الساعة</label>'
+    + '<input class="txt num" id="f-hourrate" type="number" inputmode="numeric" min="0" step="1" value="'+(draft.hourRate)+'" placeholder="0">'
+    + '<div class="note" style="margin:6px 0 12px">اليومية لحد ٤ العصر · الساعات بعد كده</div>'
     + '<label class="flabel">الصنعة</label>'
     + '<div class="chiprow">'+TRADES.map(function(t){
         return '<button class="tchip'+(draft.trade===t.k?' on':'')+'" data-act="picktrade" data-v="'+t.k+'">'+t.ar+'</button>';
@@ -1895,35 +1912,32 @@ function settingsSheet(){
 var cellCtx = null, cellVal = '';
 function cellSheet(w, field){
   var g = monGet(w, TM);
-  var noRate = !(w.rate > 0);
-  var unit = unitLabel(w);
-  var titles = {days:(w.mode==='day' ? 'أيام '+w.name : 'أيام '+w.name),
-                hours:'ساعات '+w.name, ot:'أضافي '+w.name, adv:'سلف '+w.name};
-  var nowv = {days:(w.mode==='day' ? g.u : g.d), hours:(w.mode==='hour' ? g.u+g.ot : 0), ot:g.ot, adv:g.adv}[field];
-  if(field==='hours' && w.mode!=='hour'){
-    openSheet('<h2>'+ic('clock',24)+' ساعات '+w.name+'</h2>'
-      + '<div class="note" style="margin:0 0 14px">العامل ده أجره باليوم — الساعات مش بتتحسب في فلوسه. اكتب أيامه.</div>'
-      + '<button class="cancel" data-act="closesheet">تمام</button>');
+  var titles = {d:'أيام '+w.name, h:'ساعات '+w.name, adv:'سلف '+w.name};
+  var nowv = {d:g.d, h:g.h, adv:g.adv}[field];
+  if(field==='d' && !(wDayRate(w) > 0)){
+    openSheet('<h2>⚠ اليومية مش متسجلة</h2>'
+      + '<div class="note" style="margin:0 0 14px">'+w.name+' ملوش يومية لسه، فالأيام هتطلع صفر جنيه. اكتب اليومية الأول.</div>'
+      + '<button class="confirm" data-act="goRate" data-id="'+w.id+'">اكتب اليومية</button>'
+      + '<button class="cancel" data-act="closesheet">إرجاع</button>');
     return;
   }
-  if(noRate && field!=='adv'){
-    openSheet('<h2>⚠ السعر مش متسجل</h2>'
-      + '<div class="note" style="margin:0 0 14px">'+w.name+' لسه ملوش سعر، فالأيام والساعات هتطلع صفر جنيه. اكتب السعر الأول.</div>'
-      + '<button class="confirm" data-act="goRate" data-id="'+w.id+'">اكتب السعر</button>'
+  if(field==='h' && !(wHourRate(w) > 0)){
+    openSheet('<h2>⚠ سعر الساعة مش متسجل</h2>'
+      + '<div class="note" style="margin:0 0 14px">'+w.name+' ملوش سعر ساعة لسه، فالساعات هتطلع صفر جنيه. اكتب سعر الساعة الأول.</div>'
+      + '<button class="confirm" data-act="goRate" data-id="'+w.id+'">اكتب سعر الساعة</button>'
       + '<button class="cancel" data-act="closesheet">إرجاع</button>');
     return;
   }
   cellCtx = {wid:w.id, field:field};
   cellVal = '';
-  var chips = (field==='ot') ? ['0','0.5','1','2','3']
-            : (field==='adv') ? ['100','200','300','500','1000']
-            : (w.mode==='day' && field==='days') ? ['0','1','2','3','5','10']
-            : ['0','4','6','8','10','12'];
+  var chips = (field==='adv') ? ['100','200','300','500','1000']
+            : (field==='d') ? ['0','1','2','3','5','10','15','20','24','26']
+            : ['0','2','3','4','5','6'];
   openSheet(
-    '<h2>'+ic(field==='adv'?'coins':'clock',24)+' '+titles[field]+'</h2>'
+    '<h2>'+ic(field==='adv'?'coins':(field==='d'?'calendar':'clock'),24)+' '+titles[field]+'</h2>'
     + '<div class="note" style="margin:-6px 0 10px">دلوقتي: '+nf(nowv)+(field==='adv'?' ج.م':'')+'</div>'
     + '<div class="padamt" id="padcell">0</div>'
-    + '<div class="kchips" style="grid-template-columns:repeat('+chips.length+',1fr)">'
+    + '<div class="kchips" style="grid-template-columns:repeat(5,1fr)">'
     +   chips.map(function(v){ return '<button data-act="cellchip" data-v="'+v+'">'+v+'</button>'; }).join('')
     + '</div>'
     + '<div class="keys">'
@@ -2115,16 +2129,7 @@ document.addEventListener('click', function(e){
     if(cv < 0) cv = 0;
     var f = cellCtx.field;
     if(f==='adv') monSet(cw2, TM, 'adv', Math.round(cv));
-    else if(f==='ot') monSet(cw2, TM, 'ot', Math.round(cv*100)/100);
-    else if(f==='days'){
-      if(cw2.mode==='day') monSet(cw2, TM, 'u', Math.round(cv*100)/100);
-      else monSet(cw2, TM, 'd', Math.round(cv));
-    } else if(f==='hours'){
-      if(cw2.mode==='hour'){
-        var gnow = monGet(cw2, TM);
-        monSet(cw2, TM, 'u', Math.max(0, Math.round((cv - gnow.ot)*100)/100));
-      }
-    }
+    else monSet(cw2, TM, f, Math.round(cv*100)/100);
     cellCtx = null; closeSheet(); beep('ok'); render(); return;
   }
   if(act==='money'){ go('money', {siteId:id}); return; }
@@ -2259,9 +2264,16 @@ document.addEventListener('click', function(e){
   }
   if(act==='workersave'){
     var nm2 = (document.getElementById('f-name')||{}).value || '';
-    var rt = parseFloat((document.getElementById('f-rate')||{}).value || '0');
+    var dRate = parseFloat((document.getElementById('f-dayrate')||{}).value || '0');
+    var hRate = parseFloat((document.getElementById('f-hourrate')||{}).value || '0');
+    if(isNaN(dRate)) dRate = 0;
+    if(isNaN(hRate)) hRate = 0;
     var siteId = el.getAttribute('data-site');
-    var payload = {name:(nm2.trim()||'عامل'), mode:draft.mode, trade:draft.trade, rate:(isNaN(rt)?0:Math.abs(rt))};
+    var payload = {name:(nm2.trim()||'عامل'),
+                   mode:(Math.abs(dRate)>0 ? 'day' : 'hour'),
+                   trade:draft.trade,
+                   dayRate:Math.abs(dRate), hourRate:Math.abs(hRate),
+                   rate:(Math.abs(dRate)>0 ? Math.abs(dRate) : Math.abs(hRate))};
     if(id) updateWorker(id, payload);
     else { var nw = addWorker(siteId, payload); }
     closeSheet(); beep('ok'); render(); return;
@@ -2470,7 +2482,7 @@ function bootFromHash(){
 
 /* ---------------- service worker (offline app) ---------------- */
 /* ---------------- تحديث التطبيق لوحده ---------------- */
-var APP_VERSION = '2026-12-24a';
+var APP_VERSION = '2026-12-24b';
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false;
