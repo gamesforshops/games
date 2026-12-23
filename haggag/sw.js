@@ -1,6 +1,6 @@
 /* المقاول حجاج — service worker
    كل مرة الملفات تتغيّر، غيّر رقم النسخة تحت. الكاش القديم يتمسح لوحده. */
-var SHELL_VERSION = 'haggag-shell-v5';
+var SHELL_VERSION = 'haggag-shell-v6';
 var CDN_CACHE = 'haggag-cdn-v1';
 var NAV_TIMEOUT = 3500; /* لو النت بطيء: افتح من الكاش على طول وحدّث في الخلفية */
 
@@ -25,13 +25,34 @@ self.addEventListener('install', function(e){
   );
 });
 
+/* لو الصفحة طلبت تحديث فوري */
+self.addEventListener('message', function(e){
+  if(e.data && (e.data === 'skipwaiting' || e.data.type === 'skipwaiting')){ self.skipWaiting(); }
+});
+
 self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
+      var hadOld = keys.some(function(k){ return k !== SHELL_VERSION && k !== CDN_CACHE; });
       return Promise.all(keys.map(function(k){
         if(k !== SHELL_VERSION && k !== CDN_CACHE) return caches.delete(k);
-      }));
-    }).then(function(){ return self.clients.claim(); })
+      })).then(function(){ return hadOld; });
+    }).then(function(hadOld){
+      return self.clients.claim().then(function(){ return hadOld; });
+    }).then(function(hadOld){
+      if(!hadOld) return null;   /* أول تثبيت: مفيش داعي نعمل ريفريش */
+      /* نسخة جديدة نزلت فوق قديمة: ريفريش الصفحات المفتوحة مرة واحدة بس */
+      return caches.open(SHELL_VERSION).then(function(cache){
+        return cache.match('__reloaded').then(function(hit){
+          if(hit) return null;
+          return cache.put('__reloaded', new Response('1')).then(function(){
+            return self.clients.matchAll({type:'window'});
+          }).then(function(list){
+            list.forEach(function(cl){ try{ cl.navigate(cl.url); }catch(err){} });
+          });
+        });
+      });
+    })
   );
 });
 
@@ -46,7 +67,9 @@ function offlinePage(){
 
 function networkFirst(req){
   return caches.open(SHELL_VERSION).then(function(cache){
-    var netP = fetch(req).then(function(res){
+    /* مهم: من غير no-store المتصفح بيرجّع نسخة قديمة من كاشه هو نفسه */
+    var netReq = new Request(req.url, {cache:'no-store', credentials:'same-origin', mode:'same-origin'});
+    var netP = fetch(netReq).then(function(res){
       if(res && res.status === 200) cache.put('index.html', res.clone());
       return res;
     });

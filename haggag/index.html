@@ -1888,7 +1888,8 @@ function settingsSheet(){
     +   '<input type="file" accept="application/json,.json" hidden data-import></label>'
     + '<button class="danger" data-act="wipeask">'+ic('trash',20)+' مسح كل البيانات</button>'
     + '<button class="cancel" data-act="closesheet">تمام</button>'
-    + '<div class="note">البيانات محفوظة في المتصفح ده بس. لو مسحت بيانات المتصفح تروح، فاحفظ نسخة كل فترة.</div>');
+    + '<div class="note">البيانات محفوظة في المتصفح ده بس. لو مسحت بيانات المتصفح تروح، فاحفظ نسخة كل فترة.</div>'
+    + '<div class="note" style="opacity:.6;font-size:11px">نسخة البرنامج: '+APP_VERSION+'</div>');
 }
 
 var cellCtx = null, cellVal = '';
@@ -2468,10 +2469,35 @@ function bootFromHash(){
 }
 
 /* ---------------- service worker (offline app) ---------------- */
+/* ---------------- تحديث التطبيق لوحده ---------------- */
+var APP_VERSION = '2026-12-24a';
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  var swHadController = !!navigator.serviceWorker.controller;
+  var swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(swReloaded) return;
+    if(!swHadController) return;          /* أول تثبيت: مفيش داعي نعمل ريفريش */
+    swReloaded = true;
+    location.reload();
+  });
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').then(function(reg){
-      try{ reg.update(); }catch(err){}
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function(reg){
+      function askUpdate(){ try{ reg.update(); }catch(err){} }
+      askUpdate();
+      reg.addEventListener('updatefound', function(){
+        var nw = reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange', function(){
+          if(nw.state === 'installed' && navigator.serviceWorker.controller){
+            try{ nw.postMessage({type:'skipwaiting'}); }catch(err){}
+          }
+        });
+      });
+      setInterval(askUpdate, 60000);                                  /* كل دقيقة */
+      document.addEventListener('visibilitychange', function(){
+        if(document.visibilityState === 'visible') askUpdate();       /* كل ما يرجع للتطبيق */
+      });
+      window.addEventListener('online', askUpdate);
     }).catch(function(){});
   });
 }
