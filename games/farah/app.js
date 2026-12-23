@@ -203,7 +203,7 @@ function scrim(ctx,cx,cy,rw,rh,a){
   ctx.beginPath(); ctx.arc(0,0,rw,0,TAU); ctx.fill();
   ctx.restore();
 }
-function names(ctx,D,y,size,alpha,dy,ink){
+function names(ctx,D,y,size,alpha,dy,ink,mw){
   if(alpha<=0) return;
   var fam='"Amiri","Noto Naskh Arabic",serif';
   size=Math.round(size*1.12);
@@ -211,7 +211,7 @@ function names(ctx,D,y,size,alpha,dy,ink){
   ctx.save(); ctx.globalAlpha=alpha;
   ctx.font=f; ctx.textBaseline='middle'; ctx.textAlign='left';
   var g1=ctx.measureText(D.groom).width, g2=ctx.measureText(D.bride).width;
-  var amp=size*.86, total=g1+amp+g2+size*.4, maxW=W*.90;
+  var amp=size*.86, total=g1+amp+g2+size*.4, maxW=(mw||W*.90);
   if(total>maxW){
     size=Math.max(40,Math.floor(size*maxW/total)); f='700 '+size+'px '+fam; ctx.font=f;
     g1=ctx.measureText(D.groom).width; g2=ctx.measureText(D.bride).width;
@@ -350,7 +350,7 @@ function block(ctx,D,y,p,o){
     var a=eo((p-i*0.035)*1.9);
     if(a>0){
       if(r.kind==='div'){ divider(ctx,cy+r.h/2,a,o.dhalf||Math.min(230,W*.22),ink); }
-      else if(r.kind==='names'){ names(ctx,D,cy+r.h/2,r.px,a,0,ink); }
+      else if(r.kind==='names'){ names(ctx,D,cy+r.h/2,r.px,a,0,ink,o.namesW||0); }
       else {
         var invInk=!!(o.inviteInk&&r.kind==='invite');
         for(var li=0;li<r.lines.length;li++){
@@ -627,7 +627,7 @@ T.push({id:'rose_drawn', name:'ورود (كلاسيك)', loop:14, draw:function(
   card3d(ctx,cx,cy+lerp(40,0,p),cw,chh,{rot:-0.018,lift:p});
   ctx.restore();
   photoInset(ctx,A,cx,cy-chh*.30,cw*.34,cw*.30,eo((t-2.2)/1.0)*p,16);
-  block(ctx,D,cy-chh*.06,eo((t-1.0)/1.8),{size:96,dhalf:240,dsize:40,hsize:32,scrim:false,ink:true});
+  block(ctx,D,cy-chh*.06,eo((t-1.0)/1.8),{size:96,dhalf:Math.min(240,cw*.30),dsize:40,hsize:32,scrim:false,ink:true,namesW:cw*0.88});
   // ورد أمامي
   var rp=eo((t-0.6)/1.8);
   rose3d(ctx,W*.10,H*.72,190*rp,eo((t-.6)/1.6),'white');
@@ -1593,7 +1593,7 @@ T.push({id:'blossom', premium:true, name:'قاعة الورد', loop:16, draw:fu
   ctx.save(); ctx.globalAlpha=p; ctx.strokeStyle=goldVivid(ctx,cx-cw/2,cy-ch/2,cx+cw/2,cy+ch/2); ctx.lineWidth=3;
   ctx.beginPath(); ctx.moveTo(cx-cw*.40,cy-ch/2-2); ctx.lineTo(cx+cw*.40,cy-ch/2-2); ctx.stroke(); ctx.restore();
   photoInset(ctx,A,cx,cy-ch*.52,W*.30,W*.30,eo((t-1.4)/1.2),W*.15);
-  block(ctx,D,cy-ch*.14,eo((t-1.0)/1.8),{size:104,dhalf:230,dsize:40,hsize:31,scrim:false,ink:true,maxH:H*.38});
+  cardBlock(ctx,D,cy-ch*.52+W*.15+16,cy+ch/2-24,eo((t-1.0)/1.8),{size:104,dhalf:Math.min(230,cw*.30),dsize:40,hsize:31,scrim:false,ink:true,namesW:cw*0.86});
   dust(ctx,t,10,.10); vignette(ctx,.40); grain(ctx,.022);
 }});
 
@@ -1709,7 +1709,7 @@ T.push({id:'polaroid', premium:true, name:'بولارويد', loop:15, draw:func
     try{ ctx.drawImage(m,-pw/2+(pw-iw*s)/2,-ch/2+18+(ph-ih*s)/2,iw*s,ih*s); }catch(e){}
   }
   ctx.restore(); ctx.restore();
-  block(ctx,D,cy+ch*.285,eo((t-1.2)/1.8),{size:88,dhalf:160,dsize:32,hsize:26,scrim:false,ink:true,maxH:H*.26,verseY:H*.072,verseSize:33});
+  cardBlock(ctx,D,cy-ch/2+18+ch*.56+12,cy+ch/2-16,eo((t-1.2)/1.8),{size:88,dhalf:Math.min(160,cw*.26),dsize:32,hsize:26,scrim:false,ink:true,verseY:H*.072,verseSize:33,namesW:cw*0.82});
   dust(ctx,t,9,.09); vignette(ctx,.38); grain(ctx,.020);
 }});
 
@@ -1733,7 +1733,7 @@ T.push({id:'bouquet', premium:true, name:'باقة ورد', loop:16, draw:functi
   ctx.strokeStyle=gold(ctx,-cw/2,-ch/2,cw/2,ch/2); ctx.lineWidth=2.4;
   ctx.beginPath(); ctx.roundRect(-cw/2+10,-ch/2+10,cw-20,ch-20,10); ctx.stroke();
   ctx.restore();
-  block(ctx,D,cy,eo((t-1.3)/1.8),{size:92,dhalf:180,dsize:33,hsize:26,scrim:false,ink:true,maxH:H*.27});
+  cardBlock(ctx,D,cy-ch/2+26,cy+ch/2-26,eo((t-1.3)/1.8),{size:86,dhalf:Math.min(180,cw*.26),dsize:33,hsize:26,scrim:false,ink:true,namesW:cw*0.84});
   dust(ctx,t,9,.09); vignette(ctx,.36); grain(ctx,.020);
 }});
 
@@ -1791,7 +1791,7 @@ T.push({id:'invcard', premium:true, name:'كارت يتفتح', loop:16, draw:fu
   }
   ctx.restore();
   photoInset(ctx,A,cx,cy-ch*.245,W*.28,W*.24,eo((t-1.2)/1.2),W*.05);
-  block(ctx,D,cy+ch*.175,eo((t-1.3)/1.8),{size:94,dhalf:165,dsize:33,hsize:27,scrim:false,ink:true,maxH:H*.38,verseY:H*.070,verseSize:33});
+  cardBlock(ctx,D,cy-ch*.245+W*.12+16,cy+ch/2-30,eo((t-1.3)/1.8),{size:94,dhalf:Math.min(165,cw*.26),dsize:33,hsize:27,scrim:false,ink:true,verseY:H*.070,verseSize:33,namesW:cw*0.84});
   dust(ctx,t,9,.09); vignette(ctx,.42); grain(ctx,.020);
 }});
 
@@ -1825,7 +1825,7 @@ T.push({id:'tablet', premium:true, name:'لوح رخام', loop:16, draw:functio
     ctx.fillRect(cx-sw/2,cy-sh/2,sw,sh); ctx.restore();
   }
   photoInset(ctx,A,cx,cy-sh*.24,W*.36,W*.30,eo((t-1.1)/1.2),W*.04);
-  block(ctx,D,cy+sh*.20,eo((t-1.2)/1.8),{size:88,dhalf:165,dsize:31,hsize:25,scrim:false,ink:false,maxH:H*.34,verseY:H*.068,verseSize:32});
+  cardBlock(ctx,D,cy-sh*.24+W*.15+16,cy+sh/2-38,eo((t-1.2)/1.8),{size:84,dhalf:Math.min(165,sw*.24),dsize:31,hsize:25,scrim:false,ink:false,verseY:H*.068,verseSize:32,namesW:sw*0.84});
   dust(ctx,t,8,.08); vignette(ctx,.52); grain(ctx,.024);
 }});
 
@@ -2132,6 +2132,15 @@ function blockAt(ctx,D,topY,p,o){
   block(ctx,D,topY+r.total/2,p,r.o);
   return r.total;
 }
+/* بلوك النص جوه كارت: بيتظبط على المساحة بين آخر الصورة وآخر الكارت */
+function cardBlock(ctx,D,topY,botY,p,o){
+  o=o||{};
+  var zone=Math.max(140,botY-topY);
+  var r=planTotal(ctx,D,Object.assign({},o,{maxH:zone}));
+  var top=topY+Math.max(0,(zone-r.total)/2);
+  block(ctx,D,top+r.total/2,p,r.o);
+  return r.total;
+}
 
 /* ستارة ضوء داكنة ورا النص على خلفيات مزدحمة */
 function textPlate(ctx,y,h,a){
@@ -2300,7 +2309,7 @@ MOTION.push({id:'anim_blossom', premium:true, motion:true, name:'قاعة الو
     ctx.strokeStyle='rgba(120,92,48,.38)'; ctx.lineWidth=2; ctx.stroke();
     ctx.restore();
     photoKB(ctx,A,cx,H*.335,W*.30,W*.27,eo(t/0.45),W*.14,t,{period:16,panX:.030,panY:.022,fx:.5,fy:.20});
-    blockAt(ctx,D,cy-ch/2+34,eo((t-.9)/1.8),{size:104,dhalf:230,dsize:40,hsize:31,scrim:false,ink:true,maxH:H*.30});
+    cardBlock(ctx,D,Math.max(H*.335+W*.27/2+14,cy-ch/2+20),cy+ch/2-30,eo((t-.9)/1.8),{size:104,dhalf:Math.min(230,cw*.30),dsize:40,hsize:31,scrim:false,ink:true,namesW:cw-2*Math.max(20,W*.030)});
   });
   sheen(ctx,t,{period:7.2,alpha:.18,off:.45});
   petalsFall(ctx,t,34,{alpha:.85});
@@ -2736,24 +2745,29 @@ NEWBG.push({id:'nb_candle', premium:true, motion:true, name:'طربيزة شمع
 NEWBG.push({id:'nb_orchids', premium:true, motion:true, name:'جدار أوركيد', loop:16, draw:function(ctx,t,D,A){
   bgKB(ctx,'nb-white-orchids.jpg',{warm:.06,tint:'rgba(255,252,246,.10)',top:'rgba(40,34,26,.22)',bottom:'rgba(30,24,18,.40)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
   /* الكارت بيطلع من بين الزهور: قناع بيتوسّع */
-  var g=eo((t-.15)/2.4), cw=W*.80*g, ch=H*.62*g;
+  var g=eo((t-.15)/2.4);
+  var cy=H*.52, chFull=H*.62, cwFull=W*.80;
+  var ch=Math.max(2,chFull*g), cw=Math.max(2,cwFull*g), ctop=cy-ch/2;
+  var pad=Math.max(20,W*.030), photoCY=H*.335, photoH=W*.28;
   ctx.save();
-  ctx.beginPath(); ctx.roundRect(W/2-cw/2,H*.52-ch/2,Math.max(2,cw),Math.max(2,ch),26); ctx.clip();
-  ctx.fillStyle='rgba(255,253,247,.90)'; ctx.fillRect(0,0,W,H);
+  ctx.beginPath(); ctx.roundRect(W/2-cw/2,ctop,cw,ch,26); ctx.clip();
+  ctx.fillStyle='rgba(255,253,247,.92)'; ctx.fillRect(0,0,W,H);
   ctx.fillStyle=rg(ctx,W*.5,H*.3,20,W*.5,H*.45,W*.8,[[0,'rgba(255,255,255,.6)'],[1,'rgba(240,232,214,.5)']]);
   ctx.fillRect(0,0,W,H);
-  photoKB(ctx,A,W/2,H*.335,W*.40,W*.28,eo(t/0.45),W*.18,t,{period:16,panX:.024,panY:.016,fx:.5,fy:.20});
-  blockAt(ctx,D,H*.53,eo((t-.7)/1.8),{size:100,dhalf:220,dsize:40,hsize:31,scrim:false,ink:true,maxH:H*.30});
+  photoKB(ctx,A,W/2,photoCY,W*.40,photoH,eo(t/0.45),W*.18,t,{period:16,panX:.024,panY:.016,fx:.5,fy:.20});
+  /* النص بيتظبط على المساحة الفاضية جوه الكارت (من تحت الصورة لحد حافة الكارت) */
+  var textTop=photoCY+photoH/2+14;
+  var avail=Math.max(140,(cy+chFull/2)-pad-textTop);
+  cardBlock(ctx,D,textTop,cy+chFull/2-pad,eo((t-.7)/1.8),{size:100,dhalf:Math.min(220,cwFull*.30),dsize:40,hsize:31,scrim:false,ink:true,namesW:cwFull-2*pad-14});
   ctx.restore();
   ctx.save(); ctx.strokeStyle=gold(ctx,W*.1,H*.2,W*.9,H*.85); ctx.lineWidth=3; ctx.globalAlpha=eo((t-.3)/1.6);
-  ctx.beginPath(); ctx.roundRect(W/2-W*.40,H*.52-H*.31,W*.80,H*.62,26); ctx.stroke(); ctx.restore();
+  ctx.beginPath(); ctx.roundRect(W/2-cwFull/2,cy-chFull/2,cwFull,chFull,26); ctx.stroke(); ctx.restore();
   sheen(ctx,t,{period:7.0,alpha:.16,off:.3});
   petalsFall(ctx,t,18,{alpha:.60,size:.85});
   goldMotes(ctx,t,14,{alpha:.30});
   vignette(ctx,.34); grain(ctx,.020);
 }});
 
-/* ٥) مراية ذهبية — الانعكاس بيرفّ */
 NEWBG.push({id:'nb_mirror', premium:true, motion:true, name:'مراية ذهبية', loop:16, draw:function(ctx,t,D,A){
   bgKB(ctx,'nb-gold-mirror.jpg',{warm:.16,top:'rgba(30,22,14,.30)',bottom:'rgba(20,14,8,.52)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
   /* وميض المراية */
