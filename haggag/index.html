@@ -401,6 +401,9 @@ function fixDB(s){
     if(w.dayRate === undefined) w.dayRate = (w.mode==='day' ? (w.rate||0) : 0);
     if(w.hourRate === undefined) w.hourRate = (w.mode==='hour' ? (w.rate||0) : DEF_HOUR_RATE);
   });
+  if(!s.set || typeof s.set!=='object') s.set = {day:DEF_DAY_RATE, hour:DEF_HOUR_RATE};
+  if(!(s.set.day > 0)) s.set.day = DEF_DAY_RATE;
+  if(!(s.set.hour > 0)) s.set.hour = DEF_HOUR_RATE;
   /* صاحب العمل غيّر اليومية من 350 لـ330 — تتعدّل مرة واحدة بس */
   if(!s.mig330){
     s.workers.forEach(function(w){
@@ -670,9 +673,11 @@ function workerTotals(w){
 }
 /* ---------------- الأجر: يومية + ساعة ---------------- */
 var DEF_DAY_RATE = 330, DEF_HOUR_RATE = 30;   /* اليومية لحد ٤ العصر · الساعة بعد كده */
-function wDayRate(w){ return (w.dayRate !== undefined) ? w.dayRate : (w.mode==='day' ? (w.rate||0) : 0); }
-function wHourRate(w){ return (w.hourRate !== undefined) ? w.hourRate : (w.mode==='hour' ? (w.rate||0) : Math.round((w.rate||0)/8)); }
-function wHasPrice(w){ return (wDayRate(w) > 0 || wHourRate(w) > 0); }
+function setDay(){ return (DB.set && DB.set.day) || DEF_DAY_RATE; }
+function setHour(){ return (DB.set && DB.set.hour) || DEF_HOUR_RATE; }
+function wDayRate(w){ return setDay(); }      /* اليومية واحدة لكل العمال */
+function wHourRate(w){ return setHour(); }    /* وسعر الساعة واحد لكل العمال */
+function wHasPrice(w){ return (setDay() > 0 || setHour() > 0); }
 
 /* ---------------- أرقام الشهر — هو بيكتبها بإيده في الكشف ---------------- */
 function monRec(wid, mk){
@@ -1081,7 +1086,7 @@ function homeView(){
     var w = r.w, g = r.g, b = r.b;
     var noRate = !wHasPrice(w);
     html += '<div class="kr" data-wid="'+w.id+'">'
-      + '<div class="nm">'+w.name+'<small>'+(r.s ? r.s.name : '')+'</small></div>'
+      + '<button class="nm" data-act="worker" data-id="'+w.id+'">'+w.name+'<small>'+(r.s ? r.s.name : '')+'</small></button>'
       + '<button class="cell '+(g.d?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="d">'+nf(g.d)+'</button>'
       + '<button class="cell '+(g.h?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="h">'+nf(g.h)+'</button>'
       + '<button class="cell money '+(g.adv?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="adv">'+nf(g.adv)+'</button>'
@@ -1092,7 +1097,7 @@ function homeView(){
   });
   html += '</div>'
     + '<div class="ktotal"><span class="nm">الإجمالي</span><span>'+nf(sum.days)+'</span><span>'+nf(sum.hours)+'</span><span>'+nf(sum.adv)+'</span><span>'+nf(sum.left)+'</span></div>'
-    + '<div class="note" style="text-align:right;margin:10px 4px 0">اضغط على أي رقم تكتبه. الباقي = حسابه من أول الشغل. اضغط مطوّل على اسم العامل تشوف تفاصيله.</div>';
+    + '<div class="note" style="text-align:right;margin:10px 4px 0">اضغط على أي رقم وغيّره.</div>';
   return html;
 }
 
@@ -1313,7 +1318,7 @@ function workerView(w, selDate){
         '<button class="iconbtn" data-act="workeredit" data-id="'+w.id+'" aria-label="تعديل العامل">'+ic('edit',22)+'</button>')
     + '<div class="band" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')">'
     +   '<div class="ic" style="font-size:23px;font-weight:900">'+w.n+'</div>'
-    +   '<div><div class="t">'+w.name+'</div><div class="s">'+tradeAr(w.trade)+' · '+s.name+' · يومية '+nf(wDayRate(w))+' · ساعة '+nf(wHourRate(w))+'</div></div>'
+    +   '<div><div class="t">'+w.name+'</div><div class="s">'+s.name+'</div></div>'
     + '</div>'
     + '<div class="bigbal '+balCls+'">'
     +   '<div class="lbl">'+balLbl+'</div>'
@@ -1833,15 +1838,6 @@ function workerSheet(wid, siteId, pre){
   var html = '<h2>'+ic(w?'edit':'person',24)+' '+(w?'تعديل العامل':'عامل جديد')+'</h2>'
     + '<label class="flabel">الاسم</label>'
     + '<input class="txt" id="f-name" type="text" value="'+esc(draft.name)+'" placeholder="اسم العامل">'
-    + '<label class="flabel">اليومية — جنيه في اليوم</label>'
-    + '<input class="txt num" id="f-dayrate" type="number" inputmode="numeric" min="0" step="1" value="'+(draft.dayRate)+'" placeholder="0">'
-    + '<label class="flabel">سعر الساعة — جنيه في الساعة</label>'
-    + '<input class="txt num" id="f-hourrate" type="number" inputmode="numeric" min="0" step="1" value="'+(draft.hourRate)+'" placeholder="0">'
-    + '<div class="note" style="margin:6px 0 12px">اليومية لحد ٤ العصر · الساعات بعد كده</div>'
-    + '<label class="flabel">الصنعة</label>'
-    + '<div class="chiprow">'+TRADES.map(function(t){
-        return '<button class="tchip'+(draft.trade===t.k?' on':'')+'" data-act="picktrade" data-v="'+t.k+'">'+t.ar+'</button>';
-      }).join('')+'</div>'
     + '<button class="confirm" data-act="workersave" data-id="'+(w?w.id:'')+'" data-site="'+(w?w.site:siteId)+'">حفظ</button>'
     + (w ? '<button class="danger" data-act="workerdelask" data-id="'+w.id+'">'+ic('trash',20)+' حذف العامل</button>' : '')
     + '<button class="cancel" data-act="closesheet">إلغاء</button>';
@@ -1908,6 +1904,13 @@ function ledgerSheet(id){
 
 function settingsSheet(){
   openSheet('<h2>'+ic('gear',22)+' إعدادات</h2>'
+    + '<div class="seclabel">الأسعار — واحدة لكل العمال</div>'
+    + '<label class="flabel">اليومية (جنيه في اليوم) — لحد ٤ العصر</label>'
+    + '<input class="txt num" id="s-day" type="number" inputmode="numeric" min="0" step="1" value="'+setDay()+'">'
+    + '<label class="flabel">الساعة بعد ٤ العصر (جنيه)</label>'
+    + '<input class="txt num" id="s-hour" type="number" inputmode="numeric" min="0" step="1" value="'+setHour()+'">'
+    + '<button class="confirm" data-act="saverates">حفظ الأسعار</button>'
+    + '<div class="seclabel" style="margin-top:18px">نسخة احتياطية</div>'
     + '<button class="filebtn green" data-act="backup">'+ic('download',22)+'<span>حفظ نسخة<small>ملف فيه بياناتك وصورك تنزّله وتحتفظ بيه</small></span></button>'
     + '<label class="filebtn">'+ic('upload',22)+'<span>استرجاع نسخة<small>ترجّع ملف حفظته قبل كده</small></span>'
     +   '<input type="file" accept="application/json,.json" hidden data-restore></label>'
@@ -2083,25 +2086,7 @@ function shiftMonth(mk, dir){
 }
 
 /* ---------------- events ---------------- */
-/* ضغطة مطوّلة على صف في الكشف = تفاصيل العامل */
-var lpTimer = null, lpFired = false;
-document.addEventListener('pointerdown', function(e){
-  var row = e.target.closest ? e.target.closest('.ksheet .kr') : null;
-  if(!row) return;
-  lpFired = false;
-  var wid = row.getAttribute('data-wid');
-  clearTimeout(lpTimer);
-  lpTimer = setTimeout(function(){
-    lpFired = true;
-    if(navigator.vibrate){ try{ navigator.vibrate(18); }catch(err){} }
-    if(wid && worker(wid)) go('worker', {wid:wid, date:TM+'-01'});
-  }, 550);
-}, true);
-document.addEventListener('pointerup', function(){ clearTimeout(lpTimer); }, true);
-document.addEventListener('pointermove', function(){ clearTimeout(lpTimer); }, true);
-
 document.addEventListener('click', function(e){
-  if(lpFired){ lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
   var el = e.target.closest ? e.target.closest('[data-act]') : null;
   if(!el) return;
   var act = el.getAttribute('data-act');
@@ -2147,6 +2132,14 @@ document.addEventListener('click', function(e){
   if(act==='back'){ back(); return; }
   if(act==='speak'){ speak(el.getAttribute('data-text')||''); return; }
   if(act==='settings'){ settingsSheet(); return; }
+  if(act==='saverates'){
+    var sd = parseFloat((document.getElementById('s-day')||{}).value || '0');
+    var sh = parseFloat((document.getElementById('s-hour')||{}).value || '0');
+    if(isNaN(sd)) sd = 0;
+    if(isNaN(sh)) sh = 0;
+    DB.set = {day:Math.abs(sd), hour:Math.abs(sh)};
+    save(); closeSheet(); beep('ok'); render(); return;
+  }
 
   if(act==='mprev'){ curMonth = shiftMonth(curMonth, -1); render(); return; }
   if(act==='mnext'){ curMonth = shiftMonth(curMonth, 1); render(); return; }
@@ -2276,10 +2269,7 @@ document.addEventListener('click', function(e){
   }
   if(act==='workersave'){
     var nm2 = (document.getElementById('f-name')||{}).value || '';
-    var dRate = parseFloat((document.getElementById('f-dayrate')||{}).value || '0');
-    var hRate = parseFloat((document.getElementById('f-hourrate')||{}).value || '0');
-    if(isNaN(dRate)) dRate = 0;
-    if(isNaN(hRate)) hRate = 0;
+    var dRate = setDay(), hRate = setHour();
     var siteId = el.getAttribute('data-site');
     var payload = {name:(nm2.trim()||'عامل'),
                    mode:(Math.abs(dRate)>0 ? 'day' : 'hour'),
@@ -2494,7 +2484,7 @@ function bootFromHash(){
 
 /* ---------------- service worker (offline app) ---------------- */
 /* ---------------- تحديث التطبيق لوحده ---------------- */
-var APP_VERSION = '2026-12-24c';
+var APP_VERSION = '2026-12-24e';
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false;
