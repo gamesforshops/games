@@ -423,14 +423,31 @@ function leaf(ctx,x,y,len,ang,alpha){
 var T = [];
 
 /* 1) ورود بيضاء على مخمل — صورة حقيقية */
+function glassPanel(ctx,img,cx,cy,w,h,r,dark){
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(cx-w/2,cy-h/2,w,h,r); ctx.clip();
+  if(img&&img.complete&&img.naturalWidth){ ctx.filter='blur(26px)'; coverDraw(ctx,img,1.10); ctx.filter='none'; }
+  else { ctx.fillStyle='#241610'; ctx.fillRect(0,0,W,H); }
+  ctx.fillStyle='rgba(12,7,3,'+(dark||.45)+')'; ctx.fillRect(0,0,W,H);
+  // لمعة زجاج قطرية
+  ctx.fillStyle=g(ctx,cx-w/2,cy-h/2,cx+w/2,cy+h/2,[[0,'rgba(255,255,255,.10)'],[.45,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,.06)']]);
+  ctx.fillRect(cx-w/2,cy-h/2,w,h);
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(cx-w/2,cy-h/2,w,h,r);
+  ctx.strokeStyle='rgba(255,244,214,.30)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.strokeStyle=gold(ctx,cx-w/2,cy-h/2,cx+w/2,cy+h/2); ctx.lineWidth=3.2; ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.roundRect(cx-w/2+10,cy-h/2+10,w-20,h-20,r-6); ctx.stroke();
+  ctx.restore();
+}
 T.push({id:'rose', premium:true, name:'ورود بيضاء', loop:14, draw:function(ctx,t,D,A){
   var z=1.0+0.045*eo(t/14);
   ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2);
   photoBg(ctx,'bg/roses-table.jpg',{blur:false,tint:'rgba(28,16,8,.34)',top:'rgba(14,8,4,.55)',bottom:'rgba(14,8,4,.60)'});
   ctx.restore();
-  // ستارة داكنة خلف النص (تباين)
-  ctx.fillStyle=rg(ctx,W/2,H*.42,10,W/2,H*.42,W*.66,[[0,'rgba(10,5,3,.86)'],[.5,'rgba(10,5,3,.60)'],[.8,'rgba(10,5,3,.20)'],[1,'rgba(10,5,3,0)']]);
-  ctx.fillRect(0,0,W,H);
+  // لوح زجاج مصنفر خلف النص
+  glassPanel(ctx,photoImage('bg/roses-table.jpg'),W/2,H*.42,W*.78,H*.34,22,.42);
   // إطار ذهبي رفيع (خط مزدوج)
   var p=eo((t-0.3)/1.4);
   ctx.save(); ctx.globalAlpha=p;
@@ -465,8 +482,7 @@ T.push({id:'marble', premium:true, name:'رخام وذهب', loop:14, draw:funct
   ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2);
   photoBg(ctx,'bg/marble-gold.jpg',{blur:false,tint:'rgba(50,34,14,.06)',top:'rgba(30,20,10,.18)',bottom:'rgba(30,20,10,.34)'});
   ctx.restore();
-  ctx.fillStyle=rg(ctx,W/2,H*.42,10,W/2,H*.42,W*.66,[[0,'rgba(26,17,8,.88)'],[.5,'rgba(26,17,8,.62)'],[.8,'rgba(26,17,8,.22)'],[1,'rgba(26,17,8,0)']]);
-  ctx.fillRect(0,0,W,H);
+  glassPanel(ctx,photoImage('bg/marble-gold.jpg'),W/2,H*.42,W*.78,H*.34,22,.50);
   var p=eo((t-0.25)/1.2);
   // إطار محفور: خط غامق + خط فاتح تحته
   ctx.save(); ctx.globalAlpha=p;
