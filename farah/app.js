@@ -309,7 +309,7 @@ function blockPlan(ctx,D,o){
 }
 function blockColor(kind,ink){
   if(ink){
-    if(kind==='verse') return '#4A2C0E';
+    if(kind==='verse') return '#33200A';
     if(kind==='invite') return 'rgba(74,44,14,.92)';
     if(kind==='hall') return 'rgba(74,44,14,.78)';
     return 'rgba(74,44,14,.88)';
@@ -324,7 +324,8 @@ function blockText(ctx,txt,y,font,fill,alpha,ink){
   ctx.globalAlpha=alpha;
   ctx.font=font; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillStyle=fill;
-  if(!ink){ ctx.shadowColor='rgba(14,3,6,.92)'; ctx.shadowBlur=14; ctx.shadowOffsetY=3; }
+  ctx.shadowColor=ink?'rgba(255,253,244,.95)':'rgba(14,3,6,.95)';
+  ctx.shadowBlur=3.5; ctx.shadowOffsetY=1;
   ctx.fillText(txt,W/2,y);
   ctx.restore();
 }
@@ -997,9 +998,9 @@ function verseTop(ctx,D,y,size,alpha,ink){
   }
   if(line) lines.push(line);
   ctx.globalAlpha=alpha; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillStyle=ink?'#4A2C0E':'#FBF0CE';
-  ctx.shadowColor=ink?'rgba(255,252,240,.92)':'rgba(14,3,6,.92)';
-  ctx.shadowBlur=10; ctx.shadowOffsetY=2;
+  ctx.fillStyle=ink?'#33200A':'#FBF0CE';
+  ctx.shadowColor=ink?'rgba(255,253,244,.95)':'rgba(14,3,6,.95)';
+  ctx.shadowBlur=3.5; ctx.shadowOffsetY=1;
   var lh=size*1.5;
   for(var k=0;k<lines.length;k++) ctx.fillText(lines[k],W/2,y+k*lh);
   ctx.restore();
@@ -1011,7 +1012,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   ctx.fillStyle=rg(ctx,W/2,H*.46,H*.10,W/2,H*.46,H*.98,[[0,'rgba(255,251,238,.46)'],[.42,'rgba(255,246,226,.20)'],[.74,'rgba(150,114,60,.12)'],[1,'rgba(88,62,26,.30)']]);
   ctx.fillRect(0,0,W,H);
   // ===== الآية وحدها فوق الإطار =====
-  verseTop(ctx,D,H*.152,44,eo((t-0.2)/1.2),true);
+  verseTop(ctx,D,H*.135,38,eo((t-0.2)/1.2),true);
 
   var m=74, archY=H*.235;
   var wx=m+86, wy=archY+88, ww=W-(wx*2), wh=H*.28;
