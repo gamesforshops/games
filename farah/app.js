@@ -898,7 +898,7 @@ function blendFlower(ctx,img,cx,cy,size,alpha,rot){
   ctx.restore();
 }
 var _flcache={};
-var FRAME_DEMO=['demo/couple-1.jpg'];
+var FRAME_DEMO=['demo/arab-1.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
