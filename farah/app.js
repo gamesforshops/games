@@ -296,7 +296,7 @@ function blockPlan(ctx,D,o){
     if(!lines.length) return;
     rows.push({kind:kind,lines:lines,font:font,px:px,h:lines.length*px*1.62});
   }
-  add('invite', D.invite, size*0.34, '400', maxW*0.88);
+  add('invite', D.invite, Math.max(40, size*0.46), '400', maxW*0.90);
   add('names', null, size);
   add('div', null, size*0.34);
   add('day', D.dayAr, size*0.33, '400');
@@ -313,7 +313,7 @@ function blockColor(kind,ink){
     return 'rgba(74,44,14,.88)';
   }
   if(kind==='verse') return '#FBF0CE';
-  if(kind==='invite') return 'rgba(248,238,216,.94)';
+  if(kind==='invite') return 'rgba(253,247,231,.97)';
   if(kind==='hall') return 'rgba(240,226,198,.82)';
   return 'rgba(245,233,208,.94)';
 }
@@ -559,9 +559,9 @@ T.push({id:'rose', premium:true, name:'ورود بيضاء', loop:14, draw:funct
   var tp=eo((t-0.6)/1.8);
   ctx.save(); ctx.globalAlpha=tp;
   ctx.translate(0,lerp(26,0,tp));
-  block(ctx,D,H*.36,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:false});
+  block(ctx,D,H*.655,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:false,maxH:H*.33});
   ctx.restore();
-  photoInset(ctx,A,W/2,H*.545,W*.40,W*.30,eo((t-2.2)/1.1),14);
+  photoInset(ctx,A,W/2,H*.315,W*.44,W*.30,eo((t-2.2)/1.1),14);
   // لمعة بتعدي على النص
   var sw=eo((t-3.4)/2.2);
   if(sw>0&&sw<1){
@@ -593,12 +593,12 @@ T.push({id:'marble', premium:true, name:'رخام وذهب', loop:14, draw:funct
   var tp=eo((t-0.6)/1.9);
   ctx.save(); ctx.globalAlpha=tp*.55;
   ctx.translate(0,4);
-  block(ctx,D,H*.36,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:true});
+  block(ctx,D,H*.655,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:true,maxH:H*.33});
   ctx.restore();
   ctx.save(); ctx.globalAlpha=tp;
-  block(ctx,D,H*.36,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:false});
+  block(ctx,D,H*.655,tp,{size:104,dhalf:250,dsize:42,hsize:34,scrim:false,ink:false,maxH:H*.33});
   ctx.restore();
-  photoInset(ctx,A,W/2,H*.545,W*.40,W*.30,eo((t-2.3)/1.1),14);
+  photoInset(ctx,A,W/2,H*.315,W*.44,W*.30,eo((t-2.3)/1.1),14);
   var sw=eo((t-3.2)/2.4);
   if(sw>0&&sw<1){
     ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=.34*Math.sin(sw*Math.PI);
@@ -698,8 +698,8 @@ T.push({id:'env', premium:true, name:'ظرف بختم شمع', loop:15, draw:fun
     ctx.fillStyle=ig; ctx.fillRect(cx-kw/2,kyy-kh/2,kw,kh);
     ctx.restore();
     ctx.strokeStyle='rgba(150,120,70,.55)'; ctx.lineWidth=1.8; deckle(cx,kyy,kw,kh); ctx.stroke();
-    photoInset(ctx,A,cx,kyy-kh*.30,kw*.33,kw*.24,eo((t-5.2)/1.0)*up,12);
-    block(ctx,D,kyy-kh*.14,eo((t-4.5)/1.6),{size:92,dhalf:220,dsize:36,hsize:30,scrim:false,ink:true});
+    photoInset(ctx,A,cx,kyy-kh*.29,kw*.50,kw*.40,eo((t-5.2)/1.0)*up,12)
+    block(ctx,D,kyy+kh*.055,eo((t-4.5)/1.6),{size:86,dhalf:190,dsize:33,hsize:27,scrim:false,ink:true,maxH:kh*.42})
     ctx.restore();
   }
   // ظل الظرف على المخمل
@@ -998,6 +998,8 @@ function verseTop(ctx,D,y,size,alpha,ink){
   }
   if(line) lines.push(line);
   var lh=size*2.05;
+  var topEdge=y-(lines.length-1)*lh/2-size*0.62;
+  if(topEdge<H*0.030) y+=(H*0.030-topEdge);
   var bandH=lines.length*lh+size*1.1;
   if(!ink){
     ctx.globalAlpha=alpha;
