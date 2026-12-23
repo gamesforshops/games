@@ -761,10 +761,19 @@ function siteDay(siteId, dk){
 function siteMonth(siteId, mk){
   var hours=0, days=0, wages=0, paid=0, owed=0;
   siteWorkers(siteId).forEach(function(w){
-    var m = workerMonth(w, mk);
-    hours += m.hours + m.ot; days += m.days2; wages += m.total; paid += m.paid; owed += m.owed;
+    var g = monGet(w, mk);
+    hours += g.h; days += g.d; wages += g.total; paid += g.paid; owed += g.owed;
   });
   return {hours:hours, days:days, wages:wages, paid:paid, owed:owed};
+}
+/* حق العمال اللي لسه — نفس رقم آخر الكشف بالحرف */
+function owedTotal(siteId){
+  var sum = 0;
+  DB.workers.forEach(function(w){
+    if(siteId && w.site !== siteId) return;
+    sum += workerBalance(w).left;
+  });
+  return sum;
 }
 function treasury(siteId, mk){
   var bal=0, inSum=0, outSum=0;
@@ -805,9 +814,10 @@ function allToday(){
 function allOwed(mk){
   var owed=0, total=0, paid=0, hours=0, days=0;
   DB.workers.forEach(function(w){
-    var m = workerMonth(w, mk);
-    owed += m.owed; total += m.total; paid += m.paid; hours += m.hours + m.ot; days += m.days2;
+    var g = monGet(w, mk);
+    owed += g.owed; total += g.total; paid += g.paid; hours += g.h; days += g.d;
   });
+  owed = owedTotal();      /* الباقي من أول الشغل — نفس رقم الكشف */
   return {owed:owed, total:total, paid:paid, hours:hours, days:days};
 }
 function allTreasury(mk){
@@ -1129,8 +1139,8 @@ function sitesView(){
       + '<span class="money">'+ic('receipt',13)+'<bdi>'+nf(tr2.outSum)+'</bdi></span>'
       + '<div class="ic">'+ic(s.icon,24)+'</div>'
       + '<div class="nm">'+s.name+'</div>'
-      + '<div class="tlab">أجر النهارده</div>'
-      + '<div class="nums"><span class="big">'+nf(d.wages)+'</span><span class="of">ج.م</span></div>'
+      + '<div class="tlab">حق العمال</div>'
+      + '<div class="nums"><span class="big">'+nf(owedTotal(s.id))+'</span><span class="of">ج.م</span></div>'
       + '</button>';
   });
   html += '<button class="tile addtile" data-act="siteadd"><span class="plusbig">'+ic('plus',34)+'</span><span class="at">موقع جديد</span></button>';
@@ -1400,7 +1410,13 @@ function allLedgerSheet(w){
 }
 
 function moneyIndexView(){
-  var html = '<div class="bar"><div><h1>الفلوس</h1><div class="sub">خزنة كل موقع — '+monthLabel(TM)+'</div></div></div>';
+  var oweAll = owedTotal();
+  var html = '<div class="bar"><div><h1>الفلوس</h1><div class="sub">خزنة كل موقع — '+monthLabel(TM)+'</div></div></div>'
+    + '<div class="bal neg" style="margin-bottom:14px">'
+    +   '<div class="lbl">'+ic('coins',18)+' حق العمال — من الكشف</div>'
+    +   '<div class="n"><bdi>'+nf(oweAll)+'</bdi> <small>ج.م</small></div>'
+    +   '<div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:6px">ده إجمالي الباقي ليهم، جاي لوحده من الكشف</div>'
+    + '</div>';
   DB.sites.forEach(function(s){
     var tr = treasury(s.id, TM);
     html += '<button class="bigbtn '+(tr.bal<0?'red':'green')+'" data-act="money" data-id="'+s.id+'">'
@@ -1422,6 +1438,9 @@ function moneyView(s){
     +   '<div class="n"><bdi>'+sgn(b.bal)+'</bdi> <small>ج.م</small></div>'
     + '</div>'
     + '<div style="height:14px"></div>'
+    + '<div class="card" style="margin-bottom:14px"><div class="lbl">'+ic('coins',17)+' حق العمال في '+s.name+'</div>'
+    +   '<div style="font-size:26px;font-weight:900;color:#D92D20;margin-top:4px"><bdi>'+nf(owedTotal(s.id))+'</bdi> <small style="font-size:14px">ج.م</small></div>'
+    +   '<div class="note" style="margin:4px 0 0">الباقي ليهم من الكشف — مش محتاج تكتبه هنا</div></div>'
     + '<button class="bigbtn green" data-act="addmoney" data-id="'+s.id+'" data-type="in"><span class="bi">'+ic('plus',28)+'</span><span class="bt">فلوس داخلة<small>استلمت فلوس</small></span><span class="chev">‹</span></button>'
     + '<button class="bigbtn red" data-act="addmoney" data-id="'+s.id+'" data-type="out"><span class="bi">'+ic('minus',28)+'</span><span class="bt">فلوس خارجة<small>صرفت فلوس</small></span><span class="chev">‹</span></button>'
     + '<div class="seclabel" style="margin-top:18px">آخر الحركة</div>';
@@ -1510,8 +1529,8 @@ function reportsView(){
     + '<div class="card" style="margin-bottom:16px">'
     +   '<div class="lbl">'+ic('chart',17)+' حساب الشهر</div>'
     +   '<div style="font-size:13px;font-weight:800;color:var(--muted);line-height:2;margin-top:6px">'
-    +     'داخل <bdi>'+nf(tr.inSum)+'</bdi> — مصروف <bdi>'+nf(tr.outSum)+'</bdi> = صافي <bdi>'+nf(tr.bal)+'</bdi><br>'
-    +     'ناقص الباقي للعمال <bdi>'+nf(all.owed)+'</bdi> = <bdi>'+nf(left)+'</bdi>'
+    +     'داخل <bdi>'+nf(tr.inSum)+'</bdi> − مصروف <bdi>'+nf(tr.outSum)+'</bdi> = صافي الحركة <bdi>'+nf(tr.bal)+'</bdi><br>'
+    +     'الصافي بعد حق العمال <bdi>'+nf(all.owed)+'</bdi> = <bdi>'+nf(left)+'</bdi>'
     +   '</div>'
     + '</div>'
     + '<div class="seclabel">مصروف كل موقع — '+monthLabel(curMonth)+'</div>';
@@ -2097,6 +2116,7 @@ document.addEventListener('click', function(e){
   if(act==='closesheet'){ closeSheet(); return; }
 
   if(act==='home'){ homeReset(); return; }
+  if(act==='sites'){ stack = []; view = {name:'sites', data:{}}; render(); return; }
   if(act==='ts'){ stack = []; view = {name:'tsIndex', data:{}}; render(); return; }
   if(act==='moneyIndex'){ stack = []; view = {name:'moneyIndex', data:{}}; render(); return; }
   if(act==='reports'){ stack = []; view = {name:'reports', data:{}}; render(); return; }
@@ -2484,7 +2504,7 @@ function bootFromHash(){
 
 /* ---------------- service worker (offline app) ---------------- */
 /* ---------------- تحديث التطبيق لوحده ---------------- */
-var APP_VERSION = '2026-12-24e';
+var APP_VERSION = '2026-12-24f';
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false;
