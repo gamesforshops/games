@@ -57,7 +57,7 @@ function goldText(ctx,x0,y0,x1,y1){
   return g(ctx,x0,y0,x1,y1,[[0,'#FFF7DC'],[.28,'#F0D69B'],[.52,'#A87A2C'],[.72,'#FFEFC4'],[1,'#C9A05A']]);
 }
 function goldDark(ctx,x0,y0,x1,y1){
-  return g(ctx,x0,y0,x1,y1,[[0,'#8E2F45'],[.4,'#5E1B2A'],[.7,'#7A2437'],[1,'#4A1522']]);
+  return g(ctx,x0,y0,x1,y1,[[0,'#5E3A1C'],[.4,'#3A2410'],[.7,'#4C3016'],[1,'#2A1A08']]);
 }
 function vignette(ctx,a,inner){
   var G=rg(ctx,W/2,H/2,H*(inner||.26),W/2,H/2,H*.82,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,'+(a||.55)+')']]);
@@ -244,11 +244,11 @@ function divider(ctx,y,alpha,half,ink){
 function dateLine(ctx,D,y,alpha,size,ink){
   if(alpha<=0) return;
   var s=D.dateAr+(D.timeAr?(' · '+D.timeAr):'');
-  textCenter(ctx,s,y,'400 '+(size||44)+'px "Amiri",serif',ink?'#5E1B2A':'#F3E8D2',alpha);
+  textCenter(ctx,s,y,'400 '+(size||44)+'px "Amiri",serif',ink?'#4A2C0E':'#F3E8D2',alpha);
 }
 function hallLine(ctx,D,y,alpha,size,ink){
   if(alpha<=0) return;
-  textCenter(ctx,D.hall,y,'400 '+(size||36)+'px "Amiri",serif',ink?'rgba(74,21,34,.85)':'rgba(238,224,198,.92)',alpha);
+  textCenter(ctx,D.hall,y,'400 '+(size||36)+'px "Amiri",serif',ink?'rgba(74,44,14,.88)':'rgba(238,224,198,.92)',alpha);
 }
 function textCenter(ctx,txt,y,font,fill,alpha,spacing){
   ctx.save(); ctx.globalAlpha=alpha==null?1:alpha; ctx.font=font; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -898,7 +898,7 @@ function blendFlower(ctx,img,cx,cy,size,alpha,rot){
   ctx.restore();
 }
 var _flcache={};
-var FRAME_DEMO=['demo/couple-1.jpg','demo/rings.jpg','demo/couple-2.jpg','demo/couple-3.jpg'];
+var FRAME_DEMO=['demo/couple-1.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
@@ -906,45 +906,27 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   ctx.fillRect(0,0,W,H);
 
   var m=74, archY=H*.235;
-  var wx=m+86, wy=archY+40, ww=W-(wx*2), wh=H*.50;
+  var wx=m+86, wy=archY+40, ww=W-(wx*2), wh=H*.44;
   function winPath(){
     ctx.beginPath();
     ctx.moveTo(wx,wy+wh); ctx.lineTo(wx,wy+ww/2);
     ctx.arc(wx+ww/2,wy+ww/2,ww/2,Math.PI,0);
     ctx.lineTo(wx+ww,wy+wh); ctx.closePath();
   }
-  // ===== محتوى النافذة =====
+  // ===== محتوى النافذة: صورة واحدة ثابتة =====
   var list=(A&&A.list&&A.list.length)?A.list:null;
-  if(!list){
-    list=FRAME_DEMO.map(function(src){ return {type:'image',el:photoImage(src)}; });
-  }
-  var n=list.length+1;                 // + شاشة الأسماء
-  var seg=2.5, idx=Math.floor(t/seg)%n, ph=(t/seg)-Math.floor(t/seg);
-  var enter=eo(ph/0.30), exit=eo((ph-0.72)/0.28);
-  function drawItem(i,dy){
-    ctx.save();
-    if(i>=list.length){
-      ctx.fillStyle=g(ctx,wx,wy,wx+ww,wy+wh,[[0,'#2A1A10'],[.5,'#3A2414'],[1,'#1C1108']]);
-      ctx.fillRect(wx,wy,ww,wh);
-      ctx.fillStyle=rg(ctx,wx+ww/2,wy+wh*.42,20,wx+ww/2,wy+wh*.42,ww*.8,[[0,'rgba(255,232,180,.34)'],[1,'rgba(255,232,180,0)']]);
-      ctx.fillRect(wx,wy,ww,wh);
-      ctx.translate(0,dy);
-      block(ctx,D,wy+wh*.34,1,{size:100,dhalf:240,dsize:40,hsize:32,scrim:false,ink:false});
-    } else {
-      var it=list[i], el=it.el, ok=(it.type==='video')?(el.readyState>=2):(el.complete&&el.naturalWidth);
-      if(ok){
-        var iw=el.videoWidth||el.naturalWidth, ih=el.videoHeight||el.naturalHeight;
-        var sc=Math.max(ww/iw,wh/ih);
-        ctx.drawImage(el,wx+ww/2-iw*sc/2,wy+wh/2-ih*sc/2+dy,iw*sc,ih*sc);
-      }
-    }
-    ctx.restore();
-  }
+  var it = list ? list[0] : {type:'image',el:photoImage(FRAME_DEMO[0])};
+  var el=it.el, ok=(it.type==='video')?(el.readyState>=2):(el.complete&&el.naturalWidth);
+  var fp=eo((t-0.25)/0.9);
   ctx.save(); winPath(); ctx.clip();
   ctx.fillStyle='#1A0F08'; ctx.fillRect(wx,wy,ww,wh);
-  var nxt=(idx+1)%n;
-  drawItem(nxt,0);
-  drawItem(idx, (1-enter)*wh - exit*wh);
+  if(ok){
+    ctx.save(); ctx.globalAlpha=fp;
+    var iw=el.videoWidth||el.naturalWidth, ih=el.videoHeight||el.naturalHeight;
+    var sc=Math.max(ww/iw,wh/ih);
+    ctx.drawImage(el,wx+ww/2-iw*sc/2,wy+wh/2-ih*sc/2,iw*sc,ih*sc);
+    ctx.restore();
+  }
   // ظل داخلي على الحرف
   var ish=30;
   ctx.fillStyle=g(ctx,wx,wy,wx,wy+ish,[[0,'rgba(0,0,0,.50)'],[1,'rgba(0,0,0,0)']]); ctx.fillRect(wx,wy,ww,ish);
@@ -986,26 +968,34 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   cornerArt(ctx,W-m-8,m+8,cs,-1,1,rp);
   cornerArt(ctx,m+8,H-m-8,cs,1,-1,rp);
   cornerArt(ctx,W-m-8,H-m-8,cs,-1,-1,rp);
+  // ===== الأسماء والتاريخ تحت النافذة =====
+  var np=eo((t-0.9)/1.6);
+  if(np>0){
+    names(ctx,D,wy+wh+66,92,np,0,false);
+    divider(ctx,wy+wh+152,eo((t-1.15)/1.5),210,false);
+    dateLine(ctx,D,wy+wh+212,eo((t-1.35)/1.5),38,false);
+    hallLine(ctx,D,wy+wh+264,eo((t-1.55)/1.5),30,false);
+  }
   // فاصل ذهبي رفيع فوق سطر الآية
-  ctx.save(); ctx.globalAlpha=rp; ctx.strokeStyle=goldVivid(ctx,W*.28,H*.775,W*.72,H*.775); ctx.lineWidth=3.6;
-  ctx.beginPath(); ctx.moveTo(W*.30,H*.775); ctx.lineTo(W*.43,H*.775); ctx.moveTo(W*.57,H*.775); ctx.lineTo(W*.70,H*.775); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W*.50,H*.760); ctx.lineTo(W*.52,H*.775); ctx.lineTo(W*.50,H*.790); ctx.lineTo(W*.48,H*.775); ctx.closePath();
-  ctx.fillStyle=goldVivid(ctx,W*.48,H*.760,W*.52,H*.790); ctx.fill();
+  ctx.save(); ctx.globalAlpha=rp; ctx.strokeStyle=goldVivid(ctx,W*.28,H*.845,W*.72,H*.845); ctx.lineWidth=3.6;
+  ctx.beginPath(); ctx.moveTo(W*.30,H*.845); ctx.lineTo(W*.43,H*.845); ctx.moveTo(W*.57,H*.845); ctx.lineTo(W*.70,H*.845); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W*.50,H*.830); ctx.lineTo(W*.52,H*.845); ctx.lineTo(W*.50,H*.860); ctx.lineTo(W*.48,H*.845); ctx.closePath();
+  ctx.fillStyle=goldVivid(ctx,W*.48,H*.830,W*.52,H*.860); ctx.fill();
   ctx.restore();
 
   // ===== سطر آية =====
   var vp=eo((t-1.1)/1.5);
   ctx.save(); ctx.globalAlpha=vp; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.font='700 40px "Aref Ruqaa", "Amiri", serif';
+  ctx.font='700 36px "Aref Ruqaa", "Amiri", serif';
   ctx.fillStyle='#4A2C0E'; ctx.strokeStyle='#4A2C0E'; ctx.lineWidth=1.4; ctx.lineJoin='round';
   var vt=(D.verse||'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا');
-  var maxW=W*.70, words=vt.split(' '), line='', lines=[];
+  var maxW=W*.62, words=vt.split(' '), line='', lines=[];
   for(var wi=0;wi<words.length;wi++){
     var test=line?line+' '+words[wi]:words[wi];
     if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=words[wi]; } else line=test;
   }
   if(line) lines.push(line);
-  for(var li=0;li<lines.length;li++){ var ly=H*.812+li*52;
+  for(var li=0;li<lines.length;li++){ var ly=H*.884+li*46;
     ctx.strokeText(lines[li],W/2,ly); ctx.fillText(lines[li], W/2, ly); }
   ctx.restore();
 
