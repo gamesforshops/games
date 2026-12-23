@@ -1002,7 +1002,7 @@ function verseTop(ctx,D,y,size,alpha,ink){
   for(var k=0;k<lines.length;k++) ctx.fillText(lines[k],W/2,y+k*lh);
   ctx.restore();
 }
-var FRAME_DEMO=['demo/couple-b.jpg'];
+var FRAME_DEMO=['demo/couple-main.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
@@ -1457,7 +1457,7 @@ function blendFlower(ctx,img,cx,cy,size,alpha,rot){
   ctx.restore();
 }
 var _flcache={};
-var FRAME_DEMO=['demo/couple-b.jpg'];
+var FRAME_DEMO=['demo/couple-main.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
