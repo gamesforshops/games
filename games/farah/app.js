@@ -2446,8 +2446,8 @@ function birds(ctx,t,n,o){
 
 /* ١) النيل — فلوكة */
 EGYPT.push({id:'eg_nile_sail', premium:true, motion:true, name:'النيل — فلوكة', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-nile-sail.jpg',{warm:.26,top:'rgba(28,14,6,.34)',bottom:'rgba(20,10,4,.52)'},t,{pan:13,period:16,z0:1.06,z1:1.13});
-  warpBand(ctx,'eg/eg-nile-sail.jpg',H*.60,H*.40,t,{amp:5,speed:1.1,waves:2.4,n:40});
+  bgKB(ctx,'eg-nile-sail.jpg',{warm:.26,top:'rgba(28,14,6,.34)',bottom:'rgba(20,10,4,.52)'},t,{pan:13,period:16,z0:1.06,z1:1.13});
+  warpBand(ctx,'eg-nile-sail.jpg',H*.60,H*.40,t,{amp:5,speed:1.1,waves:2.4,n:40});
   waterSparkle(ctx,H*.62,H*.96,t,{alpha:.20});
   godRays(ctx,t,{x:W*.62,y:H*.16,angle:Math.PI*.44,spread:.9,alpha:.12,w:W*.05});
   cardDrift(ctx,t,26,16,function(){
@@ -2464,10 +2464,10 @@ EGYPT.push({id:'eg_nile_sail', premium:true, motion:true, name:'النيل — �
 
 /* ٢) النيل — غروب */
 EGYPT.push({id:'eg_nile_dusk', premium:true, motion:true, name:'النيل — غروب', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-nile-dusk.jpg',{warm:.30,top:'rgba(30,14,10,.30)',bottom:'rgba(18,8,6,.52)'},t,{pan:11,period:16,z0:1.05,z1:1.12});
+  bgKB(ctx,'eg-nile-dusk.jpg',{warm:.30,top:'rgba(30,14,10,.30)',bottom:'rgba(18,8,6,.52)'},t,{pan:11,period:16,z0:1.05,z1:1.12});
   /* الشمس بتنزل ببطء */
   sunDisc(ctx,W*.58,H*.34,W*.045,t,{period:16,from:-30,to:70,alpha:.85});
-  warpBand(ctx,'eg/eg-nile-dusk.jpg',H*.50,H*.50,t,{amp:6,speed:1.0,waves:2.0,n:44});
+  warpBand(ctx,'eg-nile-dusk.jpg',H*.50,H*.50,t,{amp:6,speed:1.0,waves:2.0,n:44});
   waterSparkle(ctx,H*.52,H*.99,t,{alpha:.22,n:18});
   var p1=eo((t-.4)/1.5), mm=W*.08;
   ctx.save(); ctx.globalAlpha=.40*p1; ctx.strokeStyle='rgba(255,250,240,.75)'; ctx.lineWidth=2;
@@ -2485,8 +2485,8 @@ EGYPT.push({id:'eg_nile_dusk', premium:true, motion:true, name:'النيل — �
 
 /* ٣) النيل — نخيل أسوان */
 EGYPT.push({id:'eg_nile_palms', premium:true, motion:true, name:'أسوان — نخيل النيل', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-nile-palms.jpg',{warm:.18,top:'rgba(20,16,8,.30)',bottom:'rgba(14,10,4,.50)'},t,{pan:15,period:16,z0:1.06,z1:1.14});
-  warpBand(ctx,'eg/eg-nile-palms.jpg',H*.55,H*.45,t,{amp:5,speed:1.2,waves:2.6,n:42});
+  bgKB(ctx,'eg-nile-palms.jpg',{warm:.18,top:'rgba(20,16,8,.30)',bottom:'rgba(14,10,4,.50)'},t,{pan:15,period:16,z0:1.06,z1:1.14});
+  warpBand(ctx,'eg-nile-palms.jpg',H*.55,H*.45,t,{amp:5,speed:1.2,waves:2.6,n:42});
   waterSparkle(ctx,H*.58,H*.96,t,{alpha:.18});
   /* رقص ضوء بين النخل */
   ctx.save(); ctx.globalCompositeOperation='lighter';
@@ -2509,7 +2509,7 @@ EGYPT.push({id:'eg_nile_palms', premium:true, motion:true, name:'أسوان — 
 
 /* ٤) الأقصر — أعمدة الكرنك */
 EGYPT.push({id:'eg_luxor_columns', premium:true, motion:true, name:'الأقصر — أعمدة الكرنك', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-luxor-columns.jpg',{warm:.22,top:'rgba(30,18,6,.30)',bottom:'rgba(22,12,4,.52)'},t,{pan:12,period:16,z0:1.06,z1:1.13});
+  bgKB(ctx,'eg-luxor-columns.jpg',{warm:.22,top:'rgba(30,18,6,.30)',bottom:'rgba(22,12,4,.52)'},t,{pan:12,period:16,z0:1.06,z1:1.13});
   /* الضوء بيتحرك بين الأعمدة */
   ctx.save(); ctx.globalCompositeOperation='lighter';
   for(var i=0;i<5;i++){
@@ -2520,7 +2520,7 @@ EGYPT.push({id:'eg_luxor_columns', premium:true, motion:true, name:'الأقصر
   }
   ctx.restore();
   godRays(ctx,t,{x:W*.86,y:-H*.02,angle:Math.PI*.58,spread:.8,alpha:.13,w:W*.05});
-  warpBand(ctx,'eg/eg-luxor-columns.jpg',H*.55,H*.25,t,{amp:2.5,speed:.7,waves:1.4,n:30});
+  warpBand(ctx,'eg-luxor-columns.jpg',H*.55,H*.25,t,{amp:2.5,speed:.7,waves:1.4,n:30});
   cardDrift(ctx,t,26,16,function(){
     photoKB(ctx,A,W/2,H*.265,W*.42,W*.30,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
     textPlate(ctx,H*.665,H*.36,.46);
@@ -2533,14 +2533,14 @@ EGYPT.push({id:'eg_luxor_columns', premium:true, motion:true, name:'الأقصر
 
 /* ٥) الأقصر — شروق الكرنك */
 EGYPT.push({id:'eg_luxor_sunrise', premium:true, motion:true, name:'الأقصر — شروق الكرنك', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-luxor-sunrise.jpg',{warm:.24,top:'rgba(36,16,6,.28)',bottom:'rgba(24,12,4,.50)'},t,{pan:10,period:16,z0:1.05,z1:1.12});
+  bgKB(ctx,'eg-luxor-sunrise.jpg',{warm:.24,top:'rgba(36,16,6,.28)',bottom:'rgba(24,12,4,.50)'},t,{pan:10,period:16,z0:1.05,z1:1.12});
   /* الشروق: النور بيزيد وبيقل */
   var ph=0.5-0.5*Math.cos(TAU*t/16);
   ctx.save(); ctx.globalCompositeOperation='lighter';
   ctx.fillStyle=rg(ctx,W*.74,H*.10,20,W*.74,H*.10,W*.95,[[0,'rgba(255,236,190,'+(0.10+0.22*ph).toFixed(3)+')'],[1,'rgba(255,200,120,0)']]);
   ctx.fillRect(0,0,W,H); ctx.restore();
   godRays(ctx,t,{x:W*.74,y:H*.10,angle:Math.PI*.62,spread:1.1,alpha:.10+0.10*ph,w:W*.055});
-  warpBand(ctx,'eg/eg-luxor-sunrise.jpg',H*.62,H*.30,t,{amp:2.2,speed:.6,waves:1.2,n:28});
+  warpBand(ctx,'eg-luxor-sunrise.jpg',H*.62,H*.30,t,{amp:2.2,speed:.6,waves:1.2,n:28});
   cardDrift(ctx,t,26,16,function(){
     photoKB(ctx,A,W/2,H*.27,W*.42,W*.30,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
     textPlate(ctx,H*.665,H*.36,.44);
@@ -2553,7 +2553,7 @@ EGYPT.push({id:'eg_luxor_sunrise', premium:true, motion:true, name:'الأقصر
 
 /* ٦) الأقصر — المسلات */
 EGYPT.push({id:'eg_luxor_obelisks', premium:true, motion:true, name:'الأقصر — المسلات', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-luxor-obelisks.jpg',{warm:.16,top:'rgba(20,20,30,.26)',bottom:'rgba(16,12,8,.48)'},t,{pan:14,period:16,z0:1.06,z1:1.14});
+  bgKB(ctx,'eg-luxor-obelisks.jpg',{warm:.16,top:'rgba(20,20,30,.26)',bottom:'rgba(16,12,8,.48)'},t,{pan:14,period:16,z0:1.06,z1:1.14});
   /* لمعة عمودية بتمشي على الحجر */
   var ph=pf(t/7);
   ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=.18*Math.sin(ph*Math.PI);
@@ -2573,7 +2573,7 @@ EGYPT.push({id:'eg_luxor_obelisks', premium:true, motion:true, name:'الأقص�
 
 /* ٧) الأقصر — البالونات */
 EGYPT.push({id:'eg_luxor_balloons', premium:true, motion:true, name:'الأقصر — بالونات', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-luxor-balloons.jpg',{warm:.20,top:'rgba(30,18,10,.26)',bottom:'rgba(20,12,6,.48)'},t,{pan:13,period:16,z0:1.05,z1:1.12});
+  bgKB(ctx,'eg-luxor-balloons.jpg',{warm:.20,top:'rgba(30,18,10,.26)',bottom:'rgba(20,12,6,.48)'},t,{pan:13,period:16,z0:1.05,z1:1.12});
   var ph=0.5-0.5*Math.cos(TAU*t/16);
   ctx.save(); ctx.globalCompositeOperation='lighter';
   ctx.fillStyle=rg(ctx,W*.30,H*.12,20,W*.30,H*.12,W*.9,[[0,'rgba(255,226,170,'+(0.08+0.14*ph).toFixed(3)+')'],[1,'rgba(255,190,120,0)']]);
@@ -2591,9 +2591,9 @@ EGYPT.push({id:'eg_luxor_balloons', premium:true, motion:true, name:'الأقص�
 
 /* ٨) الأقصر — وادي الملوك */
 EGYPT.push({id:'eg_luxor_valley', premium:true, motion:true, name:'الأقصر — وادي الملوك', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-luxor-valley.jpg',{warm:.20,top:'rgba(20,26,34,.26)',bottom:'rgba(18,14,8,.48)'},t,{pan:11,period:16,z0:1.05,z1:1.12});
+  bgKB(ctx,'eg-luxor-valley.jpg',{warm:.20,top:'rgba(20,26,34,.26)',bottom:'rgba(18,14,8,.48)'},t,{pan:11,period:16,z0:1.05,z1:1.12});
   /* هزّة حرارية على الوادي */
-  warpBand(ctx,'eg/eg-luxor-valley.jpg',H*.34,H*.30,t,{amp:3.4,speed:.8,waves:1.6,n:34});
+  warpBand(ctx,'eg-luxor-valley.jpg',H*.34,H*.30,t,{amp:3.4,speed:.8,waves:1.6,n:34});
   sunDisc(ctx,W*.22,H*.22,W*.030,t,{period:16,from:-20,to:44,alpha:.55});
   balloons(ctx,t,3,{alpha:.45,size:.42});
   cardDrift(ctx,t,26,16,function(){
@@ -2608,8 +2608,8 @@ EGYPT.push({id:'eg_luxor_valley', premium:true, motion:true, name:'الأقصر 
 
 /* ٩) الإسكندرية — الكورنيش */
 EGYPT.push({id:'eg_alex', premium:true, motion:true, name:'الإسكندرية — الكورنيش', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-alex.jpg',{warm:.14,tint:'rgba(180,220,240,.10)',top:'rgba(14,20,28,.28)',bottom:'rgba(10,14,20,.52)'},t,{pan:14,period:16,z0:1.06,z1:1.14});
-  warpBand(ctx,'eg/eg-alex.jpg',H*.40,H*.55,t,{amp:6,speed:1.4,waves:2.8,n:48});
+  bgKB(ctx,'eg-alex.jpg',{warm:.14,tint:'rgba(180,220,240,.10)',top:'rgba(14,20,28,.28)',bottom:'rgba(10,14,20,.52)'},t,{pan:14,period:16,z0:1.06,z1:1.14});
+  warpBand(ctx,'eg-alex.jpg',H*.40,H*.55,t,{amp:6,speed:1.4,waves:2.8,n:48});
   waterSparkle(ctx,H*.44,H*.96,t,{alpha:.22,n:20,w:W*.20});
   /* موج بيضرب على الصخر */
   ctx.save(); ctx.globalCompositeOperation='lighter';
@@ -2633,7 +2633,7 @@ EGYPT.push({id:'eg_alex', premium:true, motion:true, name:'الإسكندرية 
 
 /* ١٠) القاهرة — المآذن */
 EGYPT.push({id:'eg_cairo', premium:true, motion:true, name:'القاهرة — المآذن', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'eg/eg-cairo.jpg',{warm:.18,top:'rgba(24,18,26,.30)',bottom:'rgba(16,12,16,.50)'},t,{pan:12,period:16,z0:1.05,z1:1.13});
+  bgKB(ctx,'eg-cairo.jpg',{warm:.18,top:'rgba(24,18,26,.30)',bottom:'rgba(16,12,16,.50)'},t,{pan:12,period:16,z0:1.05,z1:1.13});
   /* السما بتتغيّر ناحية المغرب */
   var ph=0.5-0.5*Math.cos(TAU*t/16);
   ctx.save(); ctx.globalCompositeOperation='lighter';
@@ -2666,7 +2666,7 @@ var NEWBG=[];
 
 /* ١) بوابة الحديقة — البوابة بتتفتح والورد بيدخل */
 NEWBG.push({id:'nb_garden', premium:true, motion:true, name:'بوابة الحديقة', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-garden-arch.jpg',{warm:.14,top:'rgba(16,22,12,.34)',bottom:'rgba(10,14,8,.56)'},t,{pan:12,period:16,z0:1.06,z1:1.14});
+  bgKB(ctx,'nb-garden-arch.jpg',{warm:.14,top:'rgba(16,22,12,.34)',bottom:'rgba(10,14,8,.56)'},t,{pan:12,period:16,z0:1.06,z1:1.14});
   /* نور البوابة بيكبر كأنها بتتفتح */
   var op=eo(t/4.0);
   ctx.save(); ctx.globalCompositeOperation='lighter';
@@ -2686,7 +2686,7 @@ NEWBG.push({id:'nb_garden', premium:true, motion:true, name:'بوابة الحد
 
 /* ٢) ممر فاخر — الكارت بيمشي في الممر */
 NEWBG.push({id:'nb_aisle', premium:true, motion:true, name:'ممر فاخر', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-luxury-aisle.jpg',{warm:.14,top:'rgba(20,16,10,.34)',bottom:'rgba(12,10,6,.56)'},t,{pan:10,period:16,z0:1.05,z1:1.12});
+  bgKB(ctx,'nb-luxury-aisle.jpg',{warm:.14,top:'rgba(20,16,10,.34)',bottom:'rgba(12,10,6,.56)'},t,{pan:10,period:16,z0:1.05,z1:1.12});
   /* أنوار الممر بتولّع بالتدريج */
   ctx.save(); ctx.globalCompositeOperation='lighter';
   for(var i=0;i<6;i++){
@@ -2713,7 +2713,7 @@ NEWBG.push({id:'nb_aisle', premium:true, motion:true, name:'ممر فاخر', lo
 
 /* ٣) طربيزة شمع — الشمع بيرقص والكارت بينور */
 NEWBG.push({id:'nb_candle', premium:true, motion:true, name:'طربيزة شمع', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-candle-stage.jpg',{warm:.16,top:'rgba(26,18,10,.30)',bottom:'rgba(16,10,6,.52)'},t,{pan:11,period:16,z0:1.06,z1:1.13});
+  bgKB(ctx,'nb-candle-stage.jpg',{warm:.16,top:'rgba(26,18,10,.30)',bottom:'rgba(16,10,6,.52)'},t,{pan:11,period:16,z0:1.06,z1:1.13});
   var f=flick(t,2.9);
   /* هالة الشمع */
   glowPulse(ctx,W*.30,H*.42,W*.30,'rgba(255,214,150,$A)',.34*f,t,2.9);
@@ -2734,7 +2734,7 @@ NEWBG.push({id:'nb_candle', premium:true, motion:true, name:'طربيزة شمع
 
 /* ٤) جدار أوركيد — الكارت بيطلع من بين الزهور */
 NEWBG.push({id:'nb_orchids', premium:true, motion:true, name:'جدار أوركيد', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-white-orchids.jpg',{warm:.06,tint:'rgba(255,252,246,.10)',top:'rgba(40,34,26,.22)',bottom:'rgba(30,24,18,.40)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
+  bgKB(ctx,'nb-white-orchids.jpg',{warm:.06,tint:'rgba(255,252,246,.10)',top:'rgba(40,34,26,.22)',bottom:'rgba(30,24,18,.40)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
   /* الكارت بيطلع من بين الزهور: قناع بيتوسّع */
   var g=eo((t-.15)/2.4), cw=W*.80*g, ch=H*.62*g;
   ctx.save();
@@ -2755,7 +2755,7 @@ NEWBG.push({id:'nb_orchids', premium:true, motion:true, name:'جدار أورك�
 
 /* ٥) مراية ذهبية — الانعكاس بيرفّ */
 NEWBG.push({id:'nb_mirror', premium:true, motion:true, name:'مراية ذهبية', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-gold-mirror.jpg',{warm:.16,top:'rgba(30,22,14,.30)',bottom:'rgba(20,14,8,.52)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
+  bgKB(ctx,'nb-gold-mirror.jpg',{warm:.16,top:'rgba(30,22,14,.30)',bottom:'rgba(20,14,8,.52)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
   /* وميض المراية */
   var f=flick(t,6.1);
   glowPulse(ctx,W*.5,H*.33,W*.34,'rgba(255,238,200,$A)',.22*f,t,6.1);
@@ -2783,7 +2783,7 @@ NEWBG.push({id:'nb_mirror', premium:true, motion:true, name:'مراية ذهبي
 
 /* ٦) ستارة مخمل — مسرح */
 NEWBG.push({id:'nb_velvet', premium:true, motion:true, name:'ستارة مخمل', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-red-velvet.jpg',{warm:.10,tint:'rgba(30,4,10,.28)',top:'rgba(12,2,6,.50)',bottom:'rgba(10,2,5,.62)'},t,{pan:9,period:16,z0:1.05,z1:1.12});
+  bgKB(ctx,'nb-red-velvet.jpg',{warm:.10,tint:'rgba(30,4,10,.28)',top:'rgba(12,2,6,.50)',bottom:'rgba(10,2,5,.62)'},t,{pan:9,period:16,z0:1.05,z1:1.12});
   /* الستارة بتتسحب: الضوء بيكشف المسرح */
   var open=eo((t-.3)/3.2);
   ctx.save(); ctx.globalCompositeOperation='lighter';
@@ -2803,7 +2803,7 @@ NEWBG.push({id:'nb_velvet', premium:true, motion:true, name:'ستارة مخمل
 
 /* ٧) أقواس ذهبية — الكارت بيمشي في العمق */
 NEWBG.push({id:'nb_arches', premium:true, motion:true, name:'أقواس ذهبية', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-gold-arches.jpg',{warm:.20,top:'rgba(34,24,10,.28)',bottom:'rgba(24,16,6,.50)'},t,{pan:9,period:16,z0:1.05,z1:1.12});
+  bgKB(ctx,'nb-gold-arches.jpg',{warm:.20,top:'rgba(34,24,10,.28)',bottom:'rgba(24,16,6,.50)'},t,{pan:9,period:16,z0:1.05,z1:1.12});
   /* عمق: الكارت بيكبر ويطلع لفوق ببطء */
   var adv=0.5-0.5*Math.cos(TAU*t/16);
   var k=lerp(0.94,1.10,adv), dy=lerp(14,-14,adv);
@@ -2819,7 +2819,7 @@ NEWBG.push({id:'nb_arches', premium:true, motion:true, name:'أقواس ذهبي
 
 /* ٨) نجفة — برق بيمشي على الكارت */
 NEWBG.push({id:'nb_chandelier', premium:true, motion:true, name:'نجفة', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-chandelier.jpg',{warm:.20,top:'rgba(24,16,6,.34)',bottom:'rgba(14,8,2,.60)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
+  bgKB(ctx,'nb-chandelier.jpg',{warm:.20,top:'rgba(24,16,6,.34)',bottom:'rgba(14,8,2,.60)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
   var f=flick(t,3.7);
   glowPulse(ctx,W*.5,H*.16,W*.42,'rgba(255,232,180,$A)',.30*f,t,3.7);
   godRays(ctx,t,{x:W*.5,y:H*.12,angle:Math.PI/2,spread:1.8,alpha:.10*f,w:W*.05,len:H*.9,n:7});
@@ -2835,7 +2835,7 @@ NEWBG.push({id:'nb_chandelier', premium:true, motion:true, name:'نجفة', loop
 
 /* ٩) جدار زهور — الكارت بيطفو */
 NEWBG.push({id:'nb_orchidwall', premium:true, motion:true, name:'جدار زهور', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-orchid-wall.jpg',{warm:.10,top:'rgba(26,20,16,.30)',bottom:'rgba(18,14,10,.52)'},t,{pan:12,period:16,z0:1.06,z1:1.13});
+  bgKB(ctx,'nb-orchid-wall.jpg',{warm:.10,top:'rgba(26,20,16,.30)',bottom:'rgba(18,14,10,.52)'},t,{pan:12,period:16,z0:1.06,z1:1.13});
   /* طفو: حركة رأسية أوسع من الباقي */
   var fl=Math.sin(TAU*t/16)*18;
   ctx.save(); ctx.translate(0,fl);
@@ -2851,9 +2851,9 @@ NEWBG.push({id:'nb_orchidwall', premium:true, motion:true, name:'جدار زهو
 
 /* ١٠) حرير عاجي — طيّات بتتحرك */
 NEWBG.push({id:'nb_silk', premium:true, motion:true, name:'حرير عاجي', loop:16, draw:function(ctx,t,D,A){
-  bgKB(ctx,'nb/nb-silk-ivory.jpg',{warm:.08,tint:'rgba(255,250,240,.10)',top:'rgba(40,32,22,.26)',bottom:'rgba(30,24,16,.44)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
+  bgKB(ctx,'nb-silk-ivory.jpg',{warm:.08,tint:'rgba(255,250,240,.10)',top:'rgba(40,32,22,.26)',bottom:'rgba(30,24,16,.44)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
   /* طيّات الحرير بتتحرك على الخلفية نفسها */
-  warpBand(ctx,'nb/nb-silk-ivory.jpg',0,H,t,{amp:7,speed:.9,waves:1.2,n:44});
+  warpBand(ctx,'nb-silk-ivory.jpg',0,H,t,{amp:7,speed:.9,waves:1.2,n:44});
   cardDrift(ctx,t,26,16,function(){
     if(A&&A.media){
       softShadow(ctx,W/2,H*.44,W*.38,H*.10,.30);
