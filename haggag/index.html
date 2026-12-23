@@ -150,6 +150,8 @@
   .ksheet .cell.zero{color:#A9B5C4}
   .ksheet .cell.good{background:var(--okbg);border-color:#B7E4C7;color:#0B7A3B}
   .ksheet .cell.bad{background:var(--badbg);border-color:#F1B7B1;color:var(--bad)}
+  .ksheet .cell.warn{background:var(--badbg);border-color:#F1B7B1;color:var(--bad);font-size:12.5px;line-height:1.1;padding:2px}
+  .ksheet .kr .nm{background:transparent;border:0;padding:0}
   .ksheet .kt{background:#0B1220;color:#fff;font-size:14px;font-weight:900;text-align:center;padding:10px 8px}
   .ktotal{display:grid;grid-template-columns:1fr 34px 40px 36px 50px 58px;gap:4px;align-items:center;background:#0B1220;color:#fff;border-radius:18px;padding:12px 7px;margin-top:10px;font-size:14px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
   .ktotal .nm{text-align:right;font-size:13px}
@@ -383,7 +385,20 @@ var CATS = {
 var KEY = "haggag.v4";
 
 function freshDB(){
-  return {v:5, sites:SITES.map(function(s){ return {id:s.id, name:s.name, color:s.color, icon:s.icon}; }), workers:[], hours:{}, ot:{}, ledger:[], tx:[]};
+  return {v:5, sites:SITES.map(function(s){ return {id:s.id, name:s.name, color:s.color, icon:s.icon}; }), workers:[], hours:{}, ot:{}, mon:{}, ledger:[], tx:[]};
+}
+/* أي نسخة بيانات قديمة تتصلّح هنا — نفس الحاجة للتحميل وللاسترجاع من نسخة احتياطية */
+function fixDB(s){
+  if(!s || typeof s!=='object') return freshDB();
+  if(!s.sites) s.sites = [];
+  if(!s.ot || typeof s.ot!=='object') s.ot = {};
+  if(!s.workers) s.workers = [];
+  if(!s.ledger) s.ledger = [];
+  if(!s.tx) s.tx = [];
+  if(!s.hours) s.hours = {};
+  if(!s.mon || typeof s.mon!=='object') s.mon = {};
+  s.v = 5;
+  return s;
 }
 function load(){
   try{
@@ -392,12 +407,7 @@ function load(){
       var s = JSON.parse(raw);
       if(s && s.sites){
         var need = (s.v!==5 || !s.ot || !s.workers || !s.ledger || !s.tx || !s.hours);
-        if(!s.ot || typeof s.ot!=='object') s.ot = {};   /* ترقية من نسخة قديمة */
-        if(!s.workers) s.workers = [];
-        if(!s.ledger) s.ledger = [];
-        if(!s.tx) s.tx = [];
-        if(!s.hours) s.hours = {};
-        s.v = 5;
+        s = fixDB(s);
         if(need){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
         return s;
       }
@@ -643,6 +653,51 @@ function workerTotals(w){
   });
   var hrs = (w.mode==='hour' ? units : 0) + ot;
   return {days:days, units:units, ot:ot, hours:hrs, earned:earned, taken:paid, adv:adv, left:earned-paid};
+}
+/* ---------------- أرقام الشهر — هو بيكتبها بإيده في الكشف ---------------- */
+function monRec(wid, mk){
+  var m = DB.mon && DB.mon[mk];
+  return (m && m[wid]) || null;
+}
+function monGet(w, mk){
+  var r = monRec(w.id, mk);
+  var base = workerMonth(w, mk);
+  var g = r ? {u:(r.u||0), d:(r.d||0), ot:(r.ot||0), adv:(r.adv||0)}
+            : {u:base.units, d:base.days, ot:base.ot, adv:base.adv};
+  var earned = g.u*w.rate + g.ot*otRate(w);
+  return {u:g.u, d:g.d, ot:g.ot, adv:g.adv, units:g.u, days:g.d,
+          total:earned, paid:g.adv, owed:earned-g.adv, typed:!!r};
+}
+function monSet(w, mk, field, val){
+  if(!DB.mon) DB.mon = {};
+  if(!DB.mon[mk]) DB.mon[mk] = {};
+  var r = DB.mon[mk][w.id];
+  if(!r){ var g = monGet(w, mk); r = {u:g.u, d:g.d, ot:g.ot, adv:g.adv}; }
+  r[field] = val;
+  DB.mon[mk][w.id] = r;
+  save();
+}
+/* الباقي = حسابه من أول الشغل، شهر بشهر */
+function workerBalance(w){
+  var mks = {};
+  Object.keys(DB.mon||{}).forEach(function(k){ mks[k]=1; });
+  Object.keys(DB.hours||{}).forEach(function(d){ mks[d.slice(0,7)]=1; });
+  Object.keys(DB.ot||{}).forEach(function(d){ mks[d.slice(0,7)]=1; });
+  DB.ledger.forEach(function(l){ if(l.worker===w.id) mks[l.date.slice(0,7)]=1; });
+  var earned=0, taken=0, days=0, ot=0;
+  Object.keys(mks).forEach(function(mk){
+    var g = monGet(w, mk);
+    earned += g.u*w.rate + g.ot*otRate(w);
+    taken += g.adv;
+    days += (w.mode==='day' ? g.u : g.d);
+    ot += g.ot;
+  });
+  return {earned:earned, taken:taken, left:earned-taken, days:days, ot:ot,
+          hours:(w.mode==='hour' ? 0 : 0)};
+}
+/* الخانتين اللي فوق: أيام وساعات حسب نوع الأجر */
+function dispCells(w, g){
+  return {days:(w.mode==='day' ? g.u : g.d), hours:(w.mode==='hour' ? g.u + g.ot : 0)};
 }
 function earnedThrough(w, dk){
   var sum = 0;
@@ -962,7 +1017,7 @@ function render(){
 function homeView(){
   var mk = TM;
   var order = DB.sites.map(function(x){ return x.id; });
-  var rows = DB.workers.map(function(w){ return {w:w, s:site(w.site), m:workerMonth(w, mk), t:workerTotals(w)}; });
+  var rows = DB.workers.map(function(w){ return {w:w, s:site(w.site), g:monGet(w, mk), b:workerBalance(w)}; });
   rows.sort(function(a,b){
     var ai = order.indexOf(a.w.site), bi = order.indexOf(b.w.site);
     if(ai!==bi) return ai-bi;
@@ -970,11 +1025,12 @@ function homeView(){
   });
   var sum = {days:0, hours:0, ot:0, adv:0, left:0};
   rows.forEach(function(r){
-    sum.days += r.m.days;
-    sum.hours += (r.w.mode==='hour' ? r.m.units : 0) + r.m.ot;
-    sum.ot += r.m.ot;
-    sum.adv += r.m.adv;
-    sum.left += r.t.left;
+    var dc = dispCells(r.w, r.g);
+    sum.days += dc.days;
+    sum.hours += dc.hours;
+    sum.ot += r.g.ot;
+    sum.adv += r.g.adv;
+    sum.left += r.b.left;
   });
 
   var html = ''
@@ -993,21 +1049,23 @@ function homeView(){
   html += '<div class="ksheet">'
     + '<div class="kh"><span class="nm">الاسم</span><span>أيام</span><span>ساعات</span><span>أضافي</span><span>سلف</span><span>الباقي</span></div>';
   rows.forEach(function(r){
-    var w = r.w, m = r.m, t = r.t;
-    var hrs = (w.mode==='hour' ? m.units : 0) + m.ot;
-    html += '<div class="kr">'
-      + '<button class="nm" data-act="worker" data-id="'+w.id+'">'+w.name
-      +   '<small>'+(r.s ? r.s.name : '')+'</small></button>'
-      + '<button class="cell '+(m.days?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(m.days)+'</button>'
-      + '<button class="cell '+(hrs?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(hrs)+'</button>'
-      + '<button class="cell '+(m.ot?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(m.ot)+'</button>'
-      + '<button class="cell money '+(m.adv?'':'zero')+'" data-act="wpay" data-id="'+w.id+'" data-type="advance">'+nf(m.adv)+'</button>'
-      + '<button class="cell money '+(t.left>0?'good':(t.left<0?'bad':'zero'))+'" data-act="worker" data-id="'+w.id+'">'+nf(t.left)+'</button>'
+    var w = r.w, g = r.g, b = r.b;
+    var dc = dispCells(w, g);
+    var noRate = !(w.rate > 0);
+    html += '<div class="kr" data-wid="'+w.id+'">'
+      + '<div class="nm">'+w.name+'<small>'+(r.s ? r.s.name : '')+'</small></div>'
+      + '<button class="cell '+(dc.days?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="days">'+nf(dc.days)+'</button>'
+      + '<button class="cell '+(dc.hours?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="hours">'+nf(dc.hours)+'</button>'
+      + '<button class="cell '+(g.ot?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="ot">'+nf(g.ot)+'</button>'
+      + '<button class="cell money '+(g.adv?'':'zero')+'" data-act="cell" data-id="'+w.id+'" data-f="adv">'+nf(g.adv)+'</button>'
+      + (noRate
+          ? '<button class="cell money warn" data-act="goRate" data-id="'+w.id+'">سعر!</button>'
+          : '<span class="cell money '+(b.left>0?'good':(b.left<0?'bad':'zero'))+'">'+nf(b.left)+'</span>')
       + '</div>';
   });
   html += '</div>'
     + '<div class="ktotal"><span class="nm">الإجمالي</span><span>'+nf(sum.days)+'</span><span>'+nf(sum.hours)+'</span><span>'+nf(sum.ot)+'</span><span>'+nf(sum.adv)+'</span><span>'+nf(sum.left)+'</span></div>'
-    + '<div class="note" style="text-align:right;margin:10px 4px 0">الباقي = حسابه من أول الشغل. اضغط على العامل تكتب أيامه.</div>';
+    + '<div class="note" style="text-align:right;margin:10px 4px 0">اضغط على أي رقم تكتبه. الباقي = حسابه من أول الشغل. اضغط مطوّل على اسم العامل تشوف تفاصيله.</div>';
   return html;
 }
 
@@ -1212,10 +1270,8 @@ function workerView(w, selDate){
   var s = site(w.site);
   var date = selDate || TD;
   if(date.slice(0,7)!==curMonth) curMonth = date.slice(0,7);
-  var u = hoursOn(date, w.id);
-  var ot = otOn(date, w.id);
-  var m = workerMonth(w, curMonth);
-  var tot = workerTotals(w);
+  var m = monGet(w, curMonth);
+  var tot = workerBalance(w);
   var balances = runningBalances(w);
   var unit = unitLabel(w);
   var ledger = DB.ledger.filter(function(l){ return l.worker===w.id && l.date.slice(0,7)===curMonth; })
@@ -1223,7 +1279,7 @@ function workerView(w, selDate){
   var chips = (w.mode==='day') ? [0,0.5,1,1.5,2,3] : [0,4,6,8,10,12];
   var balCls = tot.left>0 ? '' : (tot.left<0 ? 'bad' : 'zero');
   var balLbl = tot.left>0 ? 'الباقي ليه' : (tot.left<0 ? 'عليه كمان' : 'حسابه متساوي');
-  var mHours = (w.mode==='hour' ? m.units : 0) + m.ot;
+  var mHours = (w.mode==='hour' ? m.u : 0) + m.ot;
 
   var html = ''
     + barBack(w.name+'، الباقي '+nf(tot.left)+' جنيه',
@@ -1235,37 +1291,19 @@ function workerView(w, selDate){
     + '<div class="bigbal '+balCls+'">'
     +   '<div class="lbl">'+balLbl+'</div>'
     +   '<div class="n"><bdi>'+nf(Math.abs(tot.left))+'</bdi> <small>ج.م</small></div>'
-    +   '<div class="sub">'+monthLabel(curMonth)+': '+nf(m.days)+' يوم · '+nf(mHours)+' ساعة · أضافي '+nf(m.ot)+'</div>'
+    +   '<div class="sub">'+monthLabel(curMonth)+': '+nf(w.mode==='day'?m.u:m.d)+' يوم · '+nf(mHours)+' ساعة · أضافي '+nf(m.ot)+'</div>'
     + '</div>'
     + '<div class="twobtn">'
     +   '<button class="bigbtn green" data-act="wpay" data-id="'+w.id+'" data-type="pay"><span class="bi">'+ic('plus',26)+'</span><span class="bt">دفعة<small>اتدفعله</small></span></button>'
     +   '<button class="bigbtn gold" data-act="wpay" data-id="'+w.id+'" data-type="advance"><span class="bi">'+ic('coins',26)+'</span><span class="bt">سلفة<small>خد فلوس</small></span></button>'
     + '</div>'
 
-    + '<div class="seclabel" style="margin-top:16px">النهارده '+shortDate(date)+(date===TD?'':' — يوم تاني')+'</div>'
-    + '<div class="hbox">'
-    +   '<div class="hval"><bdi>'+numLabel(u)+'</bdi><small>'+unit+' · '+nf(u*w.rate)+' ج.م</small></div>'
-    +   '<button class="hbtn" data-act="numopen" data-kind="units" aria-label="اكتب الرقم">'+ic('edit',30)+'</button>'
-    + '</div>'
-    + '<div class="chips" style="grid-template-columns:repeat(6,1fr)">'
-    +   chips.map(function(v){ return '<button class="'+(u===v?'on':'')+'" data-act="hset" data-h="'+v+'">'+numLabel(v)+'</button>'; }).join('')
-    + '</div>'
-    + '<div class="hbox sm" style="margin-top:12px">'
-    +   '<div class="hval"><bdi>'+numLabel(ot)+'</bdi><small>ساعة أضافي · '+nf(ot*otRate(w))+' ج.م</small></div>'
-    +   '<button class="hbtn" data-act="numopen" data-kind="ot" aria-label="اكتب الأضافي">'+ic('edit',26)+'</button>'
-    + '</div>'
-    + '<div class="chips" style="grid-template-columns:repeat(6,1fr)">'
-    +   [0,0.5,1,1.5,2,3].map(function(v){ return '<button class="'+(ot===v?'on':'')+'" data-act="otset" data-h="'+v+'">'+numLabel(v)+'</button>'; }).join('')
-    + '</div>'
     + '<div class="photo" id="phCard" data-k="'+photoKey(w.id, date)+'">'
     +   '<label class="ph-empty"><input type="file" accept="image/*" capture="environment" data-photo="'+photoKey(w.id, date)+'" hidden>'
     +     ic('camera',30)+'<span>صوّر السيركي</span></label>'
     +   '<img class="ph-img" alt="صورة السيركي" hidden data-act="photoview" data-k="'+photoKey(w.id, date)+'">'
     +   '<button class="ph-del" data-act="photodel" data-k="'+photoKey(w.id, date)+'" hidden>'+ic('trash',20)+' حذف الصورة</button>'
     + '</div>'
-
-    + '<div class="bar" style="margin:18px 2px 10px"><div class="seclabel" style="margin:0">أيام '+monthLabel(curMonth)+'</div><div class="spacer"></div>'+monthChip()+'</div>'
-    + calGrid(w, curMonth)
 
     + '<div class="seclabel" style="margin-top:18px">الحركة — '+monthLabel(curMonth)+'</div>';
   if(!ledger.length) html += '<div class="wlist">'+emptyRow('مفيش دفعات ولا سلف الشهر ده.')+'</div>';
@@ -1290,8 +1328,8 @@ function workerView(w, selDate){
 }
 
 function detailsSheet(w){
-  var m = workerMonth(w, curMonth);
-  var tot = workerTotals(w);
+  var m = monGet(w, curMonth);
+  var tot = workerBalance(w);
   openSheet('<h2>'+ic('chart',24)+' تفاصيل '+w.name+'</h2>'
     + '<div class="note" style="margin:-6px 0 12px">'+monthLabel(curMonth)+' ومن أول الشغل</div>'
     + '<div class="stats">'
@@ -1299,10 +1337,10 @@ function detailsSheet(w){
     +   statCard('اتدفع '+monthLabel(curMonth),'check', nf(m.paid),'ج.م','ok')
     +   statCard('له من الأول','wallet', nf(tot.earned),'ج.م','ok')
     +   statCard('عليه من الأول','receipt', nf(tot.taken),'ج.م','bad')
-    +   statCard('إجمالي الأيام','calendar', nf(tot.days),'يوم','blue')
-    +   statCard('إجمالي الساعات','clock', nf(tot.hours),'ساعة','blue')
+    +   statCard('إجمالي الأيام','calendar', nf(tot.days||0),'يوم','blue')
+    +   statCard('إجمالي الساعات','clock', nf(tot.hours||0),'ساعة','blue')
     + '</div>'
-    + '<div class="note" style="margin:0 0 14px">إجمالي الأضافي '+nf(tot.ot)+' ساعة · منها في '+monthLabel(curMonth)+': '+nf(m.ot)+' ساعة</div>'
+    + '<div class="note" style="margin:0 0 14px">أضافي '+monthLabel(curMonth)+': '+nf(m.ot)+' ساعة</div>'
     + '<button class="cancel" data-act="closesheet">تمام</button>');
 }
 
@@ -1853,6 +1891,49 @@ function settingsSheet(){
     + '<div class="note">البيانات محفوظة في المتصفح ده بس. لو مسحت بيانات المتصفح تروح، فاحفظ نسخة كل فترة.</div>');
 }
 
+var cellCtx = null, cellVal = '';
+function cellSheet(w, field){
+  var g = monGet(w, TM);
+  var noRate = !(w.rate > 0);
+  var unit = unitLabel(w);
+  var titles = {days:(w.mode==='day' ? 'أيام '+w.name : 'أيام '+w.name),
+                hours:'ساعات '+w.name, ot:'أضافي '+w.name, adv:'سلف '+w.name};
+  var nowv = {days:(w.mode==='day' ? g.u : g.d), hours:(w.mode==='hour' ? g.u+g.ot : 0), ot:g.ot, adv:g.adv}[field];
+  if(field==='hours' && w.mode!=='hour'){
+    openSheet('<h2>'+ic('clock',24)+' ساعات '+w.name+'</h2>'
+      + '<div class="note" style="margin:0 0 14px">العامل ده أجره باليوم — الساعات مش بتتحسب في فلوسه. اكتب أيامه.</div>'
+      + '<button class="cancel" data-act="closesheet">تمام</button>');
+    return;
+  }
+  if(noRate && field!=='adv'){
+    openSheet('<h2>⚠ السعر مش متسجل</h2>'
+      + '<div class="note" style="margin:0 0 14px">'+w.name+' لسه ملوش سعر، فالأيام والساعات هتطلع صفر جنيه. اكتب السعر الأول.</div>'
+      + '<button class="confirm" data-act="goRate" data-id="'+w.id+'">اكتب السعر</button>'
+      + '<button class="cancel" data-act="closesheet">إرجاع</button>');
+    return;
+  }
+  cellCtx = {wid:w.id, field:field};
+  cellVal = '';
+  var chips = (field==='ot') ? ['0','0.5','1','2','3']
+            : (field==='adv') ? ['100','200','300','500','1000']
+            : (w.mode==='day' && field==='days') ? ['0','1','2','3','5','10']
+            : ['0','4','6','8','10','12'];
+  openSheet(
+    '<h2>'+ic(field==='adv'?'coins':'clock',24)+' '+titles[field]+'</h2>'
+    + '<div class="note" style="margin:-6px 0 10px">دلوقتي: '+nf(nowv)+(field==='adv'?' ج.م':'')+'</div>'
+    + '<div class="padamt" id="padcell">0</div>'
+    + '<div class="kchips" style="grid-template-columns:repeat('+chips.length+',1fr)">'
+    +   chips.map(function(v){ return '<button data-act="cellchip" data-v="'+v+'">'+v+'</button>'; }).join('')
+    + '</div>'
+    + '<div class="keys">'
+    +   ['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(function(k){ return '<button data-act="cellpress" data-v="'+k+'">'+k+'</button>'; }).join('')
+    + '</div>'
+    + '<button class="confirm" data-act="savecell">حفظ</button>'
+    + '<button class="cancel" data-act="closesheet">إلغاء</button>'
+  );
+}
+function paintCell(){ var el = document.getElementById('padcell'); if(el) el.innerHTML = (cellVal==='' ? '0' : cellVal); }
+
 var numCtx = null, numVal = '', numReturn = null;
 function numSheet(title, nowLabel, iconName){
   numVal = '';
@@ -1977,7 +2058,25 @@ function shiftMonth(mk, dir){
 }
 
 /* ---------------- events ---------------- */
+/* ضغطة مطوّلة على صف في الكشف = تفاصيل العامل */
+var lpTimer = null, lpFired = false;
+document.addEventListener('pointerdown', function(e){
+  var row = e.target.closest ? e.target.closest('.ksheet .kr') : null;
+  if(!row) return;
+  lpFired = false;
+  var wid = row.getAttribute('data-wid');
+  clearTimeout(lpTimer);
+  lpTimer = setTimeout(function(){
+    lpFired = true;
+    if(navigator.vibrate){ try{ navigator.vibrate(18); }catch(err){} }
+    if(wid && worker(wid)) go('worker', {wid:wid, date:TM+'-01'});
+  }, 550);
+}, true);
+document.addEventListener('pointerup', function(){ clearTimeout(lpTimer); }, true);
+document.addEventListener('pointermove', function(){ clearTimeout(lpTimer); }, true);
+
 document.addEventListener('click', function(e){
+  if(lpFired){ lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
   var el = e.target.closest ? e.target.closest('[data-act]') : null;
   if(!el) return;
   var act = el.getAttribute('data-act');
@@ -1996,6 +2095,37 @@ document.addEventListener('click', function(e){
   if(act==='site'){ go('site', {siteId:id}); return; }
   if(act==='workers'){ go('workers', {siteId:id}); return; }
   if(act==='worker'){ go('worker', {wid:id, date:TD}); return; }
+  if(act==='cell'){ var cw0 = worker(id); if(cw0) cellSheet(cw0, el.getAttribute('data-f')); return; }
+  if(act==='goRate'){ closeSheet(); workerSheet(id, null); return; }
+  if(act==='cellchip'){ cellVal = el.getAttribute('data-v'); paintCell(); return; }
+  if(act==='cellpress'){
+    var ck = el.getAttribute('data-v');
+    if(ck==='⌫') cellVal = cellVal.slice(0,-1);
+    else if(ck==='.'){ if(cellVal.indexOf('.')<0) cellVal = (cellVal===''?'0':cellVal)+'.'; }
+    else if(cellVal.length < 6) cellVal = cellVal + ck;
+    paintCell(); return;
+  }
+  if(act==='savecell'){
+    if(!cellCtx) return;
+    var cv = parseFloat(cellVal);
+    if(isNaN(cv)){ closeSheet(); return; }
+    var cw2 = worker(cellCtx.wid);
+    if(!cw2){ closeSheet(); return; }
+    if(cv < 0) cv = 0;
+    var f = cellCtx.field;
+    if(f==='adv') monSet(cw2, TM, 'adv', Math.round(cv));
+    else if(f==='ot') monSet(cw2, TM, 'ot', Math.round(cv*100)/100);
+    else if(f==='days'){
+      if(cw2.mode==='day') monSet(cw2, TM, 'u', Math.round(cv*100)/100);
+      else monSet(cw2, TM, 'd', Math.round(cv));
+    } else if(f==='hours'){
+      if(cw2.mode==='hour'){
+        var gnow = monGet(cw2, TM);
+        monSet(cw2, TM, 'u', Math.max(0, Math.round((cv - gnow.ot)*100)/100));
+      }
+    }
+    cellCtx = null; closeSheet(); beep('ok'); render(); return;
+  }
   if(act==='money'){ go('money', {siteId:id}); return; }
   if(act==='report'){ go('report', {siteId:id}); return; }
   if(act==='back'){ back(); return; }
@@ -2303,7 +2433,7 @@ document.addEventListener('change', function(e){
         var obj = null;
         try{ obj = JSON.parse(fr.result); }catch(err){ alert('الملف مش مقروء'); return; }
         if(!obj || !obj.db || !obj.db.sites){ alert('ده مش ملف نسخة احتياطية'); return; }
-        DB = obj.db; save();
+        DB = fixDB(obj.db); save();
         var photos = obj.photos || {};
         pClear().then(function(){
           var keys = Object.keys(photos);
