@@ -990,7 +990,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   ctx.fillRect(0,0,W,H);
 
   var m=74, archY=H*.235;
-  var wx=m+86, wy=archY+40, ww=W-(wx*2), wh=H*.44;
+  var wx=m+86, wy=archY+40, ww=W-(wx*2), wh=H*.375;
   function winPath(){
     ctx.beginPath();
     ctx.moveTo(wx,wy+wh); ctx.lineTo(wx,wy+ww/2);
@@ -1008,7 +1008,9 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
     ctx.save(); ctx.globalAlpha=fp;
     var iw=el.videoWidth||el.naturalWidth, ih=el.videoHeight||el.naturalHeight;
     var sc=Math.max(ww/iw,wh/ih);
-    ctx.drawImage(el,wx+ww/2-iw*sc/2,wy+wh/2-ih*sc/2,iw*sc,ih*sc);
+    var ox=wx+ww/2-iw*sc/2;
+    var oy=wy+(wh-ih*sc)*0.30;
+    ctx.drawImage(el,ox,oy,iw*sc,ih*sc);
     ctx.restore();
   }
   // ظل داخلي على الحرف
@@ -1054,8 +1056,8 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   cornerArt(ctx,W-m-8,H-m-8,cs,-1,-1,rp);
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
-  var topY=wy+wh+18, botY=H-m-40;
-  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:74,dhalf:150,scrim:false,ink:false,maxW:W*0.72,maxH:(botY-topY-14)});
+  var topY=wy+wh+26, botY=H-m-30;
+  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:96,dhalf:160,scrim:false,ink:false,maxW:W*0.74,maxH:(botY-topY-10)});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
 }});
