@@ -698,8 +698,8 @@ T.push({id:'env', premium:true, name:'ظرف بختم شمع', loop:15, draw:fun
     ctx.fillStyle=ig; ctx.fillRect(cx-kw/2,kyy-kh/2,kw,kh);
     ctx.restore();
     ctx.strokeStyle='rgba(150,120,70,.55)'; ctx.lineWidth=1.8; deckle(cx,kyy,kw,kh); ctx.stroke();
-    photoInset(ctx,A,cx,kyy-kh*.29,kw*.50,kw*.40,eo((t-5.2)/1.0)*up,12)
-    block(ctx,D,kyy+kh*.055,eo((t-4.5)/1.6),{size:86,dhalf:180,dsize:33,hsize:27,scrim:false,ink:true,maxH:kh*.42,maxW:kw*0.86})
+    photoInset(ctx,A,cx,kyy-kh*.31,kw*.42,kw*.27,eo((t-5.2)/1.0)*up,12)
+    block(ctx,D,kyy+kh*.085,eo((t-4.5)/1.6),{size:78,dhalf:170,dsize:32,hsize:26,scrim:false,ink:true,maxH:kh*.40,maxW:kw*0.72})
     ctx.restore();
   }
   // ظل الظرف على المخمل
