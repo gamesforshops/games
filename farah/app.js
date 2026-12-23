@@ -24,8 +24,8 @@ function rg(ctx){
   return G;
 }
 function gold(ctx,x0,y0,x1,y1){
-  return g(ctx,x0,y0,x1,y1,[[0,'#5A3E14'],[.12,'#C9A45C'],[.26,'#FFF8E2'],[.38,'#A8823C'],
-    [.5,'#F3E0AE'],[.62,'#6E4E1C'],[.74,'#EBD39A'],[.86,'#8C6A2F'],[1,'#FBF3DA']]);
+  return g(ctx,x0,y0,x1,y1,[[0,'#3A2606'],[.12,'#C4902E'],[.24,'#FFFBEF'],[.36,'#7E5514'],
+    [.48,'#F7E4B0'],[.60,'#4A310C'],[.72,'#E2C481'],[.86,'#5C3E10'],[1,'#FFF6D6']]);
 }
 function goldVivid(ctx,x0,y0,x1,y1){
   return g(ctx,x0,y0,x1,y1,[[0,'#2E1D05'],[.11,'#C08A2E'],[.21,'#FFFBEF'],[.33,'#7E5514'],
@@ -54,7 +54,7 @@ function dualShadow(ctx,cx,cy,rx,ry,a){
   softShadow(ctx,cx,cy+ry*.25,rx*.98,ry*.5,(a||.35));
 }
 function goldText(ctx,x0,y0,x1,y1){
-  return g(ctx,x0,y0,x1,y1,[[0,'#FBF0D0'],[.35,'#E9CF95'],[.62,'#C09448'],[.85,'#F6E7BF'],[1,'#DDBE86']]);
+  return g(ctx,x0,y0,x1,y1,[[0,'#FFF7DC'],[.28,'#F0D69B'],[.52,'#A87A2C'],[.72,'#FFEFC4'],[1,'#C9A05A']]);
 }
 function goldDark(ctx,x0,y0,x1,y1){
   return g(ctx,x0,y0,x1,y1,[[0,'#8E2F45'],[.4,'#5E1B2A'],[.7,'#7A2437'],[1,'#4A1522']]);
@@ -219,8 +219,8 @@ function names(ctx,D,y,size,alpha,dy,ink){
   var x=W/2-total/2, yy=y+(dy||0);
   var gr=ink? goldDark(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8)
             : goldText(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8);
-  ctx.shadowColor=ink?'rgba(255,252,240,.85)':'rgba(18,4,8,.9)';
-  ctx.shadowBlur=ink?5:size*.14; ctx.shadowOffsetY=ink?2:size*.03;
+  ctx.shadowColor=ink?'rgba(255,252,240,.90)':'rgba(14,3,6,.95)';
+  ctx.shadowBlur=ink?6:size*.26; ctx.shadowOffsetY=ink?2:size*.04;
   ctx.lineJoin='round';
   ctx.strokeStyle=ink?'rgba(255,253,246,.92)':'rgba(46,10,20,.85)';
   ctx.lineWidth=size*.055;
@@ -253,7 +253,7 @@ function hallLine(ctx,D,y,alpha,size,ink){
 function textCenter(ctx,txt,y,font,fill,alpha,spacing){
   ctx.save(); ctx.globalAlpha=alpha==null?1:alpha; ctx.font=font; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillStyle=fill;
-  ctx.shadowColor='rgba(20,4,10,.75)'; ctx.shadowBlur=10; ctx.shadowOffsetY=3;
+  ctx.shadowColor='rgba(16,3,8,.90)'; ctx.shadowBlur=16; ctx.shadowOffsetY=3;
   if(spacing){
     var chars=txt.split(''), total=0, i;
     for(i=0;i<chars.length;i++) total+=ctx.measureText(chars[i]).width+spacing;
@@ -570,7 +570,7 @@ T.push({id:'sea', premium:true, name:'غروب البحر', loop:16, draw:functi
 
 /* 4) قاعة النجفة — خلفية فوتوغرافية */
 T.push({id:'chandelier', premium:true, name:'قاعة النجفة', loop:16, draw:function(ctx,t,D,A){
-  photoBg(ctx,'bg/hall-chandelier.jpg',{warm:.20,top:'rgba(12,6,4,.50)',bottom:'rgba(10,4,2,.80)'});
+  photoBg(ctx,'bg/hall-empty.jpg',{warm:.16,top:'rgba(12,6,4,.46)',bottom:'rgba(10,4,2,.78)'});
   var gp=eo((t-.3)/1.8), e=lerp(0,1,gp), m=lerp(W*.015,W*.072,e);
   ctx.save(); ctx.globalAlpha=gp;
   ctx.strokeStyle='rgba(28,16,4,.55)'; ctx.lineWidth=9; ctx.strokeRect(m,m,W-2*m,H-2*m);
@@ -1011,6 +1011,68 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
 
   dust(ctx,t,12,.12);
   vignette(ctx,.34); grain(ctx,.024);
+}});
+
+/* 9) قوس القصر — صورة قوس + إطار قوس ذهبي */
+T.push({id:'arch', premium:true, name:'قوس القصر', loop:16, draw:function(ctx,t,D,A){
+  photoBg(ctx,'bg/palace-arch.jpg',{top:'rgba(14,8,4,.42)',bottom:'rgba(12,6,3,.72)',warm:.16});
+  var p=eo((t-.3)/1.6), m=W*.105, top=H*.20;
+  ctx.save(); ctx.globalAlpha=p*.92;
+  var R=(W-2*m)/2;
+  ctx.beginPath(); ctx.moveTo(m,H*.80); ctx.lineTo(m,top+R); ctx.arc(W/2,top+R,R,Math.PI,0); ctx.lineTo(W-m,H*.80);
+  ctx.strokeStyle='rgba(30,18,4,.50)'; ctx.lineWidth=8; ctx.stroke();
+  ctx.strokeStyle=goldVivid(ctx,m,top,W-m,H*.80); ctx.lineWidth=3.4; ctx.stroke();
+  ctx.restore();
+  photoInset(ctx,A,W/2,H*.44,W*.40,W*.44,eo((t-1.2)/1.2),W*.20);
+  block(ctx,D,H*.71,eo((t-.8)/1.8),{size:110,dhalf:250,dsize:44,hsize:33,scrim:true,ink:false});
+  dust(ctx,t,12,.12); vignette(ctx,.46); grain(ctx,.024);
+}});
+
+/* 10) قاعة الورد — كارت ورقي بيطلع من تحت */
+T.push({id:'blossom', premium:true, name:'قاعة الورد', loop:16, draw:function(ctx,t,D,A){
+  photoBg(ctx,'bg/hall-blossom.jpg',{warm:.14,top:'rgba(20,10,6,.26)',bottom:'rgba(18,8,4,.52)'});
+  var p=eo((t-.4)/1.7), cw=W*.84, ch=H*.36, cx=W/2, cy=H*.685+lerp(70,0,p);
+  ctx.save(); ctx.globalAlpha=p;
+  softShadow(ctx,cx,cy+ch*.05,cw*.50,ch*.58,.42);
+  ctx.fillStyle=g(ctx,0,cy-ch/2,0,cy+ch/2,[[0,'#FFFDF6'],[.55,'#F8F0DE'],[1,'#EADCC0']]);
+  ctx.beginPath(); ctx.roundRect(cx-cw/2,cy-ch/2,cw,ch,12); ctx.fill();
+  ctx.strokeStyle='rgba(120,92,48,.38)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha=p; ctx.strokeStyle=goldVivid(ctx,cx-cw/2,cy-ch/2,cx+cw/2,cy+ch/2); ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(cx-cw*.40,cy-ch/2-2); ctx.lineTo(cx+cw*.40,cy-ch/2-2); ctx.stroke(); ctx.restore();
+  photoInset(ctx,A,cx,cy-ch*.52,W*.30,W*.30,eo((t-1.4)/1.2),W*.15);
+  block(ctx,D,cy-ch*.14,eo((t-1.0)/1.8),{size:104,dhalf:230,dsize:40,hsize:31,scrim:false,ink:true});
+  dust(ctx,t,10,.10); vignette(ctx,.40); grain(ctx,.022);
+}});
+
+/* 11) ترابيزة البحر — شريط داكن شفاف */
+T.push({id:'table', premium:true, name:'ترابيزة البحر', loop:16, draw:function(ctx,t,D,A){
+  photoBg(ctx,'bg/table-seaside.jpg',{top:'rgba(10,6,10,.32)',bottom:'rgba(8,4,8,.62)'});
+  var p=eo((t-.4)/1.6), bh=H*.30, by=H*.52;
+  ctx.save(); ctx.globalAlpha=p;
+  ctx.fillStyle=g(ctx,0,by,0,by+bh,[[0,'rgba(16,8,10,0)'],[.16,'rgba(16,8,10,.64)'],[.84,'rgba(16,8,10,.64)'],[1,'rgba(16,8,10,0)']]);
+  ctx.fillRect(0,by,W,bh);
+  ctx.strokeStyle=goldVivid(ctx,W*.12,by,W*.88,by); ctx.lineWidth=2.2;
+  ctx.beginPath(); ctx.moveTo(W*.12,by+2); ctx.lineTo(W*.88,by+2); ctx.moveTo(W*.12,by+bh-2); ctx.lineTo(W*.88,by+bh-2); ctx.stroke();
+  ctx.restore();
+  block(ctx,D,by+bh*.40,eo((t-.9)/1.8),{size:102,dhalf:220,dsize:40,hsize:31,scrim:false,ink:false});
+  dust(ctx,t,10,.10); vignette(ctx,.48); grain(ctx,.024);
+}});
+
+/* 12) زيتون وذهب — ميدالية دائرية */
+T.push({id:'olive', premium:true, name:'زيتون وذهب', loop:16, draw:function(ctx,t,D,A){
+  photoBg(ctx,'bg/olive-branch.jpg',{warm:.10,top:'rgba(18,14,8,.34)',bottom:'rgba(14,10,6,.62)'});
+  var p=eo((t-.3)/1.7), R=W*.34, cy=H*.40;
+  photoInset(ctx,A,W/2,cy,R*1.42,R*1.42,eo((t-1.1)/1.2),R*.71);
+  ctx.save(); ctx.globalAlpha=p;
+  ctx.beginPath(); ctx.arc(W/2,cy,R,0,TAU);
+  ctx.strokeStyle='rgba(30,18,4,.45)'; ctx.lineWidth=9; ctx.stroke();
+  ctx.strokeStyle=goldVivid(ctx,W/2-R,cy-R,W/2+R,cy+R); ctx.lineWidth=3.6; ctx.stroke();
+  ctx.strokeStyle='rgba(255,253,240,.55)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.arc(W/2,cy,R*.90,0,TAU); ctx.stroke();
+  ctx.restore();
+  block(ctx,D,H*.72,eo((t-.9)/1.8),{size:106,dhalf:240,dsize:42,hsize:32,scrim:true,ink:false});
+  dust(ctx,t,12,.12); vignette(ctx,.46); grain(ctx,.024);
 }});
 
 window.FARAH_TEMPLATES = T.filter(function(x){ return x.premium; });
