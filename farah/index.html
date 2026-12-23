@@ -101,7 +101,7 @@ textarea{min-height:64px;resize:vertical}
     <h2>صورتك أو فيديوك + الأغنية (اختياري)</h2>
     <div class="grid">
       <div class="full"><label>صورة العروسين (صورة واحدة) — ولو رفعت أكتر هنستخدم الأولى</label><input id="media" type="file" accept="image/*,video/*" multiple></div>
-      <div class="full"><label>ملف الأغنية (mp3 / m4a)</label><input id="song" type="file" accept="audio/*"></div>
+      <div class="full"><label>ملف الأغنية (mp3 / m4a)</label><input id="songFile" type="file" accept="audio/*"></div>
     </div>
     <p class="note">صورة واحدة بتظهر في القالب. الأغنية بتتدمج في الفيديو نفسه.</p>
   </div>
@@ -144,12 +144,12 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v22 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v23 · 2026-12-23</p>
 </div>
 
-<audio id="song" preload="auto" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
+<script src="lib/mp4-muxer.min.js?v=23"></script>
+<script src="app.js?v=23"></script>
 <script>
 (function(){
 'use strict';
@@ -239,8 +239,8 @@ document.getElementById('media').addEventListener('change', function(e){
   paintThumbs();
 });
 
-var songEl=document.getElementById('song');
-document.getElementById('song').addEventListener('change', function(e){
+var songEl=document.getElementById('songAudio');
+document.getElementById('songFile').addEventListener('change', function(e){
   var f=e.target.files[0]; if(!f) return;
   songEl.src=URL.createObjectURL(f);
 });
