@@ -272,6 +272,25 @@ function softCopy(img){
   x.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);
   img.__soft=c; return c;
 }
+function sharpSlice(img,top,feather){
+  var key='sl'+top+'_'+feather;
+  if(img.__slices && img.__slices[key]) return img.__slices[key];
+  var c=document.createElement('canvas'); c.width=W/2; c.height=H/2;
+  var x=c.getContext('2d');
+  var s=Math.max(c.width/img.width,c.height/img.height);
+  x.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);
+  x.globalCompositeOperation='destination-in';
+  var t=top*c.height, f=Math.max(20,feather*c.height);
+  var G=x.createLinearGradient(0,t-f,0,t+f);
+  G.addColorStop(0,'rgba(0,0,0,0)'); G.addColorStop(.5,'rgba(0,0,0,.55)'); G.addColorStop(1,'rgba(0,0,0,1)');
+  x.fillStyle=G; x.fillRect(0,0,c.width,c.height);
+  var G2=x.createLinearGradient(0,0,c.width,0);
+  G2.addColorStop(0,'rgba(0,0,0,0)'); G2.addColorStop(.14,'rgba(0,0,0,1)');
+  G2.addColorStop(.86,'rgba(0,0,0,1)'); G2.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=G2; x.fillRect(0,0,c.width,c.height);
+  img.__slices=img.__slices||{}; img.__slices[key]=c;
+  return c;
+}
 function coverDraw(ctx,src,cw,ch,ox,oy){
   var s=Math.max(W/src.width,H/src.height)*(cw||1);
   ctx.drawImage(src,(W-src.width*s)/2+(ox||0),(H-src.height*s)/2+(oy||0),src.width*s,src.height*s);
@@ -285,15 +304,9 @@ function photoBg(ctx,src,opt){
     if(opt.blur===false) coverDraw(ctx,img,1);
     else coverDraw(ctx,softCopy(img),1);
     if(opt.sharpBottom){
-      // جزء حاد في المقدمة مع تلاشي علوي
-      ctx.save();
-      var top=H*opt.sharpBottom;
-      ctx.beginPath(); ctx.rect(0,top,W,H-top); ctx.clip();
-      ctx.globalAlpha=1;
-      coverDraw(ctx,img,1);
-      ctx.restore();
-      ctx.fillStyle=g(ctx,0,top,0,top+H*.18,[[0,'rgba(20,6,12,.95)'],[1,'rgba(20,6,12,0)']]);
-      ctx.fillRect(0,top,W,H-top);
+      // جزء حاد في المقدمة بتلاشي متدرج (مفيش خط قطع)
+      var sl=sharpSlice(img, opt.sharpBottom, opt.feather==null?.17:opt.feather);
+      ctx.drawImage(sl,0,0,W,H);
     }
   }
   // تصحيح لون
@@ -364,7 +377,7 @@ var T = [];
 /* 1) ورود بيضاء على مخمل — صورة حقيقية */
 T.push({id:'rose', name:'ورود بيضاء على مخمل', premium:true, loop:14, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/rose.jpg',{sharpBottom:.60,tint:'rgba(84,16,36,.24)',top:'rgba(8,2,6,.42)',bottom:'rgba(8,2,6,.40)'});
-  var cx=W/2, cy=H*.44, cw=W*.76, chh=H*.32, p=eo((t-0.3)/1.5);
+  var cx=W/2, cy=H*.41, cw=W*.76, chh=H*.31, p=eo((t-0.3)/1.5);
   ctx.save(); ctx.globalAlpha=p;
   card3d(ctx,cx,cy+lerp(44,0,p),cw,chh,{rot:-0.016,lift:p});
   ctx.restore();
