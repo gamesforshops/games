@@ -65,6 +65,15 @@ textarea{min-height:64px;resize:vertical}
 .gcard.on{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(231,206,150,.6),0 12px 26px rgba(0,0,0,.5)}
 .stagetitle{display:flex;align-items:center;justify-content:space-between;margin:6px 3px 0}
 .stagetitle b{font-size:13px;color:var(--gold2)}
+.ayat{display:flex;flex-direction:column;gap:8px}
+.ayah{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.035);border:1px solid rgba(201,164,92,.22);
+  border-radius:12px;padding:9px 10px}
+.ayah .t{flex:1;font-size:13px;font-weight:700;color:#F3E8D2}
+.ayah .d{font-size:11px;color:#9C8874;min-width:38px;text-align:left}
+.ayah button{border:1px solid rgba(201,164,92,.55);background:rgba(255,255,255,.05);color:#F3E8D2;border-radius:9px;
+  padding:7px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.ayah.on{border-color:var(--gold2);box-shadow:0 0 0 1px rgba(231,206,150,.5) inset}
+.ayah.on button.pick{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2A1A08;border-color:transparent}
 </style>
 </head>
 <body>
@@ -107,6 +116,20 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <div class="card">
+    <h2>آيات الزواج — بصوت الشيخ محمد صديق المنشاوي</h2>
+    <div class="ayat" id="ayat"></div>
+    <p class="note">دوس «سمع» تسمع الآية، و«اختيار» تبقى هي صوت الفيديو. الافتراضي: الروم ٢١.</p>
+    <p class="note" id="picked">الصوت المختار: الروم ٢١</p>
+  </div>
+
+  <div class="card">
+    <h2>أقوال وآيات جاهزة للكتابة</h2>
+    <label>اختار نص جاهز (آية أو حديث أو قول) وهيتكتب في سطر الآية</label>
+    <select id="qsel"></select>
+    <p class="note">تقدر بعد كده تعدّل النص براحتك في خانة «سطر آية أو دعاء» فوق.</p>
+  </div>
+
+  <div class="card">
     <h2>التصدير</h2>
     <div class="row">
       <div style="flex:1;min-width:140px">
@@ -144,12 +167,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v25 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v26 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=25"></script>
-<script src="app.js?v=25"></script>
+<audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
+<script src="lib/mp4-muxer.min.js?v=26"></script>
+<script src="app.js?v=26"></script>
 <script>
 (function(){
 'use strict';
@@ -244,6 +268,72 @@ document.getElementById('songFile').addEventListener('change', function(e){
   var f=e.target.files[0]; if(!f) return;
   songEl.src=URL.createObjectURL(f);
 });
+
+/* مكتبة الآيات والأقوال */
+var AYAT=[
+ {f:'audio/rum-21.mp3',   t:'الروم ٢١ — وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا', d:'26.2'},
+ {f:'audio/nisa-1.mp3',   t:'النساء ١', d:'43.8'},
+ {f:'audio/nahl-72.mp3',  t:'النحل ٧٢ — وَاللَّهُ جَعَلَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا', d:'26.1'},
+ {f:'audio/nur-32.mp3',   t:'النور ٣٢ — وَأَنكِحُوا الْأَيَامَىٰ مِنكُمْ', d:'24.1'},
+ {f:'audio/furqan-74.mp3',t:'الفرقان ٧٤ — رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا', d:'16.0'},
+ {f:'audio/naba-8.mp3',   t:'النبأ ٨ — وَخَلَقْنَاكُمْ أَزْوَاجًا', d:'5.1'},
+ {f:'audio/yasin-36.mp3', t:'يس ٣٦', d:'15.0'},
+ {f:'audio/dhariat-49.mp3',t:'الذاريات ٤٩', d:'7.8'}
+];
+var QUOTES=[
+ 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً',
+ 'وَاللَّهُ جَعَلَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا',
+ 'وَأَنكِحُوا الْأَيَامَىٰ مِنكُمْ وَالصَّالِحِينَ مِنْ عِبَادِكُمْ وَإِمَائِكُمْ',
+ 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ',
+ 'وَخَلَقْنَاكُمْ أَزْوَاجًا',
+ 'أعظم النكاح بركة أيسره مؤونة',
+ 'خيركم خيركم لأهله',
+ 'الدنيا متاع وخير متاعها المرأة الصالحة',
+ 'تناكحوا تناسلوا فإني مباهاة بكم الأمم يوم القيامة',
+ 'رفقًا بالقوارير'
+];
+var pickIdx=0;
+(function(){
+  try{ songEl.src=AYAT[0].f; }catch(e){}
+  var box=document.getElementById('ayat');
+  if(box){
+    AYAT.forEach(function(a,i){
+      var row=document.createElement('div'); row.className='ayah'+(i===0?' on':'');
+      var t=document.createElement('div'); t.className='t'; t.textContent=a.t;
+      var d=document.createElement('div'); d.className='d'; d.textContent=a.d+' ث';
+      var bPlay=document.createElement('button'); bPlay.textContent='سمع';
+      var bPick=document.createElement('button'); bPick.className='pick'; bPick.textContent=(i===0?'مختار':'اختيار');
+      bPlay.onclick=function(){
+        var pv=document.getElementById('prevAudio');
+        if(pv.dataset.cur===a.f && !pv.paused){ pv.pause(); bPlay.textContent='سمع'; return; }
+        document.querySelectorAll('.ayah button').forEach(function(b){ if(b.textContent==='وقف') b.textContent='سمع'; });
+        pv.dataset.cur=a.f; pv.src=a.f; pv.play().catch(function(){});
+        bPlay.textContent='وقف';
+        pv.onended=function(){ bPlay.textContent='سمع'; };
+      };
+      bPick.onclick=function(){
+        pickIdx=i;
+        songEl.src=a.f;
+        document.querySelectorAll('.ayah').forEach(function(r,k){ r.classList.toggle('on',k===i); });
+        document.querySelectorAll('.ayah button.pick').forEach(function(b,k){ b.textContent=(k===i?'مختار':'اختيار'); });
+        document.getElementById('picked').textContent='الصوت المختار: '+a.t;
+        try{ var pv=document.getElementById('prevAudio'); if(pv.dataset.cur===a.f){ pv.pause(); } }catch(e){}
+      };
+      row.appendChild(t); row.appendChild(d); row.appendChild(bPlay); row.appendChild(bPick);
+      box.appendChild(row);
+    });
+  }
+  var qs=document.getElementById('qsel');
+  if(qs){
+    QUOTES.forEach(function(q,i){
+      var o=document.createElement('option'); o.value=q; o.textContent=(i<5?'آية: ':'قول: ')+q;
+      qs.appendChild(o);
+    });
+    qs.onchange=function(){
+      var v=document.getElementById('verse'); if(v){ v.value=qs.value; }
+    };
+  }
+})();
 
 /* كشف القدرات */
 var MIME=(function(){
