@@ -169,13 +169,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v57 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v58 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=57"></script>
-<script src="app.js?v=57"></script>
+<script src="lib/mp4-muxer.min.js?v=58"></script>
+<script src="app.js?v=58"></script>
 <script>
 (function(){
 'use strict';
@@ -443,35 +443,37 @@ function parseADTS(u8){
   return {frames:frames,sampleRate:sr,channels:ch||2,asc:asc};
 }
 var _ffInst=null,_ffLoading=null;
+function loadScript(src){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script'); s.src=src; s.async=true;
+    s.onload=function(){ res(); }; s.onerror=function(){ rej(new Error('script '+src)); };
+    document.head.appendChild(s);
+  });
+}
 async function getFF(){
   if(_ffInst) return _ffInst;
   if(_ffLoading) return _ffLoading;
   _ffLoading=(async function(){
-    var base='https://cdn.jsdelivr.net/npm/@ffmpeg/';
-    async function blobURL(u,t){ var r=await fetch(u); if(!r.ok) throw new Error('load '+u); var b=await r.blob(); return URL.createObjectURL(new Blob([b],{type:t})); }
-    var mod=await import(base+'ffmpeg@0.12.10/dist/esm/index.js');
-    var FFmpeg=mod.FFmpeg||mod.default;
-    var coreURL=await blobURL(base+'core@0.12.6/dist/esm/ffmpeg-core.js','text/javascript');
-    var wasmURL=await blobURL(base+'core@0.12.6/dist/esm/ffmpeg-core.wasm','application/wasm');
-    var workerURL=await blobURL(base+'ffmpeg@0.12.10/dist/esm/worker.js','text/javascript');
-    var ff=new FFmpeg();
-    ff.on('progress',function(p){ try{ if(window.__ffProg) window.__ffProg(p); }catch(e){} });
-    await ff.load({coreURL:coreURL,wasmURL:wasmURL,classWorkerURL:workerURL});
+    if(!window.FFmpeg||!window.FFmpeg.createFFmpeg){
+      await loadScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js');
+    }
+    var corePath='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js';
+    var ff=window.FFmpeg.createFFmpeg({log:false, corePath:corePath});
+    await ff.load();
     _ffInst=ff; return ff;
   })();
   return _ffLoading;
 }
 async function toAac(file,onProg){
   var ff=await getFF();
-  window.__ffProg=onProg;
+  try{ ff.setProgress(function(p){ if(onProg) onProg(p); }); }catch(e){}
   var nm='in'+((file.name||'').toLowerCase().replace(/[^a-z0-9.]/g,'')||'audio');
   if(nm.indexOf('.')<0) nm+='.bin';
-  await ff.writeFile(nm,new Uint8Array(await file.arrayBuffer()));
-  await ff.exec(['-i',nm,'-vn','-c:a','aac','-b:a','128k','-ar','48000','-ac','2','-f','adts','out.aac']);
-  var data=await ff.readFile('out.aac');
-  try{ await ff.deleteFile(nm); }catch(e){}
-  try{ await ff.deleteFile('out.aac'); }catch(e){}
-  window.__ffProg=null;
+  ff.FS('writeFile',nm,new Uint8Array(await file.arrayBuffer()));
+  await ff.run('-i',nm,'-vn','-c:a','aac','-b:a','128k','-ar','48000','-ac','2','-f','adts','out.aac');
+  var data=ff.FS('readFile','out.aac');
+  try{ ff.FS('unlink',nm); }catch(e){}
+  try{ ff.FS('unlink','out.aac'); }catch(e){}
   return data;
 }
 async function exportWebCodecs(dur,q,hasSong,onProg){
