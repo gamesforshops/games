@@ -835,8 +835,8 @@ T.push({id:'gate', premium:true, name:'باب قصر ذهبي', loop:15, draw:fu
     ctx.restore();
     ctx.strokeStyle='rgba(120,88,40,.6)'; ctx.lineWidth=8; banner(); ctx.stroke();
     ctx.strokeStyle=gold(ctx,ix-iw/2,iy,ix+iw/2,iy); ctx.lineWidth=5; banner(); ctx.stroke();
-    photoInset(ctx,A,ix,iy-ih*.30,iw*.34,iw*.26,eo((t-3.1)/1.0)*fall,12);
-    block(ctx,D,iy+ih*.02,eo((t-2.8)/1.6),{size:86,dhalf:200,dsize:34,hsize:28,scrim:false,ink:true});
+    photoInset(ctx,A,ix,iy-ih*.34,iw*.40,iw*.26,eo((t-3.1)/1.0)*fall,12);
+    block(ctx,D,iy+ih*.03,eo((t-2.8)/1.6),{size:80,dhalf:170,dsize:32,hsize:26,scrim:false,ink:true,maxH:ih*.52,maxW:iw*0.80});
     ctx.restore();
   }
   dust(ctx,t,22,.2);
