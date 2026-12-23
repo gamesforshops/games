@@ -89,6 +89,7 @@ textarea{min-height:64px;resize:vertical}
       <div><label>التاريخ</label><input id="date" type="date" value="2026-12-12"></div>
       <div><label>الوقت</label><input id="time" type="time" value="20:00"></div>
       <div class="full"><label>القاعة</label><input id="hall" value="قاعة قصر الملك"></div>
+      <div class="full"><label>سطر آية أو دعاء (بيظهر في قالب الإطار المزخرف)</label><input id="verse" type="text" value="وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا"></div>
       <div class="full"><label>نص الدعوة (اختياري)</label><textarea id="text">بكل الود والحب نتشرف بدعوتكم لحضور حفل زفاف</textarea></div>
     </div>
   </div>
@@ -96,7 +97,7 @@ textarea{min-height:64px;resize:vertical}
   <div class="card">
     <h2>صورتك أو فيديوك + الأغنية (اختياري)</h2>
     <div class="grid">
-      <div class="full"><label>صورة أو فيديو للعروسين</label><input id="media" type="file" accept="image/*,video/*"></div>
+      <div class="full"><label>صور العروسين (من ١ لـ٤ صور) + فيديو قصير اختياري</label><input id="media" type="file" accept="image/*,video/*" multiple></div>
       <div class="full"><label>ملف الأغنية (mp3 / m4a)</label><input id="song" type="file" accept="audio/*"></div>
     </div>
     <p class="note">الصورة/الفيديو بيظهروا في المشهد. الأغنية بتتدمج في الفيديو نفسه.</p>
@@ -142,7 +143,7 @@ textarea{min-height:64px;resize:vertical}
 'use strict';
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 var T=window.FARAH_TEMPLATES||[];
-var cur=0, q=1, t0=performance.now(), D={}, A={media:null}, exporting=false, exportDur=30;
+var cur=0, q=1, t0=performance.now(), D={}, A={media:null,list:[]}, exporting=false, exportDur=30;
 var chips=document.getElementById('chips');
 
 T.forEach(function(t,i){
@@ -163,10 +164,11 @@ function readData(){
      bride:document.getElementById('bride').value||'العروسة',
      dateAr:gd, timeAr:gt,
      hall:document.getElementById('hall').value||'',
-     text:document.getElementById('text').value||''};
+     text:document.getElementById('text').value||'',
+     verse:document.getElementById('verse').value||''};
 }
 readData();
-['groom','bride','date','time','hall','text'].forEach(function(id){
+['groom','bride','date','time','hall','text','verse'].forEach(function(id){
   document.getElementById(id).addEventListener('input', function(){ readData(); scheduleThumbs(); });
 });
 
@@ -178,7 +180,7 @@ function paintThumbs(){
   for(var i=0;i<galCards.length;i++){
     var x=galCards[i].cv.getContext('2d');
     x.setTransform(0.5,0,0,0.5,0,0); x.clearRect(0,0,1080,1920);
-    try{ T[i].draw(x, 4.8, D, {media:A.media}); }catch(e){}
+    try{ T[i].draw(x, 4.8, D, {media:A.media,list:A.list}); }catch(e){}
   }
 }
 function select(i,scroll){
@@ -205,14 +207,23 @@ window.FARAH_ONIMAGE=function(){ paintThumbs(); };
 paintThumbs();
 
 document.getElementById('media').addEventListener('change', function(e){
-  var f=e.target.files[0]; if(!f) return;
-  var url=URL.createObjectURL(f);
-  if(f.type.indexOf('video')===0){
-    var v=document.createElement('video'); v.src=url; v.muted=true; v.loop=true; v.playsInline=true;
-    v.addEventListener('loadeddata', function(){ A.media=v; v.play().catch(function(){}); });
-  } else {
-    var im=new Image(); im.onload=function(){ A.media=im; }; im.src=url;
-  }
+  var fs=[].slice.call(e.target.files||[]).slice(0,4);
+  if(!fs.length) return;
+  A.list=[]; A.media=null;
+  fs.forEach(function(f){
+    var url=URL.createObjectURL(f);
+    if(f.type.indexOf('video')===0){
+      var v=document.createElement('video'); v.src=url; v.muted=true; v.loop=true; v.playsInline=true;
+      v.addEventListener('loadeddata', function(){ v.play().catch(function(){}); paintThumbs(); });
+      A.list.push({type:'video',el:v});
+    } else {
+      var im=new Image(); im.onload=function(){ paintThumbs(); };
+      im.src=url;
+      A.list.push({type:'image',el:im});
+      if(!A.media) A.media=im;
+    }
+  });
+  paintThumbs();
 });
 
 var songEl=document.getElementById('song');
