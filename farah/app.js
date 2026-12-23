@@ -2180,7 +2180,7 @@ MOTION.push({id:'anim_sea', premium:true, motion:true, name:'بحر — انعك
   ctx.restore();
   var iy=H*.215, iw=W*.40, ih=W*.34;
   cardDrift(ctx,t,28,16,function(){
-    if(A&&A.media) waterReflect(ctx,A.media,W/2,iy+ih*.50,iw*.92,ih*.60,t,{key:'sea',alpha:.55,n:18});
+    if(A&&A.media) waterReflect(ctx,A.media,W/2,iy+ih*.50-ih*.30,iw*.92,ih*.60,t,{key:'sea',alpha:.55,n:18});
     photoKB(ctx,A,W/2,iy,iw,ih,eo(t/0.45),22,t,{period:16,panX:.026,panY:.018,glossPeriod:8,fx:.5,fy:.16});
     block(ctx,D,H*.690,eo((t-.8)/1.8),{size:112,dhalf:260,dsize:44,hsize:34,scrim:true,ink:false,maxH:H*.34});
   });
@@ -2330,5 +2330,543 @@ MOTION.push({id:'anim_goldgate', premium:true, motion:true, name:'بوابة ذ�
   vignette(ctx,.48); grain(ctx,.024);
 }});
 
-window.FARAH_TEMPLATES = MOTION.concat(T.filter(function(x){ return x.premium && !x.hidden; }));
+/* ============ v61 — قوالب مصرية متحركة (١٠) ============ */
+var EGYPT=[];
+
+/* اسم المحافظة تحت الأسماء */
+function blockProv(ctx,D,y,p,o,prov){
+  var r=planTotal(ctx,D,o);
+  block(ctx,D,y,p,r.o);
+  if(prov&&p>0.2){
+    var yy=y+r.total/2+26;
+    ctx.save(); ctx.globalAlpha=eo((p-0.15)/0.6);
+    ctx.font='400 30px "Amiri",serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=o.ink?'rgba(96,62,22,.88)':'rgba(240,226,196,.86)';
+    ctx.shadowColor=o.ink?'rgba(255,253,244,.9)':'rgba(12,4,2,.9)'; ctx.shadowBlur=10;
+    ctx.fillText('◆  '+prov+'  ◆',W/2,yy);
+    ctx.restore();
+  }
+}
+/* نسخة نص-حجم من الخلفية للتمويج */
+var _bgc={};
+function bgCanvas(src){
+  var e=_bgc[src]; if(e) return e;
+  var img=photoImage(src);
+  if(!img||!img.complete||!img.naturalWidth) return null;
+  var c=document.createElement('canvas'); c.width=W/2; c.height=H/2;
+  var x=c.getContext('2d'); x.imageSmoothingEnabled=true;
+  var s=Math.max(c.width/img.width,c.height/img.height);
+  x.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);
+  _bgc[src]=c; return c;
+}
+/* تمويج شريط أفقي من الخلفية (ماء/هزّة حراري) */
+function warpBand(ctx,src,y,h,t,o){
+  o=o||{};
+  var c=bgCanvas(src); if(!c) return;
+  var sy=Math.max(0,Math.round(y/2)), sh=Math.min(c.height-sy,Math.round(h/2));
+  if(sh<=2) return;
+  var N=o.n||44, sw=c.width/N, i;
+  ctx.save(); ctx.beginPath(); ctx.rect(0,y,W,h); ctx.clip();
+  for(i=0;i<N;i++){
+    var dx=Math.sin((i/N)*TAU*(o.waves||2.2)+t*(o.speed||1.3))*(o.amp==null?6:o.amp);
+    ctx.drawImage(c,i*sw,sy,sw+1,sh,i*sw*2+dx,y,sw*2+2,h);
+  }
+  ctx.restore();
+}
+/* لمعة ماء: خطوط أفقية بتتحرك */
+function waterSparkle(ctx,y0,y1,t,o){
+  o=o||{};
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(var i=0;i<(o.n||16);i++){
+    var p=i/(o.n||16);
+    var yy=y0+(y1-y0)*p+Math.sin(t*1.6+i)*3;
+    var w=(o.w||W*0.16)*(0.4+0.9*Math.abs(Math.sin(t*0.9+i*1.7)));
+    var x=W*0.5+Math.sin(t*0.5+i*2.1)*W*0.30;
+    var a=(o.alpha||.16)*(1-p)*(0.4+0.6*Math.abs(Math.sin(t*1.3+i)));
+    ctx.fillStyle='rgba(255,240,205,'+a.toFixed(3)+')';
+    ctx.fillRect(x-w/2,yy,w,2.2);
+  }
+  ctx.restore();
+}
+/* شمس بتغيب / بتطلع */
+function sunDisc(ctx,x,y,r,t,o){
+  o=o||{};
+  var ph=pf(t/(o.period||16));
+  var yy=y+lerp(o.from==null?-40:o.from,o.to==null?60:o.to,ph);
+  var a=(o.alpha||.9)*(0.55+0.45*Math.sin(ph*Math.PI));
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  ctx.fillStyle=rg(ctx,x,yy,0,x,yy,r*7,[[0,'rgba(255,248,220,'+(a*.95).toFixed(3)+')'],[.12,'rgba(255,224,160,'+(a*.55).toFixed(3)+')'],[1,'rgba(255,190,110,0)']]);
+  ctx.beginPath(); ctx.arc(x,yy,r*7,0,TAU); ctx.fill();
+  ctx.fillStyle='rgba(255,252,236,'+(a*0.95).toFixed(3)+')';
+  ctx.beginPath(); ctx.arc(x,yy,r,0,TAU); ctx.fill();
+  ctx.restore();
+}
+/* بالونات طايرة */
+function balloons(ctx,t,n,o){
+  o=o||{};
+  var band=H*0.62;
+  for(var i=0;i<n;i++){
+    var R=rnd(i*91+5);
+    var x0=R()*W, y0=R()*band, sp=14+R()*22, ph=R()*TAU;
+    var sz=(o.size||1)*(14+R()*16);
+    var y=band-pf((y0+t*sp)/band)*band-60;
+    var x=x0+Math.sin(t*0.5+ph)*30;
+    if(y<-60||y>H+60) continue;
+    var a=(o.alpha||.9)*(0.7+0.3*Math.sin(t*0.7+ph));
+    ctx.save(); ctx.globalAlpha=a;
+    var col=['#E2573B','#F2B03C','#C8402F','#EFD07A'][i%4];
+    ctx.fillStyle=rg(ctx,x-sz*.3,y-sz*.4,1,x,y,sz,[[0,'#FFF3D0'],[.5,col],[1,'rgba(90,30,20,.9)']]);
+    ctx.beginPath(); ctx.ellipse(x,y,sz*.72,sz*.86,0,0,TAU); ctx.fill();
+    ctx.strokeStyle='rgba(40,16,10,.55)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(x-sz*.16,y+sz*.82); ctx.lineTo(x-sz*.10,y+sz*1.12);
+    ctx.moveTo(x+sz*.16,y+sz*.82); ctx.lineTo(x+sz*.10,y+sz*1.12); ctx.stroke();
+    ctx.fillStyle='rgba(70,44,20,.85)';
+    ctx.fillRect(x-sz*.13,y+sz*1.10,sz*.26,sz*.20);
+    ctx.restore();
+  }
+}
+/* طيور بعيدة */
+function birds(ctx,t,n,o){
+  o=o||{};
+  for(var i=0;i<n;i++){
+    var R=rnd(i*57+3);
+    var sp=(o.speed||26)+R()*22, ph=R()*TAU;
+    var x=(o.from==null?-100:o.from)+pf((R()*0.7)+t*sp/W)* (W+220);
+    var y=(o.y||H*0.2)+Math.sin(t*0.6+ph)*(o.amp||26)+R()*80;
+    var s=(o.size||7)*(0.7+R()*0.7);
+    var a=(o.alpha||.6)*(0.5+0.5*Math.abs(Math.sin(t*2.4+ph)));
+    ctx.save(); ctx.globalAlpha=a; ctx.strokeStyle='rgba(30,22,18,.75)'; ctx.lineWidth=2;
+    var f=Math.sin(t*7+ph)*0.5+0.6;
+    ctx.beginPath();
+    ctx.moveTo(x-s,y+s*f); ctx.quadraticCurveTo(x-s*.4,y-s*.2,x,y);
+    ctx.quadraticCurveTo(x+s*.4,y-s*.2,x+s,y+s*f);
+    ctx.stroke(); ctx.restore();
+  }
+}
+
+/* ١) النيل — فلوكة */
+EGYPT.push({id:'eg_nile_sail', premium:true, motion:true, name:'النيل — فلوكة', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-nile-sail.jpg',{warm:.26,top:'rgba(28,14,6,.34)',bottom:'rgba(20,10,4,.52)'},t,{pan:13,period:16,z0:1.06,z1:1.13});
+  warpBand(ctx,'eg-nile-sail.jpg',H*.60,H*.40,t,{amp:5,speed:1.1,waves:2.4,n:40});
+  waterSparkle(ctx,H*.62,H*.96,t,{alpha:.20});
+  godRays(ctx,t,{x:W*.62,y:H*.16,angle:Math.PI*.44,spread:.9,alpha:.12,w:W*.05});
+  cardDrift(ctx,t,26,16,function(){
+    if(A&&A.media) waterReflect(ctx,A.media,W/2,H*.235+(W*.28)/2-(W*.20)/2,W*.40,W*.20,t,{key:'eg1',alpha:.34,n:16});
+    photoKB(ctx,A,W/2,H*.235,W*.40,W*.28,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.655,H*.34,.40);
+    block(ctx,D,H*.655,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.34});
+  });
+  sheen(ctx,t,{period:6.6,alpha:.20,off:.2});
+  birds(ctx,t,4,{y:H*.22,alpha:.42,size:6});
+  goldMotes(ctx,t,20,{alpha:.42});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٢) النيل — غروب */
+EGYPT.push({id:'eg_nile_dusk', premium:true, motion:true, name:'النيل — غروب', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-nile-dusk.jpg',{warm:.30,top:'rgba(30,14,10,.30)',bottom:'rgba(18,8,6,.52)'},t,{pan:11,period:16,z0:1.05,z1:1.12});
+  /* الشمس بتنزل ببطء */
+  sunDisc(ctx,W*.58,H*.34,W*.045,t,{period:16,from:-30,to:70,alpha:.85});
+  warpBand(ctx,'eg-nile-dusk.jpg',H*.50,H*.50,t,{amp:6,speed:1.0,waves:2.0,n:44});
+  waterSparkle(ctx,H*.52,H*.99,t,{alpha:.22,n:18});
+  var p1=eo((t-.4)/1.5), mm=W*.08;
+  ctx.save(); ctx.globalAlpha=.40*p1; ctx.strokeStyle='rgba(255,250,240,.75)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(mm,H*.30); ctx.lineTo(mm,H*.62); ctx.moveTo(W-mm,H*.30); ctx.lineTo(W-mm,H*.62); ctx.stroke(); ctx.restore();
+  cardDrift(ctx,t,24,16,function(){
+    photoKB(ctx,A,W/2,H*.255,W*.36,W*.26,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.18});
+    textPlate(ctx,H*.665,H*.34,.42);
+    block(ctx,D,H*.665,eo((t-.5)/1.8),{size:108,dhalf:250,dsize:43,hsize:33,scrim:false,ink:false,maxH:H*.34});
+  });
+  sheen(ctx,t,{period:7.4,alpha:.18,off:.35});
+  birds(ctx,t,3,{y:H*.30,alpha:.34,size:6});
+  goldMotes(ctx,t,18,{alpha:.38});
+  vignette(ctx,.42); grain(ctx,.022);
+}});
+
+/* ٣) النيل — نخيل أسوان */
+EGYPT.push({id:'eg_nile_palms', premium:true, motion:true, name:'أسوان — نخيل النيل', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-nile-palms.jpg',{warm:.18,top:'rgba(20,16,8,.30)',bottom:'rgba(14,10,4,.50)'},t,{pan:15,period:16,z0:1.06,z1:1.14});
+  warpBand(ctx,'eg-nile-palms.jpg',H*.55,H*.45,t,{amp:5,speed:1.2,waves:2.6,n:42});
+  waterSparkle(ctx,H*.58,H*.96,t,{alpha:.18});
+  /* رقص ضوء بين النخل */
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(var i=0;i<6;i++){
+    var x=W*(0.10+0.16*i)+Math.sin(t*0.55+i*1.7)*34;
+    var y=H*(0.16+0.06*(i%3))+Math.cos(t*0.45+i)*20;
+    bokeh(ctx,x,y,W*(0.09+0.03*(i%2)),'rgba(210,255,190,0.22)',0.20+0.12*Math.abs(Math.sin(t*0.8+i)));
+  }
+  ctx.restore();
+  cardDrift(ctx,t,28,16,function(){
+    photoKB(ctx,A,W/2,H*.265,W*.40,W*.28,eo(t/0.45),18,t,{period:16,panX:.028,panY:.020,fx:.5,fy:.20});
+    textPlate(ctx,H*.655,H*.38,.44);
+    blockProv(ctx,D,H*.655,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32},'أسوان');
+  });
+  sheen(ctx,t,{period:7.0,alpha:.18,off:.1});
+  petalsFall(ctx,t,10,{alpha:.35,size:.8});
+  goldMotes(ctx,t,18,{alpha:.40});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٤) الأقصر — أعمدة الكرنك */
+EGYPT.push({id:'eg_luxor_columns', premium:true, motion:true, name:'الأقصر — أعمدة الكرنك', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-luxor-columns.jpg',{warm:.22,top:'rgba(30,18,6,.30)',bottom:'rgba(22,12,4,.52)'},t,{pan:12,period:16,z0:1.06,z1:1.13});
+  /* الضوء بيتحرك بين الأعمدة */
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(var i=0;i<5;i++){
+    var ph=pf(t/16+i*0.13);
+    var x=lerp(-W*.2,W*1.2,ph);
+    ctx.fillStyle=g(ctx,x-W*.10,0,x+W*.10,0,[[0,'rgba(255,214,140,0)'],[.5,'rgba(255,226,168,.16)'],[1,'rgba(255,214,140,0)']]);
+    ctx.fillRect(x-W*.10,0,W*.20,H*.80);
+  }
+  ctx.restore();
+  godRays(ctx,t,{x:W*.86,y:-H*.02,angle:Math.PI*.58,spread:.8,alpha:.13,w:W*.05});
+  warpBand(ctx,'eg-luxor-columns.jpg',H*.55,H*.25,t,{amp:2.5,speed:.7,waves:1.4,n:30});
+  cardDrift(ctx,t,26,16,function(){
+    photoKB(ctx,A,W/2,H*.265,W*.42,W*.30,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.665,H*.36,.46);
+    blockProv(ctx,D,H*.665,eo((t-.5)/1.8),{size:106,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32},'الأقصر');
+  });
+  sheen(ctx,t,{period:6.2,alpha:.22,off:.15});
+  goldMotes(ctx,t,26,{alpha:.50});
+  vignette(ctx,.46); grain(ctx,.024);
+}});
+
+/* ٥) الأقصر — شروق الكرنك */
+EGYPT.push({id:'eg_luxor_sunrise', premium:true, motion:true, name:'الأقصر — شروق الكرنك', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-luxor-sunrise.jpg',{warm:.24,top:'rgba(36,16,6,.28)',bottom:'rgba(24,12,4,.50)'},t,{pan:10,period:16,z0:1.05,z1:1.12});
+  /* الشروق: النور بيزيد وبيقل */
+  var ph=0.5-0.5*Math.cos(TAU*t/16);
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  ctx.fillStyle=rg(ctx,W*.74,H*.10,20,W*.74,H*.10,W*.95,[[0,'rgba(255,236,190,'+(0.10+0.22*ph).toFixed(3)+')'],[1,'rgba(255,200,120,0)']]);
+  ctx.fillRect(0,0,W,H); ctx.restore();
+  godRays(ctx,t,{x:W*.74,y:H*.10,angle:Math.PI*.62,spread:1.1,alpha:.10+0.10*ph,w:W*.055});
+  warpBand(ctx,'eg-luxor-sunrise.jpg',H*.62,H*.30,t,{amp:2.2,speed:.6,waves:1.2,n:28});
+  cardDrift(ctx,t,26,16,function(){
+    photoKB(ctx,A,W/2,H*.27,W*.42,W*.30,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.665,H*.36,.44);
+    blockProv(ctx,D,H*.665,eo((t-.5)/1.8),{size:106,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32},'الأقصر');
+  });
+  sheen(ctx,t,{period:6.0,alpha:.24,off:.4});
+  goldMotes(ctx,t,24,{alpha:.48});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٦) الأقصر — المسلات */
+EGYPT.push({id:'eg_luxor_obelisks', premium:true, motion:true, name:'الأقصر — المسلات', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-luxor-obelisks.jpg',{warm:.16,top:'rgba(20,20,30,.26)',bottom:'rgba(16,12,8,.48)'},t,{pan:14,period:16,z0:1.06,z1:1.14});
+  /* لمعة عمودية بتمشي على الحجر */
+  var ph=pf(t/7);
+  ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=.18*Math.sin(ph*Math.PI);
+  ctx.fillStyle=g(ctx,W*.1,0,W*.9,0,[[0,'rgba(255,240,200,0)'],[.5,'rgba(255,248,220,.9)'],[1,'rgba(255,240,200,0)']]);
+  ctx.fillRect(lerp(-W,W*1.4,eo(ph)),0,W*1.1,H*.85); ctx.restore();
+  godRays(ctx,t,{x:W*.30,y:-H*.02,angle:Math.PI*.50,spread:.9,alpha:.10,w:W*.05});
+  birds(ctx,t,5,{y:H*.16,alpha:.40,size:7});
+  cardDrift(ctx,t,28,16,function(){
+    photoKB(ctx,A,W/2,H*.27,W*.42,W*.30,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.665,H*.36,.44);
+    blockProv(ctx,D,H*.665,eo((t-.5)/1.8),{size:106,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32},'الأقصر');
+  });
+  sheen(ctx,t,{period:6.4,alpha:.20,off:.25});
+  goldMotes(ctx,t,20,{alpha:.44});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٧) الأقصر — البالونات */
+EGYPT.push({id:'eg_luxor_balloons', premium:true, motion:true, name:'الأقصر — بالونات', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-luxor-balloons.jpg',{warm:.20,top:'rgba(30,18,10,.26)',bottom:'rgba(20,12,6,.48)'},t,{pan:13,period:16,z0:1.05,z1:1.12});
+  var ph=0.5-0.5*Math.cos(TAU*t/16);
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  ctx.fillStyle=rg(ctx,W*.30,H*.12,20,W*.30,H*.12,W*.9,[[0,'rgba(255,226,170,'+(0.08+0.14*ph).toFixed(3)+')'],[1,'rgba(255,190,120,0)']]);
+  ctx.fillRect(0,0,W,H); ctx.restore();
+  balloons(ctx,t,5,{alpha:.62,size:.62});
+  cardDrift(ctx,t,24,16,function(){
+    photoKB(ctx,A,W/2,H*.28,W*.40,W*.28,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.665,H*.36,.44);
+    blockProv(ctx,D,H*.665,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32},'الأقصر');
+  });
+  sheen(ctx,t,{period:6.8,alpha:.18,off:.5});
+  goldMotes(ctx,t,16,{alpha:.34});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٨) الأقصر — وادي الملوك */
+EGYPT.push({id:'eg_luxor_valley', premium:true, motion:true, name:'الأقصر — وادي الملوك', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-luxor-valley.jpg',{warm:.20,top:'rgba(20,26,34,.26)',bottom:'rgba(18,14,8,.48)'},t,{pan:11,period:16,z0:1.05,z1:1.12});
+  /* هزّة حرارية على الوادي */
+  warpBand(ctx,'eg-luxor-valley.jpg',H*.34,H*.30,t,{amp:3.4,speed:.8,waves:1.6,n:34});
+  sunDisc(ctx,W*.22,H*.22,W*.030,t,{period:16,from:-20,to:44,alpha:.55});
+  balloons(ctx,t,3,{alpha:.45,size:.42});
+  cardDrift(ctx,t,26,16,function(){
+    photoKB(ctx,A,W/2,H*.29,W*.42,W*.30,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.675,H*.36,.44);
+    blockProv(ctx,D,H*.675,eo((t-.5)/1.8),{size:106,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32},'الأقصر');
+  });
+  sheen(ctx,t,{period:7.0,alpha:.18,off:.3});
+  goldMotes(ctx,t,18,{alpha:.36});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٩) الإسكندرية — الكورنيش */
+EGYPT.push({id:'eg_alex', premium:true, motion:true, name:'الإسكندرية — الكورنيش', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-alex.jpg',{warm:.14,tint:'rgba(180,220,240,.10)',top:'rgba(14,20,28,.28)',bottom:'rgba(10,14,20,.52)'},t,{pan:14,period:16,z0:1.06,z1:1.14});
+  warpBand(ctx,'eg-alex.jpg',H*.40,H*.55,t,{amp:6,speed:1.4,waves:2.8,n:48});
+  waterSparkle(ctx,H*.44,H*.96,t,{alpha:.22,n:20,w:W*.20});
+  /* موج بيضرب على الصخر */
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(var i=0;i<4;i++){
+    var yy=H*(0.52+0.11*i)+Math.sin(t*1.1+i)*6;
+    var a=0.10*(1-i/4)*(0.5+0.5*Math.abs(Math.sin(t*0.9+i)));
+    ctx.fillStyle='rgba(240,250,255,'+a.toFixed(3)+')';
+    ctx.fillRect(0,yy,W,3);
+  }
+  ctx.restore();
+  birds(ctx,t,6,{y:H*.22,alpha:.55,size:8,speed:34});
+  cardDrift(ctx,t,26,16,function(){
+    photoKB(ctx,A,W/2,H*.25,W*.42,W*.30,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.665,H*.36,.46);
+    blockProv(ctx,D,H*.665,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32},'الإسكندرية');
+  });
+  sheen(ctx,t,{period:7.2,alpha:.16,off:.45});
+  goldMotes(ctx,t,14,{alpha:.30});
+  vignette(ctx,.42); grain(ctx,.022);
+}});
+
+/* ١٠) القاهرة — المآذن */
+EGYPT.push({id:'eg_cairo', premium:true, motion:true, name:'القاهرة — المآذن', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'eg-cairo.jpg',{warm:.18,top:'rgba(24,18,26,.30)',bottom:'rgba(16,12,16,.50)'},t,{pan:12,period:16,z0:1.05,z1:1.13});
+  /* السما بتتغيّر ناحية المغرب */
+  var ph=0.5-0.5*Math.cos(TAU*t/16);
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  ctx.fillStyle=g(ctx,0,0,0,H*.55,[[0,'rgba(255,170,120,'+(0.06+0.16*ph).toFixed(3)+')'],[1,'rgba(255,140,90,0)']]);
+  ctx.fillRect(0,0,W,H*.55); ctx.restore();
+  /* أنوار بتولّع في الشبابيك */
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(var i=0;i<9;i++){
+    var R=rnd(i*43+9);
+    var x=W*(0.12+R()*0.76), y=H*(0.42+R()*0.42);
+    var a=0.5*(0.35+0.65*Math.abs(Math.sin(t*0.9+i*2.3)))*ph;
+    if(a<=0.02) continue;
+    ctx.fillStyle=rg(ctx,x,y,0,x,y,16,[[0,'rgba(255,214,140,'+a.toFixed(3)+')'],[1,'rgba(255,180,90,0)']]);
+    ctx.beginPath(); ctx.arc(x,y,16,0,TAU); ctx.fill();
+  }
+  ctx.restore();
+  birds(ctx,t,5,{y:H*.24,alpha:.45,size:7,speed:28});
+  cardDrift(ctx,t,26,16,function(){
+    photoKB(ctx,A,W/2,H*.255,W*.42,W*.30,eo(t/0.45),18,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.665,H*.36,.46);
+    blockProv(ctx,D,H*.665,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32},'القاهرة');
+  });
+  sheen(ctx,t,{period:6.6,alpha:.18,off:.2});
+  goldMotes(ctx,t,16,{alpha:.34});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ============ v61 — ١٠ قوالب على الخلفيات الجديدة ============ */
+var NEWBG=[];
+
+/* ١) بوابة الحديقة — البوابة بتتفتح والورد بيدخل */
+NEWBG.push({id:'nb_garden', premium:true, motion:true, name:'بوابة الحديقة', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-garden-arch.jpg',{warm:.14,top:'rgba(16,22,12,.34)',bottom:'rgba(10,14,8,.56)'},t,{pan:12,period:16,z0:1.06,z1:1.14});
+  /* نور البوابة بيكبر كأنها بتتفتح */
+  var op=eo(t/4.0);
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  ctx.fillStyle=rg(ctx,W*.5,H*.52,W*.06,W*.5,H*.52,W*(0.18+0.30*op),[[0,'rgba(255,246,214,'+(0.26+0.24*op).toFixed(3)+')'],[.5,'rgba(226,240,190,'+(0.10+0.10*op).toFixed(3)+')'],[1,'rgba(200,230,170,0)']]);
+  ctx.fillRect(0,0,W,H); ctx.restore();
+  godRays(ctx,t,{x:W*.5,y:H*.44,angle:-Math.PI*.5,spread:1.6,alpha:.10+0.06*op,w:W*.05,len:H*.9});
+  cardDrift(ctx,t,26,16,function(){
+    photoKB(ctx,A,W/2,H*.27,W*.42,W*.30,eo(t/0.45),W*.20,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+    textPlate(ctx,H*.665,H*.36,.46);
+    block(ctx,D,H*.665,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32});
+  });
+  sheen(ctx,t,{period:6.4,alpha:.20,off:.2});
+  petalsFall(ctx,t,26,{alpha:.75});
+  goldMotes(ctx,t,18,{alpha:.38});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٢) ممر فاخر — الكارت بيمشي في الممر */
+NEWBG.push({id:'nb_aisle', premium:true, motion:true, name:'ممر فاخر', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-luxury-aisle.jpg',{warm:.14,top:'rgba(20,16,10,.34)',bottom:'rgba(12,10,6,.56)'},t,{pan:10,period:16,z0:1.05,z1:1.12});
+  /* أنوار الممر بتولّع بالتدريج */
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(var i=0;i<6;i++){
+    var ph=pf(t/5+i*0.17);
+    var y=H*(0.30+0.11*i);
+    var a=0.22*Math.max(0,Math.sin(ph*Math.PI));
+    ctx.fillStyle=rg(ctx,W*0.5,y,6,W*0.5,y,W*0.42,[[0,'rgba(255,238,190,'+a.toFixed(3)+')'],[1,'rgba(255,220,150,0)']]);
+    ctx.fillRect(0,y-H*.06,W,H*.12);
+  }
+  ctx.restore();
+  /* الكارت بيتقدّم في العمق */
+  var adv=eo(t/5.5);
+  var k=lerp(0.90,1.06,adv);
+  ctx.save(); ctx.translate(W/2,H*0.52); ctx.scale(k,k); ctx.translate(-W/2,-H*0.52);
+  photoKB(ctx,A,W/2,H*.27,W*.42,W*.30,eo(t/0.45),W*.20,t,{period:16,panX:.026,panY:.018,fx:.5,fy:.20});
+  textPlate(ctx,H*.665,H*.36,.48);
+  block(ctx,D,H*.665,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32});
+  ctx.restore();
+  sheen(ctx,t,{period:6.0,alpha:.22,off:.15});
+  petalsFall(ctx,t,16,{alpha:.55});
+  goldMotes(ctx,t,22,{alpha:.44});
+  vignette(ctx,.46); grain(ctx,.022);
+}});
+
+/* ٣) طربيزة شمع — الشمع بيرقص والكارت بينور */
+NEWBG.push({id:'nb_candle', premium:true, motion:true, name:'طربيزة شمع', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-candle-stage.jpg',{warm:.16,top:'rgba(26,18,10,.30)',bottom:'rgba(16,10,6,.52)'},t,{pan:11,period:16,z0:1.06,z1:1.13});
+  var f=flick(t,2.9);
+  /* هالة الشمع */
+  glowPulse(ctx,W*.30,H*.42,W*.30,'rgba(255,214,150,$A)',.34*f,t,2.9);
+  glowPulse(ctx,W*.72,H*.50,W*.24,'rgba(255,206,140,$A)',.26*f,t,5.3);
+  cardDrift(ctx,t,22,16,function(){
+    /* الكارت بينور مع رفّة الشمع */
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.10+0.12*f;
+    ctx.fillStyle=rg(ctx,W/2,H*.60,20,W/2,H*.60,W*.55,[[0,'rgba(255,226,170,.9)'],[1,'rgba(255,200,130,0)']]);
+    ctx.fillRect(0,H*.34,W,H*.55); ctx.restore();
+    photoKB(ctx,A,W/2,H*.27,W*.42,W*.30,eo(t/0.45),W*.20,t,{period:16,panX:.024,panY:.016,fx:.5,fy:.20});
+    textPlate(ctx,H*.665,H*.36,.44);
+    block(ctx,D,H*.665,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32});
+  });
+  sheen(ctx,t,{period:5.4,alpha:.20,off:.4});
+  goldMotes(ctx,t,26,{alpha:.50});
+  vignette(ctx,.48); grain(ctx,.024);
+}});
+
+/* ٤) جدار أوركيد — الكارت بيطلع من بين الزهور */
+NEWBG.push({id:'nb_orchids', premium:true, motion:true, name:'جدار أوركيد', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-white-orchids.jpg',{warm:.06,tint:'rgba(255,252,246,.10)',top:'rgba(40,34,26,.22)',bottom:'rgba(30,24,18,.40)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
+  /* الكارت بيطلع من بين الزهور: قناع بيتوسّع */
+  var g=eo((t-.15)/2.4), cw=W*.80*g, ch=H*.62*g;
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(W/2-cw/2,H*.52-ch/2,Math.max(2,cw),Math.max(2,ch),26); ctx.clip();
+  ctx.fillStyle='rgba(255,253,247,.90)'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=rg(ctx,W*.5,H*.3,20,W*.5,H*.45,W*.8,[[0,'rgba(255,255,255,.6)'],[1,'rgba(240,232,214,.5)']]);
+  ctx.fillRect(0,0,W,H);
+  photoKB(ctx,A,W/2,H*.335,W*.40,W*.28,eo(t/0.45),W*.18,t,{period:16,panX:.024,panY:.016,fx:.5,fy:.20});
+  blockAt(ctx,D,H*.53,eo((t-.7)/1.8),{size:100,dhalf:220,dsize:40,hsize:31,scrim:false,ink:true,maxH:H*.30});
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle=gold(ctx,W*.1,H*.2,W*.9,H*.85); ctx.lineWidth=3; ctx.globalAlpha=eo((t-.3)/1.6);
+  ctx.beginPath(); ctx.roundRect(W/2-W*.40,H*.52-H*.31,W*.80,H*.62,26); ctx.stroke(); ctx.restore();
+  sheen(ctx,t,{period:7.0,alpha:.16,off:.3});
+  petalsFall(ctx,t,18,{alpha:.60,size:.85});
+  goldMotes(ctx,t,14,{alpha:.30});
+  vignette(ctx,.34); grain(ctx,.020);
+}});
+
+/* ٥) مراية ذهبية — الانعكاس بيرفّ */
+NEWBG.push({id:'nb_mirror', premium:true, motion:true, name:'مراية ذهبية', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-gold-mirror.jpg',{warm:.16,top:'rgba(30,22,14,.30)',bottom:'rgba(20,14,8,.52)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
+  /* وميض المراية */
+  var f=flick(t,6.1);
+  glowPulse(ctx,W*.5,H*.33,W*.34,'rgba(255,238,200,$A)',.22*f,t,6.1);
+  /* الكارت جوه المراية: انعكاس بيرفّ (إزاحة أفقية بسيطة) */
+  var wob=Math.sin(t*1.4)*5;
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(W/2,H*.345,W*.215,H*.155,0,0,TAU); ctx.clip();
+  ctx.fillStyle='rgba(24,16,10,.92)'; ctx.fillRect(0,0,W,H);
+  ctx.translate(wob,0);
+  photoKB(ctx,A,W/2,H*.345,W*.40,W*.27,eo(t/0.45),8,t,{period:16,panX:.020,panY:.014,fx:.5,fy:.20});
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha=eo((t-.3)/1.4);
+  ctx.beginPath(); ctx.ellipse(W/2,H*.345,W*.222,H*.162,0,0,TAU);
+  ctx.strokeStyle='rgba(40,26,10,.55)'; ctx.lineWidth=14; ctx.stroke();
+  ctx.strokeStyle=goldVivid(ctx,W/2-W*.22,H*.19,W/2+W*.22,H*.50); ctx.lineWidth=8; ctx.stroke();
+  ctx.restore();
+  cardDrift(ctx,t,20,16,function(){
+    textPlate(ctx,H*.70,H*.34,.44);
+    block(ctx,D,H*.70,eo((t-.6)/1.8),{size:100,dhalf:230,dsize:40,hsize:32,scrim:false,ink:false,maxH:H*.32});
+  });
+  sheen(ctx,t,{period:5.8,alpha:.22,off:.1});
+  goldMotes(ctx,t,18,{alpha:.40});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٦) ستارة مخمل — مسرح */
+NEWBG.push({id:'nb_velvet', premium:true, motion:true, name:'ستارة مخمل', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-red-velvet.jpg',{warm:.10,tint:'rgba(30,4,10,.28)',top:'rgba(12,2,6,.50)',bottom:'rgba(10,2,5,.62)'},t,{pan:9,period:16,z0:1.05,z1:1.12});
+  /* الستارة بتتسحب: الضوء بيكشف المسرح */
+  var open=eo((t-.3)/3.2);
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  ctx.fillStyle=rg(ctx,W*.5,H*.42,10,W*.5,H*.42,W*(0.10+0.42*open),[[0,'rgba(255,236,190,'+(0.16+0.26*open).toFixed(3)+')'],[1,'rgba(255,200,140,0)']]);
+  ctx.fillRect(0,0,W,H); ctx.restore();
+  godRays(ctx,t,{x:W*.5,y:-H*.02,angle:Math.PI*.5,spread:1.3,alpha:.12,w:W*.055,len:H*1.1});
+  cardDrift(ctx,t,24,16,function(){
+    photoKB(ctx,A,W/2,H*.29,W*.44,W*.31,eo(t/0.45),W*.20,t,{period:16,panX:.024,panY:.016,fx:.5,fy:.20});
+    textPlate(ctx,H*.675,H*.36,.48);
+    block(ctx,D,H*.675,eo((t-.6)/1.8),{size:106,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32});
+  });
+  sheen(ctx,t,{period:6.2,alpha:.22,off:.25});
+  petalsFall(ctx,t,14,{alpha:.50});
+  goldMotes(ctx,t,20,{alpha:.42});
+  vignette(ctx,.48); grain(ctx,.024);
+}});
+
+/* ٧) أقواس ذهبية — الكارت بيمشي في العمق */
+NEWBG.push({id:'nb_arches', premium:true, motion:true, name:'أقواس ذهبية', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-gold-arches.jpg',{warm:.20,top:'rgba(34,24,10,.28)',bottom:'rgba(24,16,6,.50)'},t,{pan:9,period:16,z0:1.05,z1:1.12});
+  /* عمق: الكارت بيكبر ويطلع لفوق ببطء */
+  var adv=0.5-0.5*Math.cos(TAU*t/16);
+  var k=lerp(0.94,1.10,adv), dy=lerp(14,-14,adv);
+  ctx.save(); ctx.translate(W/2,H*0.55); ctx.scale(k,k); ctx.translate(-W/2,-H*0.55+dy);
+  photoKB(ctx,A,W/2,H*.285,W*.42,W*.30,eo(t/0.45),W*.20,t,{period:16,panX:.024,panY:.016,fx:.5,fy:.20});
+  textPlate(ctx,H*.675,H*.36,.46);
+  block(ctx,D,H*.675,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32});
+  ctx.restore();
+  sheen(ctx,t,{period:5.6,alpha:.24,off:.35});
+  goldMotes(ctx,t,22,{alpha:.46});
+  vignette(ctx,.44); grain(ctx,.022);
+}});
+
+/* ٨) نجفة — برق بيمشي على الكارت */
+NEWBG.push({id:'nb_chandelier', premium:true, motion:true, name:'نجفة', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-chandelier.jpg',{warm:.20,top:'rgba(24,16,6,.34)',bottom:'rgba(14,8,2,.60)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
+  var f=flick(t,3.7);
+  glowPulse(ctx,W*.5,H*.16,W*.42,'rgba(255,232,180,$A)',.30*f,t,3.7);
+  godRays(ctx,t,{x:W*.5,y:H*.12,angle:Math.PI/2,spread:1.8,alpha:.10*f,w:W*.05,len:H*.9,n:7});
+  cardDrift(ctx,t,24,16,function(){
+    photoKB(ctx,A,W/2,H*.28,W*.44,W*.31,eo(t/0.45),W*.20,t,{period:16,panX:.024,panY:.016,fx:.5,fy:.20,glossPeriod:5});
+    textPlate(ctx,H*.675,H*.36,.46);
+    block(ctx,D,H*.675,eo((t-.5)/1.8),{size:106,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32});
+  });
+  sheen(ctx,t,{period:4.8,alpha:.26,off:.2});
+  goldMotes(ctx,t,24,{alpha:.46});
+  vignette(ctx,.48); grain(ctx,.024);
+}});
+
+/* ٩) جدار زهور — الكارت بيطفو */
+NEWBG.push({id:'nb_orchidwall', premium:true, motion:true, name:'جدار زهور', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-orchid-wall.jpg',{warm:.10,top:'rgba(26,20,16,.30)',bottom:'rgba(18,14,10,.52)'},t,{pan:12,period:16,z0:1.06,z1:1.13});
+  /* طفو: حركة رأسية أوسع من الباقي */
+  var fl=Math.sin(TAU*t/16)*18;
+  ctx.save(); ctx.translate(0,fl);
+  photoKB(ctx,A,W/2,H*.29,W*.42,W*.30,eo(t/0.45),W*.20,t,{period:16,panX:.024,panY:.016,fx:.5,fy:.20});
+  textPlate(ctx,H*.675,H*.36,.46);
+  block(ctx,D,H*.675,eo((t-.5)/1.8),{size:104,dhalf:240,dsize:42,hsize:33,scrim:false,ink:false,maxH:H*.32});
+  ctx.restore();
+  sheen(ctx,t,{period:6.8,alpha:.18,off:.4});
+  petalsFall(ctx,t,22,{alpha:.70});
+  goldMotes(ctx,t,16,{alpha:.34});
+  vignette(ctx,.40); grain(ctx,.022);
+}});
+
+/* ١٠) حرير عاجي — طيّات بتتحرك */
+NEWBG.push({id:'nb_silk', premium:true, motion:true, name:'حرير عاجي', loop:16, draw:function(ctx,t,D,A){
+  bgKB(ctx,'nb-silk-ivory.jpg',{warm:.08,tint:'rgba(255,250,240,.10)',top:'rgba(40,32,22,.26)',bottom:'rgba(30,24,16,.44)'},t,{pan:10,period:16,z0:1.06,z1:1.13});
+  /* طيّات الحرير بتتحرك على الخلفية نفسها */
+  warpBand(ctx,'nb-silk-ivory.jpg',0,H,t,{amp:7,speed:.9,waves:1.2,n:44});
+  cardDrift(ctx,t,26,16,function(){
+    if(A&&A.media){
+      softShadow(ctx,W/2,H*.44,W*.38,H*.10,.30);
+      silkStrip(ctx,A.media,W/2,H*.30,W*.66,H*.33,t,{key:'nbsilk',amp:9,waves:1.5,speed:1.4,n:84,round:20,focus:.20});
+    }
+    textPlate(ctx,H*.70,H*.36,.40);
+    block(ctx,D,H*.70,eo((t-.5)/1.8),{size:102,dhalf:230,dsize:40,hsize:32,scrim:false,ink:false,maxH:H*.32});
+  });
+  sheen(ctx,t,{period:7.2,alpha:.18,off:.25});
+  petalsFall(ctx,t,14,{alpha:.45,size:.85});
+  goldMotes(ctx,t,16,{alpha:.34});
+  vignette(ctx,.36); grain(ctx,.020);
+}});
+
+window.FARAH_TEMPLATES = EGYPT.concat(NEWBG, MOTION, T.filter(function(x){ return x.premium && !x.hidden; }));
 })();
