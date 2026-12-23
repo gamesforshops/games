@@ -1057,7 +1057,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   cornerArt(ctx,W-m-8,H-m-8,cs,-1,-1,rp);
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
-  var topY=wy+wh+64, botY=H-m+2;
+  var topY=wy+wh+56, botY=H-m-64;
   block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:122,dhalf:160,scrim:false,ink:false,maxW:W*0.82,maxH:(botY-topY-6)});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
