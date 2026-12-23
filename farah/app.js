@@ -982,15 +982,15 @@ function blendFlower(ctx,img,cx,cy,size,alpha,rot){
   ctx.restore();
 }
 var _flcache={};
-var FRAME_DEMO=['demo/arab-1.jpg'];
+var FRAME_DEMO=['demo/arab-2.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
   ctx.fillStyle=rg(ctx,W/2,H*.46,H*.10,W/2,H*.46,H*.98,[[0,'rgba(255,251,238,.46)'],[.42,'rgba(255,246,226,.20)'],[.74,'rgba(150,114,60,.12)'],[1,'rgba(88,62,26,.30)']]);
   ctx.fillRect(0,0,W,H);
 
-  var m=74, archY=H*.235;
-  var wx=m+86, wy=archY+40, ww=W-(wx*2), wh=H*.375;
+  var m=74, archY=H*.225;
+  var wx=m+86, wy=archY+34, ww=W-(wx*2), wh=H*.335;
   function winPath(){
     ctx.beginPath();
     ctx.moveTo(wx,wy+wh); ctx.lineTo(wx,wy+ww/2);
@@ -1009,7 +1009,8 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
     var iw=el.videoWidth||el.naturalWidth, ih=el.videoHeight||el.naturalHeight;
     var sc=Math.max(ww/iw,wh/ih);
     var ox=wx+ww/2-iw*sc/2;
-    var oy=wy+(wh-ih*sc)*0.04;
+    var py=(typeof D.posY==='number')?D.posY:0;
+    var oy=wy+(wh-ih*sc)*py;
     ctx.drawImage(el,ox,oy,iw*sc,ih*sc);
     ctx.restore();
   }
@@ -1056,8 +1057,8 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   cornerArt(ctx,W-m-8,H-m-8,cs,-1,-1,rp);
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
-  var topY=wy+wh+26, botY=H-m-30;
-  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:96,dhalf:160,scrim:false,ink:false,maxW:W*0.74,maxH:(botY-topY-10)});
+  var topY=wy+wh+64, botY=H-m+2;
+  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:122,dhalf:160,scrim:false,ink:false,maxW:W*0.82,maxH:(botY-topY-6)});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
 }});
@@ -1438,7 +1439,7 @@ function blendFlower(ctx,img,cx,cy,size,alpha,rot){
   ctx.restore();
 }
 var _flcache={};
-var FRAME_DEMO=['demo/arab-1.jpg'];
+var FRAME_DEMO=['demo/arab-2.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
