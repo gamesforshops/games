@@ -951,6 +951,25 @@ T.push({id:'scroll', premium:true, name:'لفافة', loop:14, draw:function(ctx
 }});
 
 /* الإطار المزخرف — إطار كريمي/ذهبي بنافذة صور متغيرة */
+function goldColumn(ctx,x,y0,y1,w){
+  ctx.save();
+  ctx.fillStyle=g(ctx,x-w/2,y0,x+w/2,y0,[[0,'#6B4C1C'],[.22,'#E7CE96'],[.42,'#FFF8E4'],[.62,'#B08A42'],[.84,'#F3E0AE'],[1,'#5C4014']]);
+  ctx.fillRect(x-w/2,y0,w,y1-y0);
+  for(var i=0;i<4;i++){
+    var xx=x-w/2+w*(i+0.5)/4;
+    ctx.fillStyle=g(ctx,xx-6,y0,xx+6,y0,[[0,'rgba(90,62,20,0)'],[.5,'rgba(90,62,20,.30)'],[1,'rgba(90,62,20,0)']]);
+    ctx.fillRect(xx-6,y0,12,y1-y0);
+  }
+  [y0,y1].forEach(function(yy,idx){
+    var hh=idx?26:34, dy=idx?0:-34;
+    ctx.fillStyle=g(ctx,x-w*.95,yy+dy,x+w*.95,yy+dy,[[0,'#5C4014'],[.3,'#F3E0AE'],[.5,'#FFF8E4'],[.7,'#C9A45C'],[1,'#5C4014']]);
+    ctx.beginPath(); ctx.roundRect(x-w*.95,yy+dy,w*1.9,hh,6); ctx.fill();
+    ctx.strokeStyle='rgba(90,62,20,.45)'; ctx.lineWidth=2; ctx.stroke();
+  });
+  ctx.fillStyle=gold(ctx,x-w/2,y0,x+w/2,y1);
+  for(var j=1;j<4;j++){ ctx.beginPath(); ctx.arc(x,y0+(y1-y0)*j/4,w*.42,0,TAU); ctx.fill(); }
+  ctx.restore();
+}
 function blendFlower(ctx,img,cx,cy,size,alpha,rot){
   if(!img||!img.complete||!img.naturalWidth) return;
   var k='fl'+size+'_'+(img.src||'').slice(-18);
