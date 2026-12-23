@@ -401,6 +401,14 @@ function fixDB(s){
     if(w.dayRate === undefined) w.dayRate = (w.mode==='day' ? (w.rate||0) : 0);
     if(w.hourRate === undefined) w.hourRate = (w.mode==='hour' ? (w.rate||0) : DEF_HOUR_RATE);
   });
+  /* صاحب العمل غيّر اليومية من 350 لـ330 — تتعدّل مرة واحدة بس */
+  if(!s.mig330){
+    s.workers.forEach(function(w){
+      if(w.dayRate === 350) w.dayRate = 330;
+      if(w.mode === 'day' && w.rate === 350) w.rate = 330;
+    });
+    s.mig330 = true;
+  }
   s.v = 5;
   return s;
 }
@@ -412,7 +420,7 @@ function load(){
       if(s && s.sites){
         var need = (s.v!==5 || !s.ot || !s.workers || !s.ledger || !s.tx || !s.hours);
         s = fixDB(s);
-        if(need){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+        try{ if(JSON.stringify(s) !== raw) localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
         return s;
       }
     }
@@ -538,7 +546,9 @@ function pDelPrefix(prefix){
 function addWorker(siteId, o){
   var n = 1;
   siteWorkers(siteId).forEach(function(w){ if(w.n>=n) n = w.n+1; });
-  var w = {id:uid('w'), site:siteId, n:n, name:(o.name||('عامل '+n)), trade:(o.trade||'mason'), mode:(o.mode||'hour'), rate:(o.rate||0)};
+  var w = {id:uid('w'), site:siteId, n:n, name:(o.name||('عامل '+n)), trade:(o.trade||'mason'), mode:(o.mode||'hour'), rate:(o.rate||0),
+           dayRate:(o.dayRate!==undefined ? o.dayRate : DEF_DAY_RATE),
+           hourRate:(o.hourRate!==undefined ? o.hourRate : DEF_HOUR_RATE)};
   DB.workers.push(w); save(); return w;
 }
 function updateWorker(id, patch){
@@ -659,7 +669,7 @@ function workerTotals(w){
   return {days:days, units:units, ot:ot, hours:hrs, earned:earned, taken:paid, adv:adv, left:earned-paid};
 }
 /* ---------------- الأجر: يومية + ساعة ---------------- */
-var DEF_DAY_RATE = 350, DEF_HOUR_RATE = 30;   /* اليومية لحد ٤ العصر · الساعة بعد كده */
+var DEF_DAY_RATE = 330, DEF_HOUR_RATE = 30;   /* اليومية لحد ٤ العصر · الساعة بعد كده */
 function wDayRate(w){ return (w.dayRate !== undefined) ? w.dayRate : (w.mode==='day' ? (w.rate||0) : 0); }
 function wHourRate(w){ return (w.hourRate !== undefined) ? w.hourRate : (w.mode==='hour' ? (w.rate||0) : Math.round((w.rate||0)/8)); }
 function wHasPrice(w){ return (wDayRate(w) > 0 || wHourRate(w) > 0); }
@@ -2240,9 +2250,11 @@ document.addEventListener('click', function(e){
     if(!nmv){ return; }
     var same = DB.workers.filter(function(x){ return x.site===newSiteId; });
     var lw = same.length ? same[same.length-1] : null;
-    var made = addWorker(newSiteId, {name:nmv, mode:(lw?lw.mode:'day'), trade:(lw?lw.trade:'mason'), rate:(lw?lw.rate:0)});
+    var made = addWorker(newSiteId, {name:nmv, mode:(lw?lw.mode:'day'), trade:(lw?lw.trade:'mason'),
+      rate:(lw?lw.rate:DEF_DAY_RATE),
+      dayRate:(lw?wDayRate(lw):DEF_DAY_RATE), hourRate:(lw?wHourRate(lw):DEF_HOUR_RATE)});
     newName = ''; closeSheet(); beep('ok'); render();
-    if(made && !made.rate){ workerSheet(made.id); }   /* أول عامل في الموقع: لازم يكتب سعره */
+    if(made && !wHasPrice(made)){ workerSheet(made.id); }   /* لو مفيش سعر خالص: يكتبه */
     return;
   }
   if(act==='ocrpick'){ ocrSheet(id); return; }
@@ -2482,7 +2494,7 @@ function bootFromHash(){
 
 /* ---------------- service worker (offline app) ---------------- */
 /* ---------------- تحديث التطبيق لوحده ---------------- */
-var APP_VERSION = '2026-12-24b';
+var APP_VERSION = '2026-12-24c';
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
   var swHadController = !!navigator.serviceWorker.controller;
   var swReloaded = false;

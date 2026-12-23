@@ -1,6 +1,6 @@
 /* المقاول حجاج — service worker
    كل مرة الملفات تتغيّر، غيّر رقم النسخة تحت. الكاش القديم يتمسح لوحده. */
-var SHELL_VERSION = 'haggag-shell-v7';
+var SHELL_VERSION = 'haggag-shell-v8';
 var CDN_CACHE = 'haggag-cdn-v1';
 var NAV_TIMEOUT = 3500; /* لو النت بطيء: افتح من الكاش على طول وحدّث في الخلفية */
 
