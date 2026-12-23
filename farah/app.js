@@ -426,10 +426,10 @@ var T = [];
 T.push({id:'rose', premium:true, name:'ورود بيضاء', loop:14, draw:function(ctx,t,D,A){
   var z=1.0+0.045*eo(t/14);
   ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2);
-  photoBg(ctx,'bg/roses-table.jpg',{blur:false,tint:'rgba(46,26,12,.14)',top:'rgba(16,9,5,.50)',bottom:'rgba(16,9,5,.60)'});
+  photoBg(ctx,'bg/roses-table.jpg',{blur:false,tint:'rgba(28,16,8,.34)',top:'rgba(14,8,4,.55)',bottom:'rgba(14,8,4,.60)'});
   ctx.restore();
-  // ستارة ضوء دافية في النص
-  ctx.fillStyle=rg(ctx,W/2,H*.44,20,W/2,H*.44,W*.62,[[0,'rgba(28,14,8,.62)'],[.55,'rgba(28,14,8,.30)'],[1,'rgba(28,14,8,0)']]);
+  // ستارة داكنة خلف النص (تباين)
+  ctx.fillStyle=rg(ctx,W/2,H*.42,10,W/2,H*.42,W*.66,[[0,'rgba(10,5,3,.86)'],[.5,'rgba(10,5,3,.60)'],[.8,'rgba(10,5,3,.20)'],[1,'rgba(10,5,3,0)']]);
   ctx.fillRect(0,0,W,H);
   // إطار ذهبي رفيع (خط مزدوج)
   var p=eo((t-0.3)/1.4);
@@ -463,8 +463,10 @@ T.push({id:'rose', premium:true, name:'ورود بيضاء', loop:14, draw:funct
 T.push({id:'marble', premium:true, name:'رخام وذهب', loop:14, draw:function(ctx,t,D,A){
   var z=1.0+0.04*eo(t/14);
   ctx.save(); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-W/2,-H/2);
-  photoBg(ctx,'bg/marble-gold.jpg',{blur:false,tint:'rgba(50,34,14,.16)',top:'rgba(30,20,10,.30)',bottom:'rgba(30,20,10,.45)'});
+  photoBg(ctx,'bg/marble-gold.jpg',{blur:false,tint:'rgba(50,34,14,.06)',top:'rgba(30,20,10,.18)',bottom:'rgba(30,20,10,.34)'});
   ctx.restore();
+  ctx.fillStyle=rg(ctx,W/2,H*.42,10,W/2,H*.42,W*.66,[[0,'rgba(26,17,8,.88)'],[.5,'rgba(26,17,8,.62)'],[.8,'rgba(26,17,8,.22)'],[1,'rgba(26,17,8,0)']]);
+  ctx.fillRect(0,0,W,H);
   var p=eo((t-0.25)/1.2);
   // إطار محفور: خط غامق + خط فاتح تحته
   ctx.save(); ctx.globalAlpha=p;
