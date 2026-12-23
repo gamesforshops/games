@@ -1123,11 +1123,11 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
 
   // ===== ورد حقيقي بالـ multiply =====
   var rp=eo((t-0.35)/1.5);
-  var cs=250;
-  cornerArt(ctx,m+16,m+16,cs,1,1,rp);
-  cornerArt(ctx,W-m-16,m+16,cs,-1,1,rp);
-  cornerArt(ctx,m+16,H-m-16,cs,1,-1,rp);
-  cornerArt(ctx,W-m-16,H-m-16,cs,-1,-1,rp);
+  var cs=214;
+  cornerArt(ctx,m+8,m+8,cs,1,1,rp);
+  cornerArt(ctx,W-m-8,m+8,cs,-1,1,rp);
+  cornerArt(ctx,m+8,H-m-8,cs,1,-1,rp);
+  cornerArt(ctx,W-m-8,H-m-8,cs,-1,-1,rp);
   // فاصل ذهبي رفيع فوق سطر الآية
   ctx.save(); ctx.globalAlpha=rp; ctx.strokeStyle=goldVivid(ctx,W*.28,H*.775,W*.72,H*.775); ctx.lineWidth=3.6;
   ctx.beginPath(); ctx.moveTo(W*.30,H*.775); ctx.lineTo(W*.43,H*.775); ctx.moveTo(W*.57,H*.775); ctx.lineTo(W*.70,H*.775); ctx.stroke();
