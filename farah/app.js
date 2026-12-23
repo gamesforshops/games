@@ -205,12 +205,13 @@ function scrim(ctx,cx,cy,rw,rh,a){
 }
 function names(ctx,D,y,size,alpha,dy,ink){
   if(alpha<=0) return;
-  var fam='"Aref Ruqaa","Amiri",serif';
+  var fam='"Amiri","Noto Naskh Arabic",serif';
+  size=Math.round(size*1.12);
   var f='700 '+size+'px '+fam;
   ctx.save(); ctx.globalAlpha=alpha;
   ctx.font=f; ctx.textBaseline='middle'; ctx.textAlign='left';
   var g1=ctx.measureText(D.groom).width, g2=ctx.measureText(D.bride).width;
-  var amp=size*.72, total=g1+amp+g2+size*.4, maxW=W*.86;
+  var amp=size*.72, total=g1+amp+g2+size*.4, maxW=W*.90;
   if(total>maxW){
     size=Math.max(40,Math.floor(size*maxW/total)); f='700 '+size+'px '+fam; ctx.font=f;
     g1=ctx.measureText(D.groom).width; g2=ctx.measureText(D.bride).width;
@@ -268,19 +269,20 @@ function blockPlan(ctx,D,o){
   var fam='"Aref Ruqaa","Amiri",serif';
   var maxW=(o.maxW||W*0.80);
   var rows=[];
-  function wrap(txt,font){
+  function wrap(txt,font,mw){
     if(!txt) return [];
+    var lim=mw||maxW;
     ctx.save(); ctx.font=font;
     var words=String(txt).split(' '), line='', out=[];
     for(var i=0;i<words.length;i++){
       var t=line?line+' '+words[i]:words[i];
-      if(ctx.measureText(t).width>maxW && line){ out.push(line); line=words[i]; } else line=t;
+      if(ctx.measureText(t).width>lim && line){ out.push(line); line=words[i]; } else line=t;
     }
     if(line) out.push(line);
     ctx.restore();
     return out;
   }
-  function add(kind,txt,px,weight){
+  function add(kind,txt,px,weight,mw){
     if(kind==='div'){ rows.push({kind:'div',h:px*1.7}); return; }
     if(kind==='names'){
       if(!D.groom && !D.bride) return;
@@ -289,12 +291,12 @@ function blockPlan(ctx,D,o){
     }
     if(!txt) return;
     var font=(weight||'400')+' '+Math.round(px)+'px '+fam;
-    var lines=wrap(txt,font);
+    var lines=wrap(txt,font,mw);
     if(!lines.length) return;
     rows.push({kind:kind,lines:lines,font:font,px:px,h:lines.length*px*1.62});
   }
   if(!o.noVerse) add('verse', D.verse, size*0.36, '700');
-  add('invite', D.invite, size*0.34, '400');
+  add('invite', D.invite, size*0.34, '400', maxW*0.88);
   add('names', null, size);
   add('div', null, size*0.34);
   add('day', D.dayAr, size*0.33, '400');
