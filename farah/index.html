@@ -169,13 +169,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v56 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v57 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=56"></script>
-<script src="app.js?v=56"></script>
+<script src="lib/mp4-muxer.min.js?v=57"></script>
+<script src="app.js?v=57"></script>
 <script>
 (function(){
 'use strict';
@@ -274,6 +274,7 @@ document.getElementById('media').addEventListener('change', function(e){
 var songEl=document.getElementById('songAudio');
 document.getElementById('songFile').addEventListener('change', function(e){
   var f=e.target.files[0]; if(!f) return;
+  window.__songFile=f;
   songEl.src=URL.createObjectURL(f);
 });
 
@@ -441,11 +442,53 @@ function parseADTS(u8){
   var asc=new Uint8Array([(obj<<3)|(freqIdx>>1),((freqIdx&1)<<7)|((ch||2)<<3)]);
   return {frames:frames,sampleRate:sr,channels:ch||2,asc:asc};
 }
+var _ffInst=null,_ffLoading=null;
+async function getFF(){
+  if(_ffInst) return _ffInst;
+  if(_ffLoading) return _ffLoading;
+  _ffLoading=(async function(){
+    var base='https://cdn.jsdelivr.net/npm/@ffmpeg/';
+    async function blobURL(u,t){ var r=await fetch(u); if(!r.ok) throw new Error('load '+u); var b=await r.blob(); return URL.createObjectURL(new Blob([b],{type:t})); }
+    var mod=await import(base+'ffmpeg@0.12.10/dist/esm/index.js');
+    var FFmpeg=mod.FFmpeg||mod.default;
+    var coreURL=await blobURL(base+'core@0.12.6/dist/esm/ffmpeg-core.js','text/javascript');
+    var wasmURL=await blobURL(base+'core@0.12.6/dist/esm/ffmpeg-core.wasm','application/wasm');
+    var workerURL=await blobURL(base+'ffmpeg@0.12.10/dist/esm/worker.js','text/javascript');
+    var ff=new FFmpeg();
+    ff.on('progress',function(p){ try{ if(window.__ffProg) window.__ffProg(p); }catch(e){} });
+    await ff.load({coreURL:coreURL,wasmURL:wasmURL,classWorkerURL:workerURL});
+    _ffInst=ff; return ff;
+  })();
+  return _ffLoading;
+}
+async function toAac(file,onProg){
+  var ff=await getFF();
+  window.__ffProg=onProg;
+  var nm='in'+((file.name||'').toLowerCase().replace(/[^a-z0-9.]/g,'')||'audio');
+  if(nm.indexOf('.')<0) nm+='.bin';
+  await ff.writeFile(nm,new Uint8Array(await file.arrayBuffer()));
+  await ff.exec(['-i',nm,'-vn','-c:a','aac','-b:a','128k','-ar','48000','-ac','2','-f','adts','out.aac']);
+  var data=await ff.readFile('out.aac');
+  try{ await ff.deleteFile(nm); }catch(e){}
+  try{ await ff.deleteFile('out.aac'); }catch(e){}
+  window.__ffProg=null;
+  return data;
+}
 async function exportWebCodecs(dur,q,hasSong,onProg){
   await ensureFonts();
   var Wc=Math.round(1080*q), Hc=Math.round(1920*q);
+  var setStat=function(t){ try{ document.getElementById('stat').textContent=t; }catch(e){} };
   var aacUrl=(function(){ try{ var s=songEl.currentSrc||songEl.src||''; return /\.mp3(\?|$)/.test(s)? s.replace(/\.mp3(\?|$)/,'.aac$1') : null; }catch(e){ return null; } })();
-  var useAac=!!(hasSong&&aacUrl);
+  var customAudio=false;
+  try{ customAudio=!!(window.__songFile && /^blob:/.test(songEl.src||'')); }catch(e){}
+  var aacBytes=null;
+  if(hasSong && customAudio){
+    try{
+      setStat('بجهّز محوّل الصوت… (مرة واحدة)');
+      aacBytes=await toAac(window.__songFile,function(p){ setStat('بحوّل الصوت لـAAC… '+Math.round(p*100)+'%'); });
+    }catch(e){ aacBytes=null; }
+  }
+  var useAac=!!(hasSong&&(aacBytes||aacUrl));
   var aCodec=useAac?'aac':(WC.aac?'aac':'opus');
   var target=new Mp4Muxer.ArrayBufferTarget();
   var muxOpt={target:target, video:{codec:'avc',width:Wc,height:Hc,frameRate:30}, fastStart:'in-memory', firstTimestampBehavior:'offset'};
@@ -518,8 +561,9 @@ async function exportWebCodecs(dur,q,hasSong,onProg){
   if(vErr) throw vErr;
   if(useAac){
     try{
-      var ab=await (await fetch(aacUrl)).arrayBuffer();
-      var pr=parseADTS(new Uint8Array(ab));
+      var src8=aacBytes? (aacBytes instanceof Uint8Array? aacBytes : new Uint8Array(aacBytes))
+                       : new Uint8Array(await (await fetch(aacUrl)).arrayBuffer());
+      var pr=parseADTS(src8);
       var meta={decoderConfig:{codec:'mp4a.40.2',description:pr.asc,sampleRate:pr.sampleRate,numberOfChannels:pr.channels}};
       var at=0, lim=dur*1000000;
       for(var ai=0;ai<pr.frames.length;ai++){
@@ -533,7 +577,7 @@ async function exportWebCodecs(dur,q,hasSong,onProg){
   muxer.finalize();
   var blob=new Blob([target.buffer],{type:'video/mp4'});
   target=null;
-  return {blob:blob, ext:'mp4', frames:frames, label:((useAac||WC.aac)?'MP4 · H.264 + AAC':'MP4 · H.264 + Opus')};
+  return {blob:blob, ext:'mp4', frames:frames, label:(useAac?'MP4 · H.264 + AAC':'MP4 · H.264 + Opus'), aac:useAac};
 }
 
 async function exportRecorder(dur,q,hasSong,onProg){
@@ -593,7 +637,7 @@ document.getElementById('go').addEventListener('click', async function(){
         u.bar.style.width=(p*100).toFixed(1)+'%';
         u.stat.textContent='بيسجّل… '+(p*100).toFixed(0)+'%';
       });
-      if(hasSong && res && res.label && res.label.indexOf('AAC')<0) note=' · الصوت Opus (الأغنية المرفوعة بتتسجّل بصوت المتصفح)';
+      if(hasSong && res && res.aac===false) note=' · الصوت Opus — الملف ده مش هيتشغل على آيفون ولا واتساب';
     } else {
       if(!MIME){ throw new Error('لا يوجد مسار تصدير على المتصفح ده'); }
       res=await exportRecorder(dur,q,hasSong,function(p){
