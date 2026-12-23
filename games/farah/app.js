@@ -2758,7 +2758,7 @@ NEWBG.push({id:'nb_orchids', premium:true, motion:true, name:'جدار أورك�
   /* النص بيتظبط على المساحة الفاضية جوه الكارت (من تحت الصورة لحد حافة الكارت) */
   var textTop=photoCY+photoH/2+14;
   var avail=Math.max(140,(cy+chFull/2)-pad-textTop);
-  cardBlock(ctx,D,textTop,cy+chFull/2-pad,eo((t-.7)/1.8),{size:100,dhalf:Math.min(220,cwFull*.30),dsize:40,hsize:31,scrim:false,ink:true,namesW:cwFull-2*pad-14});
+  cardBlock(ctx,D,textTop,cy+chFull/2-pad,eo((t-.35)/1.5),{size:100,dhalf:Math.min(220,cwFull*.30),dsize:40,hsize:31,scrim:false,ink:true,namesW:cwFull-2*pad-14});
   ctx.restore();
   ctx.save(); ctx.strokeStyle=gold(ctx,W*.1,H*.2,W*.9,H*.85); ctx.lineWidth=3; ctx.globalAlpha=eo((t-.3)/1.6);
   ctx.beginPath(); ctx.roundRect(W/2-cwFull/2,cy-chFull/2,cwFull,chFull,26); ctx.stroke(); ctx.restore();
