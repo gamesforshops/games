@@ -1064,7 +1064,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   // ===== عناقيد ورد حقيقية في الأركان =====
   var rp=eo((t-0.4)/1.6);
   var rose=photoImage('bg/roses-white.jpg');
-  [[m+30,H*.10,300,0],[W-m-30,H*.13,270,.6],[m+56,H*.86,250,1.1],[W-m-56,H*.88,230,1.6]].forEach(function(c){
+  [[m+26,H*.075,215,0],[W-m-26,H*.095,195,.6],[m+44,H*.905,180,1.1],[W-m-44,H*.915,170,1.6]].forEach(function(c){
     var img=cutRose(rose,c[2]);
     if(!img) return;
     ctx.save(); ctx.globalAlpha=rp; ctx.translate(c[0],c[1]); ctx.rotate(c[3]*.08);
@@ -1082,9 +1082,17 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   // ===== سطر آية/دعاء =====
   var vp=eo((t-1.2)/1.6);
   ctx.save(); ctx.globalAlpha=vp; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.font='700 '+(D.verseSize||46)+'px "Aref Ruqaa", serif';
+  ctx.font='700 '+(D.verseSize||38)+'px "Aref Ruqaa", "Amiri", serif';
   ctx.fillStyle='rgba(90,62,24,.85)';
-  ctx.fillText(D.verse||'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا', W/2, H*.845);
+  var vt=(D.verse||'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا');
+  // لف السطر لو طويل
+  var maxW=W*.74, words=vt.split(' '), line='', lines=[];
+  for(var wi=0;wi<words.length;wi++){
+    var test=line?line+' '+words[wi]:words[wi];
+    if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=words[wi]; } else line=test;
+  }
+  if(line) lines.push(line);
+  for(var li=0;li<lines.length;li++) ctx.fillText(lines[li], W/2, H*.815+li*52);
   ctx.restore();
 
   dust(ctx,t,14,.14);
