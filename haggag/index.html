@@ -126,6 +126,35 @@
   .hbox.sm .hbtn{width:64px;height:64px;border-radius:18px}
   .hbox.sm .hval{font-size:38px}
   .hbox.sm .hval small{font-size:13px}
+  .bigbal{background:linear-gradient(160deg,#0E7A3C,#12A150);color:#fff;border-radius:26px;margin-top:14px;padding:16px 14px 14px;box-shadow:0 10px 22px rgba(11,18,32,.16);text-align:center;margin-bottom:12px}
+  .bigbal.bad{background:linear-gradient(160deg,#B42318,#D92D20)}
+  .bigbal.zero{background:linear-gradient(160deg,#33465F,#5C6B80)}
+  .bigbal .lbl{font-size:15px;font-weight:900;opacity:.95}
+  .bigbal .n{font-size:54px;font-weight:900;line-height:1.08;font-variant-numeric:tabular-nums;margin-top:2px}
+  .bigbal .n small{font-size:18px;font-weight:800;opacity:.9}
+  .bigbal .sub{font-size:13px;font-weight:800;opacity:.92;margin-top:8px}
+  .twobtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+  .twobtn .bigbtn{margin-bottom:0;padding:12px 10px;font-size:18px;gap:10px}
+  .twobtn .bigbtn .bi{width:48px;height:48px;border-radius:16px}
+  .twobtn .bigbtn .bt small{font-size:11px}
+  .ksheet{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);padding-bottom:8px}
+  .ksheet .kh,.ksheet .kr,.ksheet .kt{display:grid;grid-template-columns:1fr 34px 40px 36px 50px 58px;gap:4px;align-items:center;padding:6px 7px}
+  .ksheet .kh{background:#EEF3F9;font-size:11px;font-weight:900;color:var(--muted);text-align:center;padding:8px}
+  .ksheet .kr{border-top:2px solid #EEF3F9;min-height:58px}
+  .ksheet .kr .nm{font-size:13.5px;font-weight:900;text-align:right;line-height:1.25;padding-left:2px;word-break:break-word;min-width:0;overflow:hidden}
+  .ksheet .kr .nm small{display:block;font-size:10.5px;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ksheet .kh .nm{text-align:right}
+  .ksheet .cell{height:44px;border-radius:12px;background:#F7FAFD;border:2px solid var(--line);font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;display:grid;place-items:center;color:var(--ink)}
+  .ksheet .cell:active{background:#E7EDF5}
+  .ksheet .cell.money{font-size:13.5px}
+  .ksheet .cell.zero{color:#A9B5C4}
+  .ksheet .cell.good{background:var(--okbg);border-color:#B7E4C7;color:#0B7A3B}
+  .ksheet .cell.bad{background:var(--badbg);border-color:#F1B7B1;color:var(--bad)}
+  .ksheet .kt{background:#0B1220;color:#fff;font-size:14px;font-weight:900;text-align:center;padding:10px 8px}
+  .ktotal{display:grid;grid-template-columns:1fr 34px 40px 36px 50px 58px;gap:4px;align-items:center;background:#0B1220;color:#fff;border-radius:18px;padding:12px 7px;margin-top:10px;font-size:14px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+  .ktotal .nm{text-align:right;font-size:13px}
+  .ksheet .kt .nm{text-align:right;font-size:13px}
+  .ksheet .kt .cell{border:0;background:transparent;color:#fff;font-size:14px;height:auto}
   .balrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 8px;box-shadow:var(--shadow)}
   .balrow>div{text-align:center;min-width:0}
   .balrow .l{font-size:12.5px;font-weight:900;color:var(--muted)}
@@ -460,6 +489,7 @@ function worker(id){ for(var i=0;i<DB.workers.length;i++) if(DB.workers[i].id===
 function siteWorkers(siteId){ return DB.workers.filter(function(w){ return w.site===siteId; }); }
 function tradeAr(k){ for(var i=0;i<TRADES.length;i++) if(TRADES[i].k===k) return TRADES[i].ar; return 'عامل'; }
 function unitLabel(w){ return w.mode==='day' ? 'يوم' : 'ساعة'; }
+function numLabel(v){ return v===0.5 ? '½' : (v===1.5 ? '1½' : (v===2.5 ? '2½' : String(v))); }
 
 /* ---------------- sites ---------------- */
 function addSite(o){
@@ -888,14 +918,15 @@ function emptyRow(txt){
 }
 
 var NAV = [
-  {k:'home', act:'home', ic:'grid', label:'المواقع'},
-  {k:'ts', act:'ts', ic:'clock', label:'السراكي'},
+  {k:'sheet', act:'home', ic:'receipt', label:'الكشف'},
+  {k:'sites', act:'sites', ic:'building', label:'المواقع'},
   {k:'money', act:'moneyIndex', ic:'wallet', label:'الفلوس'},
   {k:'rep', act:'reports', ic:'chart', label:'الشهر'}
 ];
 function navFor(name){
-  if(name==='home') return 'home';
-  if(name==='tsIndex'||name==='workers'||name==='worker') return 'ts';
+  if(name==='home') return 'sheet';
+  if(name==='sites') return 'sites';
+  if(name==='sheet'||name==='tsIndex'||name==='workers'||name==='worker') return 'sheet';
   if(name==='moneyIndex'||name==='money') return 'money';
   return 'rep';
 }
@@ -911,11 +942,13 @@ function render(){
   closeSheet();
   var h;
   if(view.name==='site' && site(view.data.siteId)) h = siteView(site(view.data.siteId));
-  else if(view.name==='workers' && site(view.data.siteId)) h = workersView(site(view.data.siteId));
+  else if(view.name==='sheet' && site(view.data.siteId)) h = sheetView(site(view.data.siteId));
+  else if(view.name==='workers' && site(view.data.siteId)) h = sheetView(site(view.data.siteId));
   else if(view.name==='worker' && worker(view.data.wid)) h = workerView(worker(view.data.wid), view.data.date);
   else if(view.name==='moneyIndex') h = moneyIndexView();
   else if(view.name==='money' && site(view.data.siteId)) h = moneyView(site(view.data.siteId));
   else if(view.name==='report' && site(view.data.siteId)) h = reportView(site(view.data.siteId));
+  else if(view.name==='sites') h = sitesView();
   else if(view.name==='tsIndex') h = tsIndexView();
   else if(view.name==='reports') h = reportsView();
   else h = homeView();
@@ -927,6 +960,58 @@ function render(){
 
 /* ---------------- home ---------------- */
 function homeView(){
+  var mk = TM;
+  var order = DB.sites.map(function(x){ return x.id; });
+  var rows = DB.workers.map(function(w){ return {w:w, s:site(w.site), m:workerMonth(w, mk), t:workerTotals(w)}; });
+  rows.sort(function(a,b){
+    var ai = order.indexOf(a.w.site), bi = order.indexOf(b.w.site);
+    if(ai!==bi) return ai-bi;
+    return (a.w.n||0) - (b.w.n||0);
+  });
+  var sum = {days:0, hours:0, ot:0, adv:0, left:0};
+  rows.forEach(function(r){
+    sum.days += r.m.days;
+    sum.hours += (r.w.mode==='hour' ? r.m.units : 0) + r.m.ot;
+    sum.ot += r.m.ot;
+    sum.adv += r.m.adv;
+    sum.left += r.t.left;
+  });
+
+  var html = ''
+    + '<div class="bar"><div><h1>كشف العمال</h1><div class="sub">'+monthLabel(mk)+' · '+rows.length+' عامل</div></div>'
+    +   '<div class="spacer"></div>'
+    +   '<button class="iconbtn" data-act="settings" aria-label="إعدادات">'+ic('gear',22)+'</button></div>'
+    + '<button class="bigbtn green" data-act="newworker" style="margin-bottom:14px"><span class="bi">'+ic('plus',28)+'</span><span class="bt">عامل جديد<small>اكتب اسمه وخلاص</small></span></button>';
+
+  if(!rows.length){
+    html += '<div class="onboard"><div class="ob-ic">'+ic('people',34)+'</div>'
+      + '<div class="ob-t">الكشف فاضي</div>'
+      + '<div class="ob-s">اضغط «عامل جديد» واكتب اسم العامل. بعدها تسجّل أيامه وساعاته من الكشف.</div></div>';
+    return html;
+  }
+
+  html += '<div class="ksheet">'
+    + '<div class="kh"><span class="nm">الاسم</span><span>أيام</span><span>ساعات</span><span>أضافي</span><span>سلف</span><span>الباقي</span></div>';
+  rows.forEach(function(r){
+    var w = r.w, m = r.m, t = r.t;
+    var hrs = (w.mode==='hour' ? m.units : 0) + m.ot;
+    html += '<div class="kr">'
+      + '<button class="nm" data-act="worker" data-id="'+w.id+'">'+w.name
+      +   '<small>'+(r.s ? r.s.name : '')+'</small></button>'
+      + '<button class="cell '+(m.days?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(m.days)+'</button>'
+      + '<button class="cell '+(hrs?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(hrs)+'</button>'
+      + '<button class="cell '+(m.ot?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(m.ot)+'</button>'
+      + '<button class="cell money '+(m.adv?'':'zero')+'" data-act="wpay" data-id="'+w.id+'" data-type="advance">'+nf(m.adv)+'</button>'
+      + '<button class="cell money '+(t.left>0?'good':(t.left<0?'bad':'zero'))+'" data-act="worker" data-id="'+w.id+'">'+nf(t.left)+'</button>'
+      + '</div>';
+  });
+  html += '</div>'
+    + '<div class="ktotal"><span class="nm">الإجمالي</span><span>'+nf(sum.days)+'</span><span>'+nf(sum.hours)+'</span><span>'+nf(sum.ot)+'</span><span>'+nf(sum.adv)+'</span><span>'+nf(sum.left)+'</span></div>'
+    + '<div class="note" style="text-align:right;margin:10px 4px 0">الباقي = حسابه من أول الشغل. اضغط على العامل تكتب أيامه.</div>';
+  return html;
+}
+
+function sitesView(){
   var html = ''
     + '<div class="bar"><div><h1>المقاول حجاج</h1><div class="sub">'+monthLabel(TM)+' — '+DB.sites.length+' مواقع</div></div>'
     + '<div class="spacer"></div>'
@@ -950,7 +1035,7 @@ function homeView(){
   DB.sites.forEach(function(s){
     var d = siteDay(s.id, TD);
     var tr2 = treasury(s.id, TM);
-    html += '<button class="tile" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')" data-act="site" data-id="'+s.id+'" aria-label="'+s.name+'">'
+    html += '<button class="tile" style="background:linear-gradient(160deg,'+s.color+','+shade(s.color)+')" data-act="sheet" data-id="'+s.id+'" aria-label="'+s.name+'">'
       + '<span class="money">'+ic('receipt',13)+'<bdi>'+nf(tr2.outSum)+'</bdi></span>'
       + '<div class="ic">'+ic(s.icon,24)+'</div>'
       + '<div class="nm">'+s.name+'</div>'
@@ -990,11 +1075,85 @@ function siteView(s){
     + '<button class="bigbtn" data-act="report" data-id="'+s.id+'"><span class="bi">'+ic('chart',28)+'</span><span class="bt">تقرير الموقع<small>الشهر والحسابات</small></span><span class="chev">‹</span></button>';
 }
 
+function sheetView(s){
+  var mk = curMonth;
+  var rows = siteWorkers(s.id).map(function(w){ return {w:w, m:workerMonth(w, mk), t:workerTotals(w)}; });
+  var sum = {days:0, hours:0, ot:0, adv:0, left:0};
+  rows.forEach(function(r){
+    sum.days += r.m.days;
+    sum.hours += (r.w.mode==='hour' ? r.m.units : 0) + r.m.ot;
+    sum.ot += r.m.ot;
+    sum.adv += r.m.adv;
+    sum.left += r.t.left;
+  });
+  var html = ''
+    + '<div class="bar"><div><h1>كشف العمال</h1><div class="sub">'+s.name+' · '+rows.length+' عامل</div></div>'
+    +   '<div class="spacer"></div>'
+    +   '<button class="iconbtn" data-act="site" data-id="'+s.id+'" aria-label="الموقع">'+ic('building',22)+'</button>'
+    +   '<button class="iconbtn" data-act="settings" aria-label="إعدادات" style="margin-right:8px">'+ic('gear',22)+'</button>'
+    + '</div>'
+    + '<div class="bar" style="margin:0 2px 12px"><div class="spacer"></div>'+monthChip()+'</div>';
+
+  if(!rows.length){
+    html += '<div class="onboard"><div class="ob-ic">'+ic('people',34)+'</div>'
+      + '<div class="ob-t">مفيش عمال في الموقع ده</div>'
+      + '<div class="ob-s">ضيف العمال الأول، وبعدها الكشف هيتكتب لوحده.</div>'
+      + '<button class="bigbtn green" data-act="workeradd" data-id="'+s.id+'"><span class="bi">'+ic('plus',28)+'</span><span class="bt">ضيف عامل</span></button></div>';
+    return html;
+  }
+
+  html += '<button class="bigbtn green" data-act="daylist" data-id="'+s.id+'" style="margin-bottom:14px"><span class="bi">'+ic('clock',28)+'</span><span class="bt">سراكي النهارده<small>كل العمال — '+shortDate(TD)+'</small></span><span class="chev">‹</span></button>';
+
+  html += '<div class="ksheet">'
+    + '<div class="kh"><span class="nm">الاسم</span><span>أيام</span><span>ساعات</span><span>أضافي</span><span>سلف</span><span>الباقي</span></div>';
+  rows.forEach(function(r){
+    var w = r.w, m = r.m, t = r.t;
+    var hrs = (w.mode==='hour' ? m.units : 0) + m.ot;
+    html += '<div class="kr">'
+      + '<button class="nm" data-act="worker" data-id="'+w.id+'" style="background:none;text-align:right">'+w.name+'</button>'
+      + '<button class="cell '+(m.days?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(m.days)+'</button>'
+      + '<button class="cell '+(hrs?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(hrs)+'</button>'
+      + '<button class="cell '+(m.ot?'':'zero')+'" data-act="worker" data-id="'+w.id+'">'+nf(m.ot)+'</button>'
+      + '<button class="cell money '+(m.adv?'':'zero')+'" data-act="wpay" data-id="'+w.id+'" data-type="advance">'+nf(m.adv)+'</button>'
+      + '<button class="cell money '+(t.left>0?'good':(t.left<0?'bad':'zero'))+'" data-act="worker" data-id="'+w.id+'">'+nf(t.left)+'</button>'
+      + '</div>';
+  });
+  html += '</div>'
+    + '<div class="ktotal"><span class="nm">الإجمالي</span><span>'+nf(sum.days)+'</span><span>'+nf(sum.hours)+'</span><span>'+nf(sum.ot)+'</span><span>'+nf(sum.adv)+'</span><span>'+nf(sum.left)+'</span></div>'
+    + '<div class="note" style="text-align:right;margin:10px 4px 0">أيام وساعات وأضافي وسلف = شهر '+monthLabel(mk)+'. الباقي = حسابه من أول الشغل. اضغط على اسم العامل تشوف أيامه وتكتب أرقامها.</div>'
+    + '<button class="bigbtn green" data-act="workeradd" data-id="'+s.id+'" style="margin-top:16px"><span class="bi">'+ic('plus',28)+'</span><span class="bt">ضيف عامل<small>اسمه وسعره</small></span></button>'
+    + '<button class="bigbtn gold" data-act="ocrpick" data-id="'+s.id+'"><span class="bi">'+ic('camera',28)+'</span><span class="bt">اقرا ورقة الأسماء<small>صوّر الورقة والأسماء تنزل لوحدها</small></span></button>';
+  return html;
+}
+
+function dayListSheet(s){
+  var ws = siteWorkers(s.id);
+  var html = '<h2>'+ic('clock',24)+' سراكي النهارده</h2>'
+    + '<div class="note" style="margin:-6px 0 12px">'+shortDate(TD)+' — '+s.name+'</div>';
+  if(!ws.length){
+    html += '<div class="note">مفيش عمال في الموقع ده.</div>';
+  } else {
+    html += '<div class="ksheet" style="box-shadow:none">'
+      + '<div class="kh" style="grid-template-columns:1fr 70px 70px"><span class="nm">الاسم</span><span>النهارده</span><span>أضافي</span></div>';
+    ws.forEach(function(w){
+      html += '<div class="kr" style="grid-template-columns:1fr 70px 70px">'
+        + '<span class="nm">'+w.name+'<small style="display:block;font-size:10.5px;color:var(--muted);font-weight:800">'+tradeAr(w.trade)+'</small></span>'
+        + '<button class="cell '+(hoursOn(TD,w.id)?'':'zero')+'" data-act="daynum" data-id="'+w.id+'" data-kind="units">'+numLabel(hoursOn(TD,w.id))+'</button>'
+        + '<button class="cell '+(otOn(TD,w.id)?'':'zero')+'" data-act="daynum" data-id="'+w.id+'" data-kind="ot">'+numLabel(otOn(TD,w.id))+'</button>'
+        + '</div>';
+    });
+    html += '</div>'
+      + '<div class="note" style="text-align:right;margin:10px 4px 0">«النهارده» = أيام العامل باليوم أو ساعات العامل بالساعة. اضغط على الخانة واكتب الرقم.</div>';
+  }
+  html += '<button class="cancel" data-act="closesheet" style="margin-top:12px">تم</button>';
+  openSheet(html);
+}
+
 function tsIndexView(){
   var html = '<div class="bar"><div><h1>السراكي</h1><div class="sub">ساعات وأيام النهارده — '+shortDate(TD)+'</div></div></div>';
   DB.sites.forEach(function(s){
     var d = siteDay(s.id, TD);
-    html += '<button class="bigbtn" data-act="workers" data-id="'+s.id+'">'
+    html += '<button class="bigbtn" data-act="sheet" data-id="'+s.id+'">'
       + '<span class="bi" style="background:'+s.color+'1a;color:'+s.color+'">'+ic(s.icon,28)+'</span>'
       + '<span class="bt">'+s.name+'<small>أجر النهارده '+nf(d.wages)+' ج.م · '+nf(d.hours)+' ساعة · '+nf(d.days)+' يوم</small></span>'
       + '<span class="chev">‹</span></button>';
@@ -1058,11 +1217,14 @@ function workerView(w, selDate){
   var m = workerMonth(w, curMonth);
   var tot = workerTotals(w);
   var balances = runningBalances(w);
-  var mHours = (w.mode==='hour' ? m.units : 0) + m.ot;
   var unit = unitLabel(w);
   var ledger = DB.ledger.filter(function(l){ return l.worker===w.id && l.date.slice(0,7)===curMonth; })
     .sort(function(a,b){ return a.date<b.date?1:-1; });
-  var chips = (w.mode==='day') ? [0,1,2,3] : [0,4,6,8,10,12];
+  var chips = (w.mode==='day') ? [0,0.5,1,1.5,2,3] : [0,4,6,8,10,12];
+  var balCls = tot.left>0 ? '' : (tot.left<0 ? 'bad' : 'zero');
+  var balLbl = tot.left>0 ? 'الباقي ليه' : (tot.left<0 ? 'عليه كمان' : 'حسابه متساوي');
+  var mHours = (w.mode==='hour' ? m.units : 0) + m.ot;
+
   var html = ''
     + barBack(w.name+'، الباقي '+nf(tot.left)+' جنيه',
         '<button class="iconbtn" data-act="workeredit" data-id="'+w.id+'" aria-label="تعديل العامل">'+ic('edit',22)+'</button>')
@@ -1070,25 +1232,30 @@ function workerView(w, selDate){
     +   '<div class="ic" style="font-size:23px;font-weight:900">'+w.n+'</div>'
     +   '<div><div class="t">'+w.name+'</div><div class="s">'+tradeAr(w.trade)+' · '+s.name+' · '+nf(w.rate)+' ج.م/'+unit+'</div></div>'
     + '</div>'
-    + '<div class="bar" style="margin:16px 2px 10px"><div class="seclabel" style="margin:0">سيركي '+monthLabel(curMonth)+'</div><div class="spacer"></div>'+monthChip()+'</div>'
-    + calGrid(w, curMonth)
-    + '<div class="seclabel">'+(unit==='يوم'?'أيام':'ساعات')+' '+shortDate(date)+(date===TD?' — النهارده':'')+'</div>'
+    + '<div class="bigbal '+balCls+'">'
+    +   '<div class="lbl">'+balLbl+'</div>'
+    +   '<div class="n"><bdi>'+nf(Math.abs(tot.left))+'</bdi> <small>ج.م</small></div>'
+    +   '<div class="sub">'+monthLabel(curMonth)+': '+nf(m.days)+' يوم · '+nf(mHours)+' ساعة · أضافي '+nf(m.ot)+'</div>'
+    + '</div>'
+    + '<div class="twobtn">'
+    +   '<button class="bigbtn green" data-act="wpay" data-id="'+w.id+'" data-type="pay"><span class="bi">'+ic('plus',26)+'</span><span class="bt">دفعة<small>اتدفعله</small></span></button>'
+    +   '<button class="bigbtn gold" data-act="wpay" data-id="'+w.id+'" data-type="advance"><span class="bi">'+ic('coins',26)+'</span><span class="bt">سلفة<small>خد فلوس</small></span></button>'
+    + '</div>'
+
+    + '<div class="seclabel" style="margin-top:16px">النهارده '+shortDate(date)+(date===TD?'':' — يوم تاني')+'</div>'
     + '<div class="hbox">'
-    +   '<button class="hbtn plus" data-act="hstep" data-d="1" aria-label="أكتر">'+ic('plus',32)+'</button>'
-    +   '<div class="hval"><bdi>'+u+'</bdi><small>'+nf(u*w.rate)+' ج.م</small></div>'
-    +   '<button class="hbtn minus" data-act="hstep" data-d="-1" aria-label="أقل">'+ic('minus',32)+'</button>'
+    +   '<div class="hval"><bdi>'+numLabel(u)+'</bdi><small>'+unit+' · '+nf(u*w.rate)+' ج.م</small></div>'
+    +   '<button class="hbtn" data-act="numopen" data-kind="units" aria-label="اكتب الرقم">'+ic('edit',30)+'</button>'
     + '</div>'
-    + '<div class="chips" style="grid-template-columns:repeat('+chips.length+',1fr)">'
-    +   chips.map(function(v){ return '<button class="'+(u===v?'on':'')+'" data-act="hset" data-h="'+v+'">'+v+'</button>'; }).join('')
+    + '<div class="chips" style="grid-template-columns:repeat(6,1fr)">'
+    +   chips.map(function(v){ return '<button class="'+(u===v?'on':'')+'" data-act="hset" data-h="'+v+'">'+numLabel(v)+'</button>'; }).join('')
     + '</div>'
-    + '<div class="seclabel" style="margin-top:16px">أضافي '+shortDate(date)+(date===TD?' — النهارده':'')+'</div>'
-    + '<div class="hbox sm">'
-    +   '<button class="hbtn plus" data-act="otstep" data-d="1" aria-label="أضافي أكتر">'+ic('plus',26)+'</button>'
-    +   '<div class="hval"><bdi>'+ot+'</bdi><small>ساعة أضافي · '+nf(ot*otRate(w))+' ج.م</small></div>'
-    +   '<button class="hbtn minus" data-act="otstep" data-d="-1" aria-label="أضافي أقل">'+ic('minus',26)+'</button>'
+    + '<div class="hbox sm" style="margin-top:12px">'
+    +   '<div class="hval"><bdi>'+numLabel(ot)+'</bdi><small>ساعة أضافي · '+nf(ot*otRate(w))+' ج.م</small></div>'
+    +   '<button class="hbtn" data-act="numopen" data-kind="ot" aria-label="اكتب الأضافي">'+ic('edit',26)+'</button>'
     + '</div>'
-    + '<div class="chips" style="grid-template-columns:repeat(4,1fr)">'
-    +   [0,1,2,3].map(function(v){ return '<button class="'+(ot===v?'on':'')+'" data-act="otset" data-h="'+v+'">'+v+'</button>'; }).join('')
+    + '<div class="chips" style="grid-template-columns:repeat(6,1fr)">'
+    +   [0,0.5,1,1.5,2,3].map(function(v){ return '<button class="'+(ot===v?'on':'')+'" data-act="otset" data-h="'+v+'">'+numLabel(v)+'</button>'; }).join('')
     + '</div>'
     + '<div class="photo" id="phCard" data-k="'+photoKey(w.id, date)+'">'
     +   '<label class="ph-empty"><input type="file" accept="image/*" capture="environment" data-photo="'+photoKey(w.id, date)+'" hidden>'
@@ -1096,31 +1263,15 @@ function workerView(w, selDate){
     +   '<img class="ph-img" alt="صورة السيركي" hidden data-act="photoview" data-k="'+photoKey(w.id, date)+'">'
     +   '<button class="ph-del" data-act="photodel" data-k="'+photoKey(w.id, date)+'" hidden>'+ic('trash',20)+' حذف الصورة</button>'
     + '</div>'
-    + '<div class="seclabel" style="margin-top:18px">حساب '+monthLabel(curMonth)+'</div>'
-    + '<div class="stats">'
-    +   statCard('أيام الحضور','calendar', nf(m.days),'يوم','blue')
-    +   (w.mode==='day'
-          ? statCard('أيام متسجلة','clock', nf(m.units),'يوم','blue')
-          : statCard('الساعات','clock', nf(m.units),'ساعة','blue'))
-    +   statCard('أضافي','sun', nf(m.ot),'ساعة','gold')
-    +   statCard('إجمالي الساعات','chart', nf(mHours),'ساعة','ok')
-    +   statCard('أجر الشهر','coins', nf(m.total),'ج.م','gold')
-    +   statCard('اتدفع','check', nf(m.paid),'ج.م','ok')
-    + '</div>'
-    + '<div class="seclabel">الرصيد كله — من أول الشغل</div>'
-    + '<div class="balrow">'
-    +   '<div><div class="l">له</div><div class="n ok"><bdi>'+nf(tot.earned)+'</bdi><small> ج.م</small></div></div>'
-    +   '<div><div class="l">عليه</div><div class="n bad"><bdi>'+nf(tot.taken)+'</bdi><small> ج.م</small></div></div>'
-    +   '<div><div class="l">'+(tot.left<0?'عليه كمان':'الباقي')+'</div><div class="n '+(tot.left<0?'bad':'gold')+'"><bdi>'+nf(Math.abs(tot.left))+'</bdi><small> ج.م</small></div></div>'
-    + '</div>'
-    + '<div class="note" style="margin:10px 0 16px">إجمالي الأيام '+nf(tot.days)+' · إجمالي الساعات '+nf(tot.hours)+' · أضافي '+nf(tot.ot)+'</div>'
-    + '<button class="bigbtn green" data-act="wpay" data-id="'+w.id+'" data-type="pay"><span class="bi">'+ic('plus',28)+'</span><span class="bt">دفعة للعامل<small>تخصم من الباقي</small></span></button>'
-    + '<button class="bigbtn gold" data-act="wpay" data-id="'+w.id+'" data-type="advance"><span class="bi">'+ic('coins',28)+'</span><span class="bt">سلفة<small>تتخصم من حسابه</small></span></button>'
-    + '<div class="seclabel" style="margin-top:8px">الحركة — '+monthLabel(curMonth)+'</div>';
+
+    + '<div class="bar" style="margin:18px 2px 10px"><div class="seclabel" style="margin:0">أيام '+monthLabel(curMonth)+'</div><div class="spacer"></div>'+monthChip()+'</div>'
+    + calGrid(w, curMonth)
+
+    + '<div class="seclabel" style="margin-top:18px">الحركة — '+monthLabel(curMonth)+'</div>';
   if(!ledger.length) html += '<div class="wlist">'+emptyRow('مفيش دفعات ولا سلف الشهر ده.')+'</div>';
   else {
     html += '<div class="wlist">';
-    ledger.forEach(function(l){
+    ledger.slice(0,3).forEach(function(l){
       var isPay = l.type==='pay';
       var c = isPay ? {ic:'plus', ar:'دفعة'} : reasonOf(l.note);
       var bal = balances[l.id];
@@ -1130,8 +1281,52 @@ function workerView(w, selDate){
         + '<span class="v bad"><bdi>-'+nf(l.amount)+'</bdi><small>الرصيد '+nf(bal)+'</small></span></button>';
     });
     html += '</div>';
+    if(ledger.length>3){
+      html += '<button class="bigbtn" data-act="allledger" data-id="'+w.id+'"><span class="bi">'+ic('receipt',26)+'</span><span class="bt">كل الحركة<small>'+ledger.length+' حركة الشهر ده</small></span><span class="chev">‹</span></button>';
+    }
   }
+  html += '<button class="bigbtn" data-act="wdetails" data-id="'+w.id+'"><span class="bi">'+ic('chart',26)+'</span><span class="bt">تفاصيل الحساب<small>أجر الشهر · اتدفع · من أول الشغل</small></span><span class="chev">‹</span></button>';
   return html;
+}
+
+function detailsSheet(w){
+  var m = workerMonth(w, curMonth);
+  var tot = workerTotals(w);
+  openSheet('<h2>'+ic('chart',24)+' تفاصيل '+w.name+'</h2>'
+    + '<div class="note" style="margin:-6px 0 12px">'+monthLabel(curMonth)+' ومن أول الشغل</div>'
+    + '<div class="stats">'
+    +   statCard('أجر '+monthLabel(curMonth),'coins', nf(m.total),'ج.م','gold')
+    +   statCard('اتدفع '+monthLabel(curMonth),'check', nf(m.paid),'ج.م','ok')
+    +   statCard('له من الأول','wallet', nf(tot.earned),'ج.م','ok')
+    +   statCard('عليه من الأول','receipt', nf(tot.taken),'ج.م','bad')
+    +   statCard('إجمالي الأيام','calendar', nf(tot.days),'يوم','blue')
+    +   statCard('إجمالي الساعات','clock', nf(tot.hours),'ساعة','blue')
+    + '</div>'
+    + '<div class="note" style="margin:0 0 14px">إجمالي الأضافي '+nf(tot.ot)+' ساعة · منها في '+monthLabel(curMonth)+': '+nf(m.ot)+' ساعة</div>'
+    + '<button class="cancel" data-act="closesheet">تمام</button>');
+}
+
+function allLedgerSheet(w){
+  var rows = DB.ledger.filter(function(l){ return l.worker===w.id; })
+    .sort(function(a,b){ return a.date===b.date ? (a.id<b.id?-1:1) : (a.date<b.date?-1:1); })
+    .reverse();
+  var balances = runningBalances(w);
+  var html = '<h2>'+ic('receipt',24)+' كل حركة '+w.name+'</h2>';
+  if(!rows.length) html += '<div class="note">مفيش حركة لسه.</div>';
+  else {
+    html += '<div class="wlist">';
+    rows.forEach(function(l){
+      var isPay = l.type==='pay';
+      var c = isPay ? {ic:'plus', ar:'دفعة'} : reasonOf(l.note);
+      html += '<button class="wli" data-act="ledger" data-id="'+l.id+'">'
+        + '<span class="num">'+ic(c.ic,18)+'</span>'
+        + '<span class="nm">'+c.ar+'<small style="display:block;font-size:11px;color:var(--muted);font-weight:800">'+shortDate(l.date)+' · '+(isPay?'دفعة':'سلفة')+'</small></span>'
+        + '<span class="v bad"><bdi>-'+nf(l.amount)+'</bdi><small>الرصيد '+nf(balances[l.id])+'</small></span></button>';
+    });
+    html += '</div>';
+  }
+  html += '<button class="cancel" data-act="closesheet" style="margin-top:12px">إغلاق</button>';
+  openSheet(html);
 }
 
 function moneyIndexView(){
@@ -1588,6 +1783,27 @@ function workerSheet(wid, siteId, pre){
   openSheet(html);
 }
 
+var newSiteId = null, newName = '';
+function newWorkerSheet(){
+  if(!DB.sites.length) return;
+  if(!newSiteId || !site(newSiteId)) newSiteId = DB.sites[0].id;
+  var sameSite = DB.workers.filter(function(w){ return w.site===newSiteId; });
+  var last = sameSite.length ? sameSite[sameSite.length-1] : null;
+  var html = '<h2>'+ic('person',24)+' عامل جديد</h2>'
+    + '<label class="flabel">الموقع</label>'
+    + '<div class="chiprow">'+DB.sites.map(function(x){
+        return '<button class="tchip'+(x.id===newSiteId?' on':'')+'" data-act="newsite" data-v="'+x.id+'">'+x.name+'</button>';
+      }).join('')+'</div>'
+    + '<label class="flabel">اسم العامل</label>'
+    + '<input class="txt" id="f-name" type="text" value="'+esc(newName)+'" placeholder="اكتب الاسم هنا">'
+    + '<div class="note" style="margin:8px 0 14px;text-align:right">بيتحسب '
+    +   (last ? ((last.mode==='day'?'باليوم':'بالساعة')+' زي '+last.name+' — '+nf(last.rate)+' ج.م') : 'باليوم') 
+    +   ' (تقدر تغيّره من شاشة العامل)</div>'
+    + '<button class="confirm" data-act="newsave">حفظ</button>'
+    + '<button class="cancel" data-act="closesheet">إلغاء</button>';
+  openSheet(html);
+}
+
 function confirmSheet(title, sub, act, id, label){
   openSheet('<h2>'+ic('trash',22)+' '+title+'</h2>'
     + (sub?'<div class="note" style="margin:0 0 14px">'+sub+'</div>':'')
@@ -1635,6 +1851,25 @@ function settingsSheet(){
     + '<button class="danger" data-act="wipeask">'+ic('trash',20)+' مسح كل البيانات</button>'
     + '<button class="cancel" data-act="closesheet">تمام</button>'
     + '<div class="note">البيانات محفوظة في المتصفح ده بس. لو مسحت بيانات المتصفح تروح، فاحفظ نسخة كل فترة.</div>');
+}
+
+var numCtx = null, numVal = '', numReturn = null;
+function numSheet(title, nowLabel, iconName){
+  numVal = '';
+  openSheet(
+    '<h2>'+ic(iconName||'clock',24)+' '+title+'</h2>'
+    + '<div class="note" style="margin:-6px 0 10px">دلوقتي: '+nowLabel+'</div>'
+    + '<div class="padamt" id="padnum">0</div>'
+    + '<div class="keys">'
+    +   ['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(function(k){ return '<button data-act="numpress" data-v="'+k+'">'+k+'</button>'; }).join('')
+    + '</div>'
+    + '<button class="confirm" data-act="savenum">تم</button>'
+    + '<button class="cancel" data-act="closesheet">إلغاء</button>'
+  );
+}
+function paintNum(){
+  var el = document.getElementById('padnum');
+  if(el) el.innerHTML = numVal==='' ? '0' : numVal;
 }
 
 function reasonSheet(w){
@@ -1757,6 +1992,7 @@ document.addEventListener('click', function(e){
   if(act==='moneyIndex'){ stack = []; view = {name:'moneyIndex', data:{}}; render(); return; }
   if(act==='reports'){ stack = []; view = {name:'reports', data:{}}; render(); return; }
 
+  if(act==='sheet'){ go('sheet', {siteId:id}); return; }
   if(act==='site'){ go('site', {siteId:id}); return; }
   if(act==='workers'){ go('workers', {siteId:id}); return; }
   if(act==='worker'){ go('worker', {wid:id, date:TD}); return; }
@@ -1775,25 +2011,47 @@ document.addEventListener('click', function(e){
     if(dk.slice(0,7)!==curMonth) curMonth = dk.slice(0,7);
     render(); return;
   }
-  if(act==='hstep'){
-    var wid = view.data.wid;
-    var date = view.data.date || TD;
-    var delta = parseInt(el.getAttribute('data-d'),10);
-    var cur = hoursOn(date, wid);
-    setUnits(date, wid, cur + delta);
-    beep(delta>0 ? 'ok' : 'bad');
-    render(); return;
+  if(act==='daylist'){ var ds = site(id); if(ds) dayListSheet(ds); return; }
+  if(act==='daynum'){
+    var nw2 = worker(id);
+    if(!nw2) return;
+    var kind2 = el.getAttribute('data-kind');
+    numCtx = {kind:kind2, wid:nw2.id, date:TD};
+    numReturn = function(){ var st = site(nw2.site); if(st) dayListSheet(st); };
+    numSheet(kind2==='ot' ? 'اكتب الأضافي' : 'اكتب '+(nw2.mode==='day'?'الأيام':'الساعات'),
+             numLabel(kind2==='ot'?otOn(TD,nw2.id):hoursOn(TD,nw2.id)), kind2==='ot'?'sun':'clock');
+    return;
+  }
+  if(act==='numopen'){
+    var nw = worker(view.data.wid);
+    if(!nw) return;
+    var nd = view.data.date || TD;
+    var kind = el.getAttribute('data-kind');
+    numCtx = {kind:kind, wid:nw.id, date:nd};
+    if(kind==='ot') numSheet('اكتب ساعات الأضافي', numLabel(otOn(nd, nw.id))+' ساعة', 'sun');
+    else numSheet('اكتب '+(nw.mode==='day'?'الأيام':'الساعات'), numLabel(hoursOn(nd, nw.id))+' '+unitLabel(nw), 'clock');
+    return;
+  }
+  if(act==='numpress'){
+    var nk = el.getAttribute('data-v');
+    if(nk==='⌫') numVal = numVal.slice(0,-1);
+    else if(nk==='.'){ if(numVal.indexOf('.')<0) numVal = (numVal===''?'0':numVal)+'.'; }
+    else if(numVal.length < 4) numVal = numVal + nk;
+    paintNum(); return;
+  }
+  if(act==='savenum'){
+    if(!numCtx) return;
+    var nval = parseFloat(numVal);
+    if(isNaN(nval)){ closeSheet(); return; }
+    if(numCtx.kind==='ot') setOt(numCtx.date, numCtx.wid, nval);
+    else setUnits(numCtx.date, numCtx.wid, nval);
+    numCtx = null; closeSheet(); beep('ok'); render();
+    if(numReturn){ var rf = numReturn; numReturn = null; rf(); }
+    return;
   }
   if(act==='hset'){
     setUnits(view.data.date || TD, view.data.wid, parseInt(el.getAttribute('data-h'),10));
     beep('ok'); render(); return;
-  }
-  if(act==='otstep'){
-    var odate = view.data.date || TD;
-    var odelta = parseInt(el.getAttribute('data-d'),10);
-    setOt(odate, view.data.wid, otOn(odate, view.data.wid) + odelta);
-    beep(odelta>0 ? 'ok' : 'bad');
-    render(); return;
   }
   if(act==='otset'){
     setOt(view.data.date || TD, view.data.wid, parseInt(el.getAttribute('data-h'),10));
@@ -1834,6 +2092,23 @@ document.addEventListener('click', function(e){
   }
 
   if(act==='workeradd'){ workerSheet(null, id); return; }
+  if(act==='newworker'){ newName = ''; newWorkerSheet(); return; }
+  if(act==='newsite'){
+    var nmEl = document.getElementById('f-name');
+    newName = nmEl ? nmEl.value : newName;
+    newSiteId = el.getAttribute('data-v');
+    newWorkerSheet(); return;
+  }
+  if(act==='newsave'){
+    var nmv = ((document.getElementById('f-name')||{}).value || '').trim();
+    if(!nmv){ return; }
+    var same = DB.workers.filter(function(x){ return x.site===newSiteId; });
+    var lw = same.length ? same[same.length-1] : null;
+    var made = addWorker(newSiteId, {name:nmv, mode:(lw?lw.mode:'day'), trade:(lw?lw.trade:'mason'), rate:(lw?lw.rate:0)});
+    newName = ''; closeSheet(); beep('ok'); render();
+    if(made && !made.rate){ workerSheet(made.id); }   /* أول عامل في الموقع: لازم يكتب سعره */
+    return;
+  }
   if(act==='ocrpick'){ ocrSheet(id); return; }
   if(act==='ocradd'){ ocrAdd(id); return; }
   if(act==='ocrsetmode'){
@@ -1888,6 +2163,8 @@ document.addEventListener('click', function(e){
     amountSheet('دفعة لـ '+w.name, 'plus'); return;
   }
   if(act==='ledger'){ ledgerSheet(id); return; }
+  if(act==='wdetails'){ var dw = worker(id); if(dw) detailsSheet(dw); return; }
+  if(act==='allledger'){ var aw = worker(id); if(aw) allLedgerSheet(aw); return; }
   if(act==='ledgeredit'){ amountCtx = {kind:'ledgeredit', id:id}; amountSheet('تعديل المبلغ','edit'); return; }
   if(act==='ledgerdelask'){ confirmSheet('حذف الدفعة؟','هتتشال من حساب العامل ومن الخزنة.','ledgerdel',id,'أيوة، احذف'); return; }
   if(act==='ledgerdel'){ delLedger(id); closeSheet(); beep('bad'); render(); return; }
@@ -2048,6 +2325,8 @@ function bootFromHash(){
   if(!h) return;
   var p = h.split('/');
   var ids = DB.sites.map(function(s){ return s.id; });
+  if(p[0]==='sites'){ view = {name:'sites', data:{}}; return; }
+  if(p[0]==='sheet' && p[1] && ids.indexOf(p[1])>=0){ view = {name:'sheet', data:{siteId:p[1]}}; return; }
   if(p[0]==='ts'){ view = {name:'tsIndex', data:{}}; return; }
   if(p[0]==='reports'){ view = {name:'reports', data:{}}; return; }
   if(p[0]==='moneyIndex'){ view = {name:'moneyIndex', data:{}}; return; }
