@@ -144,12 +144,12 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v21 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v22 · 2026-12-23</p>
 </div>
 
 <audio id="song" preload="auto" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="lib/mp4-muxer.min.js?v=22"></script>
+<script src="app.js?v=22"></script>
 <script>
 (function(){
 'use strict';
@@ -297,7 +297,7 @@ function ui(){ return {
 
 async function prepAudio(){
   if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
-  if(ac.state==='suspended'){ try{ await ac.resume(); }catch(e){} }
+  if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
   if(!srcNode){
     srcNode=ac.createMediaElementSource(songEl);
     destNode=ac.createMediaStreamDestination();
@@ -336,7 +336,10 @@ async function exportWebCodecs(dur,q,hasSong,onProg){
   }
   cv.width=Wc; cv.height=Hc;
   exporting=true; exportDur=dur; wcExport=true; t0=performance.now();
-  if(hasSong){ try{ songEl.currentTime=0; await songEl.play(); }catch(e){} }
+  if(hasSong){
+    try{ songEl.currentTime=0; }catch(e){}
+    try{ await Promise.race([songEl.play().catch(function(){}), new Promise(function(r){ setTimeout(r,800); })]); }catch(e){}
+  }
   var t1=performance.now(), idx=0;
   await new Promise(function(done){
     function loop(){
@@ -381,7 +384,7 @@ async function exportRecorder(dur,q,hasSong,onProg){
   rec.ondataavailable=function(e){ if(e.data&&e.data.size){ chunks.push(e.data); size+=e.data.size; } };
   var stopped=new Promise(function(r){ rec.onstop=r; });
   exporting=true; exportDur=dur; t0=performance.now();
-  if(hasSong){ try{ await songEl.play(); }catch(e){} }
+  if(hasSong){ try{ await Promise.race([songEl.play().catch(function(){}), new Promise(function(r){ setTimeout(r,800); })]); }catch(e){} }
   rec.start(1000);
   var t1=performance.now();
   await new Promise(function(done){
