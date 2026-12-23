@@ -353,9 +353,10 @@ function block(ctx,D,y,p,o){
       if(r.kind==='div'){ divider(ctx,cy+r.h/2,a,o.dhalf||Math.min(230,W*.22),ink); }
       else if(r.kind==='names'){ names(ctx,D,cy+r.h/2,r.px,a,0,ink); }
       else {
+        var invInk=!!(o.inviteInk&&r.kind==='invite');
         for(var li=0;li<r.lines.length;li++){
           var ly=cy+r.px*0.82+li*r.px*1.62;
-          blockText(ctx,r.lines[li],ly,r.font,blockColor(r.kind,ink),a,ink);
+          blockText(ctx,r.lines[li],ly,r.font,invInk?'#3A2008':blockColor(r.kind,ink),a,ink||invInk);
         }
       }
     }
@@ -1083,7 +1084,7 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
   var topY=wy+wh+58, botY=H-m-64;
-  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:126,dhalf:160,scrim:false,ink:true,maxW:W*0.82,maxH:(botY-topY-6),verseY:H*.132,verseSize:42});
+  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:126,dhalf:160,scrim:false,ink:false,inviteInk:true,maxW:W*0.82,maxH:(botY-topY-6),verseY:H*.132,verseSize:42});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
 }});
