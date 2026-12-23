@@ -878,7 +878,7 @@ T.push({id:'scroll', premium:true, name:'لفافة', loop:14, draw:function(ctx
   var tp=eo((t-1.0)/2.2);
   ctx.save();
   ctx.beginPath(); ctx.rect(cx-w/2,top,w,Math.max(0,ph-30)); ctx.clip();
-  block(ctx,D,top+H*.10,tp,{size:92,dhalf:210,dsize:36,hsize:30,scrim:false,ink:true});
+  block(ctx,D,top+H*.115,tp,{size:96,dhalf:190,dsize:36,hsize:30,scrim:false,ink:true,maxW:w*0.84,maxH:H*.24});
   ctx.restore();
   photoInset(ctx,A,cx,top+H*.335,w*.30,w*.22,eo((t-2.6)/1.0),10);
   function rod(y,alpha){
@@ -1709,7 +1709,7 @@ T.push({id:'polaroid', premium:true, name:'بولارويد', loop:15, draw:func
     try{ ctx.drawImage(m,-pw/2+(pw-iw*s)/2,-ch/2+18+(ph-ih*s)/2,iw*s,ih*s); }catch(e){}
   }
   ctx.restore(); ctx.restore();
-  block(ctx,D,cy+ch*.30,eo((t-1.2)/1.8),{size:92,dhalf:170,dsize:34,hsize:27,scrim:false,ink:true,maxH:H*.24,verseY:H*.072,verseSize:33});
+  block(ctx,D,cy+ch*.325,eo((t-1.2)/1.8),{size:92,dhalf:165,dsize:34,hsize:27,scrim:false,ink:true,maxH:H*.27,verseY:H*.072,verseSize:33});
   dust(ctx,t,9,.09); vignette(ctx,.38); grain(ctx,.020);
 }});
 
@@ -1790,8 +1790,8 @@ T.push({id:'invcard', premium:true, name:'كارت يتفتح', loop:16, draw:fu
     ctx.beginPath(); ctx.roundRect(cx-cw*.44,cy-ch*.44,cw*.88,ch*.88,8); ctx.stroke();
   }
   ctx.restore();
-  photoInset(ctx,A,cx,cy-ch*.20,W*.34,W*.30,eo((t-1.2)/1.2),W*.05);
-  block(ctx,D,cy+ch*.22,eo((t-1.3)/1.8),{size:90,dhalf:170,dsize:32,hsize:26,scrim:false,ink:true,maxH:H*.34,verseY:H*.070,verseSize:33});
+  photoInset(ctx,A,cx,cy-ch*.245,W*.28,W*.24,eo((t-1.2)/1.2),W*.05);
+  block(ctx,D,cy+ch*.205,eo((t-1.3)/1.8),{size:94,dhalf:165,dsize:33,hsize:27,scrim:false,ink:true,maxH:H*.38,verseY:H*.070,verseSize:33});
   dust(ctx,t,9,.09); vignette(ctx,.42); grain(ctx,.020);
 }});
 
