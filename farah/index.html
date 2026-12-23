@@ -169,13 +169,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v53 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v54 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=53"></script>
-<script src="app.js?v=53"></script>
+<script src="lib/mp4-muxer.min.js?v=54"></script>
+<script src="app.js?v=54"></script>
 <script>
 (function(){
 'use strict';
@@ -593,7 +593,7 @@ document.getElementById('go').addEventListener('click', async function(){
         u.bar.style.width=(p*100).toFixed(1)+'%';
         u.stat.textContent='بيسجّل… '+(p*100).toFixed(0)+'%';
       });
-      if(hasSong && !WC.aac) note=' · الصوت Opus (الجهاز ده مش بيدعم إنكودر AAC)';
+      if(hasSong && res && res.label && res.label.indexOf('AAC')<0) note=' · الصوت Opus (الأغنية المرفوعة بتتسجّل بصوت المتصفح)';
     } else {
       if(!MIME){ throw new Error('لا يوجد مسار تصدير على المتصفح ده'); }
       res=await exportRecorder(dur,q,hasSong,function(p){
