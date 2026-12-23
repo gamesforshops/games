@@ -57,6 +57,8 @@ textarea{min-height:64px;resize:vertical}
   color:#FBF3E2;background:linear-gradient(0deg,rgba(10,3,6,.94),rgba(10,3,6,0));text-align:center}
 .gcard .num{position:absolute;top:6px;right:6px;background:rgba(10,3,6,.72);color:#E7CE96;border-radius:8px;
   font-size:11px;padding:2px 7px;font-weight:700}
+.gcard .prem{position:absolute;top:6px;left:6px;background:linear-gradient(180deg,#F3E0AE,#C9A45C);color:#3A2018;
+  border-radius:8px;font-size:10.5px;font-weight:800;padding:2px 7px;letter-spacing:.2px}
 .gcard.on{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(231,206,150,.6),0 12px 26px rgba(0,0,0,.5)}
 .stagetitle{display:flex;align-items:center;justify-content:space-between;margin:6px 3px 0}
 .stagetitle b{font-size:13px;color:var(--gold2)}
@@ -191,6 +193,7 @@ T.forEach(function(tpl,i){
   var b=document.createElement('button'); b.className='gcard'+(i===0?' on':''); b.type='button';
   var c=document.createElement('canvas'); c.width=540; c.height=960;
   var nm=document.createElement('div'); nm.className='nm'; nm.textContent=tpl.name;
+  if(tpl.premium){ var pb=document.createElement('div'); pb.className='prem'; pb.textContent='بريميوم'; b.appendChild(pb); }
   var num=document.createElement('div'); num.className='num'; num.textContent=arNum(i+1);
   b.appendChild(c); b.appendChild(nm); b.appendChild(num);
   b.onclick=function(){ select(i,true); };
@@ -198,6 +201,7 @@ T.forEach(function(tpl,i){
 });
 document.getElementById('galcount').textContent=arNum(T.length)+' قالب جاهز';
 document.getElementById('curname').textContent=T[0]?T[0].name:'';
+window.FARAH_ONIMAGE=function(){ paintThumbs(); };
 paintThumbs();
 
 document.getElementById('media').addEventListener('change', function(e){
