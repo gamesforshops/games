@@ -167,13 +167,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v27 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v28 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=27"></script>
-<script src="app.js?v=27"></script>
+<script src="lib/mp4-muxer.min.js?v=28"></script>
+<script src="app.js?v=28"></script>
 <script>
 (function(){
 'use strict';
@@ -418,7 +418,9 @@ async function exportWebCodecs(dur,q,hasSong,onProg){
   var vErr=null;
   var bitrate=(q<1?2500000:5000000);
   var venc=new VideoEncoder({output:function(c,m){ try{ muxer.addVideoChunk(c,m); }catch(e){ vErr=e; } }, error:function(e){ vErr=e; }});
-  venc.configure({codec:'avc1.42002A', width:Wc, height:Hc, bitrate:bitrate, framerate:30, avc:{format:'avc'}, hardwareAcceleration:'prefer-hardware'});
+  var vCfg={codec:'avc1.42002A', width:Wc, height:Hc, bitrate:bitrate, framerate:30, avc:{format:'avc'}};
+  try{ venc.configure(vCfg); }
+  catch(e){ try{ venc.close(); }catch(_){}; venc=new VideoEncoder({output:function(c,m){ try{ muxer.addVideoChunk(c,m); }catch(err){ vErr=err; } }, error:function(err){ vErr=err; }}); venc.configure(vCfg); }
   var aenc=null, reader=null;
   if(hasSong){
     aenc=new AudioEncoder({output:function(c,m){ try{ muxer.addAudioChunk(c,m); }catch(e){} }, error:function(e){ }});
