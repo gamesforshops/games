@@ -103,7 +103,7 @@ textarea{min-height:64px;resize:vertical}
       <div class="full"><label>القاعة</label><input id="hall" value="قاعة قصر الملك"></div>
       <div class="full"><label>موضع الصورة داخل الإطار</label><select id="pos"><option value="0" selected>أعلى (يظهر الوش)</option><option value="0.5">وسط</option><option value="1">تحت</option></select></div>
       <div class="full"><label>الآية المكتوبة (تظهر أعلى الدعوة)</label><input id="verse" type="text" value="وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً"></div>
-      <div class="full"><label>سطر الدعوة</label><input id="invite" type="text" value="يتشرف السيد أحمد بدعوتكم لحضور حفل زفاف الآنسة هالة"></div>
+      <div class="full"><label>سطر الدعوة (نص حر — اكتبه زي ما تحب)</label><textarea id="invite" rows="2">يتشرف السيد محمد والسيدة سارة بدعوة سيادتكم لحضور حفل زفاف</textarea></div>
       <div class="full"><label>نص الدعوة (اختياري)</label><textarea id="text">بكل الود والحب نتشرف بدعوتكم لحضور حفل زفاف</textarea></div>
     </div>
   </div>
@@ -169,13 +169,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v35 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v36 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=35"></script>
-<script src="app.js?v=35"></script>
+<script src="lib/mp4-muxer.min.js?v=36"></script>
+<script src="app.js?v=36"></script>
 <script>
 (function(){
 'use strict';
