@@ -224,11 +224,11 @@ function names(ctx,D,y,size,alpha,dy,ink){
   ctx.lineJoin='round';
   ctx.strokeStyle=ink?'rgba(255,253,246,.92)':'rgba(46,10,20,.85)';
   ctx.lineWidth=size*.055;
-  ctx.strokeText(D.groom,x,yy);
-  ctx.fillStyle=gr; ctx.fillText(D.groom,x,yy);
+  ctx.strokeText(D.bride,x,yy);
+  ctx.fillStyle=gr; ctx.fillText(D.bride,x,yy);
   ctx.font='400 '+Math.round(size*.62)+'px '+fam; ctx.fillStyle=ink?'#7A2437':'#F4E3B6';
   ctx.fillText('&', x+g1+size*.15, yy+size*.05);
-  ctx.font=f; ctx.strokeText(D.bride, x+g1+amp, yy); ctx.fillStyle=gr; ctx.fillText(D.bride, x+g1+amp, yy);
+  ctx.font=f; ctx.strokeText(D.groom, x+g1+amp, yy); ctx.fillStyle=gr; ctx.fillText(D.groom, x+g1+amp, yy);
   ctx.restore();
 }
 function divider(ctx,y,alpha,half,ink){
@@ -293,11 +293,10 @@ function blockPlan(ctx,D,o){
     if(!lines.length) return;
     rows.push({kind:kind,lines:lines,font:font,px:px,h:lines.length*px*1.62});
   }
-  add('verse', D.verse, size*0.36, '700');
-  add('div', null, size*0.36);
+  if(!o.noVerse) add('verse', D.verse, size*0.36, '700');
+  add('invite', D.invite, size*0.34, '400');
   add('names', null, size);
-  add('invite', D.invite, size*0.32, '400');
-  add('div', null, size*0.32);
+  add('div', null, size*0.34);
   add('day', D.dayAr, size*0.33, '400');
   add('date', D.dateAr, size*0.38, '400');
   add('time', D.timeAr, size*0.33, '400');
@@ -982,15 +981,36 @@ function blendFlower(ctx,img,cx,cy,size,alpha,rot){
   ctx.restore();
 }
 var _flcache={};
-var FRAME_DEMO=['demo/arab-2.jpg'];
+function verseTop(ctx,D,y,size,alpha,ink){
+  if(!D.verse||alpha<=0) return;
+  var fam='"Aref Ruqaa","Amiri",serif';
+  var maxW=W*0.86, font='700 '+Math.round(size)+'px '+fam;
+  ctx.save(); ctx.font=font;
+  var words=String(D.verse).split(' '), line='', lines=[];
+  for(var i=0;i<words.length;i++){
+    var t=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(t).width>maxW && line){ lines.push(line); line=words[i]; } else line=t;
+  }
+  if(line) lines.push(line);
+  ctx.globalAlpha=alpha; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle=ink?'#4A2C0E':'#FBF0CE';
+  ctx.shadowColor=ink?'rgba(255,252,240,.92)':'rgba(14,3,6,.92)';
+  ctx.shadowBlur=10; ctx.shadowOffsetY=2;
+  var lh=size*1.5;
+  for(var k=0;k<lines.length;k++) ctx.fillText(lines[k],W/2,y+k*lh);
+  ctx.restore();
+}
+var FRAME_DEMO=['demo/couple-b.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
   ctx.fillStyle=rg(ctx,W/2,H*.46,H*.10,W/2,H*.46,H*.98,[[0,'rgba(255,251,238,.46)'],[.42,'rgba(255,246,226,.20)'],[.74,'rgba(150,114,60,.12)'],[1,'rgba(88,62,26,.30)']]);
   ctx.fillRect(0,0,W,H);
+  // ===== الآية وحدها فوق الإطار =====
+  verseTop(ctx,D,H*.105,46,eo((t-0.2)/1.2),true);
 
-  var m=74, archY=H*.225;
-  var wx=m+86, wy=archY+34, ww=W-(wx*2), wh=H*.335;
+  var m=74, archY=H*.21;
+  var wx=m+86, wy=archY+88, ww=W-(wx*2), wh=H*.30;
   function winPath(){
     ctx.beginPath();
     ctx.moveTo(wx,wy+wh); ctx.lineTo(wx,wy+ww/2);
@@ -1057,8 +1077,8 @@ T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, d
   cornerArt(ctx,W-m-8,H-m-8,cs,-1,-1,rp);
   // ===== الأسماء والتاريخ تحت النافذة =====
   // ===== النص الموحّد تحت النافذة =====
-  var topY=wy+wh+56, botY=H-m-64;
-  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:122,dhalf:160,scrim:false,ink:false,maxW:W*0.82,maxH:(botY-topY-6)});
+  var topY=wy+wh+58, botY=H-m-64;
+  block(ctx,D,(topY+botY)/2,eo((t-0.85)/1.8),{size:128,dhalf:160,scrim:false,ink:false,maxW:W*0.82,maxH:(botY-topY-6),noVerse:true});
   dust(ctx,t,12,.12);
   vignette(ctx,.45); grain(ctx,.022);
 }});
@@ -1439,7 +1459,7 @@ function blendFlower(ctx,img,cx,cy,size,alpha,rot){
   ctx.restore();
 }
 var _flcache={};
-var FRAME_DEMO=['demo/arab-2.jpg'];
+var FRAME_DEMO=['demo/couple-b.jpg'];
 T.push({id:'frame', premium:true, name:'الإطار المزخرف', loop:20, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/silk-cream.jpg',{warm:.28,tint:'rgba(120,96,54,.10)',top:'rgba(60,40,18,.20)',bottom:'rgba(60,40,18,.26)'});
   // كريمي متدرّج: فاتح في النص، أغمق ناحية الحواف
