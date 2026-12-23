@@ -220,7 +220,7 @@ function names(ctx,D,y,size,alpha,dy,ink){
   var gr=ink? goldDark(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8)
             : goldText(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8);
   ctx.shadowColor=ink?'rgba(255,252,240,.90)':'rgba(14,3,6,.95)';
-  ctx.shadowBlur=ink?6:size*.26; ctx.shadowOffsetY=ink?2:size*.04;
+  ctx.shadowBlur=ink?6:size*.19; ctx.shadowOffsetY=ink?2:size*.04;
   ctx.lineJoin='round';
   ctx.strokeStyle=ink?'rgba(255,253,246,.92)':'rgba(46,10,20,.85)';
   ctx.lineWidth=size*.055;
@@ -1060,9 +1060,10 @@ T.push({id:'table', premium:true, name:'ترابيزة البحر', loop:16, dra
 }});
 
 /* 12) زيتون وذهب — ميدالية دائرية */
-T.push({id:'olive', premium:true, name:'زيتون وذهب', loop:16, draw:function(ctx,t,D,A){
+T.push({id:'olive', premium:true, name:'شاطئ بنفسجي', loop:16, draw:function(ctx,t,D,A){
   photoBg(ctx,'bg/olive-branch.jpg',{warm:.10,top:'rgba(18,14,8,.34)',bottom:'rgba(14,10,6,.62)'});
   var p=eo((t-.3)/1.7), R=W*.34, cy=H*.40;
+  var hasM=!!(A&&A.media);
   photoInset(ctx,A,W/2,cy,R*1.42,R*1.42,eo((t-1.1)/1.2),R*.71);
   ctx.save(); ctx.globalAlpha=p;
   ctx.beginPath(); ctx.arc(W/2,cy,R,0,TAU);
@@ -1071,7 +1072,8 @@ T.push({id:'olive', premium:true, name:'زيتون وذهب', loop:16, draw:func
   ctx.strokeStyle='rgba(255,253,240,.55)'; ctx.lineWidth=1.2;
   ctx.beginPath(); ctx.arc(W/2,cy,R*.90,0,TAU); ctx.stroke();
   ctx.restore();
-  block(ctx,D,H*.72,eo((t-.9)/1.8),{size:106,dhalf:240,dsize:42,hsize:32,scrim:true,ink:false});
+  if(hasM) block(ctx,D,H*.72,eo((t-.9)/1.8),{size:106,dhalf:240,dsize:42,hsize:32,scrim:true,ink:false});
+  else block(ctx,D,cy-R*.06,eo((t-.9)/1.8),{size:84,dhalf:170,dsize:32,hsize:26,scrim:false,ink:false});
   dust(ctx,t,12,.12); vignette(ctx,.46); grain(ctx,.024);
 }});
 
