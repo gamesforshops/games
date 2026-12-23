@@ -101,6 +101,7 @@ textarea{min-height:64px;resize:vertical}
       <div><label>التاريخ</label><input id="date" type="date" value="2026-12-12"></div>
       <div><label>الوقت</label><input id="time" type="time" value="20:00"></div>
       <div class="full"><label>القاعة</label><input id="hall" value="قاعة قصر الملك"></div>
+      <div class="full"><label>موضع الصورة داخل الإطار</label><select id="pos"><option value="0" selected>أعلى (يظهر الوش)</option><option value="0.5">وسط</option><option value="1">تحت</option></select></div>
       <div class="full"><label>الآية المكتوبة (تظهر أعلى الدعوة)</label><input id="verse" type="text" value="وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً"></div>
       <div class="full"><label>سطر الدعوة</label><input id="invite" type="text" value="يتشرف السيد أحمد بدعوتكم لحضور حفل زفاف الآنسة هالة"></div>
       <div class="full"><label>نص الدعوة (اختياري)</label><textarea id="text">بكل الود والحب نتشرف بدعوتكم لحضور حفل زفاف</textarea></div>
@@ -168,13 +169,13 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <p class="muted" style="text-align:center;margin-top:18px">كل حاجة بتتحسب على جهازك — مفيش أي رفع لأي سيرفر.</p>
-  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v33 · 2026-12-23</p>
+  <p class="muted" id="ver" style="text-align:center;margin-top:6px;opacity:.75">الإصدار v34 · 2026-12-23</p>
 </div>
 
 <audio id="songAudio" preload="auto" crossorigin="anonymous"></audio>
 <audio id="prevAudio" preload="none" crossorigin="anonymous"></audio>
-<script src="lib/mp4-muxer.min.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="lib/mp4-muxer.min.js?v=34"></script>
+<script src="app.js?v=34"></script>
 <script>
 (function(){
 'use strict';
@@ -206,11 +207,13 @@ function readData(){
      text:document.getElementById('text').value||'',
      verse:document.getElementById('verse').value||'',
      invite:document.getElementById('invite').value||'',
-     dayAr:day};
+     dayAr:day,
+     posY:(function(){var e=document.getElementById('pos');return e?parseFloat(e.value||'0'):0;})()};
 }
 readData();
-['groom','bride','date','time','hall','text','verse','invite'].forEach(function(id){
+['groom','bride','date','time','hall','text','verse','invite','pos'].forEach(function(id){
   document.getElementById(id).addEventListener('input', function(){ readData(); scheduleThumbs(); });
+  document.getElementById(id).addEventListener('change', function(){ readData(); scheduleThumbs(); });
 });
 
 /* ---------- جاليري القوالب ---------- */
