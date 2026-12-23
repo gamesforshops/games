@@ -218,16 +218,15 @@ function names(ctx,D,y,size,alpha,dy,ink){
     amp=size*.86; total=g1+amp+g2+size*.4;
   }
   var x=W/2-total/2, yy=y+(dy||0);
-  var gr=ink? goldDark(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8)
-            : goldText(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8);
-  ctx.shadowColor=ink?'rgba(255,252,240,.90)':'rgba(14,3,6,.95)';
-  ctx.shadowBlur=ink?6:size*.19; ctx.shadowOffsetY=ink?2:size*.04;
+  var gr=goldText(ctx,W/2-total/2,yy-size*.8,W/2+total/2,yy+size*.8);
+  ctx.shadowColor=ink?'rgba(46,22,4,.55)':'rgba(14,3,6,.95)';
+  ctx.shadowBlur=ink?size*.10:size*.19; ctx.shadowOffsetY=ink?size*.035:size*.04;
   ctx.lineJoin='round';
-  ctx.strokeStyle=ink?'rgba(255,253,246,.92)':'rgba(46,10,20,.85)';
-  ctx.lineWidth=size*.055;
+  ctx.strokeStyle=ink?'rgba(70,38,8,.50)':'rgba(46,10,20,.85)';
+  ctx.lineWidth=ink?size*.030:size*.055;
   ctx.strokeText(D.bride,x,yy);
   ctx.fillStyle=gr; ctx.fillText(D.bride,x,yy);
-  ctx.font='400 '+Math.round(size*.58)+'px '+fam; ctx.fillStyle=ink?'#7A2437':'#F4E3B6';
+  ctx.font='400 '+Math.round(size*.58)+'px '+fam; ctx.fillStyle=gr; ctx.shadowBlur=ink?size*.06:size*.14;
   var aw=ctx.measureText('&').width, gap=size*.20;
   ctx.fillText('&', x+g1+gap, yy+size*.04);
   ctx.font=f; var gx=x+g1+gap+aw+gap;
@@ -238,9 +237,9 @@ function divider(ctx,y,alpha,half,ink){
   if(alpha<=0) return;
   var w=lerp(0,half||300,alpha);
   ctx.save(); ctx.globalAlpha=alpha;
-  ctx.strokeStyle=ink?'rgba(122,36,55,.8)':'rgba(233,206,147,.85)'; ctx.lineWidth=2.5;
+  ctx.strokeStyle=ink?'rgba(158,116,42,.88)':'rgba(233,206,147,.85)'; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.moveTo(W/2-w,y); ctx.lineTo(W/2-16,y); ctx.moveTo(W/2+16,y); ctx.lineTo(W/2+w,y); ctx.stroke();
-  ctx.fillStyle=ink?'#7A2437':'#F3E3BC';
+  ctx.fillStyle=ink?goldDark(ctx,W/2-12,y-12,W/2+12,y+12):'#F3E3BC';
   ctx.beginPath(); ctx.moveTo(W/2,y-11); ctx.lineTo(W/2+11,y); ctx.lineTo(W/2,y+11); ctx.lineTo(W/2-11,y); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
@@ -998,6 +997,7 @@ function verseTop(ctx,D,y,size,alpha,ink){
     if(ctx.measureText(t).width>maxW && line){ lines.push(line); line=words[i]; } else line=t;
   }
   if(line) lines.push(line);
+  var lh=size*2.05;
   var bandH=lines.length*lh+size*1.1;
   if(!ink){
     ctx.globalAlpha=alpha;
@@ -1008,7 +1008,6 @@ function verseTop(ctx,D,y,size,alpha,ink){
   ctx.fillStyle=ink?'#33200A':'#FBF0CE';
   ctx.shadowColor=ink?'rgba(255,253,244,.95)':'rgba(14,3,6,.95)';
   ctx.shadowBlur=3.5; ctx.shadowOffsetY=1;
-  var lh=size*1.85;
   for(var k=0;k<lines.length;k++) ctx.fillText(lines[k],W/2,y+k*lh);
   ctx.restore();
 }
