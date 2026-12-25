@@ -4,9 +4,8 @@
   "description": "ختمة قرآن وأذكار ودعاء للراحل اختبار التثبيت.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/games/s/pwa-test/",
-  "scope": "/games/s/pwa-test/",
-  "id": "/games/s/pwa-test/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F6F2E9",
@@ -17,13 +16,19 @@
   ],
   "icons": [
     {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
