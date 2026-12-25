@@ -319,7 +319,7 @@ var BAS_N = normBasmala(D.basmala);
 function mapVerses(js){
   return (js.verses||[]).map(function(v){ var p=v.verse_key.split(':'); return { s:+p[0], a:+p[1], t:v.text_uthmani }; });
 }
-var TEXTBASE='https://gamesforshops.github.io/games/quran/text/';
+var TEXTBASE='https://quran-audio-8ae.pages.dev/games/quran/text/';
 function fetchQuran(kind,n){
   var k=(kind==='juz'?'j':'s')+n;
   return fetchJson(TEXTBASE+k+'.json',9000).then(function(js){ return Array.isArray(js) ? js : mapVerses(js); }).catch(function(){
@@ -366,7 +366,7 @@ var RECCDN={'Alafasy_128kbps':[128,'ar.alafasy'],'Husary_128kbps':[128,'ar.husar
 var CUM=null;
 function gIdx(s,a){ if(!CUM){ CUM=[0]; var t=0; for(var i=0;i<D.surahs.length;i++){ t+=D.surahs[i].ayahs; CUM.push(t); } } return (CUM[s-1]||0)+a; }
 function audioCdn(v){ var c=RECCDN[ST.rec]; return c ? (CDN+c[0]+'/'+c[1]+'/'+gIdx(v.s,v.a)+'.mp3') : audioUrl(v); }
-var AUDIOBASE='https://gamesforshops.github.io/games/'; var LOCALAUDIO={'Alafasy_128kbps':'quran/alafasy','Husary_128kbps':'s/audio/husary','Abdul_Basit_Murattal_192kbps':'s/audio/abdulbasit'};
+var AUDIOBASE='https://quran-audio-8ae.pages.dev/games/'; var LOCALAUDIO={'Alafasy_128kbps':'quran/alafasy','Husary_128kbps':'quran/husary','Abdul_Basit_Murattal_192kbps':'quran/abdulbasit'};
 function localAudio(v){ var d=LOCALAUDIO[ST.rec]; return d ? (AUDIOBASE+d+'/'+gIdx(v.s,v.a)+'.mp3') : ''; }
 /* المحلي الأول، وبعده الخارجي احتياطي */
 function aSources(v){
