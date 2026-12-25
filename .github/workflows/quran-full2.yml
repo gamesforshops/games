@@ -1,0 +1,49 @@
+name: quran-full2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: cache audio
+        uses: actions/cache@v4
+        with:
+          path: quran/alafasy
+          key: quran-alafasy-64-v1
+      - name: audio alafasy 64k
+        run: |
+          set -uo pipefail
+          mkdir -p quran/alafasy
+          for pass in 1 2; do
+            seq 1 6236 | xargs -P 12 -I{} sh -c 'f=quran/alafasy/{}.mp3; if [ ! -s "$f" ]; then curl -sSfL --retry 2 --max-time 60 -o "$f" "https://cdn.islamic.network/quran/audio/64/ar.alafasy/{}.mp3" || rm -f "$f"; fi'
+          done
+          find quran/alafasy -name '*.mp3' -size -5k -delete
+          n=$(find quran/alafasy -name '*.mp3' | wc -l)
+          echo "audio files=$n"
+          du -sh quran/alafasy
+          if [ "$n" -lt 6236 ]; then echo "MISSING=$((6236-n))"; exit 1; fi
+      - name: text uthmani
+        run: |
+          set -uo pipefail
+          python3 scripts/quran-text.py || exit 1
+          ls quran/text | wc -l
+      - name: commit
+        run: |
+          set -uo pipefail
+          git config user.name sadaqa-bot
+          git config user.email actions@users.noreply.github.com
+          git add quran scripts
+          if git commit -m "المصحف كامل: صوت العفاسي 64kbps + نص عثماني — مسار ثابت quran/"; then echo "committed"; else echo "nothing to commit"; fi
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main || echo "pull failed (ignored)"
+            if git push origin HEAD:main; then echo "PUSHED attempt $i"; exit 0; fi
+            echo "push attempt $i failed"
+            sleep $((RANDOM % 20 + 5))
+          done
+          echo "trying force-with-lease"
+          if git push --force-with-lease origin HEAD:main; then echo "PUSHED force-with-lease"; exit 0; fi
+          echo "PUSH FAILED"; git status; git log --oneline -3; exit 1
