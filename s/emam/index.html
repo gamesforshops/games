@@ -248,13 +248,8 @@ window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); 
 window.addEventListener('appinstalled', function(){ deferredPrompt=null; installedFlag=true; applyInstall(); });
 function applyInstall(){
   var box=document.getElementById('installBox'); if(!box) return;
-  /* الكارت بيظهر دايماً إلا لو الصفحة مفتوحة كتطبيق أو متثبتة خلاص */
-  box.hidden = !(!isStandalone() && !installedFlag);
-  var hasPrompt = !!deferredPrompt, ios = isIOS();
-  var btn=document.getElementById('installBtn'); if(btn) btn.hidden = !hasPrompt;
-  var iosLine=document.getElementById('installIos'); if(iosLine) iosLine.hidden = !(!hasPrompt && ios);
-  var guide=document.getElementById('installGuide'); if(guide) guide.hidden = !(!hasPrompt && !ios);
-  var inapp=document.getElementById('installInApp'); if(inapp) inapp.hidden = hasPrompt;
+  var show = !isStandalone() && !installedFlag && (!!deferredPrompt || isIOS());
+  box.hidden = !show;
 }
 function doInstall(){
   if(deferredPrompt){
@@ -475,9 +470,6 @@ function viewHome(){
   '<section class="card install" id="installBox" hidden>'+
     '<b>خلّي الصفحة تطبيق على الموبايل</b>'+
     '<div class="muted">تفتح من الشاشة الرئيسية زي أي تطبيق، وبتشتغل من غير نت.</div>'+
-    '<div class="muted" id="installIos" hidden>من سفاري: اضغط زر المشاركة ⬆️ وبعدها «إضافة إلى الشاشة الرئيسية».</div>'+
-    '<div class="muted" id="installGuide" hidden>من قايمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>'+
-    '<div class="muted" id="installInApp" hidden style="font-size:12.5px;opacity:.85">لو فاتح جوه تليجرام أو فيسبوك، افتح اللينك في كروم الأول.</div>'+
     '<button class="btn" id="installBtn">ثبّت على الموبايل</button>'+
   '</section>'+
   '<section class="card">'+
