@@ -1,0 +1,52 @@
+name: sadaqa-audio
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: download ayah audio (64kbps mono)
+        run: |
+          set -u
+          common=$(mktemp)
+          {
+            seq 1 7
+            echo 262
+            seq 5242 5271
+            seq 6205 6236
+          } > "$common"
+          extra=$(mktemp)
+          seq 5673 6204 > "$extra"
+
+          fetch() {
+            rec="$1"; num="$2"; out="s/audio/$rec/$num.mp3"
+            mkdir -p "s/audio/$rec"
+            [ -s "$out" ] && return 0
+            curl -fsS --retry 3 --max-time 60 -o "$out" "https://cdn.islamic.network/quran/audio/64/$3/$num.mp3" || { rm -f "$out"; echo "miss $rec $num"; }
+          }
+          export -f fetch
+
+          cat "$common" | xargs -P 10 -I{} bash -c 'fetch alafasy {} ar.alafasy'
+          cat "$common" | xargs -P 10 -I{} bash -c 'fetch husary {} ar.husary'
+          cat "$common" | xargs -P 10 -I{} bash -c 'fetch abdulbasit {} ar.abdulbasitmurattal'
+          cat "$extra"  | xargs -P 10 -I{} bash -c 'fetch alafasy {} ar.alafasy'
+
+          echo "--- counts"
+          for d in alafasy husary abdulbasit; do echo "$d: $(ls s/audio/$d | wc -l)"; done
+          du -sh s/audio
+          echo "--- zero-byte files: $(find s/audio -name '*.mp3' -size 0 | wc -l)"
+
+      - name: commit
+        run: |
+          git config user.name "sadaqa-audio"
+          git config user.email "sadaqa-audio@users.noreply.github.com"
+          git add s/audio
+          git commit -m "صوت الآيات محلي ٦٤kbps: الفاتحة وآية الكرسي والملك وقصار السور للتلات قراء + جزء عمّ للعفاسي" || echo "nothing to commit"
+          git push
