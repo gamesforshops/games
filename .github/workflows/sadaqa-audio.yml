@@ -1,0 +1,41 @@
+name: sadaqa-audio
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: download ayah audio (64kbps, alafasy)
+        run: |
+          set -u
+          mkdir -p s/audio/alafasy
+          list=$(mktemp)
+          {
+            seq 1 7
+            echo 262
+            seq 5242 5271
+            seq 5673 6236
+          } > "$list"
+          echo "files: $(wc -l < "$list")"
+          cat "$list" | xargs -P 8 -I{} sh -c '
+            out="s/audio/alafasy/{}.mp3"
+            if [ -s "$out" ]; then exit 0; fi
+            curl -fsS --retry 3 --max-time 60 -o "$out" "https://cdn.islamic.network/quran/audio/64/ar.alafasy/{}.mp3" || { rm -f "$out"; echo "miss {}"; }
+          '
+          ls s/audio/alafasy | wc -l
+          du -sh s/audio/alafasy
+
+      - name: commit
+        run: |
+          git config user.name "sadaqa-audio"
+          git config user.email "sadaqa-audio@users.noreply.github.com"
+          git add s/audio/alafasy
+          git commit -m "صوت الآيات محلي: الفاتحة وآية الكرسي والملك وجزء عمّ (٦٤ كيلوبت)" || echo "nothing to commit"
+          git push
