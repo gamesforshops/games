@@ -368,8 +368,9 @@ var RECCDN={'Alafasy_128kbps':[128,'ar.alafasy'],'Husary_128kbps':[128,'ar.husar
 var CUM=null;
 function gIdx(s,a){ if(!CUM){ CUM=[0]; var t=0; for(var i=0;i<D.surahs.length;i++){ t+=D.surahs[i].ayahs; CUM.push(t); } } return (CUM[s-1]||0)+a; }
 function audioCdn(v){ var c=RECCDN[ST.rec]; return c ? (CDN+c[0]+'/'+c[1]+'/'+gIdx(v.s,v.a)+'.mp3') : audioUrl(v); }
+var AUDIOBASE='https://quran-audio-8ae.pages.dev/games/quran/';
 var LOCALAUDIO={'Alafasy_128kbps':'alafasy','Husary_128kbps':'husary','Abdul_Basit_Murattal_192kbps':'abdulbasit'};
-function localAudio(v){ var d=LOCALAUDIO[ST.rec]; return d ? ('/games/s/audio/'+d+'/'+gIdx(v.s,v.a)+'.mp3') : ''; }
+function localAudio(v){ var d=LOCALAUDIO[ST.rec]; return d ? (AUDIOBASE+d+'/'+gIdx(v.s,v.a)+'.mp3') : ''; }
 var aUs=[], aG=0, aW=null, aTryIdx=0, aCacheKey='', aObjUrl=null, aCurVerse=null;
 function aClear(){ if(aW){ clearTimeout(aW); aW=null; } }
 function aRevoke(){ if(aObjUrl){ try{ URL.revokeObjectURL(aObjUrl); }catch(e){} aObjUrl=null; } }
