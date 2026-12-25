@@ -251,16 +251,47 @@ function isStandalone(){
   return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true;
 }
 function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream; }
+var INAPP_NAME = {fb:'فيسبوك', ig:'إنستجرام', tg:'تليجرام', line:'لاين', wx:'وي تشات', tw:'تويتر'};
+function inAppKind(){
+  var ua = navigator.userAgent || '';
+  if(/FBAN|FBAV|FB_IAB|FB4A|Messenger/i.test(ua)) return 'fb';
+  if(/Instagram/i.test(ua)) return 'ig';
+  if(/Telegram/i.test(ua)) return 'tg';
+  if(/Line\//i.test(ua)) return 'line';
+  if(/MicroMessenger/i.test(ua)) return 'wx';
+  if(/Twitter/i.test(ua)) return 'tw';
+  return '';
+}
+function copyLink(){
+  var url = location.href;
+  function done(){ toast('اتنسخ ✓ — افتحه في كروم وثبّت الصفحة'); }
+  function fb(){
+    try{
+      var t=document.createElement('textarea'); t.value=url; t.style.position='fixed'; t.style.top='-100px';
+      document.body.appendChild(t); t.focus(); t.select(); document.execCommand('copy'); t.remove(); done();
+    }catch(e){ try{ window.prompt('انسخ اللينك:', url); }catch(e2){} }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(fb);
+  } else fb();
+}
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; applyInstall(); });
 window.addEventListener('appinstalled', function(){ deferredPrompt=null; installedFlag=true; applyInstall(); });
 function applyInstall(){
   var box=document.getElementById('installBox'); if(!box) return;
-  var iosOnly = !deferredPrompt && isIOS();
-  var show = !isStandalone() && !installedFlag && (!!deferredPrompt || isIOS());
-  box.hidden = !show;
-  /* آيفون: مفيش API للتثبيت، فبنعرض سطر فيه الخطوات بدل الزرار */
-  var btn=document.getElementById('installBtn'); if(btn) btn.hidden = iosOnly;
-  var line=document.getElementById('installIos'); if(line) line.hidden = !iosOnly;
+  /* الكارت بيظهر دايماً إلا لو الصفحة مفتوحة كتطبيق أو متثبتة خلاص */
+  box.hidden = !(!isStandalone() && !installedFlag);
+  var kind = inAppKind(), hasPrompt = !!deferredPrompt, ios = isIOS();
+  var btn=document.getElementById('installBtn'); if(btn) btn.hidden = !(hasPrompt && !kind);
+  var app=document.getElementById('installApp');
+  if(app){
+    app.hidden = !kind;
+    if(kind) app.textContent = 'انت جوه ' + INAPP_NAME[kind] + ' — اضغط ⋮ فوق يمين واختار «فتح في المتصفح»، وبعدها ثبّت الصفحة على الشاشة الرئيسية.';
+  }
+  var cp=document.getElementById('copyLink'); if(cp) cp.hidden = !kind;
+  var iosLine=document.getElementById('installIos'); if(iosLine) iosLine.hidden = !(!kind && !hasPrompt && ios);
+  var guide=document.getElementById('installGuide'); if(guide) guide.hidden = !(!kind && !hasPrompt && !ios);
+  var inapp=document.getElementById('installInApp'); if(inapp) inapp.hidden = !(!kind && !hasPrompt && !ios);
 }
 function doInstall(){
   if(deferredPrompt){
@@ -482,7 +513,11 @@ function viewHome(){
     '<b>خلّي الصفحة تطبيق على الموبايل</b>'+
     '<div class="muted">تفتح من الشاشة الرئيسية زي أي تطبيق، وبتشتغل من غير نت.</div>'+
     '<div class="muted" id="installIos" hidden>من سفاري: اضغط زر المشاركة ⬆️ وبعدها «إضافة إلى الشاشة الرئيسية».</div>'+
+    '<div class="muted" id="installGuide" hidden>من قايمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>'+
+    '<div class="muted" id="installInApp" hidden style="font-size:12.5px;opacity:.85">لو فاتح جوه تليجرام أو فيسبوك، افتح اللينك في كروم الأول.</div>'+
+    '<div class="muted" id="installApp" hidden></div>'+
     '<button class="btn" id="installBtn">ثبّت على الموبايل</button>'+
+    '<button class="btn ghost" id="copyLink" hidden>انسخ اللينك</button>'+
   '</section>'+
   '<section class="card">'+
     '<div class="kh-head"><h2>الختمة</h2><div class="spacer"></div><span class="pill">'+ar(done)+' من ٣٠</span></div>'+
@@ -514,6 +549,8 @@ function viewHome(){
   navSet('home');
   var ib=document.getElementById('installBtn');
   if(ib) ib.onclick=doInstall;
+  var cl=document.getElementById('copyLink');
+  if(cl) cl.onclick=copyLink;
   applyInstall();
 }
 
