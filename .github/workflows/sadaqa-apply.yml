@@ -1,0 +1,25 @@
+name: sadaqa-apply
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply engine to all pages
+        run: |
+          set -e
+          for f in s/_eng/*.html; do
+            slug=$(basename "$f" .html)
+            test -d "s/$slug" || { echo "missing dir s/$slug"; exit 1; }
+            cp "$f" "s/$slug/index.html"
+            echo "applied $slug"
+          done
+          rm -rf s/_eng
+          git config user.name "sadaqa-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "كل الصفحات: مشغل صوت جديد — محلي أول، prefetch، كاش"
+          git push
