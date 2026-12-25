@@ -1,0 +1,32 @@
+name: quran-full
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: audio alafasy 64k
+        run: |
+          set -uo pipefail
+          mkdir -p quran/alafasy
+          for pass in 1 2; do
+            seq 1 6236 | xargs -P 12 -I{} sh -c 'f=quran/alafasy/{}.mp3; if [ ! -s "$f" ]; then curl -sSfL --retry 2 --max-time 60 -o "$f" "https://cdn.islamic.network/quran/audio/64/ar.alafasy/{}.mp3" || rm -f "$f"; fi'
+          done
+          find quran/alafasy -name '*.mp3' -size -5k -delete
+          n=$(find quran/alafasy -name '*.mp3' | wc -l)
+          echo "audio files=$n"
+          du -sh quran/alafasy
+          if [ "$n" -lt 6236 ]; then echo "MISSING=$((6236-n))"; exit 1; fi
+      - name: text uthmani
+        run: python3 scripts/quran-text.py
+      - name: commit
+        run: |
+          git config user.name sadaqa-bot
+          git config user.email actions@users.noreply.github.com
+          git add quran scripts
+          git commit -m "المصحف كامل: صوت العفاسي 64kbps + نص عثماني — مسار ثابت quran/" || true
+          git push
