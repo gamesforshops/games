@@ -19,8 +19,15 @@
 <!--HEAD_END-->
 <meta name="robots" content="index,follow">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#15453A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="صدقة جارية">
 <style>
 :root{
   --bg:#F6F2E9; --card:#FFFDF7; --ink:#1D2B26; --muted:#6E7C74;
@@ -812,7 +819,26 @@ document.addEventListener('click', function(e){
 window.addEventListener('hashchange', route);
 stLoad(); navSet('home'); updateOnline(); route();
 if('serviceWorker' in navigator){
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  window.addEventListener('load', function(){
+    /* صفحات /games/s/<الاسم>/ بتستخدم service worker مشترك واحد على /games/s/sw.js،
+       والقالب اللي على /games/sadaqa/ بيستخدم sw.js بتاعه. */
+    var shared = location.pathname.indexOf('/games/s/') === 0;
+    var dir = location.pathname.replace(/[^\/]*$/, '');
+    if(dir.charAt(dir.length-1) !== '/') dir += '/';
+    var swUrl = shared ? '/games/s/sw.js' : dir + 'sw.js';
+    var swScope = shared ? '/games/s/' : dir;
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      /* نسخة جديدة من الـSW أخدت الصفحة: نعمل reload مرة واحدة بس */
+      if(hadController && !window.__swReloaded){ window.__swReloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.register(swUrl, {scope: swScope}).catch(function(){});
+    /* نخزّن الصفحة دي عشان تفتح من غير نت من الزيارة الجاية */
+    navigator.serviceWorker.ready.then(function(){
+      var sw = navigator.serviceWorker.controller;
+      if(sw) sw.postMessage({type:'cache-page', url: location.href});
+    }).catch(function(){});
+  });
 }
 })();
 </script>

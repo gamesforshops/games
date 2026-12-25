@@ -229,6 +229,39 @@ function iconFrom(portrait){
   return c;
 }
 
+/* نفس الأيقونة بمقاس تاني */
+function resized(src, S){
+  var c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var x = c.getContext('2d');
+  x.fillStyle = '#F6F2E9'; x.fillRect(0,0,S,S);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(src, 0, 0, S, S);
+  return c;
+}
+
+/* نسخة maskable: الأيقونة نفسها مصغّرة جوه المنطقة الآمنة (٨٠٪) على نفس الخلفية */
+function maskableFrom(icon){
+  var S = 512, c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var x = c.getContext('2d');
+  x.fillStyle = '#F6F2E9'; x.fillRect(0,0,S,S);
+  var inner = Math.round(S * 0.78), off = Math.round((S - inner) / 2);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(icon, off, off, inner, inner);
+  return c;
+}
+
+/* كل ملفات الأيقونات المطلوبة للتثبيت */
+function iconFiles(icon){
+  return [
+    {name:'icon-192.png', canvas: resized(icon, 192)},
+    {name:'icon-512.png', canvas: icon},
+    {name:'icon-maskable-512.png', canvas: maskableFrom(icon)},
+    {name:'apple-touch-icon.png', canvas: resized(icon, 180)}
+  ];
+}
+
 function headBlock(name, slug){
   var base = 'https://gamesforshops.github.io/games/s/' + slug + '/';
   return '<!--HEAD_START-->\n'
@@ -343,27 +376,32 @@ function download(){
   var man = manifestFor(o);
   save(new Blob([made.html], {type:'text/html;charset=utf-8'}), 'index.html');
   setTimeout(function(){ save(new Blob([JSON.stringify(man,null,2)], {type:'application/json'}), 'manifest.json'); }, 400);
-  setTimeout(function(){
-    made.icon.toBlob(function(b){ save(b, 'icon-512.png'); }, 'image/png');
-  }, 800);
+  var t = 800;
+  iconFiles(made.icon).forEach(function(f){
+    setTimeout(function(){
+      f.canvas.toBlob(function(b){ save(b, f.name); }, 'image/png');
+    }, t);
+    t += 400;
+  });
   showWarn('');
 }
 
 function manifestFor(o){
+  /* المسارات relative على مجلد الصفحة نفسها، فالشغل مظبوط على أي مسار فرعي */
   return {
     name: 'صدقة جارية — ' + o.name,
     short_name: 'صدقة جارية',
     description: 'ختمة قرآن وأذكار ودعاء للراحل ' + o.name + '.',
     lang: 'ar', dir: 'rtl',
-    start_url: '/games/s/' + o.slug + '/',
-    scope: '/games/s/' + o.slug + '/',
-    id: '/games/s/' + o.slug + '/',
+    start_url: './',
+    scope: './',
     display: 'standalone', orientation: 'portrait',
     background_color: '#F6F2E9', theme_color: '#15453A',
     categories: ['lifestyle','books'],
     icons: [
+      {src:'icon-192.png', sizes:'192x192', type:'image/png', purpose:'any'},
       {src:'icon-512.png', sizes:'512x512', type:'image/png', purpose:'any'},
-      {src:'icon-512.png', sizes:'512x512', type:'image/png', purpose:'maskable'}
+      {src:'icon-maskable-512.png', sizes:'512x512', type:'image/png', purpose:'maskable'}
     ]
   };
 }
@@ -460,9 +498,11 @@ function publish(){
     var dir = 's/' + opts.slug;
     var files = [
       {path: dir + '/index.html', content: b64utf8(pageHtml)},
-      {path: dir + '/manifest.json', content: b64utf8(JSON.stringify(manifestFor(opts), null, 2))},
-      {path: dir + '/icon-512.png', content: icon.toDataURL('image/png').split(',')[1]}
+      {path: dir + '/manifest.json', content: b64utf8(JSON.stringify(manifestFor(opts), null, 2))}
     ];
+    iconFiles(icon).forEach(function(f){
+      files.push({path: dir + '/' + f.name, content: f.canvas.toDataURL('image/png').split(',')[1]});
+    });
     var i = 0;
     function step(){
       if(i >= files.length) return Promise.resolve();
