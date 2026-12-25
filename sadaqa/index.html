@@ -261,8 +261,12 @@ window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); 
 window.addEventListener('appinstalled', function(){ deferredPrompt=null; installedFlag=true; applyInstall(); });
 function applyInstall(){
   var box=document.getElementById('installBox'); if(!box) return;
+  var iosOnly = !deferredPrompt && isIOS();
   var show = !isStandalone() && !installedFlag && (!!deferredPrompt || isIOS());
   box.hidden = !show;
+  /* آيفون: مفيش API للتثبيت، فبنعرض سطر فيه الخطوات بدل الزرار */
+  var btn=document.getElementById('installBtn'); if(btn) btn.hidden = iosOnly;
+  var line=document.getElementById('installIos'); if(line) line.hidden = !iosOnly;
 }
 function doInstall(){
   if(deferredPrompt){
@@ -483,6 +487,7 @@ function viewHome(){
   '<section class="card install" id="installBox" hidden>'+
     '<b>خلّي الصفحة تطبيق على الموبايل</b>'+
     '<div class="muted">تفتح من الشاشة الرئيسية زي أي تطبيق، وبتشتغل من غير نت.</div>'+
+    '<div class="muted" id="installIos" hidden>من سفاري: اضغط زر المشاركة ⬆️ وبعدها «إضافة إلى الشاشة الرئيسية».</div>'+
     '<button class="btn" id="installBtn">ثبّت على الموبايل</button>'+
   '</section>'+
   '<section class="card">'+
