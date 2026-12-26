@@ -2,14 +2,117 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0;url=/games/kids/">
-<title>اللعبة اتجددت</title>
-<script>location.replace('/games/kids/'+location.search+location.hash)</script>
+<title>كل المواقع — محمد حجاج</title>
+<meta name="description" content="فهرس كل المواقع والألعاب والتطبيقات">
+<style>
+:root{
+  --bg:#141110; --panel:#1e1a18; --panel2:#262120; --line:#3a322e;
+  --ink:#f6efe6; --muted:#b9aa9a; --gold:#e0b061; --gold2:#c8912e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:radial-gradient(1200px 600px at 80% -10%, #2a2320 0%, var(--bg) 60%);
+  color:var(--ink); font-family:"Segoe UI","Tahoma","Noto Kufi Arabic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 70px}
+header{text-align:center;padding:18px 0 6px}
+.kicker{color:var(--gold);font-size:13px;letter-spacing:2px;margin:0 0 10px}
+h1{font-size:30px;margin:0 0 8px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+.searchbox{position:sticky;top:0;z-index:5;padding:12px 0 10px;background:var(--bg);box-shadow:0 14px 18px -14px rgba(0,0,0,.95)}
+.search{
+  display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)
+}
+.search input{
+  flex:1;background:transparent;border:0;outline:none;color:var(--ink);
+  font-size:17px;font-family:inherit;text-align:right
+}
+.search input::placeholder{color:#8a7d70}
+.hint{color:var(--muted);font-size:13px;margin:10px 4px 0}
+.group{margin-top:30px}
+.group:first-of-type{margin-top:22px}
+.ghead{display:flex;align-items:center;gap:10px}
+h2{font-size:20px;margin:0}
+.count{background:var(--panel2);border:1px solid var(--line);color:var(--gold);
+  font-size:12px;padding:2px 9px;border-radius:999px}
+.gsub{color:var(--muted);font-size:13px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{
+  display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;
+  background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
+  border:1px solid var(--line);border-radius:14px;padding:14px 15px;
+  transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease
+}
+.card:hover{transform:translateY(-2px);border-color:var(--gold2);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.card .t{font-size:16px;font-weight:700;line-height:1.5}
+.card .p{font-size:12px;color:var(--muted);direction:ltr;text-align:left;font-family:ui-monospace,monospace}
+.badge{display:inline-block;margin-inline-start:8px;font-size:11px;color:#1a1512;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));padding:1px 8px;border-radius:999px;vertical-align:middle}
+.empty{display:none;text-align:center;color:var(--muted);padding:50px 0;font-size:16px}
+footer{text-align:center;color:#7d7268;font-size:12px;margin-top:50px;line-height:2}
+</style>
 </head>
-<body style="font-family:sans-serif;background:#0f9b8e;color:#fff;text-align:center;padding-top:60px;direction:rtl">
-<h2>اللعبة اتجددت ✨</h2>
-<p>بنفتحلك النسخة الجديدة… <a style="color:#ffe08a" href="/games/kids/">اضغط هنا لو ما اتفتحتش</a></p>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">محمد حجاج</p>
+    <h1>كل المواقع في مكان واحد</h1>
+    <p class="sub">26 موقع ولعبة وتطبيق — اضغط على أي واحد يفتح على طول</p>
+  </header>
+
+  <div class="searchbox">
+    <label class="search">
+      <input id="q" type="search" placeholder="ابحث باسم الموقع…" autocomplete="off">
+    </label>
+    <p class="hint" id="hint">اكتب حرفين وهتلاقي اللي بتدور عليه</p>
+  </div>
+
+  <section class="group" data-group="kids"><div class="ghead"><h2>ألعاب باسم طفلك</h2><span class="count">1</span></div><p class="gsub">ألعاب بتتحوّل لاسم الطفل — عربيات وحيوانات ومراكب وطيارات</p><div class="grid"><a class="card" href="/games/tuktuk/" data-q="مغامرة بطل - توك توك ومركب وطيارة tuktuk"><span class="t">مغامرة بطل - توك توك ومركب وطيارة</span><span class="p">/games/tuktuk/</span></a></div></section>
+<section class="group" data-group="games"><div class="ghead"><h2>ألعاب وتجارب تفاعلية</h2><span class="count">4</span></div><p class="gsub">ألعاب سريعة وديموات في المتصفح</p><div class="grid"><a class="card" href="/games/shooter/" data-q="العدوى — شارع ميت shooter"><span class="t">العدوى — شارع ميت</span><span class="p">/games/shooter/</span></a><a class="card" href="/games/farah-live/" data-q="فرح لايف — لعبة القاعة التفاعلية farah-live"><span class="t">فرح لايف — لعبة القاعة التفاعلية</span><span class="p">/games/farah-live/</span></a><a class="card" href="/games/m/" data-q="لعبة خاصة - ادخل الكود m"><span class="t">لعبة خاصة - ادخل الكود</span><span class="p">/games/m/</span></a><a class="card" href="/games/zm/" data-q="لعبة خاصة - ادخل الكود zm"><span class="t">لعبة خاصة - ادخل الكود</span><span class="p">/games/zm/</span></a></div></section>
+<section class="group" data-group="clients"><div class="ghead"><h2>تطبيقات ومواقع عملاء</h2><span class="count">3</span></div><p class="gsub">مواقع وتطبيقات جاهزة لأصحاب الأنشطة</p><div class="grid"><a class="card" href="/games/afrahna/" data-q="أفراحنا — قاعات الأفراح في محافظات مصر afrahna"><span class="t">أفراحنا — قاعات الأفراح في محافظات مصر<span class="badge">تطبيق</span></span><span class="p">/games/afrahna/</span></a><a class="card" href="/games/farah/" data-q="استوديو دعوات الفرح — فيديو من موبايلك farah"><span class="t">استوديو دعوات الفرح — فيديو من موبايلك</span><span class="p">/games/farah/</span></a><a class="card" href="/games/haggag/" data-q="المقاول حجاج — السراكي والحسابات haggag"><span class="t">المقاول حجاج — السراكي والحسابات<span class="badge">تطبيق</span></span><span class="p">/games/haggag/</span></a></div></section>
+<section class="group" data-group="rawda"><div class="ghead"><h2>روضتي وحروفي</h2><span class="count">6</span></div><p class="gsub">تطبيقات تعليمية للأطفال</p><div class="grid"><a class="card" href="/games/kids/" data-q="حروفي - حروف وحساب وإنجليزي kids"><span class="t">حروفي - حروف وحساب وإنجليزي</span><span class="p">/games/kids/</span></a><a class="card" href="/games/kg/" data-q="روضتي kg"><span class="t">روضتي<span class="badge">تطبيق</span></span><span class="p">/games/kg/</span></a><a class="card" href="/games/kg/chars/" data-q="روضتي · شخصيات للتلوين (تجربة) kg/chars"><span class="t">روضتي · شخصيات للتلوين (تجربة)</span><span class="p">/games/kg/chars/</span></a><a class="card" href="/games/kg/photo/" data-q="روضتي · صورتي كرتون (تجربة) kg/photo"><span class="t">روضتي · صورتي كرتون (تجربة)</span><span class="p">/games/kg/photo/</span></a><a class="card" href="/games/kg/offline/" data-q="روضتي بدون نت kg/offline"><span class="t">روضتي بدون نت</span><span class="p">/games/kg/offline/</span></a><a class="card" href="/games/hurouf-demo/" data-q="لعبة الحروف hurouf-demo"><span class="t">لعبة الحروف</span><span class="p">/games/hurouf-demo/</span></a></div></section>
+<section class="group" data-group="uae"><div class="ghead"><h2>الإمارات والتراث</h2><span class="count">2</span></div><p class="gsub">تجارب عن الإمارات والتراث العربي</p><div class="grid"><a class="card" href="/games/z/" data-q="زايد.. باني الاتحاد z"><span class="t">زايد.. باني الاتحاد<span class="badge">تطبيق</span></span><span class="p">/games/z/</span></a><a class="card" href="/games/falcon/" data-q="صقر الإمارات — رحلة فوق الإمارات falcon"><span class="t">صقر الإمارات — رحلة فوق الإمارات</span><span class="p">/games/falcon/</span></a></div></section>
+<section class="group" data-group="sadaqa"><div class="ghead"><h2>صدقة جارية</h2><span class="count">5</span></div><p class="gsub">صفحات دعاء وذكر لأهل متوفّين</p><div class="grid"><a class="card" href="/games/rajab/" data-q="رجب يوسف كامل — صدقة جارية rajab"><span class="t">رجب يوسف كامل — صدقة جارية<span class="badge">تطبيق</span></span><span class="p">/games/rajab/</span></a><a class="card" href="/games/rezq/" data-q="رزق حفظي ابو العلا — صدقة جارية rezq"><span class="t">رزق حفظي ابو العلا — صدقة جارية<span class="badge">تطبيق</span></span><span class="p">/games/rezq/</span></a><a class="card" href="/games/s/sadaqa/" data-q="سسسس — صدقة جارية s/sadaqa"><span class="t">سسسس — صدقة جارية</span><span class="p">/games/s/sadaqa/</span></a><a class="card" href="/games/sadaqa/" data-q="صدقة جارية — قالب sadaqa"><span class="t">صدقة جارية — قالب<span class="badge">تطبيق</span></span><span class="p">/games/sadaqa/</span></a><a class="card" href="/games/s/sadka/" data-q="عبد الرحيم احمد كامل — صدقة جارية s/sadka"><span class="t">عبد الرحيم احمد كامل — صدقة جارية</span><span class="p">/games/s/sadka/</span></a></div></section>
+<section class="group" data-group="old"><div class="ghead"><h2>نسخ قديمة وصفحات مؤقتة</h2><span class="count">5</span></div><p class="gsub">نسخ تجريبية وروابط تحويل قديمة</p><div class="grid"><a class="card" href="/games/kg/preview59/" data-q="روضتي kg/preview59"><span class="t">روضتي</span><span class="p">/games/kg/preview59/</span></a><a class="card" href="/games/kg/preview57/" data-q="روضتي kg/preview57"><span class="t">روضتي</span><span class="p">/games/kg/preview57/</span></a><a class="card" href="/games/kg/preview55/" data-q="روضتي kg/preview55"><span class="t">روضتي</span><span class="p">/games/kg/preview55/</span></a><a class="card" href="/games/kg/preview58/" data-q="روضتي kg/preview58"><span class="t">روضتي</span><span class="p">/games/kg/preview58/</span></a><a class="card" href="/games/kg/preview56/" data-q="روضتي kg/preview56"><span class="t">روضتي</span><span class="p">/games/kg/preview56/</span></a></div></section>
+
+  <div class="empty" id="empty">مفيش نتايج بالاسم ده</div>
+
+  <footer>
+    كل المواقع والألعاب والتطبيقات — محمد حجاج
+  </footer>
+</div>
+
+<script>
+var q = document.getElementById('q');
+var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+var empty = document.getElementById('empty');
+var hint = document.getElementById('hint');
+
+function norm(s){
+  return (s || '').toLowerCase()
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[ًٌٍَُِّْـ]/g,'').trim();
+}
+
+q.addEventListener('input', function(){
+  var v = norm(q.value);
+  var shown = 0;
+  cards.forEach(function(c){
+    var hit = !v || norm(c.getAttribute('data-q')).indexOf(v) !== -1;
+    c.style.display = hit ? '' : 'none';
+    if (hit) shown++;
+  });
+  groups.forEach(function(g){
+    var any = g.querySelectorAll('.card:not([style*="none"])').length > 0;
+    g.style.display = any ? '' : 'none';
+  });
+  empty.style.display = shown ? 'none' : 'block';
+  hint.textContent = v ? (shown + ' نتيجة') : 'اكتب حرفين وهتلاقي اللي بتدور عليه';
+});
+</script>
 </body>
 </html>
