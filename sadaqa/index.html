@@ -342,16 +342,86 @@ function fetchFallback(kind,n){
     });
   });
 }
-function getText(kind,n){
-  var key=(kind==='juz'?'j':'s')+n;
-  return idbGet(key).then(function(c){
-    if(c && c.length>3) return c;
-    return fetchQuran(kind,n).catch(function(){ return fetchFallback(kind,n); }).then(function(list){
-      if(!list || list.length<2) throw new Error('empty');
-      idbSet(key,list); return list;
+/* ---------------- المصحف كامل مرة واحدة ----------------
+   نص المصحف كله (٦٢٣٦ آية، حوالي ١.٤ ميجا) في ملف واحد جنب الصفحة: بيتحمّل أول فتحة
+   وبيتحفظ على الجهاز، فأي سورة أو جزء بيفتح من غير نت — مش بس اللي اتفتحت قبل كده.
+   الصوت مش داخل هنا. */
+var QV=1;
+/* مكان ملف النص: جنب الصفحة، ولو مش موجود نجرب المجلد اللي فوقه
+   (صفحات /games/s/<الاسم>/ بتشارك ملف واحد على /games/s/quran.json) */
+var QCAND=(function(){
+  var p=location.pathname;
+  var d=p.replace(/[^\/]*$/,'');
+  var up=d.replace(/\/$/,'').replace(/\/[^\/]*$/,'/');
+  var near=d+'quran.json', above=up+'quran.json';
+  /* صفحات /s/<الاسم>/ بتشارك ملف واحد فوقها، فبنجربه الأول */
+  var out = /\/s\/[^\/]+\/$/.test(p) ? [above, near] : [near, above];
+  return out.filter(function(u,i){ return out.indexOf(u)===i; });
+})();
+var _full=null, _fullP=null;
+function fromFull(F,kind,n){
+  var out=[],i,s,a,arr,st,en,from,to;
+  if(kind!=='juz'){
+    arr=(F.s && F.s[n-1])||[];
+    for(i=0;i<arr.length;i++) out.push({s:n,a:i+1,t:arr[i]});
+    return out;
+  }
+  st=D.juz[n-1]; if(!st) return [];
+  en=D.juz[n]||[115,1];
+  for(s=st[0];s<=en[0] && s<=114;s++){
+    arr=(F.s && F.s[s-1])||[];
+    from=(s===st[0]?st[1]:1);
+    to=(s===en[0]?Math.min(en[1]-1,arr.length):arr.length);
+    for(a=from;a<=to;a++) out.push({s:s,a:a,t:arr[a-1]});
+  }
+  return out;
+}
+function fetchFull(i){
+  if(i>=QCAND.length) return Promise.reject(new Error('no quran file'));
+  return fetchJson(QCAND[i],45000).then(function(j){
+    if(!j || j.v!==QV || !j.s || j.s.length!==114) throw new Error('bad quran');
+    return j;
+  }).catch(function(){ return fetchFull(i+1); });
+}
+function fullLoad(){
+  if(_full) return Promise.resolve(_full);
+  if(_fullP) return _fullP;
+  _fullP=idbGet('all').then(function(c){
+    if(c && c.v===QV && c.s && c.s.length===114) return c;
+    return fetchFull(0).then(function(j){
+      idbSet('all',j);
+      return j;
     });
+  }).then(function(j){ _full=j; _fullP=null; return j; }, function(e){ _fullP=null; throw e; });
+  return _fullP;
+}
+function race2(a,b){
+  return new Promise(function(res,rej){
+    var f=0;
+    function bad(){ if(++f===2) rej(new Error('offline')); }
+    a.then(res,bad); b.then(res,bad);
   });
 }
+function netText(kind,n){
+  return fetchQuran(kind,n).catch(function(){ return fetchFallback(kind,n); }).then(function(list){
+    if(!list || list.length<2) throw new Error('empty');
+    idbSet((kind==='juz'?'j':'s')+n,list);
+    return list;
+  });
+}
+function getText(kind,n){
+  var key=(kind==='juz'?'j':'s')+n;
+  if(_full){ var l0=fromFull(_full,kind,n); if(l0 && l0.length>1) return Promise.resolve(l0); }
+  return idbGet(key).then(function(c){
+    if(c && c.length>3) return c;
+    return race2(
+      fullLoad().then(function(F){ var l=fromFull(F,kind,n); if(!l || l.length<2) throw new Error('empty'); return l; }),
+      netText(kind,n)
+    );
+  });
+}
+/* نبدأ ننزّل نص المصحف كامل في الخلفية أول ما الصفحة تفتح */
+setTimeout(function(){ try{ fullLoad().catch(function(){}); }catch(e){} }, 1200);
 
 /* ---------------- audio ---------------- */
 var au=document.getElementById('au'), player=document.getElementById('player');
