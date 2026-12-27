@@ -64,6 +64,9 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
 
 .chk{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:800;color:#22332C;margin:16px 0 4px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:#1F5B4A;margin:0;flex:none}
+.date3{display:flex;gap:8px}
+.date3 select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 8px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);min-height:48px}
+.date3 select:focus{outline:none;border-color:#9DBBA9;box-shadow:0 0 0 3px rgba(31,91,74,.10)}
 </style>
 </head>
 <body>
@@ -75,9 +78,13 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
     <label for="fName">الاسم زي ما تحب يتكتب</label>
     <input id="fName" type="text" placeholder="مثال: رزق حفظي ابو العلا" autocomplete="off">
 
-    <label for="fDate">تاريخ الوفاة (ميلادي)</label>
-    <input id="fDate" type="date">
-    <p class="hint">الهجري بيتحسب لوحده بطريقة أم القرى.</p>
+    <label for="dD1">تاريخ الوفاة (ميلادي) — يوم / شهر / سنة</label>
+    <div class="date3">
+      <select id="dD1" aria-label="يوم الوفاة"></select>
+      <select id="dM1" aria-label="شهر الوفاة"></select>
+      <select id="dY1" aria-label="سنة الوفاة"></select>
+    </div>
+    <p class="hint" id="p1">اختار اليوم والشهر والسنة.</p>
 
     <label class="chk" for="fTwo">
       <input id="fTwo" type="checkbox">
@@ -86,8 +93,13 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
     <div id="box2" class="hidden">
       <label for="fName2">اسم الشخص التاني</label>
       <input id="fName2" type="text" placeholder="مثال: الحاجة زينب إبراهيم" autocomplete="off">
-      <label for="fDate2">تاريخ وفاته (ميلادي)</label>
-      <input id="fDate2" type="date">
+      <label for="dD2">تاريخ وفاته (ميلادي) — يوم / شهر / سنة</label>
+      <div class="date3">
+        <select id="dD2" aria-label="يوم وفاة الشخص التاني"></select>
+        <select id="dM2" aria-label="شهر وفاة الشخص التاني"></select>
+        <select id="dY2" aria-label="سنة وفاة الشخص التاني"></select>
+      </div>
+      <p class="hint" id="p2">اختار اليوم والشهر والسنة.</p>
       <p class="hint">اسم وتاريخ الشخص التاني لازم يكونوا مع بعض. لو شلت العلامة، الصفحة بترجع لشخص واحد زي الأول.</p>
     </div>
 
@@ -145,6 +157,43 @@ function loadTpl(){
 }
 
 function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+var GREG = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function pad2(n){ return n<10 ? '0'+n : ''+n; }
+function daysIn(y, m){ return (y && m) ? new Date(y, m, 0).getDate() : 31; }
+
+/* يوم / شهر / سنة — عشان محدش يلخبط بين ١٢/٣ و٣/١٢ */
+function fillDays(sel, n, keep){
+  var h = '<option value="">اليوم</option>';
+  for(var i=1;i<=n;i++) h += '<option value="'+i+'">'+ar(i)+'</option>';
+  sel.innerHTML = h;
+  sel.value = (keep && keep<=n) ? String(keep) : '';
+}
+function isoFrom(p){
+  var d = +$('dD'+p).value, m = +$('dM'+p).value, y = +$('dY'+p).value;
+  if(!d || !m || !y) return '';
+  if(d > daysIn(y, m)) return '';
+  return y + '-' + pad2(m) + '-' + pad2(d);
+}
+function showDate(p){
+  var el = $('p'+p), iso = isoFrom(p);
+  if(!iso){ el.textContent = 'اختار اليوم والشهر والسنة.'; return; }
+  var d = +$('dD'+p).value, m = +$('dM'+p).value, y = +$('dY'+p).value;
+  el.textContent = 'هيتسجل: ' + ar(d) + ' ' + GREG[m-1] + ' ' + ar(y) + '  (' + iso + ')';
+}
+function initDate(p){
+  var D = $('dD'+p), M = $('dM'+p), Y = $('dY'+p);
+  var mh = '<option value="">الشهر</option>';
+  for(var i=1;i<=12;i++) mh += '<option value="'+i+'">'+GREG[i-1]+'</option>';
+  M.innerHTML = mh;
+  var yh = '<option value="">السنة</option>', now = new Date().getFullYear();
+  for(var y=now;y>=1930;y--) yh += '<option value="'+y+'">'+ar(y)+'</option>';
+  Y.innerHTML = yh;
+  fillDays(D, 31, 0);
+  D.addEventListener('change', function(){ showDate(p); });
+  var onYM = function(){ fillDays(D, daysIn(+Y.value, +M.value), +D.value || 0); showDate(p); };
+  M.addEventListener('change', onYM);
+  Y.addEventListener('change', onYM);
+}
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
@@ -266,20 +315,19 @@ function build(t, o){
 
 function collect(){
   var name = $('fName').value.trim();
-  var date = $('fDate').value;
+  var date = isoFrom('1');
   var slug = slugify($('fSlug').value);
   var chipsRaw = $('fChips').value.trim();
   var chips = chipsRaw ? chipsRaw.split(/[,،]/).map(function(s){return s.trim();}).filter(Boolean) : [];
   var two = $('fTwo').checked;
   var name2 = two ? $('fName2').value.trim() : '';
-  var date2 = two ? $('fDate2').value : '';
+  var date2 = two ? isoFrom('2') : '';
   if(!name) return {err:'اكتب الاسم الأول.'};
-  if(!date) return {err:'حط تاريخ الوفاة.'};
+  if(!date) return {err:'اختار تاريخ الوفاة: اليوم والشهر والسنة (لو اليوم مش موجود في الشهر، غيّر اليوم).'};
   if(!slug) return {err:'اكتب اسم اللينك (بالإنجليزي) — هو اللي هيبقى آخر اللينك.'};
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return {err:'التاريخ مش مظبوط.'};
   if(two){
-    if(!name2 || !date2) return {err:'كمّل اسم وتاريخ الشخص التاني، أو شيل علامة «الصفحة لشخصين».'};
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date2)) return {err:'تاريخ الشخص التاني مش مظبوط.'};
+    if(!name2) return {err:'اكتب اسم الشخص التاني، أو شيل علامة «الصفحة لشخصين».'};
+    if(!date2) return {err:'اختار تاريخ وفاة الشخص التاني: اليوم والشهر والسنة.'};
   }
   return {name:name, date:date, slug:slug, chips:chips, two:two, name2:name2, date2:date2};
 }
@@ -404,6 +452,8 @@ function twoToggle(){
 }
 
 $('fTwo').addEventListener('change', twoToggle);
+initDate('1');
+initDate('2');
 $('btnPreview').addEventListener('click', preview);
 $('btnMake').addEventListener('click', make);
 $('btnDownload').addEventListener('click', download);
