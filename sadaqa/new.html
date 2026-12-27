@@ -68,9 +68,14 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
 .date3 select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 8px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);min-height:48px}
 .date3 select:focus{outline:none;border-color:#9DBBA9;box-shadow:0 0 0 3px rgba(31,91,74,.10)}
 #linkBox{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
-#linkBox .lbl{font-size:13px;font-weight:800;color:#3C4E46;margin:0 0 6px}
+#linkBox .lbl{font-size:13px;font-weight:800;color:#3C4E46;margin:0 0 8px}
 #linkBox .url{font-size:13.5px;word-break:break-all;background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A;border-radius:12px;padding:11px 12px;font-weight:700;direction:ltr;text-align:left}
 #linkBox .btn{margin-top:10px}
+.pub-state{font-size:13px;font-weight:800;border-radius:11px;padding:10px 12px;margin:0 0 10px;line-height:1.5}
+.pub-state:empty{display:none}
+.pub-state.no{background:#FBECEC;border:1px solid #E7BDBD;color:#7A2626}
+.pub-state.ok{background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A}
+.pub-state.wait{background:#F4EAD4;border:1px solid #E5DCC9;color:#8A6A24}
 </style>
 </head>
 <body>
@@ -127,8 +132,12 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
 
     <div id="linkBox" class="hidden">
       <div class="lbl">انشر اللينك</div>
+      <div id="pubState" class="pub-state"></div>
       <div class="url" id="urlBox"></div>
-      <button class="btn ghost" id="btnCopyLink" type="button">انسخ اللينك</button>
+      <div class="row2">
+        <button class="btn ghost" id="btnCopyLink" type="button">انسخ اللينك</button>
+        <button class="btn ghost" id="btnCheckLive" type="button">اتأكد تاني</button>
+      </div>
       <p class="hint">اللينك هيشتغل بعد ما ترفع الملفات على جيت هاب — أو ابعتهملي هنا وأنا أرفعهم.</p>
     </div>
 
@@ -469,6 +478,25 @@ function linkFor(slug){ return 'https://gamesforshops.github.io/games/s/' + slug
 function showLink(slug){
   $('urlBox').textContent = linkFor(slug);
   $('linkBox').classList.remove('hidden');
+  checkLive();
+}
+
+/* بنتأكد من الريبو نفسه: الصفحة اتنشرت ولا لسه */
+function setPubState(kind, msg){
+  var st = $('pubState');
+  st.className = 'pub-state ' + kind;
+  st.textContent = msg;
+}
+function checkLive(){
+  var url = $('urlBox').textContent;
+  if(!url){ setPubState('', ''); return; }
+  setPubState('wait', 'بنتأكد إن الصفحة اتنشرت…');
+  fetch(url + '?t=' + Date.now(), {cache:'no-store'}).then(function(r){
+    if(r.ok){ setPubState('ok', 'الصفحة منشورة ✓ — اللينك شغال'); }
+    else { setPubState('no', 'الصفحة لسه مش منشورة — ارفع الملفات على جيت هاب الأول (أو ابعتهملي وأنا أرفعهم)'); }
+  }).catch(function(){
+    setPubState('no', 'الصفحة لسه مش منشورة — ارفع الملفات على جيت هاب الأول (أو ابعتهملي وأنا أرفعهم)');
+  });
 }
 
 function copyLink(){
@@ -522,7 +550,7 @@ function slugCheck(){
   var s = slugify(raw);
   el.innerHTML = 'اللينك: <code>gamesforshops.github.io/games/s/' + s + '/</code>'
     + '<br>اسم الفولدر على جيت هاب لازم يبقى بالحروف دي بالظبط: <code>' + s + '</code>';
-  if(!$('linkBox').classList.contains('hidden')) $('urlBox').textContent = linkFor(s);
+  if(!$('linkBox').classList.contains('hidden')){ $('urlBox').textContent = linkFor(s); checkLive(); }
 }
 
 $('fSlug').addEventListener('input', slugCheck);
@@ -533,6 +561,7 @@ $('btnPreview').addEventListener('click', preview);
 $('btnMake').addEventListener('click', make);
 $('btnDownload').addEventListener('click', download);
 $('btnCopyLink').addEventListener('click', copyLink);
+$('btnCheckLive').addEventListener('click', checkLive);
 $('btnCopy').addEventListener('click', copyBlock);
 loadTpl().catch(function(){});
 twoToggle();
