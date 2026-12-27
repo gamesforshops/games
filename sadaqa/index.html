@@ -73,6 +73,10 @@ p{margin:0}
 .portrait img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2}
 .portrait svg.ph{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .name{font-size:31px;letter-spacing:.2px;margin:12px 0 12px;color:#16302A;line-height:2.15}
+.name.two{font-size:25px;line-height:1.55;margin:10px 0 12px}
+.name.two .nm{display:block}
+.name.two .sep{display:block;width:44px;height:1px;margin:8px auto;background:linear-gradient(90deg,transparent,#C9A961,transparent)}
+.dates.two div{min-width:148px}
 .rahma{font-size:14px;color:#B08A3A;font-weight:700;letter-spacing:.3px;margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0 2px}
 .chips span{font-size:12.5px;font-weight:700;color:#4A5B53;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
@@ -184,6 +188,25 @@ var PAGE = {
   photo: ''
 };
 /*__PAGE_END__*/
+/* شخص واحد أو أكتر: أي مفتاح قديم فيه name و deathG لوحده بيفضل شغال زي ما هو */
+function peopleList(){
+  var out=[], src=(PAGE.people && PAGE.people.length)? PAGE.people : null;
+  if(src){
+    for(var i=0;i<src.length;i++){
+      var p=src[i]||{}; var nm=String(p.name||'').trim();
+      if(nm) out.push({name:nm, deathG:String(p.deathG||'').trim()});
+    }
+  }
+  if(!out.length) out.push({name:String(PAGE.name||'').trim(), deathG:String(PAGE.deathG||'').trim()});
+  return out;
+}
+var PEOPLE = peopleList();
+var TWO = PEOPLE.length > 1;
+function fullName(){
+  var ns=[]; for(var i=0;i<PEOPLE.length;i++){ if(PEOPLE[i].name) ns.push(PEOPLE[i].name); }
+  return ns.length? ns.join(' و ') : String(PAGE.name||'');
+}
+function say(one, two){ return TWO? two : one; }
 var NS = 'sadaqa-' + (PAGE.slug || 'demo');
 var HM_D = [30,30,29,30,29,29,30,29,30,29,30,30,29,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,29,30,30,29,30,30,30,29,30,29,29,30,29,29,30,30,29,30,30,29,30,29,30,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,29,30,30,29,30,30,30,29,30,29,29,30,29,29,30,30,29,30,30,29,30,30,29,29,30,29,29,30,29,30,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,30,30,30,29,30,29,29,30,29,29,29,30,30,30,30,29,30,30,29,29,30,29,29,29,30,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,30,29,30,29,30,30,29,30,29,30,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,29,30,30,30,29,30,30,29,30,29,29,30,29,29,30,30,29,30,30,29,30,30,29,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,29,30,29,30,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,30,29,30,29,30,29,30,30,29,30,30,29,29,30,29,30,29,29,30,30,29,30,30,30,29,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,30,29,29,30,29,30,29,30,29,30,30,30,29,30,29,29,30,29,29,30,29,30,30,30,29,30,30,29,29,30,29,29,30,29,30,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,30,29,30,29,30,30,30,29,30,29,29,30,29,30,29,30,29,30,30,30,29,29,30,29,30,29,30,29,29,30,30,30,29,30,29,30,29,30,29,30,29,29,30,30,29,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,29,30,30,29,30,30,30,29,30,29,29,30,29,29,30,30,29,30,30,30,29,30,29,29,30,29,29,30,30,29,30,30,29,30,29,30,29,30,29,29,30,30,29,30,29,30,30,29,30,29,30,29,30];
 var HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
@@ -210,13 +233,17 @@ function gregParts(s){
   if(p.length!==3) return null;
   return {y:+p[0], m:+p[1], d:+p[2]};
 }
-function deathLine(){
-  var g=gregParts(PAGE.deathG);
+function dateCard(p, label){
+  var g=gregParts(p.deathG);
   if(!g) return '';
   var gtxt=ar(g.d)+' '+GREG_MONTHS[g.m-1]+' '+ar(g.y);
   var h=toHijri(g.y,g.m,g.d);
   var htxt=h ? (ar(h.d)+' '+HIJRI_MONTHS[h.m-1]+' '+ar(h.y)+' هـ') : '';
-  return '<div><b>وفاته</b>'+(htxt?'<span>'+htxt+'</span>':'')+'<em>'+gtxt+'</em></div>';
+  return '<div><b>'+esc(label)+'</b>'+(htxt?'<span>'+htxt+'</span>':'')+'<em>'+gtxt+'</em></div>';
+}
+function deathLine(){
+  if(!TWO) return dateCard(PEOPLE[0], 'وفاته');
+  return PEOPLE.map(function(p){ return dateCard(p, p.name); }).join('');
 }
 var SKEY_CNT = 'k' + (PAGE.slug || 'demo'); // مفتاح جديد عشان العدّاد يبدأ من صفر للزوار الحقيقيين
 var PHOTO_SRC = PAGE.photo || '';
@@ -659,11 +686,13 @@ function viewHome(){
   var last=ST.duas[0];
   app.innerHTML =
   '<section class="hero">'+
-    '<div class="portrait"><div class="inner">'+PHOTO+(PHOTO_SRC? '<img src="'+PHOTO_SRC+'" alt="صورة '+esc(PAGE.name)+'">':'')+'</div></div>'+
-    '<h1 class="q name">'+esc(PAGE.name)+'</h1>'+
-    '<p class="rahma">رحمه الله وغفر له وأسكنه الفردوس</p>'+
+    '<div class="portrait"><div class="inner">'+PHOTO+(PHOTO_SRC? '<img src="'+PHOTO_SRC+'" alt="صورة '+esc(fullName())+'">':'')+'</div></div>'+
+    (TWO
+      ? '<h1 class="q name two">'+PEOPLE.map(function(p){return '<span class="nm">'+esc(p.name)+'</span>';}).join('<span class="sep"></span>')+'</h1>'
+      : '<h1 class="q name">'+esc(PEOPLE[0].name)+'</h1>')+
+    '<p class="rahma">'+say('رحمه الله وغفر له وأسكنه الفردوس','رحمهما الله وغفر لهما وأسكنهما الفردوس')+'</p>'+
     (PAGE.chips&&PAGE.chips.length? '<div class="chips">'+PAGE.chips.map(function(c){return '<span>'+esc(c)+'</span>';}).join('')+'</div>':'')+
-    '<div class="dates">'+deathLine()+'</div>'+
+    '<div class="dates'+(TWO?' two':'')+'">'+deathLine()+'</div>'+
     '<p class="q verse">'+esc(D.v156s)+'</p>'+
   '</section>'+
   '<section class="card install" id="installBox" hidden>'+
@@ -675,7 +704,7 @@ function viewHome(){
   '<section class="card">'+
     '<div class="kh-head"><h2>الختمة</h2><div class="spacer"></div><span class="pill">'+ar(done)+' من ٣٠</span></div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
-    '<p class="muted">'+(done? 'كمّل من حيث وقفت — باقي '+ar(30-done)+' جزء.' : 'خد جزءًا واقرأه له. الجزء الواحد بياخد حوالي ٢٠ دقيقة.')+'</p>'+
+    '<p class="muted">'+(done? 'كمّل من حيث وقفت — باقي '+ar(30-done)+' جزء.' : say('خد جزءًا واقرأه له. الجزء الواحد بياخد حوالي ٢٠ دقيقة.','خد جزءًا واقرأه لهما. الجزء الواحد بياخد حوالي ٢٠ دقيقة.'))+'</p>'+
     '<a class="btn" href="#/khatma">'+(done? 'تابع الختمة':'افتح الختمة')+'</a>'+
   '</section>'+
   '<div class="grid3">'+
@@ -689,13 +718,13 @@ function viewHome(){
     '<a class="btn ghost" href="#/adhkar/morning">افتح الأذكار</a>'+
   '</section>'+
   '<section class="card">'+
-    '<div class="row"><h2 style="font-size:18px">ادعُ له</h2><div class="spacer"></div>'+IC.hands+'</div>'+
-    '<p class="muted" style="margin-top:6px">'+(last? 'آخر دعوة كتبتها: «'+esc(last.t.length>90? last.t.slice(0,90)+'…' : last.t)+'»' : 'اكتب له دعوة من قلبك. الدعوة هي أحسن حاجة تقدمها له.')+'</p>'+
+    '<div class="row"><h2 style="font-size:18px">'+say('ادعُ له','ادعُ لهما')+'</h2><div class="spacer"></div>'+IC.hands+'</div>'+
+    '<p class="muted" style="margin-top:6px">'+(last? 'آخر دعوة كتبتها: «'+esc(last.t.length>90? last.t.slice(0,90)+'…' : last.t)+'»' : say('اكتب له دعوة من قلبك. الدعوة هي أحسن حاجة تقدمها له.','اكتب لهما دعوة من قلبك. الدعوة هي أحسن حاجة تقدمها لهما.'))+'</p>'+
     '<a class="btn ghost" href="#/dua">اكتب دعوة</a>'+
   '</section>'+
   '<section class="card">'+
     '<div class="row"><h2 style="font-size:18px">السبحة</h2><div class="spacer"></div>'+IC.bead+'</div>'+
-    '<p class="muted" style="margin-top:6px">عدّاد تسبيح بسيط — سبّح واتصدّق بذكرك له.</p>'+
+    '<p class="muted" style="margin-top:6px">'+say('عدّاد تسبيح بسيط — سبّح واتصدّق بذكرك له.','عدّاد تسبيح بسيط — سبّح واتصدّق بذكرك لهما.')+'</p>'+
     '<a class="btn ghost" href="#/adhkar/tasbih">افتح السبحة</a>'+
   '</section>'+
   '<p class="foot">الختمة والدعوات محفوظة على جهازك أنت.<br>مفيش إعلانات ولا تتبّع.<br><span style="opacity:.8">صفحة من عمل Mohamed Hagag</span></p>';
@@ -945,11 +974,11 @@ function viewDua(){
     return '<div class="dua"><p class="q">'+esc(d.t)+'</p><p class="dsrc">'+esc(d.s)+'</p></div>';
   }).join('');
   app.innerHTML =
-  topbar('ادعُ له')+
+  topbar(say('ادعُ له','ادعُ لهما'))+
   '<section class="card">'+
     '<h2 style="font-size:18px">اكتب دعوتك</h2>'+
     '<p class="muted" style="margin:6px 0 10px">اكتب اللي في قلبك، والدعوة بتتسجل على جهازك.</p>'+
-    '<textarea id="dtxt" placeholder="اللهم اغفر له وارحمه…"></textarea>'+
+    '<textarea id="dtxt" placeholder="'+say('اللهم اغفر له وارحمه…','اللهم اغفر لهما وارحمهما…')+'"></textarea>'+
     '<button class="btn" id="dsave">احفظ الدعوة</button>'+
   '</section>'+
   (mine? '<section class="card"><h2 style="font-size:18px;margin-bottom:4px">دعواتي</h2>'+mine+'</section>' : '')+
@@ -972,7 +1001,7 @@ function viewDua(){
   });
   document.getElementById('dshare').addEventListener('click', function(){
     var u=location.origin+location.pathname;
-    if(navigator.share){ navigator.share({title:PAGE.name+' — صدقة جارية', text:'اقرأ له جزءًا وادعُ له.', url:u}).catch(function(){}); }
+    if(navigator.share){ navigator.share({title:fullName()+' — صدقة جارية', text:say('اقرأ له جزءًا وادعُ له.','اقرأ لهما جزءًا وادعُ لهما.'), url:u}).catch(function(){}); }
     else if(navigator.clipboard){ navigator.clipboard.writeText(u); toast('اتنسخ اللينك'); }
   });
 }
