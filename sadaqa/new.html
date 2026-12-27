@@ -348,7 +348,7 @@ function collect(){
   if(!name) return {err:'اكتب الاسم الأول.'};
   if(!date) return {err:'اختار تاريخ الوفاة: اليوم والشهر والسنة (لو اليوم مش موجود في الشهر، غيّر اليوم).'};
   if(!slugRaw) return {err:'اكتب اسم اللينك (بالإنجليزي) — هو اللي هيبقى آخر اللينك.'};
-  if(/[^A-Za-z0-9-]/.test(slugRaw)) return {err:'اسم اللينك فيه حروف مش مسموحة (زي المسافة أو الرمز). استخدم حروف إنجليزي وأرقام وشرطة - بس.'};
+  if(/[^a-z0-9-]/.test(slugRaw)) return {err:'اسم اللينك فيه حروف مش مسموحة (زي المسافة أو الرمز). استخدم حروف إنجليزي صغيرة وأرقام وشرطة - بس.'};
   if(!slug) return {err:'اسم اللينك لازم يبقى حروف إنجليزي وأرقام.'};
   if(two){
     if(!name2) return {err:'اكتب اسم الشخص التاني، أو شيل علامة «الصفحة لشخصين».'};
@@ -504,17 +504,25 @@ function twoToggle(){
 }
 
 function slugCheck(){
+  var field = $('fSlug');
+  /* جيت هاب Pages بيراعي حالة الحروف — بنحوّل لحروف صغيرة وأنت بتكتب */
+  var low = field.value.toLowerCase();
+  if(field.value !== low){
+    var pos = field.selectionStart;
+    field.value = low;
+    try{ field.setSelectionRange(pos, pos); }catch(e){}
+  }
   var el = $('slugHint');
-  var raw = $('fSlug').value.trim();
-  if(!raw){ el.textContent = ''; el.style.color = ''; return; }
-  if(/[^A-Za-z0-9-]/.test(raw)){
-    el.textContent = 'مش مسموح بمسافة ولا رمز في اسم اللينك — استخدم شرطة - بين الكلمات.';
-    el.style.color = '#7A2626';
+  var raw = field.value.trim();
+  if(!raw){ el.innerHTML = ''; return; }
+  if(/[^a-z0-9-]/.test(raw)){
+    el.innerHTML = '<span style="color:#7A2626">مش مسموح بمسافة ولا رمز — استخدم شرطة - بين الكلمات.</span>';
     return;
   }
-  el.style.color = '#1F5B4A';
-  el.textContent = 'اللينك: gamesforshops.github.io/games/s/' + slugify(raw) + '/';
-  if(!$('linkBox').classList.contains('hidden')) $('urlBox').textContent = linkFor(slugify(raw));
+  var s = slugify(raw);
+  el.innerHTML = 'اللينك: <code>gamesforshops.github.io/games/s/' + s + '/</code>'
+    + '<br>اسم الفولدر على جيت هاب لازم يبقى بالحروف دي بالظبط: <code>' + s + '</code>';
+  if(!$('linkBox').classList.contains('hidden')) $('urlBox').textContent = linkFor(s);
 }
 
 $('fSlug').addEventListener('input', slugCheck);
