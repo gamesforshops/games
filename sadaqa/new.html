@@ -113,7 +113,8 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
 
     <label for="fSlug">اسم اللينك (بالإنجليزي)</label>
     <input id="fSlug" type="text" placeholder="مثال: rezq" autocomplete="off" dir="ltr" style="text-align:left">
-    <p class="hint">حروف إنجليزي صغيرة وأرقام وشرطة. اللينك هيبقى <code>gamesforshops.github.io/games/s/&lt;الاسم&gt;/</code></p>
+    <p class="hint">حروف إنجليزي وأرقام وشرطة بس — من غير مسافات. اللينك هيبقى <code>gamesforshops.github.io/games/s/&lt;الاسم&gt;/</code></p>
+    <p class="hint" id="slugHint"></p>
 
     <div class="row2">
       <button class="btn ghost" id="btnPreview" type="button">معاينة</button>
@@ -150,10 +151,21 @@ var tpl = null, made = null;
 
 function loadTpl(){
   if(tpl) return Promise.resolve(tpl);
-  return fetch('index.html', {cache:'no-store'}).then(function(r){
-    if(!r.ok) throw new Error('تعذّر تحميل القالب');
-    return r.text();
-  }).then(function(t){ tpl = t; return t; });
+  function grab(bust){
+    return fetch('index.html?v=' + bust, {cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('تعذّر تحميل القالب');
+      return r.text();
+    });
+  }
+  var b1 = String(Date.now());
+  return grab(b1).then(function(t){
+    if(t.indexOf('peopleList') >= 0){ tpl = t; return t; }
+    /* القالب اللي وصلنا نسخة قديمة من كاش جيت هاب — نجرّب عنوان تاني */
+    return grab(b1 + '-r' + Math.random().toString(36).slice(2)).then(function(t2){
+      if(t2.indexOf('peopleList') >= 0){ tpl = t2; return t2; }
+      throw {friendly:'القالب اللي في السيرفر لسه نسخة قديمة. اعمل تحديث للصفحة (Refresh) وجرّب تاني.'};
+    });
+  });
 }
 
 function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
@@ -316,7 +328,8 @@ function build(t, o){
 function collect(){
   var name = $('fName').value.trim();
   var date = isoFrom('1');
-  var slug = slugify($('fSlug').value);
+  var slugRaw = $('fSlug').value.trim();
+  var slug = slugify(slugRaw);
   var chipsRaw = $('fChips').value.trim();
   var chips = chipsRaw ? chipsRaw.split(/[,،]/).map(function(s){return s.trim();}).filter(Boolean) : [];
   var two = $('fTwo').checked;
@@ -324,7 +337,9 @@ function collect(){
   var date2 = two ? isoFrom('2') : '';
   if(!name) return {err:'اكتب الاسم الأول.'};
   if(!date) return {err:'اختار تاريخ الوفاة: اليوم والشهر والسنة (لو اليوم مش موجود في الشهر، غيّر اليوم).'};
-  if(!slug) return {err:'اكتب اسم اللينك (بالإنجليزي) — هو اللي هيبقى آخر اللينك.'};
+  if(!slugRaw) return {err:'اكتب اسم اللينك (بالإنجليزي) — هو اللي هيبقى آخر اللينك.'};
+  if(/[^A-Za-z0-9-]/.test(slugRaw)) return {err:'اسم اللينك فيه حروف مش مسموحة (زي المسافة أو الرمز). استخدم حروف إنجليزي وأرقام وشرطة - بس.'};
+  if(!slug) return {err:'اسم اللينك لازم يبقى حروف إنجليزي وأرقام.'};
   if(two){
     if(!name2) return {err:'اكتب اسم الشخص التاني، أو شيل علامة «الصفحة لشخصين».'};
     if(!date2) return {err:'اختار تاريخ وفاة الشخص التاني: اليوم والشهر والسنة.'};
@@ -366,7 +381,7 @@ function preview(){
     $('pv').srcdoc = r.html;
     $('previewCard').classList.remove('hidden');
     $('previewCard').scrollIntoView({behavior:'smooth', block:'start'});
-  }).catch(function(e){ if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
+  }).catch(function(e){ if(e && e.friendly) showWarn(e.friendly); else if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
     .then(function(){ btn.disabled = false; });
 }
 
@@ -379,7 +394,7 @@ function make(){
     $('outCard').classList.remove('hidden');
     $('urlBox').textContent = 'https://gamesforshops.github.io/games/s/' + r.opts.slug + '/';
     $('outCard').scrollIntoView({behavior:'smooth', block:'start'});
-  }).catch(function(e){ if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
+  }).catch(function(e){ if(e && e.friendly) showWarn(e.friendly); else if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
     .then(function(){ btn.disabled = false; });
 }
 
@@ -451,6 +466,20 @@ function twoToggle(){
   made = null;
 }
 
+function slugCheck(){
+  var el = $('slugHint');
+  var raw = $('fSlug').value.trim();
+  if(!raw){ el.textContent = ''; el.style.color = ''; return; }
+  if(/[^A-Za-z0-9-]/.test(raw)){
+    el.textContent = 'مش مسموح بمسافة ولا رمز في اسم اللينك — استخدم شرطة - بين الكلمات.';
+    el.style.color = '#7A2626';
+    return;
+  }
+  el.style.color = '#1F5B4A';
+  el.textContent = 'اللينك: gamesforshops.github.io/games/s/' + slugify(raw) + '/';
+}
+
+$('fSlug').addEventListener('input', slugCheck);
 $('fTwo').addEventListener('change', twoToggle);
 initDate('1');
 initDate('2');
