@@ -67,6 +67,10 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
 .date3{display:flex;gap:8px}
 .date3 select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 8px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);min-height:48px}
 .date3 select:focus{outline:none;border-color:#9DBBA9;box-shadow:0 0 0 3px rgba(31,91,74,.10)}
+#linkBox{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#linkBox .lbl{font-size:13px;font-weight:800;color:#3C4E46;margin:0 0 6px}
+#linkBox .url{font-size:13.5px;word-break:break-all;background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A;border-radius:12px;padding:11px 12px;font-weight:700;direction:ltr;text-align:left}
+#linkBox .btn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -120,6 +124,14 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
       <button class="btn ghost" id="btnPreview" type="button">معاينة</button>
       <button class="btn" id="btnMake" type="button">جهّز الصفحة</button>
     </div>
+
+    <div id="linkBox" class="hidden">
+      <div class="lbl">انشر اللينك</div>
+      <div class="url" id="urlBox"></div>
+      <button class="btn ghost" id="btnCopyLink" type="button">انسخ اللينك</button>
+      <p class="hint">اللينك هيشتغل بعد ما ترفع الملفات على جيت هاب — أو ابعتهملي هنا وأنا أرفعهم.</p>
+    </div>
+
     <div class="warn hidden" id="warnBox"></div>
   </section>
 
@@ -130,7 +142,6 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
 
   <section class="card hidden" id="outCard">
     <b>الصفحة جاهزة</b>
-    <div class="url" id="urlBox"></div>
     <button class="btn gold" id="btnDownload" type="button">نزّل ملفات الصفحة</button>
     <button class="btn ghost" id="btnCopy" type="button">انسخ بلوك PAGE</button>
     <ol class="steps">
@@ -138,7 +149,6 @@ code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
       <li>على جيت هاب: <code>Add file</code> ← <code>Upload files</code> ← اكتب المسار <code>s/&lt;اسم اللينك&gt;</code> ← ارفع الملفات ← <code>Commit</code>.</li>
       <li>استنى دقيقة، والصفحة هتفتح على اللينك اللي فوق.</li>
     </ol>
-    <p class="hint">أو ابعت الملفات هنا وأنا أرفعهم وأرجّعلك اللينك.</p>
   </section>
 
   <p class="foot">صفحة من عمل Mohamed Hagag</p>
@@ -392,8 +402,8 @@ function make(){
     $('pv').srcdoc = r.html;
     $('previewCard').classList.remove('hidden');
     $('outCard').classList.remove('hidden');
-    $('urlBox').textContent = 'https://gamesforshops.github.io/games/s/' + r.opts.slug + '/';
-    $('outCard').scrollIntoView({behavior:'smooth', block:'start'});
+    showLink(r.opts.slug);
+    $('linkBox').scrollIntoView({behavior:'smooth', block:'center'});
   }).catch(function(e){ if(e && e.friendly) showWarn(e.friendly); else if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
     .then(function(){ btn.disabled = false; });
 }
@@ -443,6 +453,33 @@ function download(){
   showWarn('');
 }
 
+function copyText(txt, okCb, errMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(okCb, function(){ showWarn(errMsg || 'المتصفح مش سامح بالنسخ — علّم على النص وانسخه بإيدك.'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); okCb(); }catch(e){ showWarn(errMsg || 'المتصفح مش سامح بالنسخ.'); }
+    ta.remove();
+  }
+}
+
+function linkFor(slug){ return 'https://gamesforshops.github.io/games/s/' + slug + '/' };
+
+function showLink(slug){
+  $('urlBox').textContent = linkFor(slug);
+  $('linkBox').classList.remove('hidden');
+}
+
+function copyLink(){
+  var url = $('urlBox').textContent;
+  if(!url){ showWarn('اضغط «جهّز الصفحة» الأول.'); return; }
+  copyText(url, function(){
+    $('btnCopyLink').textContent = 'اتنسخ ✓';
+    setTimeout(function(){ $('btnCopyLink').textContent = 'انسخ اللينك'; }, 2200);
+  });
+}
+
 function copyBlock(){
   if(!made){ showWarn('اضغط «جهّز الصفحة» الأول.'); return; }
   var txt = pageBlock(made.opts);
@@ -477,6 +514,7 @@ function slugCheck(){
   }
   el.style.color = '#1F5B4A';
   el.textContent = 'اللينك: gamesforshops.github.io/games/s/' + slugify(raw) + '/';
+  if(!$('linkBox').classList.contains('hidden')) $('urlBox').textContent = linkFor(slugify(raw));
 }
 
 $('fSlug').addEventListener('input', slugCheck);
@@ -486,6 +524,7 @@ initDate('2');
 $('btnPreview').addEventListener('click', preview);
 $('btnMake').addEventListener('click', make);
 $('btnDownload').addEventListener('click', download);
+$('btnCopyLink').addEventListener('click', copyLink);
 $('btnCopy').addEventListener('click', copyBlock);
 loadTpl().catch(function(){});
 twoToggle();
