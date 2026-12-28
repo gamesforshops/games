@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صفحة مولود جديدة</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#15453A">
+<style>
+
+:root{
+  --bg:#F6F2E9; --card:#FFFDF7; --ink:#1D2B26; --muted:#6E7C74;
+  --green:#1F5B4A; --green-d:#15453A; --green-l:#E8F1EB;
+  --gold:#A6802F; --gold-l:#F4EAD4; --line:#E5DCC9;
+  --sh:0 1px 2px rgba(29,43,38,.05),0 10px 26px rgba(29,43,38,.055);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:linear-gradient(180deg,#F9F6EF 0%,#F4EFE4 55%,#F6F2E9 100%);
+  color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,-apple-system,Arial,sans-serif;
+  font-size:16px;line-height:1.65;
+}
+.wrap{max-width:620px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:23px;margin:6px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:16px;margin:14px 0}
+label{display:block;font-size:13px;font-weight:800;color:#3C4E46;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],input[type=date]{
+  width:100%;font:inherit;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;
+  background:#fff;color:var(--ink);min-height:48px
+}
+input:focus{outline:none;border-color:#9DBBA9;box-shadow:0 0 0 3px rgba(31,91,74,.10)}
+input[type=file]{width:100%;font:inherit;font-size:14px;padding:9px;border:1.5px dashed var(--line);border-radius:13px;background:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.btn{
+  display:block;width:100%;font:inherit;font-weight:800;color:#fff;background:var(--green);
+  border:1.5px solid var(--green-d);border-radius:14px;padding:14px;min-height:52px;cursor:pointer;margin-top:12px
+}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);border-color:#8C6A22}
+.btn.ghost{background:#fff;color:var(--green-d);border-color:var(--line)}
+.btn[disabled]{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phone{background:#EDE6D7;border-radius:22px;padding:8px;margin-top:6px}
+.phone iframe{width:100%;height:520px;border:0;border-radius:16px;background:#F6F2E9;display:block}
+.url{
+  font-size:13px;background:var(--green-l);border:1px solid #BFD8C8;color:#15453A;
+  border-radius:12px;padding:11px 12px;margin-top:12px;word-break:break-all;font-weight:700;direction:ltr;text-align:left
+}
+.steps{font-size:13.5px;color:#3C4E46;margin:10px 0 0;padding-inline-start:18px}
+.steps li{margin:5px 0}
+.warn{font-size:13px;background:#FDF3E3;border:1px solid #EBD3A8;color:#7A5A17;border-radius:12px;padding:10px 12px;margin-top:12px}
+.hidden{display:none!important}
+.btn.sm{min-height:44px;font-size:14px;padding:10px 12px}
+.pub-ok{background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:13.5px;font-weight:700}
+.pub-err{background:#FBECEC;border:1px solid #E7BDBD;color:#7A2626;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:13.5px;font-weight:700}
+.help{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.help summary{cursor:pointer;font-weight:800;color:var(--green-d);font-size:14.5px;list-style:none}
+.help summary::-webkit-details-marker{display:none}
+.help summary:before{content:"؟ ";color:var(--gold);font-weight:900}
+.help[open] summary{margin-bottom:6px}
+.tok-state{font-size:12.5px;color:var(--muted);margin-top:8px;direction:ltr;text-align:left}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
+code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
+
+.chk{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:800;color:#22332C;margin:16px 0 4px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#1F5B4A;margin:0;flex:none}
+.date3{display:flex;gap:8px}
+.date3 select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 8px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);min-height:48px}
+.date3 select:focus{outline:none;border-color:#9DBBA9;box-shadow:0 0 0 3px rgba(31,91,74,.10)}
+#linkBox{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#linkBox .lbl{font-size:13px;font-weight:800;color:#3C4E46;margin:0 0 8px}
+#linkBox .url{font-size:13.5px;word-break:break-all;background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A;border-radius:12px;padding:11px 12px;font-weight:700;direction:ltr;text-align:left}
+#linkBox .btn{margin-top:10px}
+.pub-state{font-size:13px;font-weight:800;border-radius:11px;padding:10px 12px;margin:0 0 10px;line-height:1.5}
+.pub-state:empty{display:none}
+.pub-state.no{background:#FBECEC;border:1px solid #E7BDBD;color:#7A2626}
+.pub-state.ok{background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A}
+.pub-state.wait{background:#F4EAD4;border:1px solid #E5DCC9;color:#8A6A24}
+
+/* ---- خاص بالفورم ---- */
+[hidden]{display:none!important}
+#previewCard .phone iframe{height:620px}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.pickbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1.5px dashed #D9C9A6;border-radius:13px;background:#fff;font-weight:800;font-size:14.5px;color:var(--green-d);cursor:pointer;margin-top:6px}
+.pickbtn:active{transform:translateY(1px)}
+.pickbtn svg{color:#A6802F}
+#slugPreview{display:inline-block;direction:ltr;unicode-bidi:isolate;text-align:left}
+.pick{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:#3C4E46;font-weight:700}
+.pick img{width:56px;height:56px;border-radius:14px;object-fit:cover;border:1.5px solid var(--line);background:#fff}
+.pick .ok{color:#15453A}
+.pick .no{color:#8A6A24}
+.filelist{margin:10px 0 0;font-size:13px;color:#3C4E46}
+.filelist div{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.filelist div:last-child{border-bottom:0}
+.filelist code{font-size:12.5px}
+.filelist span{margin-inline-start:auto;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>صفحة مولود جديدة</h1>
+  <p class="sub">اكتب اسمه وتاريخه، حط صورته ورسالته الصوتية، وشوف المعاينة — والصفحة تطلع جاهزة بلينك.</p>
+
+  <section class="card">
+    <label for="fName">اسم المولود</label>
+    <input id="fName" type="text" placeholder="مثال: يوسف" autocomplete="off" maxlength="40">
+
+    <label for="fBirth">تاريخ الميلاد</label>
+    <input id="fBirth" type="date">
+    <p class="hint" id="birthHint">اختار التاريخ من التقويم — هنكتبه بالعربي ويوم الأسبوع لوحده.</p>
+
+    <label for="fFrom">«الصفحة دي هدية من»</label>
+    <input id="fFrom" type="text" placeholder="مثال: أسرة يوسف" autocomplete="off" maxlength="50">
+    <p class="hint" id="fromHint">لو سيبتها فاضية، هتتكتب «أسرة &lt;الاسم&gt;».</p>
+
+    <label for="fPhoto">صورة المولود (اختياري)</label>
+    <input id="fPhoto" type="file" accept="image/*" class="sr">
+    <label class="pickbtn" for="fPhoto">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+      اختار صورة من الموبايل
+    </label>
+    <div class="pick" id="photoPick" hidden><img id="photoThumb" alt=""><span class="ok" id="photoInfo"></span></div>
+    <p class="hint">بتتصغّر لوحدها وتتحفظ جوه الصفحة. لو مفيش صورة، بيظهر مكانها زي النموذج.</p>
+
+    <label for="fVoice">رسالة صوتية من الأب والأم (اختياري)</label>
+    <input id="fVoice" type="file" accept="audio/*" class="sr">
+    <label class="pickbtn" for="fVoice">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      اختار ملف صوتي
+    </label>
+    <div class="pick" id="voicePick" hidden><span class="ok" id="voiceInfo"></span></div>
+    <p class="hint">سجّل نوتة من الموبايل وارفعها — بتتحفظ جوه الصفحة، فتشتغل من غير نت بعد أول تحميل.</p>
+
+    <label for="fSlug">اسم اللينك (بالإنجليزي)</label>
+    <input id="fSlug" type="text" placeholder="مثال: youssef" autocomplete="off" dir="ltr" style="text-align:left" maxlength="40">
+    <p class="hint">حروف إنجليزي صغيرة وأرقام وشرطة بس. اللينك هيبقى <code id="slugPreview">gamesforshops.github.io/games/s/…/</code></p>
+    <p class="hint" id="slugHint"></p>
+
+    <div class="row2">
+      <button class="btn ghost" id="btnPreview" type="button">معاينة</button>
+      <button class="btn" id="btnMake" type="button">جهّز الصفحة</button>
+    </div>
+    <div class="warn hidden" id="warnBox"></div>
+  </section>
+
+  <section class="card hidden" id="previewCard">
+    <b>المعاينة</b>
+    <div class="phone"><iframe id="pv" title="معاينة الصفحة"></iframe></div>
+  </section>
+
+  <section class="card hidden" id="outCard">
+    <b>الصفحة جاهزة</b>
+    <div class="pub-state ok" id="liveState"></div>
+    <div class="url" id="urlBox"></div>
+    <div class="row2">
+      <button class="btn ghost" id="btnCopyLink" type="button">انسخ اللينك</button>
+      <button class="btn ghost" id="btnCheckLive" type="button">اتأكد إنها فتحت</button>
+    </div>
+    <button class="btn gold" id="btnDownload" type="button">نزّل ملف الصفحة</button>
+    <div class="filelist" id="fileList"></div>
+    <ol class="steps">
+      <li>دوس «نزّل ملف الصفحة» — بينزل ملف واحد اسمه <code>index.html</code> في التنزيلات.</li>
+      <li>على جيت هاب: <code>Add file</code> ← <code>Upload files</code> ← اكتب المسار <code id="pathHint">s/…</code> ← اختار الملف من التنزيلات ← <code>Commit</code>.</li>
+      <li>استنى دقيقة، والصفحة هتفتح على اللينك اللي فوق.</li>
+    </ol>
+    <div class="help">
+      <details>
+        <summary>إزاي بتغيّر الصوت بعدين؟</summary>
+        <p class="hint">الصوت جوه الملف نفسه. عايز تغيّره؟ ارجع للفورم، حط الصوت الجديد، ونزّل الملف وارفعه تاني على نفس المسار — اللينك هو هو، والعلامات اللي الأهل سجّلوها بتفضل زي ما هي.</p>
+      </details>
+      <details>
+        <summary>لو الصوت طويل والحجم كبر؟</summary>
+        <p class="hint">سجّل الرسالة في حدود دقيقة. الصفحة ملف واحد، فكل ما الصوت يطول الحجم يكبر. دقيقة كلام عادة بين ٢٠٠ و٦٠٠ كيلو.</p>
+      </details>
+    </div>
+  </section>
+
+  <p class="foot">صفحة من عمل Mohamed Hagag</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var tpl=null, made=null, photo=null, voice=null, slugT=null;
+
+var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var BASE='https://gamesforshops.github.io/games/s/';
+
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function warn(msg){var w=$('warnBox'); if(!msg){w.classList.add('hidden'); w.textContent=''; return;} w.textContent=msg; w.classList.remove('hidden');}
+
+function loadTpl(){
+  if(tpl) return Promise.resolve(tpl);
+  return fetch('template.html?v='+Date.now(),{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('تعذّر تحميل القالب ('+r.status+')');
+    return r.text();
+  }).then(function(t){
+    if(t.indexOf('{{NAME}}')<0) throw new Error('القالب اللي وصل مش سليم');
+    tpl=t; return t;
+  });
+}
+
+function pad2(n){return n<10?'0'+n:''+n;}
+function humanDate(iso){
+  var p=String(iso||'').split('-'); if(p.length!==3) return '';
+  var y=+p[0], m=+p[1], d=+p[2];
+  if(!y||!m||!d) return '';
+  return ar(d)+' '+MON[m-1]+' '+ar(y);
+}
+function weekDay(iso){
+  var p=String(iso||'').split('-'); if(p.length!==3) return '';
+  var dt=new Date(+p[0], +p[1]-1, +p[2]);
+  if(isNaN(dt.getTime())) return '';
+  return WD[dt.getDay()];
+}
+function jsDate(iso){
+  var p=String(iso||'').split('-');
+  return (+p[0])+','+((+p[1])-1)+','+(+p[2]);
+}
+
+/* ---- الصورة: تصغير + قصّ مربع من النص ---- */
+function readPhoto(file, cb){
+  if(!file) return cb(null);
+  if(!/^image\//.test(file.type)) return cb(null,'الملف مش صورة.');
+  var url=URL.createObjectURL(file), img=new Image();
+  img.onload=function(){
+    try{
+      var MAX=700;
+      var side=Math.min(img.width,img.height);
+      var sx=(img.width-side)/2, sy=(img.height-side)/2;
+      var out=Math.min(MAX,side);
+      var c=document.createElement('canvas'); c.width=out; c.height=out;
+      var x=c.getContext('2d');
+      x.fillStyle='#FFFFFF'; x.fillRect(0,0,out,out);
+      x.drawImage(img,sx,sy,side,side,0,0,out,out);
+      c.toBlob(function(b){
+        URL.revokeObjectURL(url);
+        if(!b) return cb(null,'مقدرتش أقرا الصورة.');
+        var fr=new FileReader();
+        fr.onload=function(){ cb({blob:b, data:String(fr.result), w:out, h:out}); };
+        fr.readAsDataURL(b);
+      },'image/jpeg',0.86);
+    }catch(e){ URL.revokeObjectURL(url); cb(null,'مقدرتش أجهّز الصورة.'); }
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); cb(null,'الملف مش صورة سليمة.'); };
+  img.src=url;
+}
+
+var AUDIO_EXT={'audio/mpeg':'mp3','audio/mp3':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav','audio/wave':'wav','audio/ogg':'ogg','audio/webm':'webm','audio/opus':'opus'};
+function audioName(file){
+  var ext=AUDIO_EXT[String(file.type||'').toLowerCase()];
+  if(!ext){
+    var m=/([a-z0-9]+)$/i.exec(String(file.name||''));
+    ext=m?m[1].toLowerCase():'mp3';
+  }
+  return 'voice.'+ext;
+}
+function kb(n){return ar(Math.max(1,Math.round(n/1024)))+' كيلو';}
+
+function collect(){
+  var name=$('fName').value.trim();
+  var birth=$('fBirth').value;
+  var from=$('fFrom').value.trim();
+  var slug=$('fSlug').value.trim().toLowerCase();
+  if(!name) throw {friendly:'اكتب اسم المولود.'};
+  if(!birth) throw {friendly:'اختار تاريخ الميلاد.'};
+  if(!slug) throw {friendly:'اكتب اسم اللينك بالإنجليزي.'};
+  if(!/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug)) throw {friendly:'اسم اللينك لازم يكون حروف إنجليزي صغيرة وأرقام وشرطة، من ٢ لـ ٤٠ حرف.'};
+  if(slug==='audio'||slug==='sadaqa'||slug==='sw') throw {friendly:'الاسم ده محجوز للنظام — اختار اسم تاني.'};
+  return {name:name, birth:birth, from:from||('أسرة '+name), slug:slug};
+}
+
+function cut(html, a, b, keep, replacement){
+  var re=new RegExp(a+'[\\s\\S]*?'+b);
+  return html.replace(re, function(m){
+    if(!keep) return '';
+    if(replacement!=null) return replacement;
+    return m.replace(a,'').replace(b,'');
+  });
+}
+
+function build(){
+  var d=collect();
+  if(!tpl) throw {friendly:'القالب لسه بيتحمّل — جرّب تاني بعد ثانية.'};
+  var pageUrl=BASE+d.slug+'/';
+  var photoSrc=photo?photo.data:'';
+  var voiceSrc=voice?voice.data:'';
+  var h=tpl;
+
+  h=h.replace('{{PHOTO_IMG}}', photo
+    ? '<img src="'+photoSrc+'" alt="صورة '+esc(d.name)+'">'
+    : '<!-- مكان الصورة -->');
+
+  h=cut(h,'<!--P0-->','<!--P1-->', !!photo, photo
+    ? '  <div class="sec"><h2>صورة '+esc(d.name)+'</h2></div>\n'+
+      '  <div class="card" style="padding:10px"><img src="'+photoSrc+'" alt="صورة '+esc(d.name)+'" style="width:100%;display:block;border-radius:14px"></div>\n  '
+    : null);
+
+  h=cut(h,'<!--V0-->','<!--V1-->', !!voice, null);
+
+  h=h.replace(/\{\{NAME\}\}/g, esc(d.name));
+  h=h.replace(/\{\{BIRTH_HUMAN\}\}/g, humanDate(d.birth));
+  h=h.replace(/\{\{BIRTH_WEEKDAY\}\}/g, weekDay(d.birth));
+  h=h.replace(/\{\{BIRTH_JS\}\}/g, jsDate(d.birth));
+  h=h.replace(/\{\{GIFT_FROM\}\}/g, esc(d.from));
+  h=h.replace(/\{\{KEY\}\}/g, d.slug);
+  h=h.replace(/\{\{PAGE_URL\}\}/g, pageUrl);
+  h=h.replace(/\{\{VOICE_SRC\}\}/g, voiceSrc);
+
+  if(h.indexOf('{{')>=0){
+    var left=h.match(/\{\{[A-Z_]+\}\}/g);
+    if(left) throw {friendly:'فيه حقل ناقص في القالب: '+left.join(' ')+'.'};
+  }
+  return {html:h, url:pageUrl, slug:d.slug, name:d.name};
+}
+
+function files(){
+  var f=build();
+  return {list:[{name:'index.html', blob:new Blob([f.html],{type:'text/html;charset=utf-8'})}],
+          url:f.url, slug:f.slug, html:f.html};
+}
+
+function preview(){
+  try{
+    warn('');
+    var f=build();
+    $('pv').srcdoc=f.html;
+    $('previewCard').classList.remove('hidden');
+    $('previewCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){ warn(e.friendly||'حصلت مشكلة — راجع البيانات.'); }
+}
+
+function make(){
+  try{
+    warn('');
+    var r=files();
+    made=r;
+    $('urlBox').textContent=r.url;
+    $('liveState').textContent='اللينك هيفتح بعد ما ترفع الملفات على جيت هاب.';
+    $('pathHint').textContent='s/'+r.slug;
+    var size=r.list[0].blob.size;
+    var note=size>420*1024
+      ? 'الصفحة كبيرة شوية ('+kb(size)+') — على نت ضعيف الأفضل الرسالة الصوتية تبقى أقصر (٣٠–٦٠ ثانية).'
+      : 'ملف واحد بس — الصوت والصورة جواه، فبيشتغل من غير نت بعد أول تحميل.';
+    $('fileList').innerHTML='<div><code>index.html</code><span>'+kb(size)+'</span></div>'+
+      '<div style="border:0;padding-top:4px;color:'+(size>420*1024?'#8A6A24':'#6E7C74')+'">'+note+'</div>';
+    $('outCard').classList.remove('hidden');
+    $('outCard').scrollIntoView({behavior:'smooth',block:'start'});
+    checkLive(true);
+  }catch(e){ warn(e.friendly||'حصلت مشكلة — راجع البيانات.'); }
+}
+
+function download(){
+  if(!made) return;
+  made.list.forEach(function(x,i){
+    setTimeout(function(){
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(x.blob);
+      a.download=x.name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },2000);
+    }, i*450);
+  });
+}
+
+function checkLive(quiet){
+  if(!made) return;
+  var st=$('liveState');
+  st.className='pub-state wait';
+  st.textContent='بنسأل على اللينك…';
+  fetch(made.url+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+    if(r.ok){ st.className='pub-state ok'; st.textContent='اللينك شغال ✓ — الصفحة فتحت.'; }
+    else { st.className='pub-state no'; st.textContent='لسه مش موجود على جيت هاب. ارفع الملفات على المسار s/'+made.slug+'/ وبعدين دوس «اتأكد إنها فتحت».'; }
+  }).catch(function(){
+    st.className='pub-state no';
+    st.textContent='مقدرتش أتأكد (يمكن النت قطع). جرّب تاني بعد الرفع.';
+  });
+}
+
+/* ---- رفع الملفات ---- */
+$('fPhoto').addEventListener('change',function(){
+  var f=this.files&&this.files[0];
+  photo=null; $('photoPick').hidden=true;
+  if(!f) return;
+  readPhoto(f,function(p,err){
+    if(err){ warn(err); return; }
+    photo=p;
+    $('photoThumb').src=p.data;
+    $('photoInfo').textContent='الصورة جاهزة — '+p.w+'×'+p.h+' بكسل، '+kb(p.blob.size);
+    $('photoPick').hidden=false;
+    warn('');
+  });
+});
+
+$('fVoice').addEventListener('change',function(){
+  var f=this.files&&this.files[0];
+  if(voice&&voice.url) URL.revokeObjectURL(voice.url);
+  voice=null; $('voicePick').hidden=true;
+  if(!f) return;
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|opus|webm)$/i.test(f.name)){ warn('الملف مش ملف صوت.'); return; }
+  if(f.size>3*1024*1024){ warn('الملف الصوتي كبير ('+kb(f.size)+'). خليه أقل من ٣ ميجا — دقيقة كلام عادة بتطلع أقل من ٦٠٠ كيلو.'); return; }
+  var vName=audioName(f);
+  var fr=new FileReader();
+  fr.onload=function(){
+    voice={file:f, name:vName, data:String(fr.result), url:URL.createObjectURL(f)};
+    $('voiceInfo').textContent='الصوت جاهز — '+f.name+' ('+kb(f.size)+')';
+    $('voicePick').hidden=false;
+    warn('');
+  };
+  fr.onerror=function(){ warn('مقدرتش أقرا الملف الصوتي.'); };
+  fr.readAsDataURL(f);
+});
+
+$('fBirth').addEventListener('change',function(){
+  var h=humanDate(this.value), w=weekDay(this.value);
+  $('birthHint').textContent=(h&&w)?('هيتكتب: '+h+' — '+w):'اختار التاريخ من التقويم.';
+});
+
+$('fSlug').addEventListener('input',function(){
+  var v=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'');
+  if(v!==this.value) this.value=v;
+  $('slugPreview').textContent='gamesforshops.github.io/games/s/'+(v||'…')+'/';
+  var hint=$('slugHint');
+  if(!v){ hint.textContent=''; return; }
+  if(!/^[a-z0-9][a-z0-9-]{1,39}$/.test(v)){ hint.textContent='الاسم قصير أو فيه حاجة غلط — ٢ حروف على الأقل.'; return; }
+  hint.textContent='بنسأل إذا الاسم ده مستخدم…';
+  clearTimeout(slugT);
+  var want=v;
+  slugT=setTimeout(function(){
+    fetch(BASE+want+'/?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if($('fSlug').value.trim().toLowerCase()!==want) return;
+      hint.textContent = r.ok ? 'الاسم ده مستخدم بالفعل — اختار غيره عشان متبوّظش صفحة قديمة.' : 'الاسم فاضي ✓';
+    }).catch(function(){ hint.textContent=''; });
+  },600);
+});
+
+$('btnPreview').addEventListener('click',preview);
+$('btnMake').addEventListener('click',make);
+$('btnDownload').addEventListener('click',download);
+$('btnCheckLive').addEventListener('click',function(){ checkLive(false); });
+$('btnCopyLink').addEventListener('click',function(){
+  if(!made) return;
+  var b=this, txt=made.url;
+  function ok(){ b.textContent='اتنسخ ✓'; setTimeout(function(){ b.textContent='انسخ اللينك'; },2200); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,function(){ warn('المتصفح مش سامح بالنسخ — علّم على اللينك وانسخه بإيدك.'); }); }
+  else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); ok();}catch(e){} ta.remove(); }
+});
+
+loadTpl().catch(function(e){ warn('مقدرتش أحمّل القالب — اتأكد إن الصفحة بتتفتح من النت ('+(e&&e.message||e)+').'); });
+
+/* للتجربة الآلية */
+window.MWL={ build:function(mode){ return build(mode||'files'); }, files:files, state:function(){ return {photo:!!photo, voice:voice&&voice.name}; } };
+})();
+</script>
+</body>
+</html>
