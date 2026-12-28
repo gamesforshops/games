@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="{{THEME}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -13,6 +13,8 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#15453A">
 <link rel="canonical" href="{{PAGE_URL}}">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&family=Amiri:wght@400;700&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -186,12 +188,62 @@ p{margin:0}
 #sheet ol{margin:10px 0 0;padding-inline-start:20px;font-size:14px;color:#3C4E46;line-height:1.9}
 #sheet .x{width:100%;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== v2 skin: خطوط + ثيمات + ظلال ===== */
+:root{
+  --r:22px;
+  --sh:0 1px 2px rgba(29,43,38,.04),0 14px 34px rgba(29,43,38,.07);
+  --sh-l:0 2px 6px rgba(29,43,38,.05),0 22px 48px rgba(29,43,38,.09);
+}
+html[data-theme="gold"]{--green:#1F5B4A;--green-d:#15453A;--green-l:#E8F1EB;--gold:#A6802F;--gold-l:#F4EAD4;--line:#E7DDC8;--bg1:#FBF8F1;--bg2:#F5EFE2}
+html[data-theme="green"]{--green:#1E6B4F;--green-d:#14503B;--green-l:#E4F2E8;--gold:#3F8F62;--gold-l:#E9F5EC;--line:#DCE8DE;--bg1:#F6FBF7;--bg2:#EAF4EC}
+html[data-theme="blue"]{--green:#1D4E6E;--green-d:#143A54;--green-l:#E5F0F7;--gold:#3E7FA8;--gold-l:#E8F2F9;--line:#D9E6EF;--bg1:#F5FAFD;--bg2:#E9F2F8}
+body{
+  background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg1) 100%);
+  font-family:"Cairo","Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,-apple-system,Arial,sans-serif;
+  font-size:16.5px;line-height:1.8;
+}
+.q,.hero .name,.sec h2,.verse{font-family:"Amiri","AmiriQ","Scheherazade New","Noto Naskh Arabic",serif}
+.card{border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin:16px 0}
+.btn{border-radius:16px;min-height:52px}
+.pill{border-radius:999px;padding:6px 12px}
+/* hero */
+.hero{padding:34px 6px 10px}
+.hero .tag{padding:6px 15px;font-size:13px;box-shadow:0 4px 14px rgba(166,128,47,.14)}
+.portrait{width:148px;height:148px;margin:16px auto 14px;box-shadow:0 14px 34px rgba(140,106,34,.24)}
+.name{font-size:40px;margin:12px 0 6px}
+.rahma{font-size:14.5px;letter-spacing:.2px}
+.dates div{border-radius:16px;padding:10px 16px;box-shadow:0 6px 18px rgba(29,43,38,.05)}
+.verse{font-size:27px;line-height:2.2;color:#22453A;margin:24px 2px 4px;font-weight:700}
+.verse small{font-size:12.5px;margin-top:8px;letter-spacing:.4px}
+/* عدّاد */
+.agebar{margin:16px auto 0;max-width:420px;background:linear-gradient(135deg,var(--gold-l),#FFFDF7);border:1px solid var(--line);border-radius:18px;padding:13px 16px;text-align:center;box-shadow:var(--sh)}
+.agebar b{display:block;font-size:17px;color:#1B3B32;font-weight:800;line-height:1.7}
+.agebar span{display:block;font-size:12px;color:var(--muted);margin-top:3px;font-weight:700}
+/* رسومات */
+.deco{position:absolute;pointer-events:none;z-index:0;filter:drop-shadow(0 6px 10px rgba(29,43,38,.13))}
+.hero .deco{opacity:.95}
+.d1{top:8px;right:6px;width:54px}
+.d2{top:64px;left:2px;width:44px}
+.d3{bottom:150px;right:0;width:38px}
+.d4{bottom:210px;left:6px;width:30px}
+.dwrap{position:relative}
+.df1{top:-10px;right:10px;width:46px}
+.df2{top:6px;left:12px;width:38px}
+/* ألبوم أنعم */
+.alb{border-radius:16px;box-shadow:0 4px 14px rgba(29,43,38,.08)}
+.albgrid{gap:9px}
+.sec{margin:28px 4px 0}
+.sec h2{font-size:20px;letter-spacing:.2px}
+.muted{line-height:1.8}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="hero">
+  <header class="hero dwrap">
+    <svg class="deco d1" viewBox="0 0 60 92" aria-hidden="true"><defs><radialGradient id="gB1" cx="34%" cy="26%" r="72%"><stop offset="0" stop-color="#FFE0E6"/><stop offset="55%" stop-color="#F6A2B3"/><stop offset="100%" stop-color="#D4687F"/></radialGradient></defs><path d="M30 6c14 0 24 11 24 25 0 16-11 28-24 34-13-6-24-18-24-34C6 17 16 6 30 6z" fill="url(#gB1)"/><ellipse cx="21" cy="23" rx="5.5" ry="8.5" fill="#fff" opacity=".5" transform="rotate(-20 21 23)"/><path d="M30 65l-4 6h8l-4-6z" fill="#C9566F"/><path d="M30 71c3 7-3 11 0 17" stroke="#C9566F" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+    <svg class="deco d2" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gS1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9B8"/><stop offset="1" stop-color="#E2B455"/></linearGradient></defs><path d="M24 4l5.6 11.7 12.9 1.8-9.4 9 2.3 12.8L24 33.2 12.6 39.3 14.9 26.5l-9.4-9 12.9-1.8z" fill="url(#gS1)"/><path d="M24 12l3 6.3 6.9 1-5 4.8 1.2 6.9L24 27.7l-6.1 3.3 1.2-6.9-5-4.8 6.9-1z" fill="#fff" opacity=".35"/></svg>
     <div class="tag">هدية مولود</div>
     <div class="portrait">
       <div class="inner">
@@ -223,8 +275,8 @@ p{margin:0}
     <div class="rahma">أطال الله في عمره وجعله قرة عين</div>
     <div class="dates">
       <div><b>تاريخ الميلاد</b><span>{{BIRTH_HUMAN}}</span><em>{{BIRTH_WEEKDAY}}</em></div>
-      <div><b>عمره</b><span id="ageVal">—</span><em>ربنا يحفظه</em></div>
     </div>
+    <div class="agebar"><b id="ageLine">—</b><span>ربنا يحفظه ويبارك فيه</span></div>
     <p class="verse q">رَبِّ هَبْ لِي مِنَ الصَّالِحِينَ<small>الصافات ١٠٠</small></p>
   </header>
 
@@ -347,7 +399,8 @@ p{margin:0}
     <a href="https://wa.me/201206804257?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%B5%D9%81%D8%AD%D8%A9%20%D9%85%D9%88%D9%84%D9%88%D8%AF" rel="noopener">كلّمنا على واتساب</a>
   </div>
 
-  <div class="foot">صفحة من عمل Mohamed Hagag</div>
+  <div class="dwrap" style="margin-top:6px"><svg class="deco df1" viewBox="0 0 60 54" aria-hidden="true"><defs><linearGradient id="gP1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3F2"/><stop offset="1" stop-color="#7FB6D4"/></linearGradient></defs><path d="M8 10h9l6 16h22a10 10 0 0 1-10 10H18a4 4 0 0 1-4-4z" fill="url(#gP1)"/><path d="M23 26h22" stroke="#fff" stroke-width="1.6" opacity=".6"/><circle cx="20" cy="42" r="6" fill="#5E7A88"/><circle cx="20" cy="42" r="2.2" fill="#EAF3F7"/><circle cx="44" cy="42" r="6" fill="#5E7A88"/><circle cx="44" cy="42" r="2.2" fill="#EAF3F7"/><path d="M17 10h-6" stroke="#7FB6D4" stroke-width="3" stroke-linecap="round"/></svg><svg class="deco df2" viewBox="0 0 52 52" aria-hidden="true"><defs><radialGradient id="gT1" cx="36%" cy="30%" r="72%"><stop offset="0" stop-color="#F0D2AE"/><stop offset="100%" stop-color="#C79A69"/></radialGradient></defs><circle cx="13" cy="14" r="7" fill="#D9AE7E"/><circle cx="39" cy="14" r="7" fill="#D9AE7E"/><circle cx="26" cy="24" r="15" fill="#E8C89C"/><circle cx="20" cy="22" r="2" fill="#5B4630"/><circle cx="32" cy="22" r="2" fill="#5B4630"/><ellipse cx="26" cy="30" rx="6" ry="4.6" fill="#F6E4CC"/><circle cx="26" cy="28.6" r="1.8" fill="#5B4630"/></svg>
+  <div class="foot">صفحة من عمل Mohamed Hagag</div></div>
 </div>
 
 <div id="lb" hidden><button class="x" id="lbX" aria-label="إغلاق">
@@ -553,12 +606,12 @@ function paint(el){
   var born=new Date({{BIRTH_JS}});
   var d=Math.floor((Date.now()-born.getTime())/86400000);
   var txt;
-  if(d<0) txt='—';
-  else if(d<1) txt='لسه مولود';
-  else if(d<60) txt=ar(d)+' يوم';
-  else if(d<730){ var m=Math.floor(d/30.4); txt=ar(m)+' شهر'; }
-  else { var y=Math.floor(d/365.25); txt=ar(y)+' سنة'; }
-  $('ageVal').textContent=txt;
+  if(d<0) txt='كل يوم معاه أحلى من اللي قبله';
+  else if(d<1) txt='النهاردة أحلى يوم في حياتنا';
+  else if(d<60) txt='عدّى '+ar(d)+' يوم على أحلى يوم في حياتنا';
+  else if(d<730){ var m=Math.floor(d/30.4); txt='عدّى '+ar(m)+' شهر على أحلى يوم في حياتنا'; }
+  else { var y=Math.floor(d/365.25); txt='عدّى '+ar(y)+' سنة على أحلى يوم في حياتنا'; }
+  var el=$('ageLine'); if(el) el.textContent=txt;
 })();
 
 /* ===== ألبوم الصور ===== */

@@ -96,6 +96,13 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
 .filelist div:last-child{border-bottom:0}
 .filelist code{font-size:12.5px}
 .filelist span{margin-inline-start:auto;color:var(--muted);font-size:12px}
+.themes{display:flex;gap:8px;margin-top:8px}
+.thm{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:800;color:#3C4E46;cursor:pointer}
+.thm i{width:16px;height:16px;border-radius:50%;display:block;box-shadow:inset 0 -2px 4px rgba(0,0,0,.12)}
+.c-gold{background:linear-gradient(135deg,#D8BC7C,#A6802F)}
+.c-green{background:linear-gradient(135deg,#5FA37E,#1E6B4F)}
+.c-blue{background:linear-gradient(135deg,#6FA8C9,#1D4E6E)}
+.thm.on{border-color:#1F5B4A;box-shadow:0 0 0 3px rgba(31,91,74,.12)}
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .thumbs[hidden]{display:none}
 .thumbs .th{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:#fff}
@@ -138,6 +145,13 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
     <div class="pick" id="voicePick" hidden><span class="ok" id="voiceInfo"></span></div>
     <p class="hint">سجّل نوتة من الموبايل وارفعها — بتتحفظ كملف جنب الصفحة، والصفحة نفسها تفضل خفيفة.</p>
 
+    <label>لون الصفحة</label>
+    <div class="themes" id="themes">
+      <button type="button" class="thm on" data-theme="gold"><i class="c-gold"></i>ذهبي</button>
+      <button type="button" class="thm" data-theme="green"><i class="c-green"></i>أخضر</button>
+      <button type="button" class="thm" data-theme="blue"><i class="c-blue"></i>أزرق</button>
+    </div>
+
     <label for="fSlug">اسم اللينك (بالإنجليزي)</label>
     <input id="fSlug" type="text" placeholder="مثال: youssef" autocomplete="off" dir="ltr" style="text-align:left" maxlength="40">
     <p class="hint">حروف إنجليزي صغيرة وأرقام وشرطة بس. اللينك هيبقى <code id="slugPreview">gamesforshops.github.io/games/s/…/</code></p>
@@ -164,6 +178,7 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
       <button class="btn ghost" id="btnCheckLive" type="button">اتأكد إنها فتحت</button>
     </div>
     <button class="btn gold" id="btnDownload" type="button">نزّل ملفات الصفحة</button>
+    <a class="btn ghost" id="btnUpload" href="#" target="_blank" rel="noopener">افتح صفحة الرفع على جيت هاب</a>
     <div class="filelist" id="fileList"></div>
     <ol class="steps">
       <li>دوس «نزّل ملفات الصفحة» — بينزلوا في مجلد التنزيلات (لازم تسمح بتحميل أكتر من ملف).</li>
@@ -188,11 +203,12 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id);};
-var tpl=null, made=null, photos=[], icons=null, voice=null, slugT=null;
+var tpl=null, made=null, photos=[], icons=null, voice=null, slugT=null, theme='gold';
 
 var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-var BASE='https://gamesforshops.github.io/games/s/';
+var OWNER='gamesforshops', REPO='games';
+var BASE='https://'+OWNER+'.github.io/'+REPO+'/s/';
 var MAXP=6;
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
@@ -314,6 +330,7 @@ function build(){
   h=h.replace(/\{\{BIRTH_WEEKDAY\}\}/g, weekDay(d.birth));
   h=h.replace(/\{\{BIRTH_JS\}\}/g, jsDate(d.birth));
   h=h.replace(/\{\{GIFT_FROM\}\}/g, esc(d.from));
+  h=h.replace(/\{\{THEME\}\}/g, theme);
   h=h.replace(/\{\{KEY\}\}/g, d.slug);
   h=h.replace(/\{\{PAGE_URL\}\}/g, pageUrl);
   h=h.replace(/\{\{VOICE_SRC\}\}/g, voice?'voice.mp3':'');
@@ -323,6 +340,8 @@ function build(){
   return {html:h, url:pageUrl, slug:d.slug, name:d.name};
 }
 
+var THEMECOL={gold:{bg:'#FBF8F1',fg:'#15453A'},green:{bg:'#F6FBF7',fg:'#14503B'},blue:{bg:'#F5FAFD',fg:'#143A54'}};
+
 function manifestJson(d){
   var m={
     name: d.name+' — هدية مولود',
@@ -331,7 +350,7 @@ function manifestJson(d){
     lang:'ar', dir:'rtl',
     start_url:'./', scope:'./',
     display:'standalone', orientation:'portrait',
-    background_color:'#F6F2E9', theme_color:'#15453A',
+    background_color: THEMECOL[theme].bg, theme_color: THEMECOL[theme].fg,
     icons:[
       {src:'icon-192.png', sizes:'192x192', type:'image/png', purpose:'any'},
       {src:'icon-512.png', sizes:'512x512', type:'image/png', purpose:'any'}
@@ -391,6 +410,7 @@ function make(){
     $('urlBox').textContent=r.url;
     $('liveState').textContent='اللينك هيفتح بعد ما ترفع الملفات على جيت هاب.';
     $('pathHint').textContent='s/'+r.slug;
+    $('btnUpload').href='https://github.com/'+OWNER+'/'+REPO+'/upload/main/s/'+r.slug;
     var total=r.list.reduce(function(a,x){return a+x.blob.size;},0);
     $('fileList').innerHTML=r.list.map(function(x){
       return '<div><code>'+esc(x.name)+'</code><span>'+kb(x.blob.size)+'</span></div>';
@@ -512,6 +532,13 @@ $('fSlug').addEventListener('input',function(){
       hint.textContent = r.ok ? 'الاسم ده مستخدم بالفعل — اختار غيره عشان متبوّظش صفحة قديمة.' : 'الاسم فاضي ✓';
     }).catch(function(){ hint.textContent=''; });
   },600);
+});
+
+[].slice.call(document.querySelectorAll('.thm')).forEach(function(b){
+  b.addEventListener('click',function(){
+    [].slice.call(document.querySelectorAll('.thm')).forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on'); theme=b.getAttribute('data-theme');
+  });
 });
 
 $('btnPreview').addEventListener('click',preview);
