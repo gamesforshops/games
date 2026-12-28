@@ -13,6 +13,11 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#15453A">
 <link rel="canonical" href="{{PAGE_URL}}">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{NAME}}">
+<meta name="application-name" content="{{NAME}}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315453A'/%3E%3Cpath d='M42 18a15 15 0 1 0 0 28 18 18 0 0 1 0-28z' fill='%23D9BE83'/%3E%3Ccircle cx='46' cy='22' r='2.4' fill='%23F4EAD4'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -158,6 +163,28 @@ p{margin:0}
 .fchip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px}
 .first.done .fchip{background:#FBFDFB;border-color:#BFD8C8}
 .first.done .fchip .fval{color:var(--green-d)}
+/* ===== album ===== */
+.albgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.alb{position:relative;padding:0;border:0;background:#EFE7D6;border-radius:12px;overflow:hidden;aspect-ratio:1/1;display:block}
+.alb img{width:100%;height:100%;object-fit:cover;display:block}
+.alb:active{transform:scale(.98)}
+#lb{position:fixed;inset:0;background:rgba(18,30,26,.94);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:100%;border-radius:10px;display:block}
+#lb .x{position:absolute;top:12px;left:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+#lb .n{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#E8F1EB;font-size:13px;font-weight:700}
+
+/* ===== save card ===== */
+.save{background:linear-gradient(180deg,#FFFDF7,#F7F3E7)}
+.save .lbl{font-size:13px;font-weight:800;color:#8A6A24;letter-spacing:.4px}
+.save .txt{font-size:13.5px;color:#3C4E46;margin-top:6px;line-height:1.7}
+#installHint{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.6}
+#sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(18,30,26,.5)}
+#sheet[hidden]{display:none}
+#sheet .in{background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+#sheet h3{font-size:17px;color:#16302A;margin:0 0 4px}
+#sheet ol{margin:10px 0 0;padding-inline-start:20px;font-size:14px;color:#3C4E46;line-height:1.9}
+#sheet .x{width:100%;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -201,18 +228,7 @@ p{margin:0}
     <p class="verse q">رَبِّ هَبْ لِي مِنَ الصَّالِحِينَ<small>الصافات ١٠٠</small></p>
   </header>
 
-  <!--P0-->
-  <div class="sec"><h2>صورة {{NAME}}</h2><span class="spacer"></span><span class="pill gold">مكان الصورة</span></div>
-  <div class="card" style="padding:12px">
-    <div class="frame">
-      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>
-      </svg>
-      <b>مكان الصورة</b>
-      <span>بتتحط هنا صورة المولود،<br>وتظهر كمان في الدايرة اللي فوق.</span>
-    </div>
-  </div>
-  <!--P1-->
+  {{PHOTOS_SECTION}}
 
   <div class="sec"><h2>دعاء له</h2><span class="spacer"></span><span class="pill">دعاء</span></div>
   <div class="dua">
@@ -314,6 +330,17 @@ p{margin:0}
     </div>
   </div>
 
+  <div class="sec"><h2>خدها معاك</h2><span class="spacer"></span><span class="pill gold">بدون نت</span></div>
+  <div class="card save">
+    <div class="lbl">احفظ نسخة على الموبايل</div>
+    <div class="txt">الصفحة تتثبّت على شاشة تليفونك بأيقونة صورة {{NAME}}، وتفتح من غير نت.</div>
+    <button class="btn" id="btnInstall">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M5 19h14"/></svg>
+      احفظ نسخة على الموبايل
+    </button>
+    <p id="installHint"></p>
+  </div>
+
   <div class="cta">
     <b>عايز صفحة زي دي لمولودك؟</b>
     <div class="muted">باسمه وتاريخه وصورته — وتوصل جاهزة على لينك.</div>
@@ -322,6 +349,12 @@ p{margin:0}
 
   <div class="foot">صفحة من عمل Mohamed Hagag</div>
 </div>
+
+<div id="lb" hidden><button class="x" id="lbX" aria-label="إغلاق">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button><img id="lbImg" alt=""><div class="n" id="lbN"></div></div>
+<div id="sheet" hidden><div class="in"><h3 id="sheetT">احفظ الصفحة على تليفونك</h3><ol id="sheetL"></ol>
+<button class="btn ghost x" id="sheetX">تمام</button></div></div>
 
 <div id="player" hidden>
   <button id="pToggle" aria-label="تشغيل أو إيقاف"></button>
@@ -528,6 +561,83 @@ function paint(el){
   $('ageVal').textContent=txt;
 })();
 
+/* ===== ألبوم الصور ===== */
+(function(){
+  var lb=$('lb'), img=$('lbImg'), nn=$('lbN'), list=[].slice.call(document.querySelectorAll('.alb'));
+  if(!lb||!list.length) return;
+  function open(i){
+    var b=list[i];
+    img.src=b.getAttribute('data-src');
+    nn.textContent = ar(i+1)+' من '+ar(list.length);
+    lb.hidden=false; lb.dataset.i=i;
+  }
+  function close(){ lb.hidden=true; img.removeAttribute('src'); }
+  list.forEach(function(b,i){ b.addEventListener('click',function(){ open(i); }); });
+  $('lbX').addEventListener('click',close);
+  lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+})();
+
+/* ===== احفظ نسخة على الموبايل ===== */
+(function(){
+  var btn=$('btnInstall'), hint=$('installHint');
+  if(!btn) return;
+  var NAME='{{NAME}}';
+  var deferred=null;
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
+
+  function sheet(title, steps){
+    $('sheetT').textContent=title;
+    $('sheetL').innerHTML=steps.map(function(x){ return '<li>'+x+'</li>'; }).join('');
+    $('sheet').hidden=false;
+  }
+  $('sheetX').addEventListener('click',function(){ $('sheet').hidden=true; });
+  $('sheet').addEventListener('click',function(e){ if(e.target===$('sheet')) $('sheet').hidden=true; });
+
+  if(standalone){
+    btn.innerHTML='الصفحة محفوظة على تليفونك ✓';
+    btn.disabled=true; btn.style.opacity='.7';
+    hint.textContent='بتفتح من غير نت.';
+    return;
+  }
+
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e;
+    hint.textContent='هتتثبّت بأيقونة صورة '+NAME+' واسمه.';
+  });
+  window.addEventListener('appinstalled',function(){
+    btn.innerHTML='الصفحة اتحفظت ✓'; btn.disabled=true; btn.style.opacity='.7';
+    hint.textContent='دور عليها على شاشة تليفونك.';
+  });
+
+  btn.addEventListener('click',function(){
+    if(deferred && deferred.prompt){
+      deferred.prompt();
+      deferred.userChoice && deferred.userChoice.then(function(){ deferred=null; });
+      return;
+    }
+    if(isIOS){
+      sheet('احفظها على الآيفون',[
+        'دوس على زرار المشاركة (المربع اللي فيه سهم) تحت في سفاري.',
+        'انزل في القايمة واختار «إضافة إلى الشاشة الرئيسية».',
+        'دوس «إضافة» — وهتلاقيها بأيقونة صورة '+NAME+'.'
+      ]);
+      return;
+    }
+    sheet('احفظها على الأندرويد',[
+      'دوس على النقطتين (⋮) فوق على يمين المتصفح.',
+      'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+      'دوس «تثبيت» — وهتلاقيها بأيقونة صورة '+NAME+'.'
+    ]);
+  });
+
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+
 /* ===== شير ===== */
 var PAGE_URL=location.href.split('?')[0].split('#')[0];
 var SHARE_TEXT='هدية {{NAME}} — صفحة فيها دعاء وقرآن وأذكار';
@@ -553,3 +663,4 @@ $('btnCopy').addEventListener('click',function(){
 </script>
 </body>
 </html>
+
