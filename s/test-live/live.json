@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:44:21.160Z",
+ "updated": "2026-12-29T00:44:38.364Z",
  "main": {
   "src": "https://mawlod-edit.my9514549.workers.dev/m/test-live/main-p5w1j6s185x3p.jpg",
   "file": "main-p5w1j6s185x3p.jpg"
@@ -16,6 +16,9 @@
   "file": "voice-p130n5j514i5e.m4a",
   "mime": "audio/x-m4a"
  },
- "firsts": {},
+ "firsts": {
+  "f1": "2026-12-20",
+  "f2": "2026-12-25"
+ },
  "worker": "https://mawlod-edit.my9514549.workers.dev"
 }
