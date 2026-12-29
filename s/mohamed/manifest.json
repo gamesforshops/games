@@ -1,0 +1,27 @@
+{
+ "name": "محمد متولي الشعراوي — هدية مولود",
+ "short_name": "محمد متولي الشعراوي",
+ "description": "دعاء وقُرآن وأذكار وصور — صفحة هدية للمولود محمد متولي الشعراوي.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F6FBF7",
+ "theme_color": "#14503B",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
