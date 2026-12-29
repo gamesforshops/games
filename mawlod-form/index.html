@@ -187,10 +187,7 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
       <button class="btn ghost" id="btnCopyEdit" type="button">انسخ لينك العميل</button>
       <p class="hint">اللينك ده بيفتح الصفحة عادي، وبس يبقى فيه زرار «أضف صور أو صوت» — الزرار ده مش بيظهر لحد تاني.</p>
     </div>
-    <div class="hint" style="margin-top:14px">لينك من غير مفتاح — للمشاركة مع القرايب (من غير زرار):</div>
-    <div class="url" id="urlBox"></div>
     <div class="row2">
-      <button class="btn ghost" id="btnCopyLink" type="button">انسخ اللينك</button>
       <button class="btn ghost" id="btnCheckLive" type="button">اتأكد إنها فتحت</button>
     </div>
     <button class="btn gold" id="btnDownload" type="button">نزّل ملفات الصفحة</button>
@@ -495,7 +492,6 @@ function make(){
     made.editLink=WORKER+'/e/'+r.slug+'?k='+made.key;
     made.clientLink=BASE+r.slug+'/?k='+made.key;
     showEdit();
-    $('urlBox').textContent=r.url;
     $('liveState').textContent='اللينك هيفتح بعد ما ترفع الملفات على جيت هاب.';
     $('pathHint').textContent='s/'+r.slug;
     $('btnUpload').href='https://github.com/'+OWNER+'/'+REPO+'/upload/main/s/'+r.slug;
@@ -651,13 +647,7 @@ $('btnCopyEdit').addEventListener('click',function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok.bind(this),function(){ warn('المتصفح مش سامح بالنسخ — علّم على اللينك وانسخه بإيدك.'); }); }
   else { warn('انسخ اللينك من فوق بإيدك.'); }
 });
-$('btnCopyLink').addEventListener('click',function(){
-  if(!made) return;
-  var b=this, txt=made.url;
-  function ok(){ b.textContent='اتنسخ ✓'; setTimeout(function(){ b.textContent='انسخ اللينك'; },2200); }
-  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,function(){ warn('المتصفح مش سامح بالنسخ — علّم على اللينك وانسخه بإيدك.'); }); }
-  else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); ok();}catch(e){} ta.remove(); }
-});
+/* لينك المشاركة اتشال — بقى لينك واحد بس (لينك العميل). */
 
 loadTpl().catch(function(e){ warn('مقدرتش أحمّل القالب — اتأكد إن الصفحة بتتفتح من النت ('+(e&&e.message||e)+').'); });
 
