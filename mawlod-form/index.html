@@ -216,6 +216,29 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function kb(n){return ar(Math.max(1,Math.round(n/1024)))+' كيلو';}
 function warn(msg){var w=$('warnBox'); if(!msg){w.classList.add('hidden'); w.textContent=''; return;} w.textContent=msg; w.classList.remove('hidden');}
 
+function saveState(){
+  try{
+    sessionStorage.setItem('mawlod_form',JSON.stringify({
+      n:$('fName').value, b:$('fBirth').value, f:$('fFrom').value, s:$('fSlug').value, t:theme
+    }));
+  }catch(e){}
+}
+function restoreState(){
+  try{
+    var st=JSON.parse(sessionStorage.getItem('mawlod_form')||'{}');
+    if(st.n) $('fName').value=st.n;
+    if(st.b){ $('fBirth').value=st.b; $('fBirth').dispatchEvent(new Event('change')); }
+    if(st.f) $('fFrom').value=st.f;
+    if(st.s){ $('fSlug').value=st.s; $('fSlug').dispatchEvent(new Event('input')); }
+    if(st.t){
+      theme=st.t;
+      [].slice.call(document.querySelectorAll('.thm')).forEach(function(x){
+        x.classList.toggle('on', x.getAttribute('data-theme')===theme);
+      });
+    }
+  }catch(e){}
+}
+
 function loadTpl(){
   if(tpl) return Promise.resolve(tpl);
   return fetch('template.html?v='+Date.now(),{cache:'no-store'}).then(function(r){
@@ -336,7 +359,15 @@ function build(){
   h=h.replace(/\{\{VOICE_SRC\}\}/g, voice?'voice.mp3':'');
 
   var left=h.match(/\{\{[A-Z_]+\}\}/g);
-  if(left) throw {friendly:'فيه حقل ناقص في القالب: '+left.join(' ')+'.'};
+  if(left){
+    if(!sessionStorage.getItem('mawlod_reloaded')){
+      sessionStorage.setItem('mawlod_reloaded','1');
+      saveState();
+      location.replace(location.pathname+'?v='+Date.now());
+      throw {friendly:'بحدّث نسخة الصفحة…'};
+    }
+    throw {friendly:'النسخة اللي على المتصفح قديمة. اعمل تحديث للصفحة (Refresh) وجرّب تاني — بياناتك محفوظة.'};
+  }
   return {html:h, url:pageUrl, slug:d.slug, name:d.name};
 }
 
@@ -494,7 +525,7 @@ $('fPhoto').addEventListener('change',function(){
   }).then(function(){
     if(failed) warn('فيه '+ar(failed)+' صورة مقدرتش أقراها — جرّب صورة تانية.');
     $('photoHint').textContent = photos.length
-      ? (ar(photos.length)+' صور جاهزة — أول صورة هي اللي في الدايرة وفوق الصفحة.')
+      ? ((photos.length===1?'صورة واحدة جاهزة':ar(photos.length)+' صور جاهزة')+' — أول صورة هي اللي في الدايرة وفوق الصفحة.')
       : 'أول صورة هي اللي تظهر في الدايرة الكبيرة وفوق الصفحة، وكلهم بيتحفظوا كألبوم.';
   });
 });
@@ -540,6 +571,12 @@ $('fSlug').addEventListener('input',function(){
     b.classList.add('on'); theme=b.getAttribute('data-theme');
   });
 });
+
+['fName','fBirth','fFrom','fSlug'].forEach(function(id){
+  $(id).addEventListener('change',saveState);
+  $(id).addEventListener('input',saveState);
+});
+restoreState();
 
 $('btnPreview').addEventListener('click',preview);
 $('btnMake').addEventListener('click',make);
