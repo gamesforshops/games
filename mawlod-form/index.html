@@ -183,10 +183,10 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
     <div class="pub-state ok" id="liveState"></div>
     <div class="url" id="urlBox"></div>
     <div id="editBox" class="hidden">
-      <b style="display:block;margin-top:14px">لينك تعديل الصفحة — ده اللي تبعته للعميل</b>
+      <b style="display:block;margin-top:14px">لينك العميل — ده اللي تبعته للعميل</b>
       <div class="url" id="editUrl" style="word-break:break-all"></div>
       <button class="btn ghost" id="btnCopyEdit" type="button">انسخ لينك التعديل</button>
-      <p class="hint">اللينك ده بيفتح صفحة تعديل خاصة بالصفحة دي، العميل يضيف منها صور وصوت وأول مرة. مش محتاج أي باسورد، ومش بيتغير. سيبه عندك عشان ترجعه له لو ضاع.</p>
+      <p class="hint">اللينك ده بيفتح الصفحة عادي، وبس يبقى فيه زرار «أضف صور أو صوت» — الزرار ده مش بيظهر لحد تاني. اللينك اللي فوق (من غير <code>?k=</code>) هو اللي تبعته للقرايب.</p>
     </div>
     <div class="row2">
       <button class="btn ghost" id="btnCopyLink" type="button">انسخ اللينك</button>
@@ -481,7 +481,7 @@ function sha256hex(str){
 }
 function showEdit(){
   if(!made||!made.editLink) return;
-  $('editUrl').textContent=made.editLink;
+  $('editUrl').textContent=made.clientLink||made.editLink;
   $('editBox').classList.remove('hidden');
   try{ var m=JSON.parse(localStorage.getItem('mawlod_links')||'{}'); m[made.slug]=made.editLink; localStorage.setItem('mawlod_links',JSON.stringify(m)); }catch(e){}
 }
@@ -492,6 +492,7 @@ function make(){
     made=r;
     made.key=newKey();
     made.editLink=WORKER+'/e/'+r.slug+'?k='+made.key;
+    made.clientLink=BASE+r.slug+'/?k='+made.key;
     showEdit();
     $('urlBox').textContent=r.url;
     $('liveState').textContent='اللينك هيفتح بعد ما ترفع الملفات على جيت هاب.';
@@ -643,7 +644,7 @@ $('btnMake').addEventListener('click',make);
 $('btnDownload').addEventListener('click',download);
 $('btnCheckLive').addEventListener('click',function(){ checkLive(); });
 $('btnCopyEdit').addEventListener('click',function(){
-  var txt=made&&made.editLink?made.editLink:'';
+  var txt=made&&(made.clientLink||made.editLink)?(made.clientLink||made.editLink):'';
   if(!txt) return;
   function ok(){ this.textContent='اتنسخ ✓'; var b=this; setTimeout(function(){ b.textContent='انسخ لينك التعديل'; },1800); }
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok.bind(this),function(){ warn('المتصفح مش سامح بالنسخ — علّم على اللينك وانسخه بإيدك.'); }); }

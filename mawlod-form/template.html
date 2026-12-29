@@ -725,10 +725,11 @@ $('btnCopy').addEventListener('click',function(){
 </script>
 
 <script>
-/* ===== إضافات العميل: صور وصوت وأول مرة ===== */
+/* ===== إضافات العميل: صور وصوت وأول مرة + زرار الإضافة ===== */
 (function(){
   var W='{{WORKER}}', S='{{KEY}}';
   if(!W || W.indexOf('http')!==0) return;
+  var K=''; try{ K=new URLSearchParams(location.search).get('k')||''; }catch(e){ K=''; }
   function ar2(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}); }
   function U(u){ return /^https?:/.test(u) ? u : './'+u; }
   function apply(d){
@@ -774,14 +775,24 @@ $('btnCopy').addEventListener('click',function(){
       });
     }catch(e){}
   }
-  fetch(W+'/d/'+S+'.json?t='+Date.now(),{cache:'no-store'})
+  function addBtn(){
+    if(document.getElementById('editFab')||!K) return;
+    var a=document.createElement('a');
+    a.id='editFab';
+    a.href=W+'/e/'+S+'?k='+encodeURIComponent(K);
+    a.textContent='+ أضف صور أو صوت';
+    a.setAttribute('style','position:fixed;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:45;background:#1F5B4A;color:#fff;font-weight:800;font-size:14.5px;padding:13px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(21,69,58,.35);text-decoration:none;display:flex;align-items:center;gap:6px;font-family:inherit');
+    document.body.appendChild(a);
+  }
+  var url = K ? (W+'/api/'+S+'/state?k='+encodeURIComponent(K)) : (W+'/d/'+S+'.json?t='+Date.now());
+  fetch(url,{cache:'no-store'})
     .then(function(r){ return r.ok?r.json():null; })
     .catch(function(){ return null; })
-    .then(function(d){
-      if(d) return d;
-      return fetch('./live.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; });
-    })
-    .then(apply).catch(function(){});
+    .then(function(j){
+      if(j && K){ addBtn(); apply(j.state); return; }
+      if(j){ apply(j); return; }
+      return fetch('./live.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }).then(apply);
+    }).catch(function(){});
 })();
 </script>
 </body>
