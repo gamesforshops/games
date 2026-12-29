@@ -1,0 +1,27 @@
+{
+ "name": "Kenzy — هدية مولود",
+ "short_name": "Kenzy",
+ "description": "دعاء وقُرآن وأذكار وصور — صفحة هدية للمولود Kenzy.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F5FAFD",
+ "theme_color": "#143A54",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
