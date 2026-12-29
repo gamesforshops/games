@@ -246,7 +246,7 @@ body{
     <svg class="deco d2" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gS1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9B8"/><stop offset="1" stop-color="#E2B455"/></linearGradient></defs><path d="M24 4l5.6 11.7 12.9 1.8-9.4 9 2.3 12.8L24 33.2 12.6 39.3 14.9 26.5l-9.4-9 12.9-1.8z" fill="url(#gS1)"/><path d="M24 12l3 6.3 6.9 1-5 4.8 1.2 6.9L24 27.7l-6.1 3.3 1.2-6.9-5-4.8 6.9-1z" fill="#fff" opacity=".35"/></svg>
     <div class="tag">هدية مولود</div>
     <div class="portrait">
-      <div class="inner">
+      <div class="inner" id="phInner">
         <svg viewBox="0 0 200 200" aria-hidden="true">
           <defs>
             <linearGradient id="bgp" x1="0" y1="0" x2="0" y2="1">
@@ -296,8 +296,8 @@ body{
   </div>
 
   <!--V0-->
-  <div class="sec"><h2>رسالة ليك لما تكبر</h2><span class="spacer"></span><span class="pill gold">صوت</span></div>
-  <div class="card voice">
+  <div class="sec" id="voiceSec"><h2>رسالة ليك لما تكبر</h2><span class="spacer"></span><span class="pill gold">صوت</span></div>
+  <div class="card voice" id="voiceCard">
     <div class="vtop">
       <button class="vplay" id="vPlay" aria-label="شغّل الرسالة الصوتية"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       <div class="vmeta"><b>من بابا وماما</b><span id="vTime">٠:٠٠</span></div>
@@ -535,7 +535,10 @@ function paint(el){
     fill.style.width=(d?(c/d*100):0)+'%';
     tm.textContent = d ? fmt(c)+' / '+fmt(d) : fmt(0);
   }
-  a.src=VOICE;
+  if(VOICE){ a.src=VOICE; } else {
+    var vs=document.getElementById('voiceSec'), vc=document.getElementById('voiceCard');
+    if(vs) vs.hidden=true; if(vc) vc.hidden=true;
+  }
   btn.addEventListener('click',function(){
     if(a.paused){
       var p=a.play();
@@ -616,16 +619,22 @@ function paint(el){
 
 /* ===== ألبوم الصور ===== */
 (function(){
-  var lb=$('lb'), img=$('lbImg'), nn=$('lbN'), list=[].slice.call(document.querySelectorAll('.alb'));
-  if(!lb||!list.length) return;
+  var lb=$('lb'), img=$('lbImg'), nn=$('lbN');
+  if(!lb) return;
+  function list(){ return [].slice.call(document.querySelectorAll('.alb')); }
   function open(i){
-    var b=list[i];
+    var L=list(), b=L[i]; if(!b) return;
     img.src=b.getAttribute('data-src');
-    nn.textContent = ar(i+1)+' من '+ar(list.length);
+    nn.textContent = ar(i+1)+' من '+ar(L.length);
     lb.hidden=false; lb.dataset.i=i;
   }
   function close(){ lb.hidden=true; img.removeAttribute('src'); }
-  list.forEach(function(b,i){ b.addEventListener('click',function(){ open(i); }); });
+  document.addEventListener('click',function(e){
+    var b=e.target && e.target.closest ? e.target.closest('.alb') : null;
+    if(!b) return;
+    var L=list(), i=L.indexOf(b);
+    if(i>=0){ e.preventDefault(); open(i); }
+  });
   $('lbX').addEventListener('click',close);
   lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
@@ -712,6 +721,67 @@ $('btnCopy').addEventListener('click',function(){
     setTimeout(function(){ b.textContent='انسخ اللينك'; },2200);
   },function(){ toast('المتصفح مش سامح بالنسخ — علّم على اللينك وانسخه بإيدك.'); });
 });
+})();
+</script>
+
+<script>
+/* ===== إضافات العميل: صور وصوت وأول مرة ===== */
+(function(){
+  var W='{{WORKER}}', S='{{KEY}}';
+  if(!W || W.indexOf('http')!==0) return;
+  function ar2(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}); }
+  function U(u){ return /^https?:/.test(u) ? u : './'+u; }
+  function apply(d){
+    if(!d) return;
+    try{
+      if(d.main && d.main.src){
+        var inner=document.getElementById('phInner');
+        if(inner){
+          var im=document.getElementById('phMain');
+          if(!im){ im=document.createElement('img'); im.id='phMain'; im.alt=''; inner.appendChild(im); }
+          im.src=U(d.main.src);
+        }
+      }
+      var ph=d.photos||[];
+      if(ph.length){
+        var sec=document.getElementById('albSec'), card=document.getElementById('albCard'), grid=document.getElementById('albGrid');
+        if(sec) sec.hidden=false;
+        if(card) card.hidden=false;
+        if(grid){
+          var have=grid.querySelectorAll('.alb').length;
+          for(var i=have;i<ph.length;i++){
+            var b=document.createElement('button');
+            b.className='alb'; b.type='button';
+            b.setAttribute('data-src',U(ph[i].src));
+            b.setAttribute('aria-label','صورة '+ar2(i+1));
+            b.innerHTML='<img src="'+U(ph[i].src)+'" alt="صورة '+ar2(i+1)+'" loading="lazy" decoding="async">';
+            grid.appendChild(b);
+          }
+          var pill=document.getElementById('albPill');
+          if(pill) pill.textContent=ar2(ph.length)+' صور';
+        }
+      }
+      if(d.voice && d.voice.src){
+        var a=document.getElementById('vAu'), vsec=document.getElementById('voiceSec'), vcard=document.getElementById('voiceCard');
+        if(vsec) vsec.hidden=false;
+        if(vcard) vcard.hidden=false;
+        if(a) a.src=U(d.voice.src);
+      }
+      var f=d.firsts||{};
+      Object.keys(f).forEach(function(id){
+        var inp=document.querySelector('.first[data-id="'+id+'"] input');
+        if(inp && f[id] && inp.value!==f[id]){ inp.value=f[id]; inp.dispatchEvent(new Event('change')); }
+      });
+    }catch(e){}
+  }
+  fetch(W+'/d/'+S+'.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ return r.ok?r.json():null; })
+    .catch(function(){ return null; })
+    .then(function(d){
+      if(d) return d;
+      return fetch('./live.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; });
+    })
+    .then(apply).catch(function(){});
 })();
 </script>
 </body>

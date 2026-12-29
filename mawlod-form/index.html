@@ -182,6 +182,12 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
     <b>الصفحة جاهزة</b>
     <div class="pub-state ok" id="liveState"></div>
     <div class="url" id="urlBox"></div>
+    <div id="editBox" class="hidden">
+      <b style="display:block;margin-top:14px">لينك تعديل الصفحة — ده اللي تبعته للعميل</b>
+      <div class="url" id="editUrl" style="word-break:break-all"></div>
+      <button class="btn ghost" id="btnCopyEdit" type="button">انسخ لينك التعديل</button>
+      <p class="hint">اللينك ده بيفتح صفحة تعديل خاصة بالصفحة دي، العميل يضيف منها صور وصوت وأول مرة. مش محتاج أي باسورد، ومش بيتغير. سيبه عندك عشان ترجعه له لو ضاع.</p>
+    </div>
     <div class="row2">
       <button class="btn ghost" id="btnCopyLink" type="button">انسخ اللينك</button>
       <button class="btn ghost" id="btnCheckLive" type="button">اتأكد إنها فتحت</button>
@@ -219,6 +225,7 @@ var MON=['يناير','فبراير','مارس','أبريل','مايو','يون�
 var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var OWNER='gamesforshops', REPO='games';
 var BASE='https://'+OWNER+'.github.io/'+REPO+'/s/';
+var WORKER='https://mawlod-edit.my9514549.workers.dev';
 var MAXP=6;
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
@@ -353,13 +360,13 @@ function cut(html, a, b, keep, replacement){
 function photoNames(){ return photos.map(function(p,i){ return 'photo-'+(i+1)+'.jpg'; }); }
 
 function albumSection(name){
-  if(!photos.length) return '';
   var cells=photos.map(function(p,i){
     var f='photo-'+(i+1)+'.jpg';
     return '<button class="alb" data-src="'+f+'" aria-label="صورة '+ar(i+1)+'"><img src="'+f+'" alt="صورة '+esc(name)+' '+ar(i+1)+'" loading="lazy" decoding="async"></button>';
   }).join('');
-  return '  <div class="sec"><h2>صور '+esc(name)+'</h2><span class="spacer"></span><span class="pill gold">'+ar(photos.length)+' صور</span></div>\n'+
-         '  <div class="card" style="padding:8px"><div class="albgrid">'+cells+'</div></div>';
+  var hid=photos.length?'':' hidden';
+  return '  <div class="sec" id="albSec"'+hid+'><h2>صور '+esc(name)+'</h2><span class="spacer"></span><span class="pill gold" id="albPill">'+ar(photos.length)+' صور</span></div>\n'+
+         '  <div class="card" id="albCard"'+hid+' style="padding:8px"><div class="albgrid" id="albGrid">'+cells+'</div></div>';
 }
 
 function build(){
@@ -373,7 +380,7 @@ function build(){
     : '<!-- مكان الصورة -->');
   h=h.replace('{{PHOTOS_SECTION}}', albumSection(d.name));
 
-  h=cut(h,'<!--V0-->','<!--V1-->', !!voice, null);
+  /* رسالة الصوت بتفضل جوه الصفحة دايمًا: بتختفي لو مفيش صوت، والعميل يقدر يضيفها من لينك التعديل. */
 
   h=h.replace(/\{\{NAME\}\}/g, esc(d.name));
   h=h.replace(/\{\{BIRTH_HUMAN\}\}/g, humanDate(d.birth));
@@ -382,6 +389,7 @@ function build(){
   h=h.replace(/\{\{GIFT_FROM\}\}/g, esc(d.from));
   h=h.replace(/\{\{THEME\}\}/g, theme);
   h=h.replace(/\{\{KEY\}\}/g, d.slug);
+  h=h.replace(/\{\{WORKER\}\}/g, WORKER);
   h=h.replace(/\{\{PAGE_URL\}\}/g, pageUrl);
   h=h.replace(/\{\{VOICE_SRC\}\}/g, voice?'voice.mp3':'');
 
@@ -460,11 +468,31 @@ function preview(){
   }catch(e){ warn(e.friendly||'حصلت مشكلة — راجع البيانات.'); }
 }
 
+function newKey(){
+  var a=new Uint8Array(18); (window.crypto||window.msCrypto).getRandomValues(a);
+  var s=''; for(var i=0;i<a.length;i++) s+=('0'+a[i].toString(36)).slice(-2);
+  return s+Math.floor(Math.random()*1296).toString(36);
+}
+function sha256hex(str){
+  var b=new TextEncoder().encode(str);
+  return crypto.subtle.digest('SHA-256',b).then(function(d){
+    return [].map.call(new Uint8Array(d),function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+  });
+}
+function showEdit(){
+  if(!made||!made.editLink) return;
+  $('editUrl').textContent=made.editLink;
+  $('editBox').classList.remove('hidden');
+  try{ var m=JSON.parse(localStorage.getItem('mawlod_links')||'{}'); m[made.slug]=made.editLink; localStorage.setItem('mawlod_links',JSON.stringify(m)); }catch(e){}
+}
 function make(){
   try{
     warn('');
     var r=files();
     made=r;
+    made.key=newKey();
+    made.editLink=WORKER+'/e/'+r.slug+'?k='+made.key;
+    showEdit();
     $('urlBox').textContent=r.url;
     $('liveState').textContent='اللينك هيفتح بعد ما ترفع الملفات على جيت هاب.';
     $('pathHint').textContent='s/'+r.slug;
@@ -614,6 +642,13 @@ $('btnPreview').addEventListener('click',preview);
 $('btnMake').addEventListener('click',make);
 $('btnDownload').addEventListener('click',download);
 $('btnCheckLive').addEventListener('click',function(){ checkLive(); });
+$('btnCopyEdit').addEventListener('click',function(){
+  var txt=made&&made.editLink?made.editLink:'';
+  if(!txt) return;
+  function ok(){ this.textContent='اتنسخ ✓'; var b=this; setTimeout(function(){ b.textContent='انسخ لينك التعديل'; },1800); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok.bind(this),function(){ warn('المتصفح مش سامح بالنسخ — علّم على اللينك وانسخه بإيدك.'); }); }
+  else { warn('انسخ اللينك من فوق بإيدك.'); }
+});
 $('btnCopyLink').addEventListener('click',function(){
   if(!made) return;
   var b=this, txt=made.url;
@@ -708,7 +743,14 @@ $('btnPublish').addEventListener('click',async function(){
   btn.disabled=true; btn.textContent='بينشر…';
   pubState('wait','بنرفع '+ar(made.list.length)+' ملفات على جيت هاب…');
   try{
-    await ghPublish(made.list, made.slug, t);
+    var pubFiles=made.list.slice();
+    if(made.key){
+      var kh=await sha256hex(made.key);
+      var d0=collect();
+      var dj={v:1,slug:made.slug,name:d0.name,birth:d0.birth,from:d0.from,theme:theme,worker:WORKER,keyHash:kh,created:new Date().toISOString()};
+      pubFiles.push({name:'data.json', blob:new Blob([JSON.stringify(dj,null,1)],{type:'application/json'})});
+    }
+    await ghPublish(pubFiles, made.slug, t);
     pubState('wait','اترفعت. بنتأكد إن الصفحة فتحت…');
     var ok=false;
     for(var i=0;i<8;i++){
