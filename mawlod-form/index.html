@@ -301,6 +301,23 @@ function prepIcon(file, size, type){
   });
 }
 
+/* أيقونة افتراضية لو مفيش صور: هلال ونجمة */
+function defaultIcon(size){
+  var c=document.createElement('canvas'); c.width=size; c.height=size;
+  var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,size,size);
+  g.addColorStop(0,'#F7EEDC'); g.addColorStop(1,'#E4D3AE');
+  x.fillStyle=g; x.fillRect(0,0,size,size);
+  var r=size*0.30, cx=size*0.56, cy=size*0.5;
+  x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fillStyle='#C9A961'; x.fill();
+  x.globalCompositeOperation='destination-out';
+  x.beginPath(); x.arc(cx+r*0.42,cy-r*0.22,r*0.92,0,Math.PI*2); x.fill();
+  x.globalCompositeOperation='source-over';
+  x.beginPath(); x.arc(size*0.30,size*0.28,size*0.035,0,Math.PI*2); x.fillStyle='#B08A3A'; x.fill();
+  x.beginPath(); x.arc(size*0.24,size*0.62,size*0.022,0,Math.PI*2); x.fill();
+  return canvasToBlob(c,'image/png');
+}
+
 function collect(){
   var name=$('fName').value.trim();
   var birth=$('fBirth').value;
@@ -489,8 +506,9 @@ function paintThumbs(){
   [].slice.call(box.querySelectorAll('button')).forEach(function(b){
     b.addEventListener('click',function(){
       photos.splice(+b.getAttribute('data-i'),1);
-      if(!photos.length) icons=null;
       paintThumbs();
+      if(!photos.length){ Promise.all([defaultIcon(192),defaultIcon(512)]).then(function(bs){ icons={small:bs[0],big:bs[1]}; }); }
+      else if(photos[0]){ prepIcon(photos[0].blob,192,'image/png').then(function(sm){ return prepIcon(photos[0].blob,512,'image/png').then(function(bg){ icons={small:sm,big:bg}; }); }); }
     });
   });
 }
@@ -520,6 +538,10 @@ $('fPhoto').addEventListener('change',function(){
     var first=added[0];
     if(photos.length && first){
       return Promise.all([prepIcon(first.blob,192,'image/png'), prepIcon(first.blob,512,'image/png')])
+        .then(function(bs){ icons={small:bs[0], big:bs[1]}; });
+    }
+    if(!photos.length){
+      return Promise.all([defaultIcon(192), defaultIcon(512)])
         .then(function(bs){ icons={small:bs[0], big:bs[1]}; });
     }
   }).then(function(){
