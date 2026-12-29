@@ -1,0 +1,21 @@
+{
+ "v": 1,
+ "updated": "2026-12-29T14:29:48.829Z",
+ "main": {
+  "src": "https://mawlod-edit.my9514549.workers.dev/m/photo-test/main-p635t0n401q22.jpg",
+  "file": "main-p635t0n401q22.jpg"
+ },
+ "photos": [
+  {
+   "src": "https://mawlod-edit.my9514549.workers.dev/m/photo-test/add-p2t671k0b5d3k.jpg",
+   "file": "add-p2t671k0b5d3k.jpg"
+  },
+  {
+   "src": "https://mawlod-edit.my9514549.workers.dev/m/photo-test/add-p5e1d381x064v.jpg",
+   "file": "add-p5e1d381x064v.jpg"
+  }
+ ],
+ "voice": null,
+ "firsts": {},
+ "worker": "https://mawlod-edit.my9514549.workers.dev"
+}
