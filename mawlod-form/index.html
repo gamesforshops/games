@@ -157,9 +157,14 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
     <p class="hint">حروف إنجليزي صغيرة وأرقام وشرطة بس. اللينك هيبقى <code id="slugPreview">gamesforshops.github.io/games/s/…/</code></p>
     <p class="hint" id="slugHint"></p>
 
-    <label for="fToken">توكن جيت هاب (للنشر بزرار واحد — اختياري)</label>
-    <input id="fToken" type="password" dir="ltr" style="text-align:left" placeholder="github_pat_..." autocomplete="off">
-    <p class="hint">بيتخزن على جهازك لوحده (localStorage) ومش بيتبعت لحد. صلاحية Contents: Read and write على ريبو games بس.</p>
+    <div id="tokBox">
+      <label for="fToken">توكن جيت هاب (للنشر بزرار واحد)</label>
+      <input id="fToken" type="password" dir="ltr" style="text-align:left" placeholder="github_pat_..." autocomplete="off">
+      <p class="hint">بيتخزن على جهازك لوحده (localStorage) ومش بيتبعت لحد. الصلاحية المطلوبة: Contents: Read and write على ريبو games بس.</p>
+    </div>
+    <div id="tokSaved" class="hidden">
+      <p class="hint" style="margin-top:14px">التوكن متخزن على الجهاز ده ✓ — <a href="#" id="tokChange" style="color:#15453A;font-weight:800;text-decoration:underline">تغيير التوكن</a></p>
+    </div>
 
     <div class="row2">
       <button class="btn ghost" id="btnPreview" type="button">معاينة</button>
@@ -674,7 +679,26 @@ async function ghDelete(slug,t){
 
 /* ---- زر النشر ---- */
 function tokenVal(){ var v=$('fToken').value.trim(); if(v){ try{ localStorage.setItem('mawlod_gh_token',v); }catch(e){} } return v||tok(); }
-try{ var st=tok(); if(st) $('fToken').value=st; }catch(e){}
+function paintTok(){
+  var has=!!tok();
+  $('tokBox').classList.toggle('hidden',has);
+  $('tokSaved').classList.toggle('hidden',!has);
+  if(has) $('fToken').value='';
+}
+$('fToken').addEventListener('change',function(){
+  var v=this.value.trim();
+  if(!v) return;
+  try{ localStorage.setItem('mawlod_gh_token',v); }catch(e){}
+  this.value='';
+  paintTok();
+});
+$('tokChange').addEventListener('click',function(e){
+  e.preventDefault();
+  $('tokSaved').classList.add('hidden');
+  $('tokBox').classList.remove('hidden');
+  $('fToken').focus();
+});
+paintTok();
 
 function pubState(cls,txt){ var st=$('liveState'); st.className='pub-state '+cls; st.textContent=txt; }
 
