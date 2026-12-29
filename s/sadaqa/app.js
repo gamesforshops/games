@@ -64,6 +64,15 @@ function deathLine(){
 }
 var SKEY_CNT = 'k' + (PAGE.slug || 'demo'); // مفتاح جديد عشان العدّاد يبدأ من صفر للزوار الحقيقيين
 var PHOTO_SRC = PAGE.photo || '';
+/* المعاينة: الهيدر الثابت بياخد الصورة كـ data: URL، لكن PAGE.photo بتبقى اسم ملف
+   (photo.webp) لأن ده اللي بيتنشر. جوه معاينة الـiframe الملف ده مش موجود جانب الصفحة،
+   فالصورة كانت بتتكسر والدائرة كانت بتطلع فيها نص «صورة ...» بدل الصورة.
+   الحل: لو الهيدر الثابت شايل صورة data:، نستخدمها. الصفحة المنشورة مش بتتأثر. */
+try{
+  var __pvImg = document.querySelector('#boot .portrait img');
+  var __pvSrc = __pvImg ? (__pvImg.getAttribute('src') || '') : '';
+  if(__pvSrc.indexOf('data:image/') === 0) PHOTO_SRC = __pvSrc;
+}catch(e){}
 var SH = 'https://abacus.jasoncameron.dev/';
 var ARD = '٠١٢٣٤٥٦٧٨٩';
 function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return ARD[+d]; }); }
@@ -503,7 +512,7 @@ function viewHome(){
   var last=ST.duas[0];
   app.innerHTML =
   '<section class="hero">'+
-    '<div class="portrait"><div class="inner">'+PHOTO+(PHOTO_SRC? '<img src="'+PHOTO_SRC+'" alt="صورة '+esc(fullName())+'">':'')+'</div></div>'+
+    '<div class="portrait"><div class="inner">'+PHOTO+(PHOTO_SRC? '<img src="'+PHOTO_SRC+'" alt="صورة '+esc(fullName())+'" onerror="this.remove()">':'')+'</div></div>'+
     (TWO
       ? '<h1 class="q name two">'+PEOPLE.map(function(p){return '<span class="nm">'+esc(p.name)+'</span>';}).join('<span class="sep"></span>')+'</h1>'
       : '<h1 class="q name">'+esc(PEOPLE[0].name)+'</h1>')+
