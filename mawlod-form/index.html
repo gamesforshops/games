@@ -157,6 +157,10 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
     <p class="hint">حروف إنجليزي صغيرة وأرقام وشرطة بس. اللينك هيبقى <code id="slugPreview">gamesforshops.github.io/games/s/…/</code></p>
     <p class="hint" id="slugHint"></p>
 
+    <label for="fToken">توكن جيت هاب (للنشر بزرار واحد — اختياري)</label>
+    <input id="fToken" type="password" dir="ltr" style="text-align:left" placeholder="github_pat_..." autocomplete="off">
+    <p class="hint">بيتخزن على جهازك لوحده (localStorage) ومش بيتبعت لحد. صلاحية Contents: Read and write على ريبو games بس.</p>
+
     <div class="row2">
       <button class="btn ghost" id="btnPreview" type="button">معاينة</button>
       <button class="btn" id="btnMake" type="button">جهّز الصفحة</button>
@@ -178,7 +182,9 @@ input.sr{position:absolute!important;width:1px!important;height:1px!important;pa
       <button class="btn ghost" id="btnCheckLive" type="button">اتأكد إنها فتحت</button>
     </div>
     <button class="btn gold" id="btnDownload" type="button">نزّل ملفات الصفحة</button>
-    <a class="btn ghost" id="btnUpload" href="#" target="_blank" rel="noopener">افتح صفحة الرفع على جيت هاب</a>
+    <button class="btn" id="btnPublish" type="button">انشر الصفحة</button>
+    <button class="btn ghost" id="btnDelete" type="button">امسح الصفحة</button>
+    <a class="btn ghost" id="btnUpload" href="#" target="_blank" rel="noopener">افتح صفحة الرفع على جيت هاب (يدوي)</a>
     <div class="filelist" id="fileList"></div>
     <ol class="steps">
       <li>دوس «نزّل ملفات الصفحة» — بينزلوا في مجلد التنزيلات (لازم تسمح بتحميل أكتر من ملف).</li>
@@ -613,6 +619,96 @@ $('btnCopyLink').addEventListener('click',function(){
 });
 
 loadTpl().catch(function(e){ warn('مقدرتش أحمّل القالب — اتأكد إن الصفحة بتتفتح من النت ('+(e&&e.message||e)+').'); });
+
+/* ===== نشر مباشر على جيت هاب (Git Data API) ===== */
+var GH='https://api.github.com';
+function tok(){ try{ return localStorage.getItem('mawlod_gh_token')||''; }catch(e){ return ''; } }
+function ghH(t){ return {'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}; }
+function b64(blob){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onload=function(){ res(String(fr.result).split(',')[1]||''); };
+    fr.onerror=function(){ rej(new Error('read')); };
+    fr.readAsDataURL(blob);
+  });
+}
+async function ghJson(url,opt,t){
+  var r=await fetch(url,Object.assign({headers:ghH(t)},opt||{}));
+  var txt=await r.text();
+  var data=null; try{ data=txt?JSON.parse(txt):null; }catch(e){}
+  if(!r.ok){
+    var msg=(data&&data.message)||('HTTP '+r.status);
+    var err=new Error(msg); err.status=r.status; err.data=data; throw err;
+  }
+  return data;
+}
+async function ghPublish(files,slug,t){
+  var R=GH+'/repos/'+OWNER+'/'+REPO;
+  var ref=await ghJson(R+'/git/ref/heads/main',null,t);
+  var headSha=ref.object.sha;
+  var head=await ghJson(R+'/git/commits/'+headSha,null,t);
+  var entries=[];
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var b=await ghJson(R+'/git/blobs',{method:'POST',body:JSON.stringify({content:await b64(f.blob),encoding:'base64'})},t);
+    entries.push({path:'s/'+slug+'/'+f.name,mode:'100644',type:'blob',sha:b.sha});
+  }
+  var tree=await ghJson(R+'/git/trees',{method:'POST',body:JSON.stringify({base_tree:head.tree.sha,tree:entries})},t);
+  var commit=await ghJson(R+'/git/commits',{method:'POST',body:JSON.stringify({message:'صفحة مولود: '+slug,parents:[headSha],tree:tree.sha})},t);
+  await ghJson(R+'/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:commit.sha,force:false})},t);
+  return commit.sha;
+}
+async function ghDelete(slug,t){
+  var R=GH+'/repos/'+OWNER+'/'+REPO;
+  var ref=await ghJson(R+'/git/ref/heads/main',null,t);
+  var head=await ghJson(R+'/git/commits/'+ref.object.sha,null,t);
+  var tree=await ghJson(R+'/git/trees/'+head.tree.sha+'?recursive=1',null,t);
+  var mine=(tree.tree||[]).filter(function(x){ return x.path.indexOf('s/'+slug+'/')===0 && x.type==='blob'; });
+  if(!mine.length) throw new Error('الصفحة مش موجودة');
+  var entries=mine.map(function(x){ return {path:x.path,mode:'100644',type:'blob',sha:null}; });
+  var t2=await ghJson(R+'/git/trees',{method:'POST',body:JSON.stringify({base_tree:head.tree.sha,tree:entries})},t);
+  var c=await ghJson(R+'/git/commits',{method:'POST',body:JSON.stringify({message:'مسح صفحة مولود: '+slug,parents:[ref.object.sha],tree:t2.sha})},t);
+  await ghJson(R+'/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:c.sha,force:false})},t);
+  return c.sha;
+}
+
+/* ---- زر النشر ---- */
+function tokenVal(){ var v=$('fToken').value.trim(); if(v){ try{ localStorage.setItem('mawlod_gh_token',v); }catch(e){} } return v||tok(); }
+try{ var st=tok(); if(st) $('fToken').value=st; }catch(e){}
+
+function pubState(cls,txt){ var st=$('liveState'); st.className='pub-state '+cls; st.textContent=txt; }
+
+$('btnPublish').addEventListener('click',async function(){
+  var btn=this, t=tokenVal();
+  if(!t){ pubState('no','التوكن ناقص أو مش عنده صلاحية Contents — حط التوكن فوق وجرّب تاني.'); return; }
+  if(!made){ pubState('no','اضغط «جهّز الصفحة» الأول.'); return; }
+  btn.disabled=true; btn.textContent='بينشر…';
+  pubState('wait','بنرفع '+ar(made.list.length)+' ملفات على جيت هاب…');
+  try{
+    await ghPublish(made.list, made.slug, t);
+    pubState('wait','اترفعت. بنتأكد إن الصفحة فتحت…');
+    var ok=false;
+    for(var i=0;i<8;i++){
+      await new Promise(function(r){ setTimeout(r,2500); });
+      try{ var r=await fetch(made.url+'?t='+Date.now(),{cache:'no-store'}); if(r.ok){ ok=true; break; } }catch(e){}
+    }
+    pubState(ok?'ok':'wait', ok ? 'اتنشرت ✓ والصفحة شغالة على اللينك ده.' : 'اترفعت ✓ — جيت هاب لسه بيبني الصفحة، استنى دقيقة وجرّب «اتأكد إنها فتحت».');
+  }catch(e){
+    var m=(e&&e.status===401)?'التوكن غلط أو منتهي.':'';
+    if(e&&e.status===403||e&&e.status===404) m='التوكن ناقص أو مش عنده صلاحية Contents على الريبو ده.';
+    pubState('no', (m||('النشر فشل: '+(e&&e.message||'')))+' ');
+  }finally{ btn.disabled=false; btn.textContent='انشر الصفحة'; }
+});
+
+$('btnDelete').addEventListener('click',async function(){
+  var t=tokenVal();
+  if(!t){ pubState('no','التوكن ناقص أو مش عنده صلاحية Contents — حط التوكن فوق وجرّب تاني.'); return; }
+  if(!made) return;
+  if(!confirm('تمسح صفحة '+made.slug+' من جيت هاب؟')) return;
+  pubState('wait','بنمسح…');
+  try{ await ghDelete(made.slug,t); pubState('ok','اتمسحت ✓'); }
+  catch(e){ pubState('no','المسح فشل: '+(e&&e.message||'')); }
+});
 
 window.MWL={ build:build, files:files, state:function(){ return {photos:photos.length, icons:!!icons, voice:!!voice}; } };
 })();
