@@ -466,6 +466,14 @@ function preview(){
   }catch(e){ warn(e.friendly||'حصلت مشكلة — راجع البيانات.'); }
 }
 
+function storedKey(slug){
+  try{
+    var m=JSON.parse(localStorage.getItem('mawlod_links')||'{}');
+    var link=m[slug]||'';
+    var mm=link.match(/[?&]k=([^&]+)/);
+    return mm?decodeURIComponent(mm[1]):'';
+  }catch(e){ return ''; }
+}
 function newKey(){
   var a=new Uint8Array(18); (window.crypto||window.msCrypto).getRandomValues(a);
   var s=''; for(var i=0;i<a.length;i++) s+=('0'+a[i].toString(36)).slice(-2);
@@ -488,7 +496,7 @@ function make(){
     warn('');
     var r=files();
     made=r;
-    made.key=newKey();
+    made.key=storedKey(r.slug)||newKey();
     made.editLink=WORKER+'/e/'+r.slug+'?k='+made.key;
     made.clientLink=BASE+r.slug+'/?k='+made.key;
     showEdit();

@@ -738,7 +738,7 @@ $('btnCopy').addEventListener('click',function(){
       if(d.main && d.main.src){
         var inner=document.getElementById('phInner');
         if(inner){
-          var im=document.getElementById('phMain');
+          var im=inner.querySelector('img');
           if(!im){ im=document.createElement('img'); im.id='phMain'; im.alt=''; inner.appendChild(im); }
           im.src=U(d.main.src);
         }
@@ -749,17 +749,17 @@ $('btnCopy').addEventListener('click',function(){
         if(sec) sec.hidden=false;
         if(card) card.hidden=false;
         if(grid){
-          var have=grid.querySelectorAll('.alb').length;
+          var have=grid.querySelectorAll('.alb.added').length;
           for(var i=have;i<ph.length;i++){
             var b=document.createElement('button');
-            b.className='alb'; b.type='button';
+            b.className='alb added'; b.type='button';
             b.setAttribute('data-src',U(ph[i].src));
             b.setAttribute('aria-label','صورة '+ar2(i+1));
             b.innerHTML='<img src="'+U(ph[i].src)+'" alt="صورة '+ar2(i+1)+'" loading="lazy" decoding="async">';
             grid.appendChild(b);
           }
           var pill=document.getElementById('albPill');
-          if(pill) pill.textContent=ar2(ph.length)+' صور';
+          if(pill) pill.textContent=ar2(grid.querySelectorAll('.alb').length)+' صور';
         }
       }
       if(d.voice && d.voice.src){
