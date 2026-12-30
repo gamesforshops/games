@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صفحة صدقة جارية جديدة</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{
+  --bg:#F6F2E9; --card:#FFFDF7; --ink:#1D2B26; --muted:#6E7C74;
+  --green:#1F5B4A; --green-d:#15453A; --green-l:#E8F1EB;
+  --gold:#A6802F; --gold-l:#F4EAD4; --line:#E5DCC9;
+  --sh:0 1px 2px rgba(29,43,38,.05),0 10px 26px rgba(29,43,38,.055);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:linear-gradient(180deg,#F9F6EF 0%,#F4EFE4 55%,#F6F2E9 100%);
+  color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,-apple-system,Arial,sans-serif;
+  font-size:16px;line-height:1.65;
+}
+.wrap{max-width:620px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:23px;margin:6px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:16px;margin:14px 0}
+label{display:block;font-size:13px;font-weight:800;color:#3C4E46;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],input[type=date]{
+  width:100%;font:inherit;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;
+  background:#fff;color:var(--ink);min-height:48px
+}
+input:focus{outline:none;border-color:#9DBBA9;box-shadow:0 0 0 3px rgba(31,91,74,.10)}
+input[type=file]{width:100%;font:inherit;font-size:14px;padding:9px;border:1.5px dashed var(--line);border-radius:13px;background:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.btn{
+  display:block;width:100%;font:inherit;font-weight:800;color:#fff;background:var(--green);
+  border:1.5px solid var(--green-d);border-radius:14px;padding:14px;min-height:52px;cursor:pointer;margin-top:12px
+}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);border-color:#8C6A22}
+.btn.ghost{background:#fff;color:var(--green-d);border-color:var(--line)}
+.btn[disabled]{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phone{background:#EDE6D7;border-radius:22px;padding:8px;margin-top:6px}
+.phone iframe{width:100%;height:520px;border:0;border-radius:16px;background:#F6F2E9;display:block}
+.url{
+  font-size:13px;background:var(--green-l);border:1px solid #BFD8C8;color:#15453A;
+  border-radius:12px;padding:11px 12px;margin-top:12px;word-break:break-all;font-weight:700;direction:ltr;text-align:left
+}
+.steps{font-size:13.5px;color:#3C4E46;margin:10px 0 0;padding-inline-start:18px}
+.steps li{margin:5px 0}
+.warn{font-size:13px;background:#FDF3E3;border:1px solid #EBD3A8;color:#7A5A17;border-radius:12px;padding:10px 12px;margin-top:12px}
+.hidden{display:none!important}
+.btn.sm{min-height:44px;font-size:14px;padding:10px 12px}
+.pub-ok{background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:13.5px;font-weight:700}
+.pub-err{background:#FBECEC;border:1px solid #E7BDBD;color:#7A2626;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:13.5px;font-weight:700}
+.help{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.help summary{cursor:pointer;font-weight:800;color:var(--green-d);font-size:14.5px;list-style:none}
+.help summary::-webkit-details-marker{display:none}
+.help summary:before{content:"؟ ";color:var(--gold);font-weight:900}
+.help[open] summary{margin-bottom:6px}
+.tok-state{font-size:12.5px;color:var(--muted);margin-top:8px;direction:ltr;text-align:left}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
+code{background:#F1EBDF;border-radius:6px;padding:1px 5px;font-size:12.5px}
+
+.chk{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:800;color:#22332C;margin:16px 0 4px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#1F5B4A;margin:0;flex:none}
+.date3{display:flex;gap:8px}
+.date3 select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 8px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);min-height:48px}
+.date3 select:focus{outline:none;border-color:#9DBBA9;box-shadow:0 0 0 3px rgba(31,91,74,.10)}
+#linkBox{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#linkBox .lbl{font-size:13px;font-weight:800;color:#3C4E46;margin:0 0 8px}
+#linkBox .url{font-size:13.5px;word-break:break-all;background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A;border-radius:12px;padding:11px 12px;font-weight:700;direction:ltr;text-align:left}
+#linkBox .btn{margin-top:10px}
+.pub-state{font-size:13px;font-weight:800;border-radius:11px;padding:10px 12px;margin:0 0 10px;line-height:1.5}
+.pub-state:empty{display:none}
+.pub-state.no{background:#FBECEC;border:1px solid #E7BDBD;color:#7A2626}
+.pub-state.ok{background:#E8F1EB;border:1px solid #BFD8C8;color:#15453A}
+.pub-state.wait{background:#F4EAD4;border:1px solid #E5DCC9;color:#8A6A24}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>صفحة صدقة جارية جديدة</h1>
+  <p class="sub">اكتب الاسم، حط الصورة والتاريخ، وشوف المعاينة. الباقي جاهز.</p>
+  <div class="card" style="background:#F4EAD4;border-color:#E5DCC9;margin:0 0 14px;padding:12px 14px;font-size:13.5px;line-height:1.7;color:#7A5C1E">
+    <b>نسخة تجريبية — ٣ أشخاص.</b> الشغل هنا في فولدر لوحده، مش بيلمس القالب الأصلي ولا أي صفحة منشورة.
+    الشخص الواحد والشخصين زي ما هما بالحرف. زر النشر مقفول في النسخة دي.
+  </div>
+
+  <section class="card">
+    <label for="fName">الاسم زي ما تحب يتكتب</label>
+    <input id="fName" type="text" placeholder="مثال: رزق حفظي ابو العلا" autocomplete="off">
+
+    <label for="dD1">تاريخ الوفاة (ميلادي) — يوم / شهر / سنة</label>
+    <div class="date3">
+      <select id="dD1" aria-label="يوم الوفاة"></select>
+      <select id="dM1" aria-label="شهر الوفاة"></select>
+      <select id="dY1" aria-label="سنة الوفاة"></select>
+    </div>
+    <p class="hint" id="p1">اختار اليوم والشهر والسنة.</p>
+
+    <label class="chk" for="fTwo">
+      <input id="fTwo" type="checkbox">
+      <span>الصفحة لشخصين</span>
+    </label>
+    <div id="box2" class="hidden">
+      <label for="fName2">اسم الشخص التاني</label>
+      <input id="fName2" type="text" placeholder="مثال: الحاجة زينب إبراهيم" autocomplete="off">
+      <label for="dD2">تاريخ وفاته (ميلادي) — يوم / شهر / سنة</label>
+      <div class="date3">
+        <select id="dD2" aria-label="يوم وفاة الشخص التاني"></select>
+        <select id="dM2" aria-label="شهر وفاة الشخص التاني"></select>
+        <select id="dY2" aria-label="سنة وفاة الشخص التاني"></select>
+      </div>
+      <p class="hint" id="p2">اختار اليوم والشهر والسنة.</p>
+      <p class="hint">اسم وتاريخ الشخص التاني لازم يكونوا مع بعض. لو شلت العلامة، الصفحة بترجع لشخص واحد زي الأول.</p>
+    </div>
+
+    <label class="chk hidden" id="chkThree" for="fThree">
+      <input id="fThree" type="checkbox">
+      <span>الصفحة لثلاثة أشخاص</span>
+    </label>
+    <div id="box3" class="hidden">
+      <label for="fName3">اسم الشخص التالت</label>
+      <input id="fName3" type="text" placeholder="مثال: الحاجة فاطمة عبد الله" autocomplete="off">
+      <label for="dD3">تاريخ وفاته (ميلادي) — يوم / شهر / سنة</label>
+      <div class="date3">
+        <select id="dD3" aria-label="يوم وفاة الشخص التالت"></select>
+        <select id="dM3" aria-label="شهر وفاة الشخص التالت"></select>
+        <select id="dY3" aria-label="سنة وفاة الشخص التالت"></select>
+      </div>
+      <p class="hint" id="p3">اختار اليوم والشهر والسنة.</p>
+      <p class="hint">اسم وتاريخ الشخص التالت لازم يكونوا مع بعض. لو شلت العلامة، الصفحة بترجع لشخصين (أو لواحد لو شلت كمان «شخصين»).</p>
+    </div>
+
+    <label for="fPhoto">الصورة</label>
+    <input id="fPhoto" type="file" accept="image/*">
+    <p class="hint" id="photoHint">هتتقصّ في دايرة بإطار ذهبي تلقائي. لو مفيش صورة، بتظهر صورة رمزية.</p>
+
+    <label for="fChips">حاجات تحب تظهر عنه (اختياري)</label>
+    <input id="fChips" type="text" placeholder="مثال: مدرس، الرياينة — أرمنت" autocomplete="off">
+    <p class="hint">افصل بينهم بفاصلة.</p>
+
+    <label for="fSlug">اسم اللينك (بالإنجليزي)</label>
+    <input id="fSlug" type="text" placeholder="مثال: rezq" autocomplete="off" dir="ltr" style="text-align:left">
+    <p class="hint">حروف إنجليزي وأرقام وشرطة بس — من غير مسافات. اللينك هيبقى <code>gamesforshops.github.io/games/s/&lt;الاسم&gt;/</code></p>
+    <p class="hint" id="slugHint"></p>
+
+    <div class="row2">
+      <button class="btn ghost" id="btnPreview" type="button">معاينة</button>
+      <button class="btn" id="btnMake" type="button">جهّز الصفحة</button>
+    </div>
+    <p class="hint">النشر على القالب الأصلي مقفول في النسخة التجريبية — بنزّل الملفات وبنرفعها في فولدر تجريبي بس.</p>
+
+    <div id="linkBox" class="hidden">
+      <div class="lbl">انشر اللينك</div>
+      <div id="pubState" class="pub-state"></div>
+      <div class="url" id="urlBox"></div>
+      <div class="row2">
+        <button class="btn ghost" id="btnCopyLink" type="button">انسخ اللينك</button>
+        <button class="btn ghost" id="btnCheckLive" type="button">اتأكد تاني</button>
+      </div>
+      <p class="hint">اللينك هيشتغل بعد ما ترفع الملفات على جيت هاب — أو ابعتهملي هنا وأنا أرفعهم.</p>
+    </div>
+
+    <div class="warn hidden" id="warnBox"></div>
+  </section>
+
+  <section class="card hidden" id="previewCard">
+    <b>المعاينة</b>
+    <div class="phone"><iframe id="pv" title="معاينة"></iframe></div>
+  </section>
+
+  <section class="card hidden" id="outCard">
+    <b>الصفحة جاهزة</b>
+    <button class="btn gold" id="btnDownload" type="button">نزّل ملفات الصفحة</button>
+    <button class="btn ghost" id="btnCopy" type="button">انسخ بلوك PAGE</button>
+    <ol class="steps">
+      <li>دوس «نزّل ملفات الصفحة» — بينزلوا في مجلد التنزيلات.</li>
+      <li>على جيت هاب: <code>Add file</code> ← <code>Upload files</code> ← اكتب المسار <code>s/&lt;اسم اللينك&gt;</code> ← ارفع الملفات ← <code>Commit</code>.</li>
+      <li>استنى دقيقة، والصفحة هتفتح على اللينك اللي فوق.</li>
+    </ol>
+  </section>
+
+  <p class="foot">صفحة من عمل Mohamed Hagag</p>
+</div>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var tpl = null, appJs = null, made = null;
+
+/* النسخة التجريبية بتقرا القالب والسكريبت من فولدرها، مش من الصفحة الحقيقية */
+var TEMPLATE_URL = 'tpl.html';
+var APP_URL = 'app.js';
+
+/* بنجيب حاجتين: الهيكل (index.html) والسكريبت (app.js) */
+function loadAssets(){
+  if(tpl && appJs) return Promise.resolve({tpl:tpl, app:appJs});
+  function grab(url, bust){
+    return fetch(url + '?v=' + bust, {cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('تعذّر تحميل ' + url);
+      return r.text();
+    });
+  }
+  var b1 = String(Date.now());
+  return Promise.all([grab(TEMPLATE_URL,b1), grab(APP_URL,b1)]).then(function(a){
+    var t = a[0], sc = a[1];
+    if(t.indexOf('HERO_START') < 0 || sc.indexOf('__PAGE_START__') < 0){
+      throw {friendly:'القالب اللي في السيرفر لسه نسخة قديمة. اعمل تحديث للصفحة (Refresh) وجرّب تاني.'};
+    }
+    tpl = t; appJs = sc;
+    return {tpl:tpl, app:appJs};
+  });
+}
+
+
+function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+var GREG = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function pad2(n){ return n<10 ? '0'+n : ''+n; }
+function daysIn(y, m){ return (y && m) ? new Date(y, m, 0).getDate() : 31; }
+
+/* يوم / شهر / سنة — عشان محدش يلخبط بين ١٢/٣ و٣/١٢ */
+function fillDays(sel, n, keep){
+  var h = '<option value="">اليوم</option>';
+  for(var i=1;i<=n;i++) h += '<option value="'+i+'">'+ar(i)+'</option>';
+  sel.innerHTML = h;
+  sel.value = (keep && keep<=n) ? String(keep) : '';
+}
+function isoFrom(p){
+  var d = +$('dD'+p).value, m = +$('dM'+p).value, y = +$('dY'+p).value;
+  if(!d || !m || !y) return '';
+  if(d > daysIn(y, m)) return '';
+  return y + '-' + pad2(m) + '-' + pad2(d);
+}
+function showDate(p){
+  var el = $('p'+p), iso = isoFrom(p);
+  if(!iso){ el.textContent = 'اختار اليوم والشهر والسنة.'; return; }
+  var d = +$('dD'+p).value, m = +$('dM'+p).value, y = +$('dY'+p).value;
+  el.textContent = 'هيتسجل: ' + ar(d) + ' ' + GREG[m-1] + ' ' + ar(y) + '  (' + iso + ')';
+}
+function initDate(p){
+  var D = $('dD'+p), M = $('dM'+p), Y = $('dY'+p);
+  var mh = '<option value="">الشهر</option>';
+  for(var i=1;i<=12;i++) mh += '<option value="'+i+'">'+GREG[i-1]+'</option>';
+  M.innerHTML = mh;
+  var yh = '<option value="">السنة</option>', now = new Date().getFullYear();
+  for(var y=now;y>=1930;y--) yh += '<option value="'+y+'">'+ar(y)+'</option>';
+  Y.innerHTML = yh;
+  fillDays(D, 31, 0);
+  D.addEventListener('change', function(){ showDate(p); });
+  var onYM = function(){ fillDays(D, daysIn(+Y.value, +M.value), +D.value || 0); showDate(p); };
+  M.addEventListener('change', onYM);
+  Y.addEventListener('change', onYM);
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function slugify(v){
+  return String(v||'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+}
+
+function readFile(file){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){ res(fr.result); };
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
+}
+
+function loadImg(src){
+  return new Promise(function(res, rej){
+    var im = new Image();
+    im.onload = function(){ res(im); };
+    im.onerror = rej;
+    im.src = src;
+  });
+}
+
+/* شخص واحد: قص الصورة في مربع والوش في النص */
+function squarePortrait(img){
+  var S = 720, c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var x = c.getContext('2d');
+  var iw = img.naturalWidth, ih = img.naturalHeight;
+  var side = Math.min(iw, ih * 0.92);
+  var sx = (iw - side) / 2;
+  var sy = Math.max(0, Math.min(ih - side, ih * 0.42 - side / 2));
+  x.fillStyle = '#EFE7D6'; x.fillRect(0,0,S,S);
+  x.save();
+  x.filter = 'blur(18px)';
+  x.drawImage(img, 0, 0, iw, ih, -S*0.1, -S*0.1, S*1.2, S*1.2);
+  x.restore();
+  x.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+  return c;
+}
+
+/* شخصين: الصورة بتيجي مجمّعة (الوشين جنب بعض) فبناخدها زي ما هي، مربّع من النص */
+function squareComposed(img){
+  var S = 720, c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var x = c.getContext('2d');
+  var iw = img.naturalWidth, ih = img.naturalHeight;
+  var side = Math.min(iw, ih);
+  var sx = (iw - side) / 2, sy = (ih - side) / 2;
+  x.fillStyle = '#EFE7D6'; x.fillRect(0,0,S,S);
+  x.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+  return c;
+}
+
+/* تلاتة: الصورة بتيجي شريط عريض (٣ وشوش جنب بعض). بنصغّر الشريط كله جوه المربع
+   بدل ما نقصّ النص، عشان محدش يتقصّ. والباقي بيتملى بخلفية ضبابية من نفس الصورة. */
+function squareStrip(img){
+  /* تلاتة: الصورة كلها جوه المربع — مش بنقصّ حتة منها عشان محدش يتقصّ.
+     لو الصورة مربّعة أو قريبة، بتملا الدايرة. لو شريط عريض، بتبان شريط في النص. */
+  var S = 720, c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var x = c.getContext('2d');
+  var iw = img.naturalWidth, ih = img.naturalHeight;
+  x.fillStyle = '#EFE7D6'; x.fillRect(0,0,S,S);
+  var s = Math.min(S/iw, S/ih);
+  var w = iw*s, h = ih*s;
+  x.drawImage(img, (S-w)/2, (S-h)/2, w, h);
+  return c;
+}
+
+function iconAt(portrait, S, maskable){
+  var c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var x = c.getContext('2d');
+  x.fillStyle = maskable ? '#15453A' : '#F6F2E9';
+  x.fillRect(0,0,S,S);
+  var cx = S/2, cy = S/2, r = S*0.3875*(maskable?0.78:1), ring = r*0.068;
+  x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fillStyle = '#DBC79D'; x.fill();
+  x.beginPath(); x.arc(cx,cy,r-ring*0.35,0,Math.PI*2); x.fillStyle = '#967028'; x.fill();
+  x.beginPath(); x.arc(cx,cy,r-ring,0,Math.PI*2); x.save(); x.clip();
+  if(portrait) x.drawImage(portrait, cx-(r-ring), cy-(r-ring), (r-ring)*2, (r-ring)*2);
+  else { x.fillStyle = '#E8F1EB'; x.fillRect(0,0,S,S); }
+  x.restore();
+  return c;
+}
+
+function iconSet(portrait){
+  return {
+    i192: iconAt(portrait, 192, false),
+    i512: iconAt(portrait, 512, false),
+    mask: iconAt(portrait, 512, true),
+    apple: iconAt(portrait, 180, false)
+  };
+}
+
+function headBlock(name, slug, two){
+  var base = 'https://gamesforshops.github.io/games/s/' + slug + '/';
+  var read = two ? 'اقرأ لهم جزءًا، وادعُ لهم. ختمة قرآن وأذكار ودعاء.'
+                 : 'اقرأ له جزءًا، وادعُ له. ختمة قرآن وأذكار ودعاء.';
+  var who = two ? 'للراحلين ' + esc(name) : 'للراحل ' + esc(name);
+  return '<!--HEAD_START-->\n'
+    + '<title>' + esc(name) + ' — صدقة جارية</title>\n'
+    + '<meta name="description" content="صفحة صدقة جارية ' + who + ': ختمة القرآن، أذكار، ودعاء. ' + read + '">\n'
+    + '<meta property="og:title" content="' + esc(name) + ' — صدقة جارية">\n'
+    + '<meta property="og:description" content="' + read + '">\n'
+    + '<meta property="og:type" content="website">\n'
+    + '<meta property="og:url" content="' + base + '">\n'
+    + '<meta property="og:image" content="' + base + 'icon-512.png">\n'
+    + '<meta property="og:image:width" content="512">\n'
+    + '<meta property="og:image:height" content="512">\n'
+    + '<meta property="og:locale" content="ar_EG">\n'
+    + '<meta name="twitter:card" content="summary">\n'
+    + '<link rel="canonical" href="' + base + '">\n'
+    + '<!--HEAD_END-->';
+}
+
+/* شخص واحد: نفس الشكل القديم بالحرف. شخصين: نفس المفاتيح + people[] */
+function pageBlock(o){
+  var out;
+  if(o.people && o.people.length > 1){
+    out = {name:o.name, slug:o.slug, deathG:o.people[0].deathG, chips:o.chips, photo:o.photo || '', people:o.people};
+  } else {
+    out = {name:o.name, slug:o.slug, deathG:o.date, chips:o.chips, photo:o.photo || ''};
+  }
+  return '/*__PAGE_START__*/\nvar PAGE = ' + JSON.stringify(out) + ';\n/*__PAGE_END__*/';
+}
+
+function build(t, o){
+  var two = !!(o.people && o.people.length > 1);
+  t = t.replace(/<!--HEAD_START-->[\s\S]*?<!--HEAD_END-->/, headBlock(o.name, o.slug, two));
+  t = t.replace(/<!--HERO_START-->[\s\S]*?<!--HERO_END-->/, heroBlock(o));
+  if(o.inlineScript){
+    t = t.replace('<script src="app.js" defer><\/script>', '<script>\n' + o.inlineScript + '\n<\/script>');
+  }
+  return t;
+}
+
+/* بيانات الصفحة بقت جوه app.js بدل الـHTML */
+function buildApp(a, o){
+  return a.replace(/\/\*__PAGE_START__\*\/[\s\S]*?\/\*__PAGE_END__\*\//, pageBlock(o));
+}
+
+var HERO_PH = '<svg class="ph" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="pg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#FFFDF7"></stop><stop offset="1" stop-color="#E4D7BB"></stop></radialGradient><pattern id="pp" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 3.6l2.1 6.3 6.3 2.1-6.3 2.1L12 20.4l-2.1-6.3L3.6 12l6.3-2.1z" fill="none" stroke="#C9A961" stroke-width=".5" opacity=".45"></path></pattern></defs><rect width="120" height="120" fill="url(#pg)"></rect><rect width="120" height="120" fill="url(#pp)" opacity=".45"></rect><path d="M33 106V62a27 27 0 0 1 54 0v44" fill="none" stroke="#A6802F" stroke-width="1.2" opacity=".45"></path><circle cx="60" cy="60" r="13.5" fill="none" stroke="#A6802F" stroke-width="1.3" opacity=".85"></circle><circle cx="60" cy="60" r="6" fill="#EBCB7C"></circle><g stroke="#A6802F" stroke-width="1.1" opacity=".65" stroke-linecap="round"><path d="M60 41.5v-6"></path><path d="M60 78.5v6"></path><path d="M41.5 60h-6"></path><path d="M78.5 60h6"></path><path d="M47 47l-4.2-4.2"></path><path d="M73 47l4.2-4.2"></path><path d="M47 73l-4.2 4.2"></path><path d="M73 73l4.2 4.2"></path></g><circle cx="60" cy="60" r="20" fill="#EBCB7C" opacity=".13"></circle></svg>';
+
+var HM_D = [30,30,29,30,29,29,30,29,30,29,30,30,29,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,29,30,30,29,30,30,30,29,30,29,29,30,29,29,30,30,29,30,30,29,30,29,30,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,29,30,30,29,30,30,30,29,30,29,29,30,29,29,30,30,29,30,30,29,30,30,29,29,30,29,29,30,29,30,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,30,30,30,29,30,29,29,30,29,29,29,30,30,30,30,29,30,30,29,29,30,29,29,29,30,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,30,29,30,29,30,30,29,30,29,30,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,29,30,30,30,29,30,30,29,30,29,29,30,29,29,30,30,29,30,30,29,30,30,29,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,29,30,29,30,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,30,29,30,29,30,29,30,30,29,30,30,29,29,30,29,30,29,29,30,30,29,30,30,30,29,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,30,29,30,29,30,30,29,30,29,30,29,30,29,30,29,30,29,30,29,30,30,29,30,29,30,30,29,29,30,29,30,29,30,29,30,30,30,29,30,29,29,30,29,29,30,29,30,30,30,29,30,30,29,29,30,29,29,30,29,30,30,30,29,30,29,30,29,30,29,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,29,30,30,29,30,29,29,30,29,30,29,30,29,30,30,30,29,30,29,29,30,29,30,29,30,29,30,30,30,29,29,30,29,30,29,30,29,29,30,30,30,29,30,29,30,29,30,29,30,29,29,30,30,29,30,29,30,30,29,30,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,29,30,30,29,30,30,30,29,30,29,29,30,29,29,30,30,29,30,30,30,29,30,29,29,30,29,29,30,30,29,30,30,29,30,29,30,29,30,29,29,30,30,29,30,29,30,30,29,30,29,30,29,30];
+
+var HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+var HM_BASE = 722773, HM_STARTS = null;
+function hmStarts(){
+  if(HM_STARTS) return HM_STARTS;
+  var arr = [], st = HM_BASE;
+  for(var i=0;i<HM_D.length;i++){ arr.push(st); st += HM_D[i]; }
+  arr.push(st); HM_STARTS = arr; return arr;
+}
+function toHijri(y,m,d){
+  var starts = hmStarts();
+  var rd = Math.floor(Date.UTC(y,m-1,d)/86400000) + 719163;
+  var lo = 0, hi = starts.length-1;
+  if(rd < starts[0] || rd >= starts[starts.length-1]) return null;
+  while(lo < hi){ var mid = (lo+hi+1) >> 1; if(starts[mid] <= rd) lo = mid; else hi = mid-1; }
+  return {y:1400+Math.floor(lo/12), m:(lo%12)+1, d:rd-starts[lo]+1};
+}
+function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function dateCard(o, label){
+  var p = String(o.deathG || '').split('-');
+  if(p.length !== 3) return '';
+  var y = +p[0], mo = +p[1], da = +p[2];
+  if(!y || !mo || !da) return '';
+  var gtxt = arNum(da) + ' ' + GREG[mo-1] + ' ' + arNum(y);
+  var h = toHijri(y, mo, da);
+  var htxt = h ? (arNum(h.d) + ' ' + HIJRI_MONTHS[h.m-1] + ' ' + arNum(h.y) + ' هـ') : '';
+  return '<div><b>' + esc(label) + '</b>' + (htxt ? '<span>' + htxt + '</span>' : '') + '<em>' + gtxt + '</em></div>';
+}
+
+/* الهيدر الثابت: HTML جاهز بدل ما السكريبت يبنيه */
+function heroBlock(o){
+  var n = (o.people && o.people.length) || 1;
+  var two = n > 1, three = n > 2;
+  var rahma = three ? 'رحمهم الله وغفر لهم وأسكنهم الفردوس'
+            : two ? 'رحمهما الله وغفر لهما وأسكنهما الفردوس'
+                  : 'رحمه الله وغفر له وأسكنه الفردوس';
+  var cards = '';
+  if(two){
+    for(var i=0;i<o.people.length;i++){ cards += dateCard(o.people[i], o.people[i].name); }
+  } else {
+    cards = dateCard({deathG:o.date}, 'وفاته');
+  }
+  var img = o.photoSrc ? '<img src="' + esc(o.photoSrc) + '" width="512" height="512" fetchpriority="high" decoding="async" alt="صورة ' + esc(o.name) + '">' : '';
+  var nameHtml = three
+    ? '<h1 class="q name three">' + o.people.map(function(p){ return '<span class="nm">' + esc(p.name) + '</span>'; }).join('<span class="sep"></span>') + '</h1>'
+    : '<h1 class="q name">' + esc(o.name) + '</h1>';
+  return '<!--HERO_START-->\n<section class="hero' + (three ? ' three' : '') + '"><div class="portrait"><div class="inner">'
+    + HERO_PH + img
+    + '</div></div>' + nameHtml + '<p class="rahma">' + rahma + '</p>'
+    + '<div class="dates' + (three ? ' three' : '') + '">' + cards + '</div>'
+    + '<p class="q verse">إِنَّا لِلَّهِ وَإِنَّآ إِلَيْهِ رَٰجِعُونَ</p></section>\n<!--HERO_END-->';
+}
+
+
+function collect(){
+  var name = $('fName').value.trim();
+  var date = isoFrom('1');
+  var slugRaw = $('fSlug').value.trim();
+  var slug = slugify(slugRaw);
+  var chipsRaw = $('fChips').value.trim();
+  var chips = chipsRaw ? chipsRaw.split(/[,،]/).map(function(s){return s.trim();}).filter(Boolean) : [];
+  var two = $('fTwo').checked;
+  var three = two && $('fThree').checked;
+  var name2 = two ? $('fName2').value.trim() : '';
+  var date2 = two ? isoFrom('2') : '';
+  var name3 = three ? $('fName3').value.trim() : '';
+  var date3 = three ? isoFrom('3') : '';
+  if(!name) return {err:'اكتب الاسم الأول.'};
+  if(!date) return {err:'اختار تاريخ الوفاة: اليوم والشهر والسنة (لو اليوم مش موجود في الشهر، غيّر اليوم).'};
+  if(!slugRaw) return {err:'اكتب اسم اللينك (بالإنجليزي) — هو اللي هيبقى آخر اللينك.'};
+  if(/[^a-z0-9-]/.test(slugRaw)) return {err:'اسم اللينك فيه حروف مش مسموحة (زي المسافة أو الرمز). استخدم حروف إنجليزي صغيرة وأرقام وشرطة - بس.'};
+  if(!slug) return {err:'اسم اللينك لازم يبقى حروف إنجليزي وأرقام.'};
+  if(two){
+    if(!name2) return {err:'اكتب اسم الشخص التاني، أو شيل علامة «الصفحة لشخصين».'};
+    if(!date2) return {err:'اختار تاريخ وفاة الشخص التاني: اليوم والشهر والسنة.'};
+  }
+  if(three){
+    if(!name3) return {err:'اكتب اسم الشخص التالت، أو شيل علامة «ثلاثة أشخاص».'};
+    if(!date3) return {err:'اختار تاريخ وفاة الشخص التالت: اليوم والشهر والسنة.'};
+  }
+  return {name:name, date:date, slug:slug, chips:chips, two:two, name2:name2, date2:date2,
+          three:three, name3:name3, date3:date3};
+}
+
+function showWarn(msg){
+  var w = $('warnBox');
+  if(!msg){ w.classList.add('hidden'); w.textContent=''; return; }
+  w.textContent = msg; w.classList.remove('hidden');
+}
+
+function buildAll(){
+  var d = collect();
+  if(d.err){ showWarn(d.err); return Promise.reject({friendly:d.err}); }
+  showWarn('');
+  return loadAssets().then(function(A){
+    var people = d.three
+      ? [{name:d.name, deathG:d.date},{name:d.name2, deathG:d.date2},{name:d.name3, deathG:d.date3}]
+      : d.two ? [{name:d.name, deathG:d.date},{name:d.name2, deathG:d.date2}] : null;
+    var shown = people ? people.map(function(p){ return p.name; }).join(' و ') : d.name;
+    function finish(canvas, photo){
+      var o = {name:shown, slug:d.slug, date:d.date, chips:d.chips, people:people,
+               photo: photo ? photo.name : '', photoSrc: photo ? photo.name : ''};
+      var app = buildApp(A.app, o);
+      var html = build(A.tpl, o);                                  /* الملف اللي بيتنشر: صورة ملف منفصل + app.js */
+      var preview = build(A.tpl, {name:o.name, slug:o.slug, date:o.date, chips:o.chips, people:o.people,
+                                  photo:o.photo, photoSrc: photo ? photo.url : '', inlineScript: app});
+      return {html:html, preview:preview, app:app, photo:photo, icons: iconSet(canvas), opts:o};
+    }
+    var photoFile = $('fPhoto').files[0];
+    if(!photoFile) return finish(null, null);
+    return readFile(photoFile).then(loadImg).then(function(img){
+      var canvas = d.three ? squareStrip(img) : d.two ? squareComposed(img) : squarePortrait(img);
+      var url = canvas.toDataURL('image/webp', 0.82);
+      var name = 'photo.webp';
+      if(url.indexOf('data:image/webp') !== 0){ url = canvas.toDataURL('image/jpeg', 0.88); name = 'photo.jpg'; }
+      return finish(canvas, {name:name, url:url, b64:url.split(',')[1]});
+    });
+  });
+}
+
+function postPublish(payload, tries){
+  return fetch('/api/publish', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  }).then(function(r){
+    if(r.status >= 500 && tries > 0){
+      return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return postPublish(payload, tries - 1); });
+    }
+    return r;
+  });
+}
+
+function publish(){
+  var btn = $('btnPublish'); btn.disabled = true;
+  buildAll().then(function(r){
+    made = r;
+    $('pv').srcdoc = r.preview;
+    setPubState('wait', 'بنرفع الصفحة…');
+    return postPublish({
+      name: r.opts.name,
+      date: r.opts.date,
+      slug: r.opts.slug,
+      chips: r.opts.chips,
+      people: r.opts.people || [],
+      html: r.html,
+      app: r.app,
+      photo: r.photo ? {name:r.photo.name, b64:r.photo.b64} : null,
+      icons: {
+        i192: r.icons.i192.toDataURL('image/png').split(',')[1],
+        i512: r.icons.i512.toDataURL('image/png').split(',')[1],
+        maskable: r.icons.mask.toDataURL('image/png').split(',')[1],
+        apple: r.icons.apple.toDataURL('image/png').split(',')[1]
+      }
+    }, 2).then(function(res){
+      return res.json().catch(function(){ return {ok:false, message:'رد غير متوقع من السيرفر (' + res.status + ').'}; });
+    }).then(function(j){
+      if(!j || !j.ok) throw {friendly: (j && j.message) || 'حصلت مشكلة، جرّب تاني.'};
+      $('urlBox').textContent = j.url;
+      $('linkBox').classList.remove('hidden');
+      setPubState('ok', 'اتنشرت ✓ — اللينك شغال (ممكن ياخد دقيقة يفتح)');
+      $('outCard').classList.remove('hidden');
+      $('linkBox').scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  }).catch(function(e){
+    if(e && e.friendly) setPubState('no', e.friendly);
+    else if(!e.message) setPubState('no', 'حصلت مشكلة، جرّب تاني.');
+  }).then(function(){ btn.disabled = false; });
+}
+
+function preview(){
+  var btn = $('btnPreview'); btn.disabled = true;
+  buildAll().then(function(r){
+    made = r;
+    $('pv').srcdoc = r.preview;
+    $('previewCard').classList.remove('hidden');
+    $('previewCard').scrollIntoView({behavior:'smooth', block:'start'});
+  }).catch(function(e){ if(e && e.friendly) showWarn(e.friendly); else if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
+    .then(function(){ btn.disabled = false; });
+}
+
+function make(){
+  var btn = $('btnMake'); btn.disabled = true;
+  buildAll().then(function(r){
+    made = r;
+    $('pv').srcdoc = r.preview;
+    $('previewCard').classList.remove('hidden');
+    $('outCard').classList.remove('hidden');
+    showLink(r.opts.slug);
+    $('linkBox').scrollIntoView({behavior:'smooth', block:'center'});
+  }).catch(function(e){ if(e && e.friendly) showWarn(e.friendly); else if(!e.message) showWarn('حصلت مشكلة، جرّب تاني.'); })
+    .then(function(){ btn.disabled = false; });
+}
+
+function save(blob, name){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+function manifestFor(o){
+  var two = !!(o.people && o.people.length > 1);
+  return {
+    name: 'صدقة جارية — ' + o.name,
+    short_name: 'صدقة جارية',
+    description: 'ختمة قرآن وأذكار ودعاء ' + (two ? 'للراحلين ' : 'للراحل ') + o.name + '.',
+    lang: 'ar', dir: 'rtl',
+    start_url: './',
+    scope: './',
+    display: 'standalone', orientation: 'portrait',
+    background_color: '#F6F2E9', theme_color: '#15453A',
+    categories: ['lifestyle','books'],
+    icons: [
+      {src:'icon-192.png', sizes:'192x192', type:'image/png', purpose:'any'},
+      {src:'icon-512.png', sizes:'512x512', type:'image/png', purpose:'any'},
+      {src:'icon-maskable-512.png', sizes:'512x512', type:'image/png', purpose:'maskable'}
+    ]
+  };
+}
+
+function download(){
+  if(!made){ showWarn('اضغط «جهّز الصفحة» الأول.'); return; }
+  var o = made.opts;
+  save(new Blob([made.html], {type:'text/html;charset=utf-8'}), 'index.html');
+  setTimeout(function(){ save(new Blob([made.app], {type:'text/javascript;charset=utf-8'}), 'app.js'); }, 150);
+  if(made.photo){
+    setTimeout(function(){
+      var bin = atob(made.photo.b64), u8 = new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+      save(new Blob([u8], {type: made.photo.name.indexOf('.webp')>0 ? 'image/webp' : 'image/jpeg'}), made.photo.name);
+    }, 450);
+  }
+  setTimeout(function(){ save(new Blob([JSON.stringify(manifestFor(o),null,2)], {type:'application/json'}), 'manifest.json'); }, 300);
+  var jobs = [
+    [made.icons.i192, 'icon-192.png'],
+    [made.icons.i512, 'icon-512.png'],
+    [made.icons.mask, 'icon-maskable-512.png'],
+    [made.icons.apple, 'apple-touch-icon.png']
+  ];
+  jobs.forEach(function(j, n){
+    setTimeout(function(){ j[0].toBlob(function(b){ save(b, j[1]); }, 'image/png'); }, 600 + n*300);
+  });
+  showWarn('');
+}
+
+function copyText(txt, okCb, errMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(okCb, function(){ showWarn(errMsg || 'المتصفح مش سامح بالنسخ — علّم على النص وانسخه بإيدك.'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); okCb(); }catch(e){ showWarn(errMsg || 'المتصفح مش سامح بالنسخ.'); }
+    ta.remove();
+  }
+}
+
+function linkFor(slug){ return 'https://gamesforshops.github.io/games/s/' + slug + '/' };
+
+function showLink(slug){
+  $('urlBox').textContent = linkFor(slug);
+  $('linkBox').classList.remove('hidden');
+  checkLive();
+}
+
+/* بنتأكد من الريبو نفسه: الصفحة اتنشرت ولا لسه */
+function setPubState(kind, msg){
+  var st = $('pubState');
+  st.className = 'pub-state ' + kind;
+  st.textContent = msg;
+}
+function checkLive(){
+  var url = $('urlBox').textContent;
+  if(!url){ setPubState('', ''); return; }
+  setPubState('wait', 'بنتأكد إن الصفحة اتنشرت…');
+  fetch(url + '?t=' + Date.now(), {cache:'no-store'}).then(function(r){
+    if(r.ok){ setPubState('ok', 'الصفحة منشورة ✓ — اللينك شغال'); }
+    else { setPubState('no', 'الصفحة لسه مش منشورة — ارفع الملفات على جيت هاب الأول (أو ابعتهملي وأنا أرفعهم)'); }
+  }).catch(function(){
+    setPubState('no', 'الصفحة لسه مش منشورة — ارفع الملفات على جيت هاب الأول (أو ابعتهملي وأنا أرفعهم)');
+  });
+}
+
+function copyLink(){
+  var url = $('urlBox').textContent;
+  if(!url){ showWarn('اضغط «جهّز الصفحة» الأول.'); return; }
+  copyText(url, function(){
+    $('btnCopyLink').textContent = 'اتنسخ ✓';
+    setTimeout(function(){ $('btnCopyLink').textContent = 'انسخ اللينك'; }, 2200);
+  });
+}
+
+function copyBlock(){
+  if(!made){ showWarn('اضغط «جهّز الصفحة» الأول.'); return; }
+  var txt = pageBlock(made.opts);
+  var done = function(){ showWarn(''); $('btnCopy').textContent = 'اتنسخ ✓'; setTimeout(function(){ $('btnCopy').textContent = 'انسخ بلوك PAGE'; }, 2200); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ showWarn('المتصفح مش سامح بالنسخ — علّم على النص وانسخه بإيدك.'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ showWarn('المتصفح مش سامح بالنسخ.'); }
+    ta.remove();
+  }
+}
+
+function threeToggle(){
+  var two = $('fTwo').checked;
+  if(!two && $('fThree').checked) $('fThree').checked = false;
+  $('chkThree').classList.toggle('hidden', !two);
+  var three = two && $('fThree').checked;
+  $('box3').classList.toggle('hidden', !three);
+  $('photoHint').textContent = three
+    ? 'حط صورة فيها الوشوش التلاتة (مربّعة أو قريبة من المربّع أحسن). الكود بيصغّرها جوه الدايرة من غير ما يقصّ أي وش.'
+    : two
+      ? 'حط الصورة المجمّعة: الوشين جنب بعض في صورة مربّعة. بتتحط زي ما هي جوه الدايرة.'
+      : 'هتتقصّ في دايرة بإطار ذهبي تلقائي. لو مفيش صورة، بتظهر صورة رمزية.';
+  made = null;
+}
+
+function twoToggle(){
+  var on = $('fTwo').checked;
+  $('box2').classList.toggle('hidden', !on);
+  threeToggle();
+}
+
+function slugCheck(){
+  var field = $('fSlug');
+  /* جيت هاب Pages بيراعي حالة الحروف — بنحوّل لحروف صغيرة وأنت بتكتب */
+  var low = field.value.toLowerCase();
+  if(field.value !== low){
+    var pos = field.selectionStart;
+    field.value = low;
+    try{ field.setSelectionRange(pos, pos); }catch(e){}
+  }
+  var el = $('slugHint');
+  var raw = field.value.trim();
+  if(!raw){ el.innerHTML = ''; return; }
+  if(/[^a-z0-9-]/.test(raw)){
+    el.innerHTML = '<span style="color:#7A2626">مش مسموح بمسافة ولا رمز — استخدم شرطة - بين الكلمات.</span>';
+    return;
+  }
+  var s = slugify(raw);
+  el.innerHTML = 'اللينك: <code>gamesforshops.github.io/games/s/' + s + '/</code>'
+    + '<br>اسم الفولدر على جيت هاب لازم يبقى بالحروف دي بالظبط: <code>' + s + '</code>';
+  if(!$('linkBox').classList.contains('hidden')){ $('urlBox').textContent = linkFor(s); checkLive(); }
+}
+
+$('fSlug').addEventListener('input', slugCheck);
+$('fTwo').addEventListener('change', twoToggle);
+$('fThree').addEventListener('change', threeToggle);
+initDate('1');
+initDate('2');
+initDate('3');
+$('btnPreview').addEventListener('click', preview);
+$('btnMake').addEventListener('click', make);
+$('btnDownload').addEventListener('click', function(){ if(!made){ make(); } else { download(); } });
+$('btnCopyLink').addEventListener('click', copyLink);
+$('btnCheckLive').addEventListener('click', checkLive);
+$('btnCopy').addEventListener('click', copyBlock);
+twoToggle();
+})();
+</script>
+</body>
+</html>
