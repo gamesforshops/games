@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دراسات رابعة ابتدائي — أسئلة وأجوبة صوتية</title>
+<meta name="theme-color" content="#0E6E68">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="دراسات ٤">
+<meta name="description" content="مراجعة صوتية لمادة الدراسات الاجتماعية — الصف الرابع الابتدائي، الترم الأول، الوحدة الأولى">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FBF6EC; --card:#FFFFFF; --ink:#1E2A32; --muted:#5C6B75;
+  --teal:#0E6E68; --teal-d:#0A514C; --teal-l:#E4F1EF;
+  --amber:#B96A22; --amber-l:#FBEFE0;
+  --green:#256E3A; --green-l:#E7F4E9;
+  --line:#E6DDC9;
+  --shadow:0 2px 10px rgba(30,42,50,.08);
+}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,"Geeza Pro",system-ui,-apple-system,sans-serif;
+  font-size:18px; line-height:1.75; -webkit-text-size-adjust:100%;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 120px}
+header{
+  position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+.hbar{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:60px}
+.hbtn{
+  background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:14px;
+  min-width:52px;height:44px;font-size:20px;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.hbtn:active{background:rgba(255,255,255,.3)}
+.htitle{font-size:17px;font-weight:700;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcount{font-size:15px;opacity:.9;min-width:52px;text-align:left}
+.prog{height:5px;background:rgba(255,255,255,.25)}
+.prog>i{display:block;height:100%;background:#F2C14E;width:0;transition:width .25s}
+.hero{background:linear-gradient(160deg,#0E6E68,#128A82);color:#fff;border-radius:22px;padding:22px 18px;margin:16px 0 6px;box-shadow:var(--shadow)}
+.hero .kicker{font-size:14px;opacity:.85;letter-spacing:.2px}
+.hero h1{font-size:24px;margin:6px 0 4px;line-height:1.5}
+.hero p{margin:0;font-size:15px;opacity:.92}
+.secttl{font-size:17px;font-weight:700;color:var(--muted);margin:22px 4px 10px}
+.card{
+  display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;
+  padding:16px 14px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--line);
+  text-decoration:none;color:inherit;cursor:pointer;
+}
+.card:active{transform:scale(.99);background:#FFFDF8}
+.num{
+  flex:0 0 52px;height:52px;border-radius:16px;background:var(--teal-l);color:var(--teal-d);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;
+}
+.num.exam{background:var(--amber-l);color:var(--amber)}
+.card .t{flex:1}
+.card .t b{display:block;font-size:19px;line-height:1.5}
+.card .t span{font-size:14px;color:var(--muted)}
+.soon{opacity:.75;border-style:dashed;cursor:default}
+.soon .num{background:#EFE9DC;color:#8A7B5F}
+.badge-soon{font-size:12px;background:#EFE9DC;color:#7A6C51;border-radius:9px;padding:2px 8px;font-weight:700}
+
+.qcard{background:var(--card);border-radius:20px;padding:18px 16px;margin-top:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.badge{display:inline-block;background:var(--teal-l);color:var(--teal-d);font-size:14px;font-weight:700;border-radius:10px;padding:4px 12px;margin-bottom:10px}
+.qtext{font-size:24px;font-weight:800;line-height:1.65;margin:2px 0 12px}
+.opt{display:flex;align-items:flex-start;gap:10px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:19px}
+.opt .l{font-weight:800;color:var(--muted);min-width:22px}
+.opt.ok{border-color:#8FC79C;background:var(--green-l)}
+.opt.ok .l{color:var(--green)}
+.tick{margin-inline-start:auto;color:var(--green);font-weight:900}
+.ans{margin-top:14px;background:var(--green-l);border:1px solid #BEDDC5;border-radius:16px;padding:14px 16px}
+.ans .lbl{font-size:14px;font-weight:800;color:var(--green);letter-spacing:.3px;margin-bottom:4px}
+.ans .a{font-size:21px;font-weight:800;line-height:1.6}
+.ans .why{font-size:17px;color:#2C4A34;margin-top:6px;font-weight:400}
+.visual{margin:6px 0 12px;display:flex;justify-content:center}
+.visual svg{max-width:100%;height:auto}
+.audiobar{position:fixed;bottom:0;left:0;right:0;background:rgba(251,246,236,.97);border-top:1px solid var(--line);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:30;backdrop-filter:blur(6px)}
+.abinner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.play{
+  border:0;border-radius:16px;min-height:62px;font-family:inherit;font-size:18px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:8px;
+}
+.play.q{background:var(--teal);color:#fff}
+.play.a{background:var(--green);color:#fff}
+.play:active{filter:brightness(.92)}
+.play.playing{outline:3px solid #F2C14E;outline-offset:2px}
+.navbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.nav{background:#fff;border:2px solid var(--line);border-radius:16px;min-height:56px;font-family:inherit;font-size:18px;font-weight:800;color:var(--teal-d);cursor:pointer}
+.nav.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.nav:disabled{opacity:.4}
+.note{font-size:15px;color:var(--muted);text-align:center;margin:18px 6px 0}
+.foot{text-align:center;font-size:13px;color:#8B8070;margin-top:26px}
+.loading{text-align:center;color:var(--muted);padding:40px 0;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <button class="hbtn" id="back" aria-label="رجوع">→</button>
+    <div class="htitle" id="htitle">دراسات ٤</div>
+    <div class="hcount" id="hcount"></div>
+  </div>
+  <div class="prog"><i id="prog"></i></div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="audiobar" id="audiobar" style="display:none">
+  <div class="abinner">
+    <button class="play q" id="playq">🔊 اسمع السؤال</button>
+    <button class="play a" id="playa">🔊 اسمع الإجابة</button>
+  </div>
+</div>
+<script>window.CONTENT={"app": {"title": "دراسات رابعة ابتدائي", "subtitle": "أسئلة وأجوبة صوتية", "unitTitle": "الوحدة الأولى: اتجاهاتنا ترسم خطواتنا", "grade": "الصف الرابع الابتدائي — الترم الأول"}, "lessons": [{"id": "l1", "num": "الدرس الأول", "title": "الأماكن والاتجاهات من حولنا", "questions": [{"id": "l1q1", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "الاتجاه الفرعي الذي يقع بين الشمال والشرق هو:", "options": ["الجنوب الشرقي", "الشمال الغربي", "الجنوب الغربي", "الشمال الشرقي"], "answer": "الشمال الشرقي", "why": "توجد أربعة اتجاهات أصلية، وبين كل اتجاهين أصليين اتجاه فرعي، والذي يقع بين الشمال والشرق هو الشمال الشرقي."}, {"id": "l1q2", "type": "tf", "typeLabel": "صح أم خطأ", "q": "يوجد بين كل اتجاهين أصليين اتجاه فرعي.", "options": ["صح", "خطأ"], "answer": "صح", "why": "الاتجاهات الأصلية أربعة: الشمال والجنوب والشرق والغرب، وبين كل اتجاهين منها اتجاه فرعي."}, {"id": "l1q3", "type": "tf", "typeLabel": "صح أم خطأ", "q": "استخدم الناس قديمًا النجوم لمعرفة الاتجاهات أثناء النهار.", "options": ["صح", "خطأ"], "answer": "خطأ", "why": "النجوم تُستخدم ليلًا، أما في النهار فيُستدل على الاتجاهات بالشمس."}, {"id": "l1q4", "type": "correct", "typeLabel": "صحح الخطأ", "q": "صحح الخطأ: يشير النجم القطبي في السماء إلى اتجاه الجنوب.", "answer": "الصواب: يشير النجم القطبي إلى اتجاه الشمال.", "why": "النجم القطبي الشمالي يشير دائمًا إلى الشمال، وعند تحديد موقعه يستطيع المصريون القدماء تحديد باقي الاتجاهات ليلًا."}, {"id": "l1q5", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية النجم القطبي عند المصريين القدماء.", "answer": "لأنه يشير دائمًا إلى اتجاه الشمال، فكانوا يحددون موقعه في السماء ليلًا، ثم يعرفون باقي الاتجاهات، وهذا يدل على براعتهم في علم الفلك."}, {"id": "l1q6", "type": "complete", "typeLabel": "أكمل", "q": "تخرج الشمس دائمًا كل صباح من اتجاه .........", "answer": "الشرق", "why": "الشمس تشرق من الشرق وتغرب في الغرب، وبهما نحدد الاتجاهات في النهار."}, {"id": "l1q7", "type": "map", "typeLabel": "خرائط واتجاهات", "q": "على رسم البوصلة: سهم يشير إلى أعلى اليسار، أي بين اتجاه الشمال واتجاه الغرب. ما الاتجاه الفرعي الذي يشير إليه هذا السهم؟", "answer": "الشمال الغربي", "why": "لأن السهم يقع بين الشمال والغرب، والاتجاه الفرعي الواقع بينهما هو الشمال الغربي.", "visual": {"kind": "compass", "angle": 315}}, {"id": "l1q8", "type": "map", "typeLabel": "خرائط واتجاهات", "q": "إذا كنت واقفًا مواجهًا للشمس عند شروقها، فما الاتجاه الذي يكون على يمينك؟", "answer": "الجنوب", "why": "عند شروق الشمس نكون متجهين نحو الشرق، فيكون الغرب خلفنا، والجنوب على يميننا، والشمال على يسارنا.", "visual": {"kind": "compass", "angle": 90, "sun": true}}, {"id": "l1q9", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية البوصلة الرقمية الموجودة في الهواتف الذكية.", "answer": "لأنها تحدد الاتجاهات بسرعة ودقة أكبر، وتساعدنا على معرفة مواقعنا أثناء السير أو السفر."}]}, {"id": "l2", "num": "الدرس الثاني", "title": "الخريطة في حياتنا", "questions": [{"id": "l2q1", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "أيُّ العناصر التالية يعبّر عن موضوع الخريطة؟", "options": ["مفتاح الخريطة", "وردة البوصلة", "عنوان الخريطة", "مقياس الرسم"], "answer": "عنوان الخريطة", "why": "عنوان الخريطة هو الذي يوضح موضوعها."}, {"id": "l2q2", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "يعبّر اللون الأزرق على الخريطة عن .........", "options": ["المرتفعات", "البحار والمسطحات المائية", "المنخفضات", "السهول"], "answer": "البحار والمسطحات المائية", "why": "اللون الأزرق يشير إلى المسطحات المائية مثل البحار والبحيرات."}, {"id": "l2q3", "type": "tf", "typeLabel": "صح أم خطأ", "q": "يمكننا من خلال مفتاح الخريطة حساب المسافات بين الأماكن في الواقع.", "options": ["صح", "خطأ"], "answer": "خطأ", "why": "مفتاح الخريطة يشرح معنى الألوان والرموز، أما حساب المسافات فيتم باستخدام مقياس الرسم."}, {"id": "l2q4", "type": "tf", "typeLabel": "صح أم خطأ", "q": "نلوّن السهول باللون الأخضر على الخريطة.", "options": ["صح", "خطأ"], "answer": "صح", "why": "اللون الأخضر يشير إلى الأراضي الأقل ارتفاعًا مثل السهول."}, {"id": "l2q5", "type": "correct", "typeLabel": "صحح الخطأ", "q": "صحح الخطأ: يشير اللون البني على الخريطة إلى المناطق المنخفضة.", "answer": "الصواب: يشير اللون البني إلى الأراضي المرتفعة مثل الجبال والهضاب.", "why": "الألوان على الخريطة متدرجة حسب الارتفاع، والبني للأعلى، والأخضر للأقل ارتفاعًا، والأزرق للمياه."}, {"id": "l2q6", "type": "complete", "typeLabel": "أكمل", "q": "العنصر الذي يوضح لنا ألوان الخريطة ورموزها يُسمى .........", "answer": "مفتاح الخريطة", "why": "مفتاح الخريطة يشرح معنى الألوان والرموز المستخدمة فيها."}, {"id": "l2q7", "type": "map", "typeLabel": "خرائط وحساب", "q": "إذا كانت المسافة بين مدينتين على الخريطة ٤ سم، ومقياس الرسم ١ سم يعادل ١٠٠ كم في الواقع، فكم تبلغ المسافة بينهما على الطبيعة؟", "answer": "٤٠٠ كيلومتر.", "why": "نضرب عدد السنتيمترات في مقياس الرسم: ٤ في ١٠٠ يساوي ٤٠٠ كيلومتر.", "visual": {"kind": "scale", "cm": 4, "per": 100}}, {"id": "l2q8", "type": "map", "typeLabel": "خرائط ومدن", "q": "على خريطة مصر: ما المدينة التي تقع على ساحل البحر الأحمر؟", "answer": "الغردقة", "why": "الغردقة مدينة ساحلية على البحر الأحمر، وتظهر على خريطة مصر على الساحل الشرقي.", "visual": {"kind": "map", "highlight": "الغردقة"}}, {"id": "l2q9", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية وردة البوصلة على الخريطة.", "answer": "لأنها تساعدنا في تحديد موقع الأماكن واتجاهاتها على الخريطة."}, {"id": "l2q10", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية الخريطة للجندي.", "answer": "لأنه يستخدمها في تحديد المواقع العسكرية."}]}, {"id": "l3", "num": "الدرس الثالث", "title": "تطور الخريطة", "questions": [{"id": "l3q1", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "أشهر من رسم الخرائط من العلماء العرب هو .........", "options": ["ابن سينا", "الخوارزمي", "ابن خلدون", "الإدريسي"], "answer": "الإدريسي", "why": "برع العلماء العرب في رسم الخرائط، وأشهرهم الإدريسي الذي رسم خريطة للعالم."}, {"id": "l3q2", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "ساعد الإسطرلاب قديمًا في .........", "options": ["قياس الوزن", "قياس المسافات", "تحديد المواقع", "التقاط الصور"], "answer": "تحديد المواقع", "why": "الإسطرلاب أداة فلكية قديمة استُخدمت لتحديد الاتجاهات والمواقع من خلال النجوم."}, {"id": "l3q3", "type": "tf", "typeLabel": "صح أم خطأ", "q": "رسم المصريون القدماء خرائطهم على ورق البردي وجدران المعابد.", "options": ["صح", "خطأ"], "answer": "صح", "why": "استخدم المصريون القدماء المخططات والخرائط لوصف مسار نهر النيل ومواقع المناجم، ورسموها على ورق البردي وجدران المعابد."}, {"id": "l3q4", "type": "tf", "typeLabel": "صح أم خطأ", "q": "تغطي الصور الجوية مساحات أوسع من الصور الفضائية.", "options": ["صح", "خطأ"], "answer": "خطأ", "why": "الصور الفضائية تُلتقط من الأقمار الصناعية وتغطي مساحات أوسع، أما الصور الجوية فتُلتقط من الطائرات وتغطي مساحة محدودة."}, {"id": "l3q5", "type": "correct", "typeLabel": "صحح الخطأ", "q": "صحح الخطأ: الصور الفضائية يتم التقاطها من الطائرات.", "answer": "الصواب: الصور الفضائية تُلتقط من الأقمار الصناعية، والصور الجوية هي التي تُلتقط من الطائرات.", "why": "الصور الجوية من الطائرات وتغطي مساحة محدودة، والفضائية من الأقمار الصناعية وتغطي مساحات أوسع."}, {"id": "l3q6", "type": "complete", "typeLabel": "أكمل", "q": "النظام الذي يعتمد على الأقمار الصناعية في تحديد المواقع والاتجاهات يُسمى .........", "answer": "نظام تحديد المواقع العالمي، جي بي إس", "why": "هو تطوير حديث لأدوات تحديد المواقع القديمة مثل الإسطرلاب."}, {"id": "l3q7", "type": "explain", "typeLabel": "علل", "q": "علل: رسم المصريين القدماء للخرائط والمخططات.", "answer": "لوصف مسار نهر النيل ومواقع المناجم."}, {"id": "l3q8", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية الصور الجوية والصور الفضائية في رسم الخرائط.", "answer": "لأنها من أهم مصادر رسم الخرائط، فهي تعطينا صورة دقيقة لسطح الأرض ومساحاته."}, {"id": "l3q9", "type": "tf", "typeLabel": "صح أم خطأ", "q": "برعت مريم الإسطرلابي في علم الفلك وطوّرت الإسطرلاب.", "options": ["صح", "خطأ"], "answer": "صح", "why": "استخدمت حسابات رياضية دقيقة لتطوير الإسطرلاب في تحديد اتجاه القبلة وأوقات الصلاة وبداية الشهور القمرية، وسمي أحد الكويكبات باسمها."}]}, {"id": "l4", "num": "الدرس الرابع", "title": "مصادر جمع المعلومات", "questions": [{"id": "l4q1", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "المعلومات المتداولة دون التأكد من صحتها هي .........", "options": ["آراء", "حقائق", "انطباعات", "شائعات"], "answer": "شائعات", "why": "الشائعات أخبار تُنقل دون التحقق من صدقها."}, {"id": "l4q2", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "أحد المصادر الأولية التي يمكن استخدامها عند كتابة بحث عن تاريخ مصر هو .........", "options": ["كتابات المؤرخين", "الإنترنت", "المقالات الصحفية", "الأبحاث"], "answer": "كتابات المؤرخين", "why": "كتابات المؤرخين الذين عاصروا الحدث مصدر أولي، أما الباقي فمصادر ثانوية سُجلت بعد وقوع الحدث."}, {"id": "l4q3", "type": "tf", "typeLabel": "صح أم خطأ", "q": "تُعد البرديات من المصادر الثانوية لجمع المعلومات.", "options": ["صح", "خطأ"], "answer": "خطأ", "why": "البرديات مصدر أولي، ابتكرها المصريون القدماء من نبات البردي لتسجيل أخبارهم وأحداث حياتهم."}, {"id": "l4q4", "type": "tf", "typeLabel": "صح أم خطأ", "q": "الحقائق تعبّر عن وجهات نظر شخصية.", "options": ["صح", "خطأ"], "answer": "خطأ", "why": "الحقائق معلومات صحيحة تم التأكد منها ويمكن إثباتها، أما الآراء فهي التي تعبّر عن وجهات نظر شخصية."}, {"id": "l4q5", "type": "correct", "typeLabel": "صحح الخطأ", "q": "صحح الخطأ: المصادر الثانوية هي المصادر التي سُجلت في زمن وقوع الحدث.", "answer": "الصواب: المصادر الأولية هي التي سُجلت في زمن وقوع الحدث، أما الثانوية فسُجلت بعد وقوع الحدث بفترة طويلة.", "why": "التمييز بين المصادر يعتمد على زمن إنتاج المصدر."}, {"id": "l4q6", "type": "complete", "typeLabel": "أكمل", "q": "المصادر التي سُجلت بعد وقوع الحدث بفترة زمنية طويلة وتعتمد على المصادر الأولية تُسمى .........", "answer": "المصادر الثانوية", "why": "وهي متوفرة ويسهل الحصول عليها، مثل الكتب والموسوعات والمقالات والأفلام التاريخية."}, {"id": "l4q7", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية الاستعانة بمصادر متعددة عند جمع المعلومات.", "answer": "لأنها تعطينا معلومات شاملة ودقيقة، وتساعدنا على مقارنة المعلومات والتأكد من صحتها، وتجنب التحيز لمصدر واحد."}, {"id": "l4q8", "type": "explain", "typeLabel": "علل", "q": "علل: حرص الدولة على تقديم المعلومات الصحيحة للمواطنين.", "answer": "لمساعدتهم على التمييز بين الحقائق والشائعات، ومواجهة الأخبار الزائفة التي قد تسبب الفوضى أو الخوف."}, {"id": "l4q9", "type": "tf", "typeLabel": "صح أم خطأ", "q": "مواجهة الأخبار الزائفة يساعد في استقرار المجتمع.", "options": ["صح", "خطأ"], "answer": "صح", "why": "الأخبار الزائفة قد تسبب الفوضى أو الخوف، ومواجهتها تحافظ على استقرار المجتمع."}]}], "exams": [{"id": "e1", "title": "امتحان ١ — الأماكن والاتجاهات", "questions": [{"id": "e1q1", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "الاتجاه الفرعي الذي يقع بين الجنوب والغرب هو:", "options": ["الجنوب الشرقي", "الشمال الغربي", "الجنوب الغربي", "الشمال الشرقي"], "answer": "الجنوب الغربي", "why": "لأنه يقع بين الاتجاهين الأصليين: الجنوب والغرب."}, {"id": "e1q2", "type": "tf", "typeLabel": "صح أم خطأ", "q": "البوصلة أداة تحتوي على إبرة مغناطيسية تشير دائمًا إلى الشمال المغناطيسي.", "options": ["صح", "خطأ"], "answer": "صح", "why": "ومن خلال معرفة الشمال نستطيع تحديد باقي الاتجاهات."}, {"id": "e1q3", "type": "correct", "typeLabel": "صحح الخطأ", "q": "صحح الخطأ: تشرق الشمس كل صباح من اتجاه الغرب.", "answer": "الصواب: تشرق الشمس من اتجاه الشرق، وتغرب في اتجاه الغرب.", "why": "الشمس هي الوسيلة التي نحدد بها الاتجاهات في النهار."}, {"id": "e1q4", "type": "explain", "typeLabel": "علل", "q": "علل: اعتماد المصريين القدماء على النجم القطبي في تحديد الاتجاهات ليلًا.", "answer": "لأن النجم القطبي يشير دائمًا إلى اتجاه الشمال، فبتحديد موقعه يعرفون باقي الاتجاهات، وهذا يدل على براعتهم في علم الفلك."}, {"id": "e1q5", "type": "map", "typeLabel": "خرائط واتجاهات", "q": "على رسم البوصلة: سهم يشير إلى أسفل اليسار، أي بين اتجاه الجنوب واتجاه الغرب. ما الاتجاه الفرعي الذي يشير إليه السهم؟", "answer": "الجنوب الغربي", "why": "لأنه يقع بين الجنوب والغرب.", "visual": {"kind": "compass", "angle": 225}}]}, {"id": "e2", "title": "امتحان ٢ — الخريطة في حياتنا", "questions": [{"id": "e2q1", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "العنصر الذي يشير إلى النسبة بين المسافة على الخريطة وما يقابلها على الطبيعة هو:", "options": ["عنوان الخريطة", "مفتاح الخريطة", "مقياس الرسم", "وردة البوصلة"], "answer": "مقياس الرسم", "why": "به نحسب المسافة الحقيقية بين الأماكن."}, {"id": "e2q2", "type": "tf", "typeLabel": "صح أم خطأ", "q": "يساعدنا مفتاح الخريطة في معرفة موضوع الخريطة.", "options": ["صح", "خطأ"], "answer": "خطأ", "why": "الذي يوضح موضوع الخريطة هو عنوانها، أما المفتاح فيشرح معنى الألوان والرموز."}, {"id": "e2q3", "type": "correct", "typeLabel": "صحح الخطأ", "q": "صحح الخطأ: يشير اللون الأخضر على الخريطة إلى المسطحات المائية.", "answer": "الصواب: يشير اللون الأخضر إلى الأراضي الأقل ارتفاعًا مثل السهول، واللون الأزرق هو الذي يشير إلى المسطحات المائية.", "why": "ألوان الخريطة متدرجة حسب الارتفاع: بني للمرتفعات، وأخضر للأقل ارتفاعًا، وأزرق للمياه."}, {"id": "e2q4", "type": "map", "typeLabel": "خرائط وحساب", "q": "إذا كانت المسافة بين مدينتين على الخريطة ٣ سم، ومقياس الرسم ١ سم يعادل ٥٠ كم، فكم تبلغ المسافة بينهما على الطبيعة؟", "answer": "١٥٠ كيلومترًا", "why": "٣ في ٥٠ يساوي ١٥٠ كيلومترًا.", "visual": {"kind": "scale", "cm": 3, "per": 50}}, {"id": "e2q5", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية الخريطة للمهندس.", "answer": "لأنه يستخدمها عند التخطيط لإنشاء المباني والطرق."}]}, {"id": "e3", "title": "امتحان ٣ — تطور الخريطة", "questions": [{"id": "e3q1", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "الأداة الفلكية القديمة التي استُخدمت لتحديد الاتجاهات والمواقع من خلال النجوم هي:", "options": ["البوصلة", "الإسطرلاب", "مقياس الرسم", "وردة البوصلة"], "answer": "الإسطرلاب", "why": "ويرجع الفضل في تطويرها إلى العالمة مريم الإسطرلابي."}, {"id": "e3q2", "type": "tf", "typeLabel": "صح أم خطأ", "q": "الإدريسي من أشهر العلماء العرب في رسم الخرائط.", "options": ["صح", "خطأ"], "answer": "صح", "why": "برع العلماء العرب في رسم الخرائط، وأشهرهم الإدريسي الذي رسم خريطة للعالم."}, {"id": "e3q3", "type": "correct", "typeLabel": "صحح الخطأ", "q": "صحح الخطأ: الخرائط الرقمية أقل دقة من الخرائط اليدوية.", "answer": "الصواب: الخرائط الرقمية أكثر دقة من الخرائط اليدوية.", "why": "لأنها تعتمد على التكنولوجيا الحديثة مثل الأقمار الصناعية وتطبيق نظام تحديد المواقع العالمي."}, {"id": "e3q4", "type": "complete", "typeLabel": "أكمل", "q": "الصور التي تُلتقط من الأقمار الصناعية وتغطي مساحات واسعة من سطح الأرض تُسمى .........", "answer": "الصور الفضائية", "why": "أما الصور التي تُلتقط من الطائرات وتغطي مساحة محدودة فتُسمى الصور الجوية."}, {"id": "e3q5", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية تطبيق نظام تحديد المواقع العالمي في حياتنا.", "answer": "لأنه يحدد المواقع والاتجاهات بسرعة ودقة، ويُعد تطويرًا حديثًا لأدوات تحديد المواقع القديمة مثل الإسطرلاب."}]}, {"id": "e4", "title": "امتحان ٤ — مصادر جمع المعلومات", "questions": [{"id": "e4q1", "type": "mcq", "typeLabel": "اختيار من متعدد", "q": "أيُّ المصادر التالية يُعد مصدرًا أوليًّا للمعلومات؟", "options": ["الكتب والموسوعات", "المقالات", "النقوش الأثرية", "الأفلام التاريخية"], "answer": "النقوش الأثرية", "why": "لأنها سُجلت في زمن وقوع الحدث، أما الباقي فمصادر ثانوية سُجلت بعد وقوع الحدث بفترة طويلة."}, {"id": "e4q2", "type": "tf", "typeLabel": "صح أم خطأ", "q": "الأفلام التاريخية من المصادر الأولية.", "options": ["صح", "خطأ"], "answer": "خطأ", "why": "الأفلام التاريخية من المصادر الثانوية، لأنها تُصنع بعد وقوع الحدث بفترة طويلة."}, {"id": "e4q3", "type": "correct", "typeLabel": "صحح الخطأ", "q": "صحح الخطأ: الشائعات معلومات صحيحة تم التأكد منها ويمكن إثباتها.", "answer": "الصواب: الحقائق هي المعلومات الصحيحة التي تم التأكد منها ويمكن إثباتها، أما الشائعات فأخبار تُنقل دون التحقق من صدقها.", "why": "علينا التمييز بين الحقائق والآراء والشائعات قبل أن نصدق أو ننشر."}, {"id": "e4q4", "type": "tf", "typeLabel": "صح أم خطأ", "q": "النقوش على جدران معابد الكرنك تُعد مصدرًا أوليًّا للمعلومات.", "options": ["صح", "خطأ"], "answer": "صح", "why": "النقوش الأثرية من المصادر الأولية لأنها سُجلت في زمن وقوع الحدث."}, {"id": "e4q5", "type": "explain", "typeLabel": "علل", "q": "علل: أهمية جمع المعلومات من مصادر متعددة وموثوقة.", "answer": "لأن ذلك يعطينا معلومات شاملة ودقيقة، ويساعدنا على مقارنة المعلومات والتأكد من صحتها، وتجنب التحيز لمصدر واحد."}]}]};</script>
+<script>
+(function(){
+"use strict";
+var C = window.CONTENT;
+var app = document.getElementById('app');
+var htitle = document.getElementById('htitle');
+var hcount = document.getElementById('hcount');
+var prog = document.getElementById('prog');
+var backBtn = document.getElementById('back');
+var audiobar = document.getElementById('audiobar');
+var playq = document.getElementById('playq');
+var playa = document.getElementById('playa');
+
+var sections = [];
+C.lessons.forEach(function(l,i){ sections.push({kind:'lesson', idx:i, title:l.num+' — '+l.title, short:l.title, questions:l.questions, part:String(i+1)}); });
+C.exams.forEach(function(e,i){ sections.push({kind:'exam', idx:i, title:e.title, short:e.title, questions:e.questions, part:'ex'}); });
+
+var state = {view:'home', s:0, q:0};
+var loadedParts = {};
+var audioEl = null, currentKey = null;
+var blobCache = {};
+
+function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ---------- audio ---------- */
+function b64ToBlob(b64){
+  var bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
+  for (var i=0;i<len;i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type:'audio/mpeg'});
+}
+function ensureAudio(){
+  if (loadedParts.all) return Promise.resolve();
+  return new Promise(function(res,rej){
+    var s = document.createElement('script');
+    s.src = './audio-data.js';
+    s.onload = function(){ loadedParts.all=true; res(); };
+    s.onerror = function(){ rej(new Error('audio load failed')); };
+    document.head.appendChild(s);
+  });
+}
+function stopAudio(){
+  if (audioEl){ try{ audioEl.pause(); }catch(e){} }
+  currentKey = null;
+  playq.classList.remove('playing'); playa.classList.remove('playing');
+}
+function play(key, btn){
+  if (!window.AUDIO || !window.AUDIO[key]) return;
+  stopAudio();
+  if (!blobCache[key]) blobCache[key] = URL.createObjectURL(b64ToBlob(window.AUDIO[key]));
+  audioEl = new Audio(blobCache[key]);
+  currentKey = key;
+  if (btn) btn.classList.add('playing');
+  audioEl.onended = function(){ if(btn) btn.classList.remove('playing'); };
+  var p = audioEl.play();
+  if (p && p.catch) p.catch(function(){ if(btn) btn.classList.remove('playing'); });
+}
+
+/* ---------- svg helpers ---------- */
+function compassSVG(angle, withSun){
+  var cx=150, cy=150, R=86;
+  var s = '<svg viewBox="0 0 300 300" width="290" height="290" direction="ltr" role="img" aria-label="وردة البوصلة">';
+  s += '<circle cx="150" cy="150" r="94" fill="#FFFFFF" stroke="#0E6E68" stroke-width="2.5"/>';
+  s += '<circle cx="150" cy="150" r="86" fill="none" stroke="#CFE3E1" stroke-width="1"/>';
+  for (var i=0;i<8;i++){
+    var a=i*45*Math.PI/180;
+    var x1=cx+Math.sin(a)*78, y1=cy-Math.cos(a)*78;
+    var x2=cx+Math.sin(a)*86, y2=cy-Math.cos(a)*86;
+    s += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#0E6E68" stroke-width="'+(i%2===0?3:1.4)+'"/>';
+  }
+  s += '<text x="150" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#0E6E68">الشمال</text>';
+  s += '<text x="150" y="292" text-anchor="middle" font-size="15" font-weight="700" fill="#0E6E68">الجنوب</text>';
+  s += '<text x="292" y="156" text-anchor="end" font-size="15" font-weight="700" fill="#0E6E68">الشرق</text>';
+  s += '<text x="8" y="156" text-anchor="start" font-size="15" font-weight="700" fill="#0E6E68">الغرب</text>';
+  var rad = angle*Math.PI/180;
+  var ex = cx+Math.sin(rad)*72, ey = cy-Math.cos(rad)*72;
+  s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+ex.toFixed(1)+'" y2="'+ey.toFixed(1)+'" stroke="#C0392B" stroke-width="6" stroke-linecap="round"/>';
+  s += '<circle cx="'+ex.toFixed(1)+'" cy="'+ey.toFixed(1)+'" r="7" fill="#C0392B"/>';
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#1E2A32"/>';
+  if (withSun){
+    var sx=272, sy=150;
+    s += '<circle cx="'+sx+'" cy="'+sy+'" r="9" fill="#F2C14E"/>';
+    for (var k=0;k<8;k++){
+      var sa=k*Math.PI/4;
+      s += '<line x1="'+(sx+Math.cos(sa)*12).toFixed(1)+'" y1="'+(sy+Math.sin(sa)*12).toFixed(1)+'" x2="'+(sx+Math.cos(sa)*17).toFixed(1)+'" y2="'+(sy+Math.sin(sa)*17).toFixed(1)+'" stroke="#E0A93B" stroke-width="2.5" stroke-linecap="round"/>';
+    }
+  }
+  s += '</svg>';
+  return s;
+}
+function mapSVG(hideLabel){
+  var m = window.MAPDATA;
+  if (!m) return '';
+  var s = '<svg viewBox="0 0 320 340" width="300" height="319" direction="ltr" role="img" aria-label="خريطة مبسطة لمصر">';
+  s += '<rect x="0" y="0" width="320" height="340" rx="16" fill="#EAF3F7"/>';
+  s += '<path d="'+m.path+'" fill="#F6ECD6" stroke="#A08F65" stroke-width="1.6"/>';
+  s += '<path d="'+m.nile+'" fill="none" stroke="#2E86C1" stroke-width="3.2" stroke-linecap="round"/>';
+  s += '<path d="'+m.delta1+'" fill="none" stroke="#2E86C1" stroke-width="2.6" stroke-linecap="round"/>';
+  s += '<path d="'+m.delta2+'" fill="none" stroke="#2E86C1" stroke-width="2.6" stroke-linecap="round"/>';
+  s += '<text x="150" y="18" text-anchor="middle" font-size="12" fill="#1B6C8C" font-weight="700">البحر المتوسط</text>';
+  s += '<text x="300" y="150" text-anchor="middle" font-size="12" fill="#1B6C8C" font-weight="700" transform="rotate(64 300 150)">البحر الأحمر</text>';
+  s += '<text x="152" y="120" text-anchor="middle" font-size="11" fill="#2E86C1" transform="rotate(-72 152 120)">نهر النيل</text>';
+  var keys = Object.keys(m.cities);
+  var below = {'الإسكندرية':1,'بورسعيد':1,'القاهرة':1};
+  keys.forEach(function(name){
+    var p = m.cities[name];
+    if (hideLabel === name){
+      s += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="none" stroke="#C0392B" stroke-width="2.5"/>';
+      s += '<text x="'+p[0]+'" y="'+(p[1]+5)+'" text-anchor="middle" font-size="14" font-weight="900" fill="#C0392B">؟</text>';
+      return;
+    }
+    var big = (name==='القاهرة');
+    s += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(big?4.5:3.4)+'" fill="'+(big?'#C0392B':'#1E2A32')+'"/>';
+    var ty = below[name] ? p[1]+15 : p[1]-8;
+    s += '<text x="'+p[0]+'" y="'+ty+'" text-anchor="middle" font-size="11" fill="#3B4A54">'+name+'</text>';
+  });
+  s += '<text x="312" y="332" text-anchor="end" font-size="10" fill="#8B8070">خريطة مبسطة</text>';
+  s += '</svg>';
+  return s;
+}
+function scaleSVG(cm, per){
+  var W=320,H=120, x0=30, segW=(W-60)/cm, y=52;
+  var s = '<svg viewBox="0 0 320 120" width="300" height="113" direction="ltr" role="img" aria-label="مقياس الرسم">';
+  s += '<text x="160" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#0E6E68">مقياس الرسم: ١ سم على الخريطة = '+ar(per)+' كم في الواقع</text>';
+  for (var i=0;i<cm;i++){
+    s += '<rect x="'+(x0+i*segW)+'" y="'+y+'" width="'+segW+'" height="20" fill="'+(i%2?'#CFE3E1':'#0E6E68')+'" stroke="#0E6E68" stroke-width="1"/>';
+    s += '<text x="'+(x0+i*segW+segW/2)+'" y="'+(y+36)+'" text-anchor="middle" font-size="11" fill="#3B4A54">١ سم</text>';
+  }
+  s += '<text x="160" y="112" text-anchor="middle" font-size="13" font-weight="800" fill="#B96A22">المسافة على الخريطة: '+ar(cm)+' سم</text>';
+  s += '</svg>';
+  return s;
+}
+function visualSVG(v){
+  if (!v) return '';
+  if (v.kind==='compass') return compassSVG(v.angle, !!v.sun);
+  if (v.kind==='map') return mapSVG(v.highlight);
+  if (v.kind==='scale') return scaleSVG(v.cm, v.per);
+  return '';
+}
+
+/* ---------- views ---------- */
+function setHeader(title, count, pct){
+  htitle.textContent = title;
+  hcount.textContent = count || '';
+  prog.style.width = (pct||0) + '%';
+}
+function renderHome(){
+  state.view='home';
+  stopAudio(); audiobar.style.display='none';
+  setHeader('دراسات ٤', '', 0);
+  backBtn.style.visibility='hidden';
+  var h = '';
+  h += '<div class="hero"><div class="kicker">'+esc(C.app.grade)+'</div><h1>'+esc(C.app.unitTitle)+'</h1><p>مراجعة صوتية: كل سؤال وكل إجابة بصوت واضح</p></div>';
+  h += '<div class="secttl">المراجعة — درس بدرس</div>';
+  C.lessons.forEach(function(l,i){
+    h += '<div class="card" data-go="'+i+'"><div class="num">'+ar(i+1)+'</div><div class="t"><b>'+esc(l.title)+'</b><span>'+ar(l.questions.length)+' أسئلة محلولة بالصوت</span></div></div>';
+  });
+  h += '<div class="secttl">امتحانات تدريبية — كلها محلولة</div>';
+  C.exams.forEach(function(e,i){
+    h += '<div class="card" data-go="'+(C.lessons.length+i)+'"><div class="num exam">'+ar(i+1)+'</div><div class="t"><b>'+esc(e.title)+'</b><span>'+ar(e.questions.length)+' أسئلة محلولة بالصوت</span></div></div>';
+  });
+  h += '<div class="secttl">قبل الامتحان</div>';
+  h += '<div class="card soon"><div class="num">★</div><div class="t"><b>مراجعة ليلة الامتحان</b><span>مراجعة نهائية سريعة لكل الوحدة <span class="badge-soon">في النسخة القادمة</span></span></div></div>';
+  h += '<p class="foot">المحتوى من كتاب الطالب وكتاب الأداءات والتقييمات — وزارة التربية والتعليم، الصف الرابع الابتدائي، الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧</p>';
+  app.innerHTML = h;
+  Array.prototype.forEach.call(app.querySelectorAll('[data-go]'), function(el){
+    el.addEventListener('click', function(){ openSection(parseInt(el.getAttribute('data-go'),10), 0); });
+  });
+  window.scrollTo(0,0);
+}
+function openSection(si, qi){
+  var sec = sections[si];
+  ensureAudio().then(function(){ renderQuestion(si, qi, true); }, function(){ renderQuestion(si, qi, false); });
+  renderQuestion(si, qi, false);
+}
+function renderQuestion(si, qi, autoplay){
+  state.view='q'; state.s=si; state.q=qi;
+  var sec = sections[si];
+  var q = sec.questions[qi];
+  backBtn.style.visibility='visible';
+  setHeader(sec.short, ar(qi+1)+' من '+ar(sec.questions.length), ((qi+1)/sec.questions.length)*100);
+  var h = '<div class="qcard">';
+  h += '<div class="badge">'+esc(q.typeLabel)+'</div>';
+  h += '<div class="qtext">'+esc(q.q)+'</div>';
+  var vis = visualSVG(q.visual);
+  if (vis) h += '<div class="visual">'+vis+'</div>';
+  if (q.options && q.type==='mcq'){
+    var letters=['أ','ب','ج','د'];
+    q.options.forEach(function(o,i){
+      var ok = (o===q.answer);
+      h += '<div class="opt'+(ok?' ok':'')+'"><span class="l">'+letters[i]+'</span><span>'+esc(o)+'</span>'+(ok?'<span class="tick">✓</span>':'')+'</div>';
+    });
+  } else if (q.options && q.type==='tf'){
+    h += '<div class="opt'+(q.answer==='صح'?' ok':'')+'"><span>صح</span>'+(q.answer==='صح'?'<span class="tick">✓</span>':'')+'</div>';
+    h += '<div class="opt'+(q.answer==='خطأ'?' ok':'')+'"><span>خطأ</span>'+(q.answer==='خطأ'?'<span class="tick">✓</span>':'')+'</div>';
+  }
+  h += '<div class="ans"><div class="lbl">الإجابة</div><div class="a">'+esc(q.answer)+'</div>'+(q.why?'<div class="why">'+esc(q.why)+'</div>':'')+'</div>';
+  h += '</div>';
+  h += '<div class="navbar">';
+  h += '<button class="nav" id="prev"'+(qi===0?' disabled':'')+'>السابق</button>';
+  var last = (qi===sec.questions.length-1);
+  h += '<button class="nav primary" id="next">'+(last?'نهاية القسم':'التالي')+'</button>';
+  h += '</div>';
+  h += '<p class="note">اضغط «اسمع السؤال» ثم فكّر، وبعدها «اسمع الإجابة».</p>';
+  app.innerHTML = h;
+  audiobar.style.display='block';
+  document.getElementById('prev').onclick = function(){ if(qi>0) renderQuestion(si, qi-1, true); };
+  document.getElementById('next').onclick = function(){
+    if (qi < sec.questions.length-1) renderQuestion(si, qi+1, true);
+    else renderHome();
+  };
+  window.scrollTo(0,0);
+  if (autoplay) play(q.id+'_q', playq);
+}
+backBtn.onclick = function(){
+  if (state.view==='q'){ renderHome(); } else { window.scrollTo(0,0); }
+};
+playq.onclick = function(){ var q=sections[state.s].questions[state.q]; play(q.id+'_q', playq); };
+playa.onclick = function(){ var q=sections[state.s].questions[state.q]; play(q.id+'_a', playa); };
+
+/* ---------- map data ---------- */
+window.MAPDATA = {"path": "M 245.5,34.5 L 249.6,46.2 L 249.3,48.1 L 251.1,49.9 L 254.3,59.0 L 258.0,73.3 L 254.4,78.2 L 251.7,94.0 L 246.6,105.3 L 247.6,109.3 L 247.1,114.8 L 241.9,119.8 L 242.9,121.5 L 238.0,119.2 L 231.1,113.5 L 226.3,106.0 L 218.3,98.5 L 217.1,87.0 L 210.1,80.1 L 208.4,75.4 L 206.5,73.5 L 206.0,74.2 L 205.4,66.6 L 203.4,64.2 L 202.7,59.0 L 202.6,60.9 L 200.3,61.2 L 201.1,63.0 L 197.0,70.5 L 202.8,76.6 L 204.7,83.7 L 203.9,87.5 L 208.2,92.8 L 209.7,98.3 L 212.9,100.7 L 218.8,110.2 L 226.1,116.9 L 227.0,119.8 L 224.1,118.9 L 226.2,120.7 L 225.7,122.1 L 227.0,123.8 L 226.2,122.8 L 224.7,123.8 L 228.0,127.9 L 229.4,132.1 L 232.9,134.8 L 232.8,138.2 L 236.6,144.3 L 236.6,145.9 L 235.5,146.1 L 235.3,151.0 L 237.1,152.1 L 244.8,168.8 L 249.8,176.4 L 264.5,207.9 L 264.1,209.9 L 270.0,215.9 L 272.5,220.6 L 272.7,219.8 L 275.1,223.1 L 278.3,224.1 L 279.6,226.3 L 273.0,224.2 L 272.2,225.9 L 272.4,237.4 L 277.3,252.9 L 278.9,254.5 L 278.0,252.9 L 278.7,253.1 L 281.9,258.2 L 290.0,261.0 L 292.1,264.9 L 294.8,266.7 L 295.1,268.6 L 306.0,276.6 L 305.7,278.5 L 175.4,278.5 L 176.7,273.6 L 175.1,272.2 L 170.9,278.5 L 21.0,278.5 L 21.0,81.8 L 18.2,73.0 L 16.9,62.3 L 14.0,54.3 L 19.2,45.7 L 21.3,37.9 L 18.6,30.9 L 17.8,22.4 L 22.0,18.4 L 23.6,15.2 L 25.1,14.0 L 26.0,17.4 L 31.1,18.2 L 44.6,15.1 L 77.0,21.5 L 80.0,25.9 L 85.1,27.0 L 89.7,25.4 L 91.5,29.3 L 103.4,29.7 L 112.6,33.2 L 117.8,36.7 L 122.4,36.4 L 129.2,33.2 L 142.7,22.8 L 145.2,24.5 L 145.0,26.0 L 147.5,24.7 L 148.0,25.5 L 147.9,24.4 L 145.3,24.4 L 148.5,22.4 L 149.3,18.3 L 150.6,19.8 L 149.7,18.0 L 153.9,19.3 L 164.4,15.9 L 154.4,20.4 L 154.5,21.3 L 157.2,20.4 L 158.6,21.3 L 160.2,19.7 L 164.5,20.0 L 165.7,17.8 L 167.8,18.5 L 167.6,17.2 L 164.4,16.0 L 167.3,15.3 L 178.3,19.8 L 187.6,17.7 L 189.5,21.0 L 193.7,23.9 L 188.8,21.2 L 186.3,17.4 L 185.2,18.3 L 186.0,20.2 L 184.7,19.8 L 186.0,20.6 L 184.8,20.8 L 185.5,22.3 L 184.0,22.1 L 183.3,24.2 L 186.2,25.9 L 186.7,25.1 L 187.1,26.9 L 189.8,26.0 L 189.3,28.5 L 190.1,28.1 L 189.9,29.6 L 191.4,30.5 L 191.2,29.4 L 195.7,28.2 L 195.7,24.7 L 193.8,23.9 L 196.8,24.5 L 203.3,30.3 L 211.1,27.7 L 204.8,30.5 L 206.4,30.9 L 211.1,28.9 L 213.1,30.4 L 214.4,28.3 L 211.7,29.0 L 215.4,26.6 L 216.6,28.7 L 215.7,29.0 L 216.0,30.7 L 220.1,29.8 L 219.4,29.0 L 222.1,28.8 L 222.5,27.7 L 228.3,28.8 L 241.5,23.4 L 245.5,34.5 Z", "nile": "M 210.4,221.2 L 204.2,177.4 L 181.5,153.5 L 169.3,136.6 L 170.7,58.3", "delta1": "M 170.7,58.3 L 139.1,26.5", "delta2": "M 170.7,58.3 L 184.4,20.5", "cities": {"الإسكندرية": [139.1, 26.5], "بورسعيد": [196.1, 24.9], "القاهرة": [170.7, 58.3], "سوهاج": [181.5, 153.5], "الأقصر": [204.2, 177.4], "أسوان": [210.4, 221.2], "الغردقة": [232.2, 134.4]}, "view": [320, 340]};
+
+renderHome();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
+}
+})();
+</script>
+</body>
+</html>
