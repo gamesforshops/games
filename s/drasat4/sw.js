@@ -1,4 +1,4 @@
-const CACHE = 'drasat4-v2';
+const CACHE = 'drasat4-v3';
 const CORE = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 const EXTRA = ['./audio-data.js'];
 
