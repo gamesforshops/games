@@ -1,11 +1,9 @@
-const CACHE = 'drasat4-v3';
+const CACHE = 'drasat4-v4';
 const CORE = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
-const EXTRA = ['./audio-data.js'];
+const EXTRA = ['./audio-data.js','./audio-data-2.js','./audio-data-3.js'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())
-  );
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
